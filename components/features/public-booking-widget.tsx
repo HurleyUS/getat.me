@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PiCalendar, PiClock, PiEnvelope, PiUser, PiPhone, PiArrowLeft } from "react-icons/pi";
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 interface PublicBookingWidgetProps {
@@ -98,30 +98,6 @@ function getAvailableDays(
 export function PublicBookingWidget({ userId }: PublicBookingWidgetProps) {
   const { toast } = useToast();
   const availability = useQuery(api.booking.getBookingAvailability, userId ? { userId } : "skip");
-  const updateAvailability = useMutation(api.booking.updateBookingAvailability);
-
-  // Auto-initialize booking availability if it doesn't exist
-  const [hasInitialized, setHasInitialized] = useState(false);
-  useEffect(() => {
-    if (userId && availability === null && !hasInitialized) {
-      setHasInitialized(true);
-      updateAvailability({
-        userId,
-        enabled: true,
-        defaultStartTime: "09:00",
-        defaultEndTime: "17:00",
-        monday: true,
-        tuesday: true,
-        wednesday: true,
-        thursday: true,
-        friday: true,
-        saturday: false,
-        sunday: false,
-      }).catch(() => {
-        // Silently fail - might already exist
-      });
-    }
-  }, [userId, availability, hasInitialized, updateAvailability]);
 
   // Get appointments for the next 3 days
   const today = new Date();

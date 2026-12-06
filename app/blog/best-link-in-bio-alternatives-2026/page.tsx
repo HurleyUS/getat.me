@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import plans from "@/config/plans";
 import { BlogJsonLd } from "@/components/blog-jsonld";
+import { FREE_LINK_LIMIT } from "@/lib/plans";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  SITE_URL,
+  TWITTER_CREATOR,
+} from "@/lib/structured-data";
+
+const PUBLISHED_TIME = "2026-03-09T16:00:00Z";
+const MODIFIED_TIME = "2026-12-06T12:00:00Z";
+const SLUG = "best-link-in-bio-alternatives-2026";
+const TITLE = "Best Link in Bio Alternatives 2026 — Compared & Ranked";
+const DESCRIPTION =
+  "We compared the top link-in-bio tools for 2026 — Linktree, Beacons, Stan Store, Bio.link, and GetAt.Me — on pricing, bookings, analytics, and custom domains.";
 
 export const metadata: Metadata = {
-  title: "Best Link in Bio Alternatives 2026 — Compared & Ranked",
-  description:
-    "We compared the top link-in-bio tools for 2026 — Linktree, Beacons, Stan Store, Koji, and GetAt.Me — so you can pick the right one for your brand.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     "best link in bio",
     "link in bio alternatives",
@@ -15,14 +30,26 @@ export const metadata: Metadata = {
     "creator tools 2026",
   ],
   openGraph: {
-    title: "Best Link in Bio Alternatives 2026 — Compared & Ranked",
-    description: "We compared the top link-in-bio tools for 2026 so you can pick the right one.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "article",
-    publishedTime: "2026-03-09T16:00:00Z",
+    locale: "en_US",
+    siteName: "GetAt.Me",
+    url: `${SITE_URL}/blog/${SLUG}`,
+    publishedTime: PUBLISHED_TIME,
+    modifiedTime: MODIFIED_TIME,
     authors: ["GetAt.Me"],
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    creator: TWITTER_CREATOR,
+    images: [DEFAULT_TWITTER_IMAGE],
   },
   alternates: {
-    canonical: "https://getat.me/blog/best-link-in-bio-alternatives-2026",
+    canonical: `${SITE_URL}/blog/${SLUG}`,
   },
 };
 
@@ -30,20 +57,21 @@ export default function BestLinkInBioAlternatives2026() {
   return (
     <>
       <BlogJsonLd
-        title="Best Link in Bio Alternatives 2026 — Compared & Ranked"
-        description="We compared the top link-in-bio tools for 2026 — Linktree, Beacons, Stan Store, Koji, and GetAt.Me — so you can pick the right one for your brand."
-        slug="best-link-in-bio-alternatives-2026"
-        publishedTime="2026-03-09T16:00:00Z"
+        title={TITLE}
+        description={DESCRIPTION}
+        slug={SLUG}
+        publishedTime={PUBLISHED_TIME}
+        modifiedTime={MODIFIED_TIME}
       />
       <article className="prose prose-lg prose-neutral dark:prose-invert mx-auto">
         <header className="mb-10">
-          <p className="text-sm font-medium uppercase tracking-wider text-blue-600">
-            Creator Tools
-          </p>
+          <p className="text-sm font-medium uppercase tracking-wider text-primary">Creator Tools</p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight">
             Best Link in Bio Alternatives in 2026
           </h1>
-          <p className="mt-3 text-lg text-neutral-500">Updated March 2026 · 8 min read</p>
+          <p className="mt-3 text-lg text-muted-foreground">
+            Updated December 6, 2026 · 8 min read
+          </p>
         </header>
 
         <p>
@@ -58,80 +86,81 @@ export default function BestLinkInBioAlternatives2026() {
           algorithm.
         </p>
         <p>
-          We compared six of the top link-in-bio platforms — looking at pricing, features, design
-          flexibility, and whether they actually help you grow — so you don&apos;t have to.
+          We compared five active link-in-bio platforms — looking at pricing, features, design
+          flexibility, and whether they actually help you grow — so you don&apos;t have to. (Note:
+          Koji was acquired by Linktree and shut down in January 2024, so it is no longer included.)
         </p>
 
         <hr />
 
-        <h2>Quick Comparison Table</h2>
-        <div className="overflow-x-auto">
+        <h2 id="quick-comparison-heading">Quick Comparison Table</h2>
+        <div
+          className="overflow-x-auto focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          tabIndex={0}
+          role="region"
+          aria-labelledby="quick-comparison-heading"
+        >
           <table>
+            <caption className="sr-only">
+              Comparison of top link-in-bio platforms on pricing, payments, booking, analytics, and
+              custom domains
+            </caption>
             <thead>
               <tr>
-                <th>Platform</th>
-                <th>Free Tier</th>
-                <th>Paid From</th>
-                <th>Payments</th>
-                <th>Booking</th>
-                <th>Analytics</th>
-                <th>Custom Domain</th>
+                <th scope="col">Platform</th>
+                <th scope="col">Free Tier</th>
+                <th scope="col">Paid From</th>
+                <th scope="col">Payments</th>
+                <th scope="col">Booking</th>
+                <th scope="col">Analytics</th>
+                <th scope="col">Custom Domain</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>
+                <th scope="row">
                   <strong>GetAt.Me</strong>
-                </td>
-                <td>✅ Yes</td>
-                <td>$5/mo</td>
-                <td>✅</td>
-                <td>✅</td>
-                <td>✅</td>
-                <td>✅</td>
+                </th>
+                <td>Yes ({FREE_LINK_LIMIT} links)</td>
+                <td>{plans.premium.price.annual} annual</td>
+                <td>Yes (ProMax)</td>
+                <td>Yes (Pro)</td>
+                <td>Basic Free / Detailed Pro</td>
+                <td>Pro (concierge setup)</td>
               </tr>
               <tr>
-                <td>Linktree</td>
-                <td>✅ Yes</td>
+                <th scope="row">Linktree</th>
+                <td>Yes</td>
                 <td>$5/mo</td>
-                <td>✅</td>
-                <td>❌</td>
-                <td>✅</td>
+                <td>Yes</td>
+                <td>No</td>
+                <td>Yes</td>
                 <td>Pro only</td>
               </tr>
               <tr>
-                <td>Beacons</td>
-                <td>✅ Yes</td>
+                <th scope="row">Beacons</th>
+                <td>Yes</td>
                 <td>$10/mo</td>
-                <td>✅</td>
-                <td>❌</td>
-                <td>✅</td>
+                <td>Yes</td>
+                <td>No</td>
+                <td>Yes</td>
                 <td>Paid only</td>
               </tr>
               <tr>
-                <td>Stan Store</td>
-                <td>❌ No</td>
+                <th scope="row">Stan Store</th>
+                <td>No</td>
                 <td>$29/mo</td>
-                <td>✅</td>
-                <td>✅</td>
-                <td>✅</td>
-                <td>✅</td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>Yes</td>
               </tr>
               <tr>
-                <td>Koji</td>
-                <td>✅ Yes</td>
-                <td>$0 (rev share)</td>
-                <td>✅</td>
-                <td>❌</td>
-                <td>Basic</td>
-                <td>❌</td>
-              </tr>
-              <tr>
-                <td>Bio.link</td>
-                <td>✅ Yes</td>
+                <th scope="row">Bio.link</th>
+                <td>Yes</td>
                 <td>$5/mo</td>
-                <td>❌</td>
-                <td>❌</td>
+                <td>No</td>
+                <td>No</td>
                 <td>Basic</td>
                 <td>Paid only</td>
               </tr>
@@ -143,32 +172,35 @@ export default function BestLinkInBioAlternatives2026() {
 
         <h2>1. GetAt.Me — The Relationship-First Link-in-Bio</h2>
         <p>
-          <a href="https://getat.me">GetAt.Me</a> takes a fundamentally different approach. Instead
-          of treating your page as a static menu of links, it&apos;s built around{" "}
-          <em>relationships</em> — booking, reviews, referrals, and payments are first-class
-          features, not afterthoughts bolted onto a link list.
+          <Link href="/">GetAt.Me</Link> takes a fundamentally different approach. Instead of
+          treating your page as a static menu of links, it&apos;s built around{" "}
+          <em>relationships</em> — booking, reviews, referrals, and payments are first-class{" "}
+          <Link href="/features">platform features</Link>, not afterthoughts bolted onto a link
+          list.
         </p>
         <h3>What makes it different</h3>
         <ul>
           <li>
-            <strong>Built-in booking &amp; payments</strong> — accept Stripe payments and let people
-            book time directly from your page.
+            <strong>Free tier to launch fast</strong> — up to {FREE_LINK_LIMIT} links, 9 custom
+            themes, personalized branding, basic view/click totals, and your own handle at $0/mo
+            forever.
           </li>
           <li>
-            <strong>Reviews &amp; social proof</strong> — collect and display testimonials without a
-            third-party widget.
+            <strong>Unlimited links starting at {plans.premium.price.annual}</strong> — Premium (
+            {plans.premium.price.annual} billed annually or {plans.premium.price.month} monthly)
+            removes the {FREE_LINK_LIMIT}-link cap.
           </li>
           <li>
-            <strong>Referral engine</strong> — turn your best clients into a growth channel with
-            built-in referral tracking.
+            <strong>Built-in booking, reviews, referrals &amp; detailed analytics (Pro)</strong> —
+            upgrade to Pro ({plans.pro.price.annual} billed annually or {plans.pro.price.month}{" "}
+            monthly) for native booking forms, 30-day trends &amp; daily analytics, client
+            testimonials, referral tracking, live messaging, and concierge custom domain setup.
           </li>
           <li>
-            <strong>Beautiful themes</strong> — multiple design presets that actually look custom,
-            not cookie-cutter.
-          </li>
-          <li>
-            <strong>Free tier that&apos;s actually usable</strong> — custom links, themes, and basic
-            analytics at $0/mo.
+            <strong>Payment settings, custom schedules &amp; rich posts (ProMax)</strong> — ProMax (
+            {plans.promax.price.annual} billed annually or {plans.promax.price.month} monthly) adds
+            appointment payment settings, custom booking availability schedules, referral
+            commissions, rich media posts, and Verified &amp; Vetted badges.
           </li>
         </ul>
         <p>
@@ -176,13 +208,20 @@ export default function BestLinkInBioAlternatives2026() {
           who care about converting visitors into real relationships — not just clicks.
         </p>
         <p>
-          <strong>Pricing:</strong> Free / $5/mo Pro / $15/mo Business
+          <strong>Pricing:</strong> Free ($0/mo, up to {FREE_LINK_LIMIT} links) /{" "}
+          {plans.premium.name} ({plans.premium.price.annual} annual, {plans.premium.price.month}{" "}
+          monthly) / {plans.pro.name} ({plans.pro.price.annual} annual, {plans.pro.price.month}{" "}
+          monthly) / {plans.promax.name} ({plans.promax.price.annual} annual,{" "}
+          {plans.promax.price.month} monthly).{" "}
+          <Link href="/pricing?source=blog_alternatives_2026">See full plan breakdown →</Link>
         </p>
 
         <h2>2. Linktree — The OG</h2>
         <p>
           Linktree essentially invented the category. It&apos;s still the most recognized name and
-          works well if all you need is a clean list of links with basic analytics.
+          works well if all you need is a clean list of links with basic analytics. (For a deeper
+          head-to-head breakdown, read{" "}
+          <Link href="/blog/linktree-vs-getat-me">Linktree vs GetAt.Me</Link>.)
         </p>
         <h3>Pros</h3>
         <ul>
@@ -257,32 +296,7 @@ export default function BestLinkInBioAlternatives2026() {
           <strong>Pricing:</strong> $29/mo / $99/mo
         </p>
 
-        <h2>5. Koji — The Mini-App Marketplace</h2>
-        <p>
-          Koji takes a unique &quot;app store&quot; approach — you add interactive mini-apps (tip
-          jars, quizzes, gated content) to your profile. It&apos;s creative but can feel fragmented.
-        </p>
-        <h3>Pros</h3>
-        <ul>
-          <li>Unique interactive mini-app widgets</li>
-          <li>No monthly fee (revenue share model)</li>
-          <li>Fun and engaging for audiences</li>
-        </ul>
-        <h3>Cons</h3>
-        <ul>
-          <li>Revenue share can add up fast</li>
-          <li>No custom domain support</li>
-          <li>Less professional-looking for business use</li>
-        </ul>
-        <p>
-          <strong>Best for:</strong> Creators who want interactive, gamified experiences on their
-          page.
-        </p>
-        <p>
-          <strong>Pricing:</strong> Free (revenue share on transactions)
-        </p>
-
-        <h2>6. Bio.link — The Minimalist Option</h2>
+        <h2>5. Bio.link — The Minimalist Option</h2>
         <p>
           Bio.link is simple, lightweight, and gets out of your way. If you want a clean link page
           without the feature bloat, it works — but it doesn&apos;t do much beyond that.
@@ -323,27 +337,39 @@ export default function BestLinkInBioAlternatives2026() {
           </li>
           <li>
             <strong>Building real relationships — booking, reviews, referrals?</strong>{" "}
-            <a href="https://getat.me">GetAt.Me</a> is the only platform that makes this the core
-            experience, not a bolt-on.
+            <Link href="/">GetAt.Me</Link> starts free and scales to full booking + analytics on Pro
+            ({plans.pro.price.annual} billed annually). Also see our guide on{" "}
+            <Link href="/blog/link-in-bio-for-consultants">link in bio for consultants</Link>.
           </li>
         </ul>
-        <p>
-          The link-in-bio space has matured past &quot;just a list of links.&quot; In 2026, your
-          page should be working for you — converting visitors into clients, collecting social
-          proof, and building a relationship beyond the first click.
-        </p>
-        <p>
-          <strong>
-            Ready to try a relationship-first approach?{" "}
-            <a href="https://getat.me/register">Create your free GetAt.Me page →</a>
-          </strong>
-        </p>
+
+        <div className="mt-12 rounded-xl border border-border bg-card/50 p-8 text-center not-prose space-y-4">
+          <p className="text-lg font-semibold">Ready to try a relationship-first bio page?</p>
+          <p className="text-sm text-muted-foreground">
+            Start free with up to {FREE_LINK_LIMIT} links, or unlock bookings, analytics, and custom
+            domains with Pro ({plans.pro.price.annual} annual / {plans.pro.price.month} monthly).
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground no-underline transition hover:bg-primary/90"
+            >
+              Create Your Free Page →
+            </Link>
+            <Link
+              href="/pricing?source=blog_alternatives_2026"
+              className="inline-flex items-center justify-center rounded-lg border border-border px-6 py-3 font-semibold text-foreground no-underline transition hover:bg-accent"
+            >
+              Compare Plans &amp; Pricing
+            </Link>
+          </div>
+        </div>
 
         <hr />
 
-        <footer className="text-sm text-neutral-400">
+        <footer className="text-sm text-muted-foreground">
           <p>
-            Last updated: March 9, 2026. Pricing and features may change — check each
+            Last updated: December 6, 2026. Pricing and features may change — check each
             platform&apos;s website for the latest.
           </p>
         </footer>

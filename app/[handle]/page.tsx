@@ -2,11 +2,22 @@
 
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useUser, useAuth, SignedOut } from "@clerk/nextjs";
+import { useUser, SignedOut, SignUpButton } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
 import { useMemo, useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { Id } from "@/convex/_generated/dataModel";
 import { trackPageView } from "@/lib/analytics";
+import {
+  FREE_LINK_LIMIT,
+  PLAN_CATALOG,
+  hasPlanAccess,
+  isPlanGateBypassed,
+  isSafeHttpUrl,
+  normalizePlanTier,
+} from "@/lib/plans";
+import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { AddLinkForm } from "@/components/forms/user/add-link";
 import { AvatarUpload } from "@/components/forms/user/avatar";
 import { CoverUpload } from "@/components/forms/user/cover";
@@ -21,9 +32,10 @@ import { EditLinkForm } from "@/components/forms/user/edit-link";
 import { SectionManager } from "@/components/forms/user/section-manager";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { Button } from "@/components/ui/button";
-import { SignUpButton } from "@clerk/nextjs";
+import { TrackedCheckoutButton } from "@/components/billing/tracked-checkout-button";
 import { ProFeatures } from "@/components/features/pro-features";
 import { ProMaxFeatures } from "@/components/features/promax-features";
+import { CustomDomainCard } from "@/components/features/custom-domain-card";
 import { PublicBookingWidget } from "@/components/features/public-booking-widget";
 import { RecommendationsWidget } from "@/components/features/recommendations-widget";
 import { ReferralsWidget } from "@/components/features/referrals-widget";
@@ -41,11 +53,21 @@ import {
 } from "react-icons/pi";
 import { Container } from "@/components/layout/container";
 import { SocialProofWidget } from "@/components/features/social-proof-widget";
-import Image from "next/image";
 import { PostsList } from "@/components/views/posts/list-all";
 import AddPostForm from "@/components/forms/user/add-post";
-import { User, useUser as useCombinedUser } from "@/hooks/user";
 import { ShareButton } from "@/components/features/share-profile";
+
+const VALID_THEME_CLASSES = new Set([
+  "mocha",
+  "frappe",
+  "macchiato",
+  "monokai",
+  "tokyo",
+  "tomorrow",
+  "one",
+  "rosepine",
+  "dracula",
+]);
 
 function BrandedLink({
   link,
@@ -93,7 +115,7 @@ function BrandedLink({
       style={buttonStyleObj}
     >
       <a
-        href={link.href}
+        href={isSafeHttpUrl(link.href) ? link.href : "#"}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-4 flex-1 min-w-0"
@@ -111,32 +133,79 @@ export default function ProfilePage() {
   const params = useParams();
   const handle = params.handle as string;
   const { user: currentUser } = useUser();
-  const { has } = useAuth();
+  const {
+    userId,
+    authLoaded,
+    isAuthenticated,
+    convexAuthLoading,
+    userProfile: currentUserProfile,
+    effectivePlan,
+    convexSubscriptionPlan,
+    hasAuthoritativeSnapshot,
+    isPlanLoaded,
+    hasUnlimitedLinks,
+  } = useEffectivePlan();
   const [editingLink, setEditingLink] = useState<Id<"links"> | null>(null);
   const hasTrackedPageView = useRef(false);
+  const limitBannerRef = useRef<HTMLDivElement | null>(null);
+  const prevLinkCountRef = useRef<number | null>(null);
 
   const userByHandle = useQuery(api.users.getUserByHandle, { handle });
   const branding = useQuery(api.branding.getBranding, { handle });
   const trackEvent = useMutation(api.analytics.trackEvent);
-  const currentUserProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    currentUser?.id ? { userId: currentUser.id } : "skip",
-  );
-  const links = useQuery(api.links.getUserLinksByHandle, { handle });
-  const sections = useQuery(api.sections.getSectionsByHandle, { handle });
-
-  // Check if user has unlimited_links feature from Clerk
-  const hasUnlimitedLinks = has?.({ feature: "unlimited_links" }) ?? false;
 
   const isOwner = useMemo(() => {
-    return currentUserProfile && userByHandle && currentUserProfile.userId === userByHandle.userId;
+    return Boolean(
+      currentUserProfile && userByHandle && currentUserProfile.userId === userByHandle.userId,
+    );
   }, [currentUserProfile, userByHandle]);
 
-  // Track page view (only once, only for non-owners)
+  const isPotentialOwner = Boolean(userId && userByHandle && userId === userByHandle.userId);
+  const ownerQueryActive = Boolean(userByHandle && isOwner && isAuthenticated);
+  const isWaitingForOwnerAuth = Boolean(
+    userByHandle &&
+      (!authLoaded ||
+        (isPotentialOwner && (convexAuthLoading || currentUserProfile === undefined))),
+  );
+
+  // Query public links in parallel for visitors, while skipping visitor-only queries for owners.
+  const publicLinks = useQuery(
+    api.links.getUserLinksByHandle,
+    isPotentialOwner || ownerQueryActive ? "skip" : { handle },
+  );
+  const dashboardLinks = useQuery(
+    api.links.getDashboardLinksByHandle,
+    ownerQueryActive ? { handle } : "skip",
+  );
+  const links = ownerQueryActive ? (dashboardLinks ?? publicLinks) : publicLinks;
+  const sections = useQuery(
+    api.sections.getSectionsByHandle,
+    userByHandle && authLoaded && !isPotentialOwner && !ownerQueryActive ? { handle } : "skip",
+  );
+
+  const effectiveUnlimitedLinks = hasUnlimitedLinks || isPlanGateBypassed();
+
+  // Move keyboard focus onto LimitBanner when an owner adds their 3rd link and AddLinkForm unmounts
   useEffect(() => {
-    if (userByHandle && !isOwner && !hasTrackedPageView.current) {
+    if (!isOwner || !isPlanLoaded || effectiveUnlimitedLinks || !links) return;
+    const prev = prevLinkCountRef.current;
+    prevLinkCountRef.current = links.length;
+    if (prev !== null && prev < FREE_LINK_LIMIT && links.length >= FREE_LINK_LIMIT) {
+      limitBannerRef.current?.focus();
+    }
+  }, [isOwner, isPlanLoaded, effectiveUnlimitedLinks, links]);
+
+  // Track page view (only once, only for confirmed non-owners)
+  useEffect(() => {
+    if (
+      userByHandle &&
+      authLoaded &&
+      !isPotentialOwner &&
+      !isOwner &&
+      (!isAuthenticated || currentUserProfile !== undefined) &&
+      !hasTrackedPageView.current
+    ) {
       hasTrackedPageView.current = true;
-      // Track in Convex
       trackEvent({
         userId: userByHandle.userId,
         eventType: "page_view",
@@ -145,17 +214,36 @@ export default function ProfilePage() {
           userAgent: typeof window !== "undefined" ? navigator.userAgent : undefined,
         },
       }).catch((err) => console.error("Failed to track page view:", err));
-      // Track in PostHog
       trackPageView(`/${handle}`);
     }
-  }, [userByHandle, isOwner, handle, trackEvent]);
+  }, [
+    userByHandle,
+    authLoaded,
+    isPotentialOwner,
+    isOwner,
+    isAuthenticated,
+    currentUserProfile,
+    handle,
+    trackEvent,
+  ]);
 
-  // Apply theme class to the html element - must be before early returns
-  const themeClass = userByHandle?.theme?.toLowerCase() || "mocha";
+  // Preserve `dark` class alongside validated theme-* class and clean up on unmount
+  const rawTheme = userByHandle?.theme?.toLowerCase() || "mocha";
+  const themeClass = VALID_THEME_CLASSES.has(rawTheme) ? rawTheme : "mocha";
 
   useEffect(() => {
-    document.documentElement.className = `theme-${themeClass}`;
-    document.body.className = "antialiased";
+    const root = document.documentElement;
+    root.classList.add("dark");
+    for (const cls of Array.from(root.classList)) {
+      if (cls.startsWith("theme-")) {
+        root.classList.remove(cls);
+      }
+    }
+    const nextClass = `theme-${themeClass}`;
+    root.classList.add(nextClass);
+    return () => {
+      root.classList.remove(nextClass);
+    };
   }, [themeClass]);
 
   // Load Google Font for branding
@@ -173,14 +261,7 @@ export default function ProfilePage() {
     }
   }, [branding?.fontFamily]);
 
-  const { user: profileUser, error: profileUserError } = useCombinedUser(
-    userByHandle?.userId ?? "",
-  );
-  if (profileUserError) {
-    console.error("Failed to load profile user:", profileUserError);
-  }
-
-  if (links === undefined || userByHandle === undefined) {
+  if (userByHandle === undefined) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center space-y-4">
@@ -210,7 +291,22 @@ export default function ProfilePage() {
     );
   }
 
-  const linkToEdit = editingLink ? links?.find((l) => l._id === editingLink) : null;
+  if (isWaitingForOwnerAuth || links === undefined) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div role="status" aria-live="polite" className="text-center space-y-4">
+          <h1 className="text-2xl font-black handle-heading">@{handle}</h1>
+          <div className="text-muted-foreground">Loading...</div>
+        </div>
+      </div>
+    );
+  }
+
+  const linkToEdit = editingLink ? links.find((l) => l._id === editingLink) : null;
+  const profileOwnerHasBooking = hasPlanAccess(
+    normalizePlanTier(userByHandle.subscriptionPlan),
+    "pro",
+  );
 
   // Build branding styles
   const brandingStyle: React.CSSProperties = {};
@@ -255,68 +351,64 @@ export default function ProfilePage() {
     return { backgroundColor: branding.brandColor, color: "#fff" };
   };
 
+  const atFreeLinkLimit =
+    isPlanLoaded && !effectiveUnlimitedLinks && links.length >= FREE_LINK_LIMIT;
+  const approachingFreeLinkLimit =
+    isPlanLoaded && !effectiveUnlimitedLinks && links.length === FREE_LINK_LIMIT - 1;
+
   return (
     <div className="flex min-h-screen flex-col w-full" style={brandingStyle}>
-      {userByHandle && (
-        <div className="w-full h-64 bg-muted relative overflow-hidden">
-          {userByHandle.coverUrl ? (
-            <Image
-              src={userByHandle.coverUrl}
-              alt="Cover"
-              className="w-full h-full object-cover"
-              width={1920}
-              height={64}
-            />
-          ) : (
-            <div className="bg-muted">
-              <Image
-                src="https://picsum.dev/1920/800"
-                alt="Cover"
-                className="w-full h-full object-cover opacity-50"
-                width={1920}
-                height={64}
-              />
-            </div>
-          )}
-          {isOwner && <CoverUpload />}
-        </div>
-      )}
+      <div className="w-full h-64 bg-muted relative overflow-hidden">
+        {userByHandle.coverUrl ? (
+          <Image
+            src={userByHandle.coverUrl}
+            alt="Cover"
+            className="w-full h-full object-cover"
+            width={1920}
+            height={256}
+          />
+        ) : (
+          <div
+            className="w-full h-full bg-linear-to-r from-primary/20 via-card to-secondary/20"
+            aria-hidden="true"
+          />
+        )}
+        {isOwner && <CoverUpload />}
+      </div>
 
       {/* Main Content */}
-      <Container size="boxed" role="main">
+      <Container size="boxed">
         {/* Profile Picture + Handle/Bio Section - Overlapping the banner */}
-        {userByHandle && (
-          <div className="relative -mt-32 mb-12">
-            <div className="flex flex-col md:flex-row items-center md:items-center gap-6">
-              {/* Profile Picture */}
-              <div className="shrink-0">
-                {isOwner ? (
-                  <AvatarUpload />
-                ) : (
-                  userByHandle.avatarUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={userByHandle.avatarUrl}
-                      alt="Profile"
-                      className="w-64 h-64 rounded-full object-cover border-4 border-background shadow-lg bg-background"
-                    />
-                  )
-                )}
-              </div>
-              {/* Handle and Bio - Positioned to the right, vertically centered */}
-              <div className="flex-1 min-w-0 space-y-1">
-                <h1 className="text-2xl font-black handle-heading">@{handle}</h1>
-                {isOwner ? (
-                  <BioForm />
-                ) : (
-                  userByHandle.bio && (
-                    <p className="text-base text-muted-foreground">{userByHandle.bio}</p>
-                  )
-                )}
-              </div>
+        <div className="relative -mt-32 mb-12">
+          <div className="flex flex-col md:flex-row items-center md:items-center gap-6">
+            {/* Profile Picture */}
+            <div className="shrink-0">
+              {isOwner ? (
+                <AvatarUpload />
+              ) : (
+                userByHandle.avatarUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={userByHandle.avatarUrl}
+                    alt="Profile"
+                    className="w-64 h-64 rounded-full object-cover border-4 border-background shadow-lg bg-background"
+                  />
+                )
+              )}
+            </div>
+            {/* Handle and Bio - Positioned to the right, vertically centered */}
+            <div className="flex-1 min-w-0 space-y-1">
+              <h1 className="text-2xl font-black handle-heading">@{handle}</h1>
+              {isOwner ? (
+                <BioForm />
+              ) : (
+                userByHandle.bio && (
+                  <p className="text-base text-muted-foreground">{userByHandle.bio}</p>
+                )
+              )}
             </div>
           </div>
-        )}
+        </div>
 
         {/* Two Column Layout */}
         <div className="grid lg:grid-cols-12 gap-8 pb-12">
@@ -327,7 +419,12 @@ export default function ProfilePage() {
                 title="Social Proof"
                 description="Manage your ratings and reviews."
                 requiredPlan="pro"
+                source="profile_social_proof"
                 icon={PiStarLight}
+                compact
+                headingLevel="h2"
+                effectivePlan={effectivePlan}
+                isPlanLoaded={isPlanLoaded}
               >
                 <SocialProofWidget />
               </FeatureGate>
@@ -335,34 +432,86 @@ export default function ProfilePage() {
               <SectionManager />
               <ThemeSelector />
               <BrandSettings />
-              <PlanInfo />
+              <CustomDomainCard
+                handle={handle}
+                source="profile_custom_domain"
+                compact
+                headingLevel="h2"
+                effectivePlan={effectivePlan}
+                isPlanLoaded={isPlanLoaded}
+              />
+              <PlanInfo handle={handle} effectivePlan={effectivePlan} isPlanLoaded={isPlanLoaded} />
             </div>
           ) : (
             <div className="lg:col-span-3 space-y-6">
-              {userByHandle && (
-                <>
-                  <RecommendationsWidget userId={userByHandle.userId} handle={handle} />
-                  <ReferralsWidget userId={userByHandle.userId} handle={handle} />
-                </>
-              )}
+              <RecommendationsWidget userId={userByHandle.userId} handle={handle} />
+              <ReferralsWidget userId={userByHandle.userId} handle={handle} />
             </div>
           )}
 
           {/* Right Column - Profile Content */}
-          <div className={isOwner ? "lg:col-span-9" : "lg:col-span-9"}>
+          <div className="lg:col-span-9">
             <div className="space-y-6">
-              {isOwner && links && (
-                <>
-                  {/* Owner-only links section */}
+              {isOwner && (
+                <div id="add-link" tabIndex={-1} className="scroll-mt-24 space-y-4">
                   {/* Add Link Form */}
-                  {(links.length < 3 || hasUnlimitedLinks) && <AddLinkForm />}
+                  {!atFreeLinkLimit && <AddLinkForm />}
 
-                  {/* Limit Banner */}
-                  {links.length >= 3 && !hasUnlimitedLinks && <LimitBanner />}
-                </>
+                  {/* Approaching Limit Nudge (2 of 3 free links used) */}
+                  {approachingFreeLinkLimit && (
+                    <div
+                      role="region"
+                      aria-label="Free link limit notice"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-card px-4 py-3 text-sm"
+                    >
+                      <p className="text-foreground">
+                        <strong>
+                          {links.length} of {FREE_LINK_LIMIT} free links used.
+                        </strong>{" "}
+                        <span className="text-muted-foreground">
+                          Unlimited links start on Premium ({PLAN_CATALOG.premium.price.annual}), or
+                          go Pro ({PLAN_CATALOG.pro.price.annual} annual) for bookings &amp;
+                          analytics.
+                        </span>
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <TrackedCheckoutButton
+                          planKey="pro"
+                          planPeriod="annual"
+                          source="profile_links_approaching"
+                          currentPlan={effectivePlan}
+                          size="sm"
+                          aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) for unlimited links`}
+                        >
+                          Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
+                        </TrackedCheckoutButton>
+                        <Button asChild variant="outline" size="sm">
+                          <Link
+                            href="/pricing?source=profile_links_approaching"
+                            aria-label="Compare Plans for unlimited links"
+                          >
+                            Compare Plans
+                          </Link>
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Hard Link Limit Banner (3 of 3 free links used) */}
+                  {atFreeLinkLimit && (
+                    <LimitBanner
+                      headingLevel="h2"
+                      linkCount={links.length}
+                      currentPlan={effectivePlan}
+                      isPlanLoaded={isPlanLoaded}
+                      bannerRef={limitBannerRef}
+                    />
+                  )}
+                </div>
               )}
+
               {/* Links List */}
-              {links && links.length === 0 ? (
+              {links.length === 0 ? (
                 <div className="text-center py-12">
                   <p className="text-muted-foreground">
                     {isOwner
@@ -371,17 +520,13 @@ export default function ProfilePage() {
                   </p>
                 </div>
               ) : isOwner ? (
-                <SortableLinks
-                  links={links ?? []}
-                  handle={handle}
-                  onEdit={(id) => setEditingLink(id)}
-                />
+                <SortableLinks links={links} handle={handle} onEdit={(id) => setEditingLink(id)} />
               ) : (
                 <div className="space-y-4">
                   {/* Render links grouped by section */}
                   {sections?.map((section) => {
-                    const sectionLinks = links?.filter((l) => l.sectionId === section._id);
-                    if (!sectionLinks || sectionLinks.length === 0) return null;
+                    const sectionLinks = links.filter((l) => l.sectionId === section._id);
+                    if (sectionLinks.length === 0) return null;
                     return (
                       <CollapsibleSection
                         key={section._id}
@@ -396,7 +541,7 @@ export default function ProfilePage() {
                                 key={link._id}
                                 link={link}
                                 handle={handle}
-                                brandColor={branding.brandColor!}
+                                brandColor={branding.brandColor}
                                 buttonStyle={branding.buttonStyle}
                                 buttonClasses={getButtonClasses()}
                                 buttonStyleObj={getButtonStyle()}
@@ -417,14 +562,14 @@ export default function ProfilePage() {
                   })}
                   {/* Uncategorized links */}
                   {links
-                    ?.filter((l) => !l.sectionId)
+                    .filter((l) => !l.sectionId)
                     .map((link) =>
                       branding?.brandColor ? (
                         <BrandedLink
                           key={link._id}
                           link={link}
                           handle={handle}
-                          brandColor={branding.brandColor!}
+                          brandColor={branding.brandColor}
                           buttonStyle={branding.buttonStyle}
                           buttonClasses={getButtonClasses()}
                           buttonStyleObj={getButtonStyle()}
@@ -448,23 +593,27 @@ export default function ProfilePage() {
                   title="Rich Media Posts"
                   description="Create engaging posts on your page"
                   requiredPlan="promax"
+                  source="profile_rich_posts"
                   icon={PiShootingStarLight}
+                  headingLevel="h2"
+                  effectivePlan={effectivePlan}
+                  isPlanLoaded={isPlanLoaded}
                 >
                   <AddPostForm />
                 </FeatureGate>
               )}
 
-              {/* Posts list - visible to everyone */}
-              {userByHandle && <PostsList user={profileUser} currentUserId={currentUser?.id} />}
+              {/* Posts list - strictly passes userId so profile pages never subscribe to getAllPosts */}
+              <PostsList
+                userId={userByHandle.userId}
+                currentUserId={currentUser?.id}
+                effectivePlan={effectivePlan}
+                isPlanLoaded={isPlanLoaded}
+              />
 
-              {/* Booking Widget - Only show to visitors when owner has Pro */}
-              {!isOwner && userByHandle && (
-                <>
-                  {(userByHandle.subscriptionPlan === "pro" ||
-                    userByHandle.subscriptionPlan === "promax") && (
-                    <PublicBookingWidget userId={userByHandle.userId} />
-                  )}
-                </>
+              {/* Booking Widget - Only show to visitors when profile owner has Pro/ProMax */}
+              {!isOwner && profileOwnerHasBooking && (
+                <PublicBookingWidget userId={userByHandle.userId} />
               )}
             </div>
           </div>
@@ -474,15 +623,24 @@ export default function ProfilePage() {
       {/* Owner-only sections */}
       {isOwner && (
         <Container size="boxed">
-          {/* Booking Section - Separate from features */}
-          <div className="py-4">
+          {/* Booking Section */}
+          <div id="bookings" tabIndex={-1} className="py-4 scroll-mt-24">
             <FeatureGate
               requiredPlan="pro"
+              source="profile_booking"
               title="Booking Form"
               description="Let visitors book time with you seamlessly"
               icon={PiCalendarLight}
+              headingLevel="h2"
+              effectivePlan={effectivePlan}
+              isPlanLoaded={isPlanLoaded}
             >
-              <BookingSection />
+              <BookingSection
+                effectivePlan={effectivePlan}
+                isPlanLoaded={isPlanLoaded}
+                convexSubscriptionPlan={convexSubscriptionPlan}
+                hasAuthoritativeSnapshot={hasAuthoritativeSnapshot}
+              />
             </FeatureGate>
           </div>
 
@@ -490,45 +648,42 @@ export default function ProfilePage() {
           <div className="py-4">
             <FeatureGate
               requiredPlan="pro"
+              source="profile_referrals"
               title="Referrals"
               description="Track and manage your professional referrals"
               icon={PiPaperPlaneTiltLight}
+              headingLevel="h2"
+              effectivePlan={effectivePlan}
+              isPlanLoaded={isPlanLoaded}
             >
               <ReferralsTables />
             </FeatureGate>
           </div>
+
           {/* Message Threads */}
-          <div className="py-4">
+          <div id="messages" tabIndex={-1} className="py-4 scroll-mt-24">
             <FeatureGate
               requiredPlan="pro"
+              source="profile_messages"
               title="Messages"
               description="Engage with your visitors in real-time"
               icon={PiChatCircleLight}
+              headingLevel="h2"
+              effectivePlan={effectivePlan}
+              isPlanLoaded={isPlanLoaded}
             >
               <MessageThreads />
             </FeatureGate>
           </div>
-          {/* Pro Features Section */}
+
+          {/* Pro Features Section (inner Analytics & Notifications gates are directly reachable) */}
           <div className="py-4">
-            <FeatureGate
-              requiredPlan="pro"
-              title="Pro Features"
-              description="Unlock advanced engagement tools, social proof, and more with a Pro plan."
-              icon={PiStarLight}
-            >
-              <ProFeatures />
-            </FeatureGate>
+            <ProFeatures effectivePlan={effectivePlan} isPlanLoaded={isPlanLoaded} />
           </div>
+
+          {/* ProMax Features Section (inner Payments, Commissions & Badges gates are directly reachable) */}
           <div className="py-4">
-            {/* ProMax Features Section */}
-            <FeatureGate
-              requiredPlan="promax"
-              title="ProMax Features"
-              description="Unlock advanced engagement tools, social proof, and more with a ProMax plan."
-              icon={PiShootingStarLight}
-            >
-              <ProMaxFeatures />
-            </FeatureGate>
+            <ProMaxFeatures effectivePlan={effectivePlan} isPlanLoaded={isPlanLoaded} />
           </div>
         </Container>
       )}
@@ -537,15 +692,10 @@ export default function ProfilePage() {
       {linkToEdit && <EditLinkForm link={linkToEdit} onClose={() => setEditingLink(null)} />}
 
       {/* Live Chat Widget - Floating */}
-      {!isOwner && userByHandle && (
-        <LiveChatWidget profileUserId={userByHandle.userId} profileHandle={handle} />
-      )}
+      {!isOwner && <LiveChatWidget profileUserId={userByHandle.userId} profileHandle={handle} />}
 
       {/* Share Button - Floating */}
-      <ShareButton
-        handle={handle}
-        brandColor={(userByHandle as unknown as Record<string, string | undefined>)?.brandColor}
-      />
+      <ShareButton handle={handle} brandColor={userByHandle.brandColor} />
     </div>
   );
 }

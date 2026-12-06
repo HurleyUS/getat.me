@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import plans from "@/config/plans";
 import { BlogJsonLd } from "@/components/blog-jsonld";
+import { FREE_LINK_LIMIT } from "@/lib/plans";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  SITE_URL,
+  TWITTER_CREATOR,
+} from "@/lib/structured-data";
+
+const PUBLISHED_TIME = "2026-03-09T12:00:00Z";
+const MODIFIED_TIME = "2026-12-06T12:00:00Z";
+const SLUG = "linktree-vs-getat-me";
+const TITLE = "Linktree vs GetAt.Me — Which Link-in-Bio Is Right for You?";
+const DESCRIPTION =
+  "An honest comparison of Linktree and GetAt.Me. See which link-in-bio platform wins on design, features, pricing, and relationship-building.";
 
 export const metadata: Metadata = {
-  title: "Linktree vs GetAt.Me — Which Link-in-Bio Is Right for You?",
-  description:
-    "An honest comparison of Linktree and GetAt.Me. See which link-in-bio platform wins on design, features, pricing, and relationship-building.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     "linktree vs getat.me",
     "linktree alternative",
@@ -14,13 +28,26 @@ export const metadata: Metadata = {
     "getat.me review",
   ],
   openGraph: {
-    title: "Linktree vs GetAt.Me — Which Link-in-Bio Is Right for You?",
-    description: "An honest comparison of Linktree and GetAt.Me for creators and consultants.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "article",
-    publishedTime: "2026-03-09T12:00:00Z",
+    locale: "en_US",
+    siteName: "GetAt.Me",
+    url: `${SITE_URL}/blog/${SLUG}`,
+    publishedTime: PUBLISHED_TIME,
+    modifiedTime: MODIFIED_TIME,
+    authors: ["GetAt.Me"],
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    creator: TWITTER_CREATOR,
+    images: [DEFAULT_TWITTER_IMAGE],
   },
   alternates: {
-    canonical: "https://getat.me/blog/linktree-vs-getat-me",
+    canonical: `${SITE_URL}/blog/${SLUG}`,
   },
 };
 
@@ -28,20 +55,17 @@ export default function LinktreeVsGetatMe() {
   return (
     <>
       <BlogJsonLd
-        title="Linktree vs GetAt.Me — Which Link-in-Bio Is Right for You?"
-        description="An honest comparison of Linktree and GetAt.Me. See which link-in-bio platform wins on design, features, pricing, and relationship-building."
-        slug="linktree-vs-getat-me"
-        publishedTime="2026-03-09T12:00:00Z"
+        title={TITLE}
+        description={DESCRIPTION}
+        slug={SLUG}
+        publishedTime={PUBLISHED_TIME}
+        modifiedTime={MODIFIED_TIME}
       />
-      <article className="prose prose-invert mx-auto max-w-3xl px-6 py-16">
+      <article className="prose prose-lg prose-neutral dark:prose-invert mx-auto">
         <header>
-          <p className="text-sm font-medium uppercase tracking-wider text-blue-600">
-            Creator Tools
-          </p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight">
-            Linktree vs GetAt.Me — Which Link-in-Bio Is Right for You?
-          </h1>
-          <p className="mt-3 text-neutral-400">March 9, 2026 · 6 min read</p>
+          <p className="text-sm font-medium uppercase tracking-wider text-primary">Creator Tools</p>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight">{TITLE}</h1>
+          <p className="mt-3 text-muted-foreground">Updated December 6, 2026 · 6 min read</p>
         </header>
 
         <p className="lead">
@@ -54,62 +78,72 @@ export default function LinktreeVsGetatMe() {
         <p>
           Linktree is a list of links. That&apos;s what it was built for, and it does that well.
           GetAt.Me is a <strong>relationship platform</strong> disguised as a link-in-bio. It
-          handles links, sure — but also bookings, payments, reviews, referrals, and analytics, all
-          in one page.
+          handles links, sure — and as you grow into Pro and ProMax, it also brings native bookings,
+          payments, reviews, referrals, and detailed analytics onto one page. See the full list on
+          our <Link href="/features">Features page</Link>.
         </p>
 
         <h2>Design &amp; Customization</h2>
         <p>
           Linktree gives you themes and colors. GetAt.Me gives you <strong>sections</strong> —
-          drag-and-drop blocks for different content types. Your page looks like a real landing
-          page, not a stack of buttons.
+          drag-and-drop blocks for different content types, plus 9 custom themes included even on
+          Free. Your page looks like a real landing page, not a stack of buttons.
         </p>
 
-        <h2>Features Comparison</h2>
-        <div className="overflow-x-auto">
+        <h2 id="features-comparison-heading">Features Comparison</h2>
+        <div
+          className="overflow-x-auto focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          tabIndex={0}
+          role="region"
+          aria-labelledby="features-comparison-heading"
+        >
           <table>
+            <caption className="sr-only">
+              Feature-by-feature comparison of Linktree and GetAt.Me across Free, Premium, Pro, and
+              ProMax plans
+            </caption>
             <thead>
               <tr>
-                <th>Feature</th>
-                <th>Linktree</th>
-                <th>GetAt.Me</th>
+                <th scope="col">Feature</th>
+                <th scope="col">Linktree</th>
+                <th scope="col">GetAt.Me</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Custom links</td>
-                <td>✅</td>
-                <td>✅</td>
+                <th scope="row">Custom links</th>
+                <td>Included</td>
+                <td>Up to {FREE_LINK_LIMIT} Free / Unlimited on Premium+</td>
               </tr>
               <tr>
-                <td>Built-in booking</td>
-                <td>❌ (integration)</td>
-                <td>✅ Native</td>
+                <th scope="row">Built-in booking</th>
+                <td>No (third-party integration)</td>
+                <td>Native (Pro / custom schedules on ProMax)</td>
               </tr>
               <tr>
-                <td>Payments / tips</td>
+                <th scope="row">Payment settings</th>
                 <td>Limited</td>
-                <td>✅ Stripe-powered</td>
+                <td>Appointment payment settings (ProMax)</td>
               </tr>
               <tr>
-                <td>Review collection</td>
-                <td>❌</td>
-                <td>✅</td>
+                <th scope="row">Review collection</th>
+                <td>No</td>
+                <td>Included (Pro &amp; ProMax)</td>
               </tr>
               <tr>
-                <td>Referral system</td>
-                <td>❌</td>
-                <td>✅</td>
+                <th scope="row">Referral system</th>
+                <td>No</td>
+                <td>Included (Pro; commissions on ProMax)</td>
               </tr>
               <tr>
-                <td>Visitor analytics</td>
-                <td>Basic</td>
-                <td>✅ Detailed</td>
+                <th scope="row">Visitor analytics</th>
+                <td>Basic on Free</td>
+                <td>Basic totals on Free / 30-day trends &amp; daily breakdown on Pro</td>
               </tr>
               <tr>
-                <td>Custom domain</td>
+                <th scope="row">Custom domain</th>
                 <td>Pro only</td>
-                <td>✅ All plans</td>
+                <td>Pro &amp; ProMax (concierge DNS setup)</td>
               </tr>
             </tbody>
           </table>
@@ -117,9 +151,32 @@ export default function LinktreeVsGetatMe() {
 
         <h2>Pricing</h2>
         <p>
-          Linktree&apos;s free tier is fine for hobby use. Pro starts at $5/mo. GetAt.Me&apos;s free
-          tier includes features that Linktree locks behind their $24/mo Premium plan — bookings,
-          payments, and analytics.
+          Linktree&apos;s free tier is fine for hobby use, with paid tiers starting at $5/mo and
+          scaling up to $24/mo for Premium. GetAt.Me lets you start{" "}
+          <strong>Free ($0/mo forever)</strong> with up to {FREE_LINK_LIMIT} links, custom themes,
+          and basic totals, then choose the exact tier you need:
+        </p>
+        <ul>
+          <li>
+            <strong>{plans.premium.name}:</strong> {plans.premium.price.annual} billed annually (
+            {plans.premium.price.month} monthly) — unlocks unlimited links.
+          </li>
+          <li>
+            <strong>{plans.pro.name}:</strong> {plans.pro.price.annual} billed annually (
+            {plans.pro.price.month} monthly) — unlocks native bookings, 30-day trends &amp; daily
+            analytics, concierge custom domain setup, client reviews, referrals, and live messaging.
+          </li>
+          <li>
+            <strong>{plans.promax.name}:</strong> {plans.promax.price.annual} billed annually (
+            {plans.promax.price.month} monthly) — adds appointment payment settings, custom
+            availability schedules, rich media posts, referral commissions, and Verified &amp;
+            Vetted badges.
+          </li>
+        </ul>
+        <p>
+          <Link href="/pricing?source=blog_linktree_vs_getatme">
+            Compare all GetAt.Me plans side by side →
+          </Link>
         </p>
 
         <h2>Who Should Use What?</h2>
@@ -130,7 +187,12 @@ export default function LinktreeVsGetatMe() {
         <p>
           <strong>Pick GetAt.Me</strong> if you&apos;re a creator, consultant, or service provider
           who wants their link-in-bio to actually <em>do something</em> — book calls, collect
-          payments, gather reviews, and grow through referrals.
+          payments, gather reviews, and grow through referrals. Want to see how other platforms
+          compare? Check our{" "}
+          <Link href="/blog/best-link-in-bio-alternatives-2026">
+            2026 link-in-bio alternatives guide
+          </Link>{" "}
+          or our <Link href="/blog/link-in-bio-for-consultants">consultant setup playbook</Link>.
         </p>
 
         <h2>The Bottom Line</h2>
@@ -139,14 +201,26 @@ export default function LinktreeVsGetatMe() {
           with your audience, you want the one that converts — not just the one that redirects.
         </p>
 
-        <div className="mt-12 rounded-xl border border-neutral-800 bg-neutral-900 p-8 text-center">
+        <div className="mt-12 rounded-xl border border-border bg-card/50 p-8 text-center not-prose space-y-4">
           <p className="text-lg font-semibold">Ready to upgrade your bio link?</p>
-          <Link
-            href="/register"
-            className="mt-4 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white no-underline transition hover:bg-blue-500"
-          >
-            Try GetAt.Me Free →
-          </Link>
+          <p className="text-sm text-muted-foreground">
+            Start free forever, or unlock Pro ({plans.pro.price.annual} billed annually /{" "}
+            {plans.pro.price.month} monthly) for bookings, analytics, and custom domains.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground no-underline transition hover:bg-primary/90"
+            >
+              Create Your Free Page →
+            </Link>
+            <Link
+              href="/pricing?source=blog_linktree_vs_getatme"
+              className="inline-flex items-center justify-center rounded-lg border border-border px-6 py-3 font-semibold text-foreground no-underline transition hover:bg-accent"
+            >
+              Compare Plans &amp; Pricing
+            </Link>
+          </div>
         </div>
       </article>
     </>

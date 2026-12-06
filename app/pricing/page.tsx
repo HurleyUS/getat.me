@@ -1,7 +1,7 @@
-"use client";
-
+import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { PricingTable } from "@clerk/nextjs";
+import { PiTagLight, PiCheckCircleLight } from "react-icons/pi";
 import {
   Accordion,
   AccordionContent,
@@ -9,150 +9,142 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { useEffect, useMemo } from "react";
-import { PiTagLight, PiArrowRightLight, PiCheckCircleLight } from "react-icons/pi";
+import {
+  PricingBottomCta,
+  PricingTableSection,
+  PricingTableSkeleton,
+  PricingViewTracker,
+} from "@/components/pricing/pricing-page-client";
+import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  SITE_URL,
+  TWITTER_CREATOR,
+  buildSoftwareApplicationJsonLd,
+  serializeJsonLd,
+} from "@/lib/structured-data";
 
-const PricingPage = () => {
-  const prices = useMemo(
-    () => (
-      <PricingTable
-        ctaPosition="bottom"
-        newSubscriptionRedirectUrl="/upgraded/"
-        appearance={{
-          elements: {
-            // Root container
-            rootBox: "w-full my-20",
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: `Simple, transparent pricing for GetAt.Me. Start Free ($0/mo, up to ${FREE_LINK_LIMIT} links), or upgrade to Premium (${PLAN_CATALOG.premium.price.annual}), Pro (${PLAN_CATALOG.pro.price.annual}), or ProMax (${PLAN_CATALOG.promax.price.annual}) billed annually.`,
+  alternates: {
+    canonical: `${SITE_URL}/pricing`,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: `${SITE_URL}/pricing`,
+    siteName: "GetAt.Me",
+    title: "Pricing | GetAt.Me",
+    description: `Start free forever, or upgrade to Premium (${PLAN_CATALOG.premium.price.annual}), Pro (${PLAN_CATALOG.pro.price.annual}), or ProMax (${PLAN_CATALOG.promax.price.annual}) billed annually.`,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pricing | GetAt.Me",
+    description: `Start free forever, or upgrade to Premium (${PLAN_CATALOG.premium.price.annual}), Pro (${PLAN_CATALOG.pro.price.annual}), or ProMax (${PLAN_CATALOG.promax.price.annual}) billed annually.`,
+    creator: TWITTER_CREATOR,
+    images: [DEFAULT_TWITTER_IMAGE],
+  },
+};
 
-            // Main pricing table container
-            pricingTable: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6 w-full",
+const comparisonRows = [
+  {
+    feature: "Links",
+    free: `Up to ${FREE_LINK_LIMIT}`,
+    premium: "Unlimited",
+    pro: "Unlimited",
+    promax: "Unlimited",
+  },
+  {
+    feature: "Custom branding & 9 themes",
+    free: "Included",
+    premium: "Included",
+    pro: "Included",
+    promax: "Included",
+  },
+  {
+    feature: "Analytics",
+    free: "Basic totals",
+    premium: "Basic totals",
+    pro: "30-day trends & daily breakdown",
+    promax: "30-day trends & daily breakdown",
+  },
+  {
+    feature: "Custom domain",
+    free: "Not included",
+    premium: "Not included",
+    pro: "Included (concierge DNS setup)",
+    promax: "Included (concierge DNS setup)",
+  },
+  {
+    feature: "Booking form",
+    free: "Not included",
+    premium: "Not included",
+    pro: "Included (Mon–Fri 9–5)",
+    promax: "Included + custom schedules",
+  },
+  {
+    feature: "Referrals, social proof & live messaging",
+    free: "Not included",
+    premium: "Not included",
+    pro: "Included",
+    promax: "Included",
+  },
+  {
+    feature: "Accept payments for bookings",
+    free: "Not included",
+    premium: "Not included",
+    pro: "Not included",
+    promax: "Included",
+  },
+  {
+    feature: "Rich media posts, referral commissions & badges",
+    free: "Not included",
+    premium: "Not included",
+    pro: "Not included",
+    promax: "Included (Verified & Vetted)",
+  },
+] as const;
 
-            // Individual pricing card
-            pricingTableCard:
-              "rounded-lg border border-border bg-card p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col",
+const pricingFaqs = [
+  {
+    q: "What is included on the Free plan?",
+    a: `The Free plan is $0/mo forever with up to ${FREE_LINK_LIMIT} links, custom themes and branding, basic page-view and link-click totals, and your personal getat.me/yourname handle. No credit card is required.`,
+  },
+  {
+    q: "Which plan should I choose — Premium, Pro, or ProMax?",
+    a: `Choose Premium (${PLAN_CATALOG.premium.price.annual} annual / ${PLAN_CATALOG.premium.price.month} monthly) if you only need unlimited links. Choose Pro (${PLAN_CATALOG.pro.price.annual} annual / ${PLAN_CATALOG.pro.price.month} monthly) for bookings, detailed 30-day analytics, concierge custom domain setup, social proof, referrals, and live messaging. Choose ProMax (${PLAN_CATALOG.promax.price.annual} annual / ${PLAN_CATALOG.promax.price.month} monthly) to accept payments, set custom booking availability, publish rich media posts, earn referral commissions, and apply for Verified & Vetted badges.`,
+  },
+  {
+    q: "Can I change plans later?",
+    a: "Yes. You can upgrade or downgrade your plan at any time from your account settings. Changes take effect immediately and billing is prorated.",
+  },
+  {
+    q: "What payment methods do you accept?",
+    a: "We accept all major credit cards, debit cards, and other payment methods through our secure payment processing partner.",
+  },
+  {
+    q: "What happens if I cancel?",
+    a: "If you cancel a paid plan, you keep access to paid features until the end of your current billing period. After that, your account reverts to the Free plan.",
+  },
+  {
+    q: "Do you offer refunds?",
+    a: "We handle refunds on a case-by-case basis in accordance with applicable consumer protection laws. Contact us if you have concerns about your subscription.",
+  },
+];
 
-            // Card header
-            pricingTableCardHeader: "space-y-4 mb-6",
-            pricingTableCardTitleContainer: "space-y-2",
-            pricingTableCardTitle: "text-2xl font-bold text-card-foreground",
-            pricingTableCardDescription: "text-sm text-muted-foreground",
-
-            // Price/fee display
-            pricingTableCardFeeContainer: "flex items-baseline gap-2 mb-2",
-            pricingTableCardFee: "text-3xl font-bold text-primary",
-            pricingTableCardFeePeriod: "text-sm text-muted-foreground",
-            pricingTableCardFeePeriodNotice: "text-xs text-muted-foreground font-medium",
-
-            // Period toggle switch
-            pricingTableCardPeriodToggle: "mt-4",
-
-            // Card body
-            pricingTableCardBody: "flex flex-col flex-1 min-h-0",
-
-            // Features list
-            pricingTableCardFeatures: "flex-1 min-h-0",
-            pricingTableCardFeaturesList: "space-y-3",
-            pricingTableCardFeaturesListItem: "flex items-start gap-2 text-sm",
-            pricingTableCardFeaturesListItemContent: "flex-1",
-            pricingTableCardFeaturesListItemTitle: "text-muted-foreground",
-
-            // Card footer
-            pricingTableCardFooter: "mt-auto pt-4 border-t border-border text-right",
-            // Match Button (default, size=lg) from components/ui/button.tsx
-            pricingTableCardFooterButton:
-              "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-accent text-accent-foreground hover:bg-accent/90 h-11 px-8 w-fit ml-auto border-foreground/50",
-            pricingTableCardFooterNotice: "text-xs text-center text-muted-foreground",
-
-            // Badge elements
-            badge:
-              "inline-block bg-secondary text-secondary-foreground text-xs font-medium px-2 py-1 rounded-md",
-
-            // Plan Details Drawer (cl-planDetails-root)
-            planDetailsRoot: "w-full max-w-2xl",
-
-            // Drawer backdrop
-            drawerBackdrop: "bg-black/50 backdrop-blur-xs",
-
-            // Drawer root
-            drawerRoot: "bg-card border border-border shadow-xl rounded-t-xl md:rounded-xl",
-            drawerContent: "bg-card rounded-t-xl md:rounded-xl",
-
-            // Drawer header
-            drawerHeader: "border-b border-border px-6 pt-12 pb-6 relative",
-            planDetailHeader: "space-y-6",
-            planDetailBadgeAvatarTitleDescriptionContainer: "space-y-4",
-            planDetailTitleDescriptionContainer: "space-y-3",
-            planDetailTitle: "text-3xl font-bold text-card-foreground",
-            planDetailDescription: "text-base text-muted-foreground leading-relaxed",
-
-            // Plan detail fee container
-            planDetailFeeContainer: "flex items-baseline gap-2 my-4",
-            planDetailFee: "text-4xl font-bold text-primary",
-            planDetailFeePeriod: "text-base text-muted-foreground",
-
-            // Plan detail period toggle
-            planDetailPeriodToggle: "mt-4",
-
-            // Drawer close button
-            drawerClose:
-              "absolute top-4 right-4 hover:bg-accent rounded-full p-2 transition-colors",
-
-            // Drawer body
-            drawerBody: "px-6 py-6 max-h-[calc(100vh-300px)] overflow-y-auto",
-            planDetailCaption:
-              "text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-6",
-
-            // Plan detail features list
-            planDetailFeaturesList: "space-y-1",
-            planDetailFeaturesListItem: "border-b border-border last:border-0 py-6",
-            planDetailFeaturesListItemContent: "space-y-2",
-            planDetailFeaturesListItemTitle: "text-lg font-semibold text-card-foreground mb-2",
-            planDetailFeaturesListItemDescription: "text-sm text-muted-foreground leading-relaxed",
-
-            // Ultrafine customizations
-            pricingTableCard__promax:
-              "order-first col-span-full md:order-2 md:col-span-1 border-gradient-animated",
-            pricingTableCard__free_user: "hidden",
-          },
-        }}
-      />
-    ),
-    [],
-  );
-
-  useEffect(() => {
-    if (prices) {
-      const pricingTableCardPromax = document.querySelector(".cl-pricingTableCard__promax");
-      if (pricingTableCardPromax) {
-        pricingTableCardPromax.classList.add("border-gradient-animated");
-      }
-    }
-  }, [prices]);
-
-  const pricingFaqs = [
-    {
-      q: "Can I change plans later?",
-      a: "Yes. You can upgrade or downgrade your plan at any time from your dashboard. Changes take effect immediately and billing is prorated.",
-    },
-    {
-      q: "What payment methods do you accept?",
-      a: "We accept all major credit cards, debit cards, and other payment methods through our secure payment processing partner.",
-    },
-    {
-      q: "Is there a free trial?",
-      a: "The Free plan is available forever with no credit card required. You can try out the platform risk-free and upgrade when you are ready.",
-    },
-    {
-      q: "What happens if I cancel?",
-      a: "If you cancel a paid plan, you keep access to paid features until the end of your current billing period. After that, your account reverts to the Free plan.",
-    },
-    {
-      q: "Do you offer refunds?",
-      a: "We handle refunds on a case-by-case basis in accordance with applicable consumer protection laws. Contact us if you have concerns about your subscription.",
-    },
-  ];
+export default function PricingPage() {
+  const jsonLd = serializeJsonLd(buildSoftwareApplicationJsonLd());
 
   return (
     <div className="w-full">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <Suspense fallback={null}>
+        <PricingViewTracker />
+      </Suspense>
+
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-border/40 py-28 pt-36">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
@@ -161,7 +153,7 @@ const PricingPage = () => {
 
         <div className="relative mx-auto max-w-3xl px-4 text-center space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary animate-fade-in">
-            <PiTagLight className="h-4 w-4" />
+            <PiTagLight className="h-4 w-4" aria-hidden="true" />
             <span>Simple, Transparent Pricing</span>
           </div>
           <h1 className="text-5xl md:text-6xl font-bold tracking-tight animate-fade-in-up">
@@ -172,17 +164,95 @@ const PricingPage = () => {
             </span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto animate-fade-in-up-delay-1">
-            Start free, upgrade when you are ready. Every plan is designed to unlock more value as
-            your audience grows.
+            Start free forever with up to {FREE_LINK_LIMIT} links, or upgrade when you are ready.
+            Paid plans start at {PLAN_CATALOG.premium.price.annual} billed annually (
+            {PLAN_CATALOG.pro.price.annual} for Pro, {PLAN_CATALOG.promax.price.annual} for ProMax).
           </p>
         </div>
       </section>
 
-      {/* Pricing Table */}
-      <section className="py-8">
+      {/* Clerk Live Pricing Table */}
+      <section className="py-8" aria-label="Subscription plans">
         <div className="container mx-auto px-4">
           <div className="flex justify-center">
-            <div className="w-full max-w-6xl">{prices}</div>
+            <div className="w-full max-w-6xl">
+              <Suspense fallback={<PricingTableSkeleton />}>
+                <PricingTableSection />
+              </Suspense>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Server-rendered Compare All Plans Matrix (indexable & accessible) */}
+      <section className="py-12 border-t border-border/40">
+        <div className="container mx-auto max-w-6xl px-4 space-y-6">
+          <div className="text-center space-y-2">
+            <h2 id="compare-plans-heading" className="text-3xl font-bold tracking-tight">
+              Compare All Plans
+            </h2>
+            <p className="text-muted-foreground">
+              Every plan includes a personalized getat.me handle and custom themes. Annual billing
+              saves compared to monthly rates.
+            </p>
+          </div>
+
+          <div
+            className="overflow-x-auto rounded-lg border border-border bg-card/30 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            tabIndex={0}
+            role="region"
+            aria-labelledby="compare-plans-heading"
+          >
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <caption className="sr-only">
+                Comparison of GetAt.Me Free, Premium, Pro, and ProMax plan prices and features
+              </caption>
+              <thead className="border-b border-border bg-card/80">
+                <tr>
+                  <th scope="col" className="p-4 font-semibold">
+                    Feature
+                  </th>
+                  <th scope="col" className="p-4 font-semibold">
+                    <div>Free</div>
+                    <div className="text-xs font-normal text-muted-foreground">$0/mo forever</div>
+                  </th>
+                  <th scope="col" className="p-4 font-semibold">
+                    <div>{PLAN_CATALOG.premium.name}</div>
+                    <div className="text-xs font-normal text-muted-foreground">
+                      {PLAN_CATALOG.premium.price.annual} annual ·{" "}
+                      {PLAN_CATALOG.premium.price.month} monthly
+                    </div>
+                  </th>
+                  <th scope="col" className="p-4 font-semibold bg-primary/10">
+                    <div>{PLAN_CATALOG.pro.name} (Recommended)</div>
+                    <div className="text-xs font-normal text-foreground/90">
+                      {PLAN_CATALOG.pro.price.annual} annual · {PLAN_CATALOG.pro.price.month}{" "}
+                      monthly
+                    </div>
+                  </th>
+                  <th scope="col" className="p-4 font-semibold">
+                    <div>{PLAN_CATALOG.promax.name}</div>
+                    <div className="text-xs font-normal text-muted-foreground">
+                      {PLAN_CATALOG.promax.price.annual} annual · {PLAN_CATALOG.promax.price.month}{" "}
+                      monthly
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {comparisonRows.map((row) => (
+                  <tr key={row.feature}>
+                    <th scope="row" className="p-4 font-medium text-foreground">
+                      {row.feature}
+                    </th>
+                    <td className="p-4 text-muted-foreground">{row.free}</td>
+                    <td className="p-4 text-muted-foreground">{row.premium}</td>
+                    <td className="p-4 font-medium text-foreground bg-primary/5">{row.pro}</td>
+                    <td className="p-4 text-muted-foreground">{row.promax}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -213,33 +283,31 @@ const PricingPage = () => {
               </AccordionItem>
             ))}
           </Accordion>
+        </div>
+      </section>
 
-          {/* CTA below FAQ */}
-          <div className="mt-16 text-center space-y-6">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-              <PiCheckCircleLight className="h-7 w-7 text-primary" />
-            </div>
-            <h3 className="text-2xl font-bold">Still not sure?</h3>
-            <p className="text-muted-foreground">
-              Start with the free plan. No credit card, no commitment. Upgrade whenever you are
-              ready.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg">
-                <Link href="/register">
-                  Get Started Free
-                  <PiArrowRightLight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/contact">Talk to Us</Link>
-              </Button>
-            </div>
+      {/* Bottom CTA Section */}
+      <section className="py-16 border-t border-border/40">
+        <div className="mx-auto max-w-2xl px-4 text-center space-y-6">
+          <div
+            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10"
+            aria-hidden="true"
+          >
+            <PiCheckCircleLight className="h-7 w-7 text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold">Ready to grow your page?</h2>
+          <p className="text-muted-foreground">
+            Start free with no credit card required, or upgrade to Pro (
+            {PLAN_CATALOG.pro.price.annual} billed annually) whenever you are ready.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <PricingBottomCta />
+            <Button asChild variant="outline" size="lg">
+              <Link href="/contact">Talk to Us</Link>
+            </Button>
           </div>
         </div>
       </section>
     </div>
   );
-};
-
-export default PricingPage;
+}

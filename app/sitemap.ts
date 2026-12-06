@@ -4,6 +4,8 @@ import { api } from "@/convex/_generated/api";
 
 const BASE_URL = "https://getat.me";
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -56,19 +58,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${BASE_URL}/blog/best-link-in-bio-alternatives-2026`,
-      lastModified: new Date("2026-03-09"),
+      lastModified: new Date("2026-12-06"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${BASE_URL}/blog/linktree-vs-getat-me`,
-      lastModified: new Date("2026-03-09"),
+      lastModified: new Date("2026-12-06"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${BASE_URL}/blog/link-in-bio-for-consultants`,
-      lastModified: new Date("2026-03-09"),
+      lastModified: new Date("2026-12-06"),
       changeFrequency: "monthly",
       priority: 0.7,
     },

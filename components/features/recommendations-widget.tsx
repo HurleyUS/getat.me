@@ -48,14 +48,23 @@ export function RecommendationsWidget({ userId }: RecommendationsWidgetProps) {
   // Load pending recommendation from storage after sign-in
   useEffect(() => {
     if (isSignedIn && user?.id) {
-      const pending = sessionStorage.getItem(STORAGE_KEY);
+      let pending: string | null = null;
+      try {
+        pending = sessionStorage.getItem(STORAGE_KEY);
+      } catch {
+        return;
+      }
       if (pending) {
         try {
           const data = JSON.parse(pending);
           if (data.userId === userId) {
             setRating(data.rating);
             setReview(data.review || "");
-            sessionStorage.removeItem(STORAGE_KEY);
+            try {
+              sessionStorage.removeItem(STORAGE_KEY);
+            } catch {
+              // Ignore storage cleanup errors
+            }
             // Auto-submit after sign-in
             handleSubmit(data.rating, data.review || "");
           }
@@ -78,10 +87,14 @@ export function RecommendationsWidget({ userId }: RecommendationsWidgetProps) {
   const handleSubmit = async (submitRating: number, submitReview: string) => {
     if (!user?.id) {
       // Store in sessionStorage and redirect to sign-up
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ userId, rating: submitRating, review: submitReview }),
-      );
+      try {
+        sessionStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ userId, rating: submitRating, review: submitReview }),
+        );
+      } catch {
+        // Storage unavailable (e.g., Safari Private Mode); still proceed to register.
+      }
       router.push("/register");
       return;
     }

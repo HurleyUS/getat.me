@@ -1,52 +1,18 @@
-// Needs force-dynamic because page uses Clerk auth context
-export const dynamic = "force-dynamic";
-
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-
-export const metadata: Metadata = {
-  title: "GetAt.Me — The Relationship-First Link-In-Bio",
-  description:
-    "Turn your audience into fans & customers. Beautiful link pages with bookings, payments, referrals, and live messaging.",
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "GetAt.Me",
-  url: "https://getat.me",
-  description:
-    "The modern link-in-bio platform for creators, consultants, and service-led businesses. Bookings, payments, referrals, and messaging from a single link.",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  offers: {
-    "@type": "AggregateOffer",
-    priceCurrency: "USD",
-    lowPrice: "0",
-    highPrice: "29",
-    offerCount: "3",
-  },
-  creator: {
-    "@type": "Organization",
-    name: "HurleyUS",
-    url: "https://hurleyus.com",
-  },
-  featureList: [
-    "Custom link-in-bio pages",
-    "Online booking & scheduling",
-    "Payment processing",
-    "Referral tracking",
-    "Live messaging",
-    "Analytics dashboard",
-    "Custom themes & branding",
-  ],
-};
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SignedIn, SignedOut, SignUpButton } from "@clerk/nextjs";
-import AddPostForm from "@/components/forms/user/add-post";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { HomePostComposer } from "@/components/features/home-post-composer";
 import { Container } from "@/components/layout/container";
 import { PostsList } from "@/components/views/posts/list-all";
+import { PLAN_CATALOG } from "@/lib/plans";
+import {
+  SITE_URL,
+  TWITTER_CREATOR,
+  buildSoftwareApplicationJsonLd,
+  serializeJsonLd,
+} from "@/lib/structured-data";
 import {
   PiPaletteLight,
   PiLinkLight,
@@ -61,13 +27,42 @@ import {
   PiRocketLight,
 } from "react-icons/pi";
 
+// Needs force-dynamic because page uses Clerk auth context
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "GetAt.Me — The Relationship-First Link-In-Bio",
+  },
+  description:
+    "Turn your audience into fans & customers. Beautiful link pages with bookings, payments, referrals, and live messaging.",
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: SITE_URL,
+    siteName: "GetAt.Me",
+    title: "GetAt.Me — The Relationship-First Link-In-Bio",
+    description:
+      "Turn your audience into fans & customers. Beautiful link pages with bookings, payments, referrals, and live messaging.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GetAt.Me — The Relationship-First Link-In-Bio",
+    description:
+      "Turn your audience into fans & customers. Beautiful link pages with bookings, payments, referrals, and live messaging.",
+    creator: TWITTER_CREATOR,
+  },
+};
+
+const jsonLdString = serializeJsonLd(buildSoftwareApplicationJsonLd());
+
 export default function HomePage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString }} />
       <SignedOut>
         <div className="flex flex-col min-h-dvh min-w-dvw">
           {/* Hero Section */}
@@ -110,7 +105,9 @@ export default function HomePage() {
               </div>
 
               <p className="text-xs text-muted-foreground animate-fade-in-up-delay-3">
-                No credit card required. Free forever on the starter plan.
+                No credit card required. Free forever ($0/mo) · Paid plans from{" "}
+                {PLAN_CATALOG.premium.price.annual} billed annually up to{" "}
+                {PLAN_CATALOG.promax.price.month} monthly.
               </p>
             </div>
           </section>
@@ -312,7 +309,7 @@ export default function HomePage() {
       <SignedIn>
         <Container size="boxed" className="space-y-6 pt-20 justify-start items-stretch w-full">
           <h1>Welcome back!</h1>
-          <AddPostForm />
+          <HomePostComposer />
           <PostsList />
         </Container>
       </SignedIn>

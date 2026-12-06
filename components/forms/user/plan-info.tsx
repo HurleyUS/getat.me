@@ -1,101 +1,130 @@
 "use client";
 
+import { useId, useState } from "react";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckoutButton } from "@clerk/clerk-react/experimental";
-import { SignedIn, useAuth } from "@clerk/nextjs";
-import plans from "@/config/plans";
-import { useState } from "react";
-import { BillingSubscriptionPlanPeriod } from "@clerk/types";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { TrackedCheckoutButton } from "@/components/billing/tracked-checkout-button";
+import { useEffectivePlan } from "@/hooks/use-effective-plan";
+import {
+  PAID_PLAN_ORDER,
+  PLAN_CATALOG,
+  PLAN_RANK,
+  formatPlanDisplayName,
+  type PaidPlanKey,
+  type PlanPeriod,
+  type PlanTier,
+} from "@/lib/plans";
 
-export function PlanInfo() {
-  const { has } = useAuth();
-  const [planPeriod, setPlanPeriod] = useState<BillingSubscriptionPlanPeriod>("annual");
+interface PlanInfoProps {
+  handle?: string;
+  effectivePlan?: PlanTier;
+  isPlanLoaded?: boolean;
+}
 
-  // Convert plans object to array with planKey and ordered by priority (highest first)
-  const allPlans = [
-    { ...plans.promax, planKey: "promax" as const },
-    { ...plans.pro, planKey: "pro" as const },
-    { ...plans.premium, planKey: "premium" as const },
-  ];
+export function PlanInfo({
+  handle,
+  effectivePlan: providedPlan,
+  isPlanLoaded: providedLoaded,
+}: PlanInfoProps) {
+  const skipQuery =
+    providedPlan !== undefined && providedLoaded !== undefined && handle !== undefined;
+  const hookState = useEffectivePlan({ skipQuery });
+  const effectivePlan = providedPlan ?? hookState.effectivePlan;
+  const isPlanLoaded = providedLoaded ?? hookState.isPlanLoaded;
+  const profileHandle = handle ?? hookState.userProfile?.handle;
 
-  // Helper function to find plan by name
-  const getPlanByName = (name: string) => allPlans.find((p) => p.name === name);
+  const [planPeriod, setPlanPeriod] = useState<PlanPeriod>("annual");
+  const switchId = useId();
 
-  // Determine current plan based on highest tier
-  // Since plans are ordered by priority (highest first), find first matching plan
-  const currentPlan = allPlans.find(
-    (plan) => has?.({ plan: plan.slug }) || has?.({ plan: plan.planKey }),
-  ) || {
-    name: "FREE",
-    price: { annual: "$0/mo", month: "$0/mo" },
-  };
-
-  // Filter plans to show only upgrades based on current plan
-  const getUpgradePlans = () => {
-    if (currentPlan.name === "ProMax") {
-      return []; // Don't show anything if they have ProMax
-    } else if (currentPlan.name === "Pro") {
-      return [getPlanByName("ProMax")].filter((p): p is NonNullable<typeof p> => Boolean(p));
-    } else if (currentPlan.name === "Premium") {
-      return [getPlanByName("Pro"), getPlanByName("ProMax")].filter(
-        (p): p is NonNullable<typeof p> => Boolean(p),
-      );
-    } else {
-      // FREE users see all upgrades
-      return allPlans;
-    }
-  };
-
-  const upgradePlans = getUpgradePlans();
+  const upgradePlans: PaidPlanKey[] = PAID_PLAN_ORDER.filter(
+    (key) => PLAN_RANK[key] > PLAN_RANK[effectivePlan],
+  );
 
   return (
     <div className="space-y-6">
       <Card className="border-none shadow-none bg-transparent">
         <CardHeader className="pb-3 px-0">
-          <CardTitle className="text-base font-semibold">Current Plan:</CardTitle>
+          <CardTitle className="text-base font-semibold">
+            <h2>Current Plan:</h2>
+          </CardTitle>
         </CardHeader>
-        <CardContent className="px-0">
+        <CardContent className="px-0 space-y-2">
           <p className="text-sm font-medium">
-            {currentPlan.name}{" "}
-            <span className="text-muted-foreground font-normal">
-              {currentPlan.price[planPeriod]}
-            </span>
+            {isPlanLoaded ? formatPlanDisplayName(effectivePlan) : "Loading..."}{" "}
+            {isPlanLoaded && effectivePlan === "free" && (
+              <span className="text-muted-foreground font-normal">$0/mo</span>
+            )}
           </p>
+          {isPlanLoaded && effectivePlan !== "free" && profileHandle && (
+            <Button variant="outline" size="sm" asChild className="w-full">
+              <Link href={`/${profileHandle}/account`}>Manage Subscription</Link>
+            </Button>
+          )}
         </CardContent>
       </Card>
 
-      {upgradePlans.length > 0 && (
+      {isPlanLoaded && upgradePlans.length > 0 && (
         <Card className="border-none shadow-none bg-transparent">
           <CardHeader className="pb-3 px-0">
-            <CardTitle className="text-base font-semibold">Upgrade Plan:</CardTitle>
+            <CardTitle className="text-base font-semibold">
+              <h2>Upgrade Plan:</h2>
+            </CardTitle>
           </CardHeader>
-          <CardContent className="px-0 space-y-2">
-            <Label htmlFor="plan-period">
-              <Switch
-                id="plan-period"
-                checked={planPeriod === "annual"}
-                onCheckedChange={(checked) => setPlanPeriod(checked ? "annual" : "month")}
-              />
-              <span className="text-sm font-medium">
-                {planPeriod === "annual" ? "Annually" : "Monthly"}
+          <CardContent className="px-0 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id={switchId}
+                  checked={planPeriod === "annual"}
+                  onCheckedChange={(checked) => setPlanPeriod(checked ? "annual" : "month")}
+                />
+                <Label htmlFor={switchId} className="text-sm font-medium cursor-pointer">
+                  Bill annually
+                </Label>
+              </div>
+              <span className="text-xs text-muted-foreground" aria-live="polite">
+                {planPeriod === "annual" ? "Annual" : "Monthly"}
               </span>
-            </Label>
-            {upgradePlans.map((plan) => (
-              <SignedIn key={plan.planKey}>
-                <CheckoutButton planId={plan.id} planPeriod={planPeriod}>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between bg-accent hover:bg-accent-hover border-accent text-accent-foreground"
-                  >
-                    <strong>{plan.name}</strong>
-                    <small>{plan.price[planPeriod]}</small>
-                  </Button>
-                </CheckoutButton>
-              </SignedIn>
-            ))}
+            </div>
+            <div className="space-y-2">
+              {upgradePlans.map((planKey) => {
+                const plan = PLAN_CATALOG[planKey];
+                const billingLabel = planPeriod === "annual" ? "billed annually" : "billed monthly";
+                return (
+                  <div key={plan.key} className="space-y-1">
+                    <TrackedCheckoutButton
+                      planKey={plan.key}
+                      planPeriod={planPeriod}
+                      source="profile_plan_info"
+                      currentPlan={effectivePlan}
+                      variant={plan.recommended ? "default" : "outline"}
+                      className="w-full justify-between h-auto min-h-9 py-2"
+                    >
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <span className="sr-only">Upgrade to </span>
+                        <span>{plan.name}</span>
+                        {plan.recommended && (
+                          <span className="rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium">
+                            Popular
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-xs opacity-90">
+                        {plan.price[planPeriod]}
+                        <span className="sr-only"> ({billingLabel})</span>
+                      </span>
+                    </TrackedCheckoutButton>
+                    <p className="text-xs text-muted-foreground px-1">{plan.tagline}</p>
+                  </div>
+                );
+              })}
+            </div>
+            <Button variant="ghost" size="sm" asChild className="w-full">
+              <Link href="/pricing?source=profile_plan_info">Compare All Plans</Link>
+            </Button>
           </CardContent>
         </Card>
       )}

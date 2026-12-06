@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useUser } from "@clerk/nextjs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,11 +57,8 @@ const BG_TYPES = [
 ];
 
 export function BrandSettings() {
-  const { user } = useUser();
-  const userProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    user?.id ? { userId: user.id } : "skip",
-  );
+  const { isAuthenticated } = useConvexAuth();
+  const userProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
   const updateBranding = useMutation(api.branding.updateBranding);
 
   const [brandColor, setBrandColor] = useState("#6366f1");

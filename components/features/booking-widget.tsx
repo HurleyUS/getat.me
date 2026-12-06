@@ -1,73 +1,90 @@
 "use client";
 
+import { useEffect, useId, useRef } from "react";
 import { useUser } from "@clerk/nextjs";
-import { useQuery, useMutation } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
+import { hasFeatureAccess, normalizePlanTier, type PlanTier } from "@/lib/plans";
 import { FeatureGate } from "./feature-gate";
 import { CollapsibleAvailabilityForm } from "./collapsible-availability-form";
 import { AppointmentsTable } from "./appointments-table";
 
-export function BookingWidget() {
+interface BookingWidgetProps {
+  effectivePlan?: PlanTier;
+  isPlanLoaded?: boolean;
+  convexSubscriptionPlan?: string;
+  hasAuthoritativeSnapshot?: boolean;
+}
+
+export function BookingWidget({
+  effectivePlan,
+  isPlanLoaded,
+  convexSubscriptionPlan,
+  hasAuthoritativeSnapshot,
+}: BookingWidgetProps) {
   const { user } = useUser();
+  const { isAuthenticated } = useConvexAuth();
   const { toast } = useToast();
+  const switchId = useId();
+  const switchDescId = useId();
   const availability = useQuery(
     api.booking.getBookingAvailability,
-    user?.id ? { userId: user.id } : "skip",
+    isAuthenticated && user?.id ? { userId: user.id } : "skip",
   );
   const updateAvailability = useMutation(api.booking.updateBookingAvailability);
 
-  // Auto-initialize booking availability if it doesn't exist
-  const [hasInitialized, setHasInitialized] = useState(false);
+  // Match Convex server enforcement: allow initialization when no authoritative snapshot
+  // blocks it (pre-PR-#43 users) OR when Convex already reflects a booking-capable plan.
+  const canAutoInit =
+    !hasAuthoritativeSnapshot ||
+    hasFeatureAccess(normalizePlanTier(convexSubscriptionPlan), "booking");
+  const autoInitAttemptedForUserRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (user?.id && availability === null && !hasInitialized) {
-      setHasInitialized(true);
-      updateAvailability({
-        userId: user.id,
-        enabled: true,
-        defaultStartTime: "09:00",
-        defaultEndTime: "17:00",
-        monday: true,
-        tuesday: true,
-        wednesday: true,
-        thursday: true,
-        friday: true,
-        saturday: false,
-        sunday: false,
-      }).catch((error) => {
-        console.error(error);
-
-        toast({
-          title: "Error",
-          description: "Failed to initialize booking availability",
-          variant: "destructive",
-        });
-
-        throw error;
-      });
+    if (
+      !isAuthenticated ||
+      !user?.id ||
+      availability !== null ||
+      !canAutoInit ||
+      autoInitAttemptedForUserRef.current === user.id
+    ) {
+      return;
     }
-  }, [user?.id, availability, hasInitialized, updateAvailability, toast]);
+
+    autoInitAttemptedForUserRef.current = user.id;
+    updateAvailability({
+      userId: user.id,
+      enabled: true,
+      defaultStartTime: "09:00",
+      defaultEndTime: "17:00",
+      monday: true,
+      tuesday: true,
+      wednesday: true,
+      thursday: true,
+      friday: true,
+      saturday: false,
+      sunday: false,
+    }).catch((error) => {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "Failed to initialize booking availability",
+        variant: "destructive",
+      });
+    });
+  }, [isAuthenticated, user?.id, availability, canAutoInit, updateAvailability, toast]);
 
   const handleToggle = async (enabled: boolean) => {
     if (!user?.id) return;
     try {
-      // If no availability exists, create with defaults (M-F 9-5)
+      // Pass only `enabled` so existing ProMax custom schedules are never overwritten.
       await updateAvailability({
         userId: user.id,
         enabled,
-        defaultStartTime: "09:00",
-        defaultEndTime: "17:00",
-        monday: true,
-        tuesday: true,
-        wednesday: true,
-        thursday: true,
-        friday: true,
-        saturday: false,
-        sunday: false,
       });
       toast({
         title: enabled ? "Booking enabled" : "Booking disabled",
@@ -75,14 +92,11 @@ export function BookingWidget() {
       });
     } catch (error) {
       console.error(error);
-
       toast({
         title: "Error",
-        description: "Failed to update booking settings",
+        description: error instanceof Error ? error.message : "Failed to update booking settings",
         variant: "destructive",
       });
-
-      throw error;
     }
   };
 
@@ -90,7 +104,11 @@ export function BookingWidget() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Booking Form</CardTitle>
+          <CardTitle>
+            <h2 className="text-2xl font-semibold leading-none tracking-tight">
+              Appointment Booking
+            </h2>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-center text-muted-foreground py-8">Loading...</p>
@@ -99,39 +117,54 @@ export function BookingWidget() {
     );
   }
 
-  const isEnabled = availability?.enabled ?? true;
+  const isEnabled = Boolean(availability?.enabled);
+  const isWaitingForSync = availability === null && !canAutoInit;
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <CardTitle>Appointment Booking</CardTitle>
-          </div>
-          <div className="flex">
-            <FeatureGate
-              requiredPlan="pro"
-              title="Custom Availability Settings"
-              description="Set custom availability settings for your bookings"
-            >
-              <div className="w-full">
-                <CollapsibleAvailabilityForm />
-              </div>
-            </FeatureGate>
-          </div>
-        </div>
+        <CardTitle>
+          <h2 className="text-2xl font-semibold leading-none tracking-tight">
+            Appointment Booking
+          </h2>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-0.5 w-full">
-          <Label htmlFor="booking-enabled" className="flex items-center gap-2">
-            <span className="text-lg">Enable Booking</span>
-            <Switch id="booking-enabled" checked={isEnabled} onCheckedChange={handleToggle} />
-          </Label>
-          <p className="text-sm text-muted-foreground">
-            Allow visitors to book appointments with you.
+      <CardContent className="space-y-6">
+        <div className="space-y-2 w-full">
+          <div className="flex items-center gap-3">
+            <Switch
+              id={switchId}
+              checked={isEnabled}
+              disabled={isWaitingForSync}
+              aria-describedby={switchDescId}
+              onCheckedChange={handleToggle}
+            />
+            <Label htmlFor={switchId} className="text-base font-medium cursor-pointer">
+              {isWaitingForSync ? "Syncing plan..." : "Enable Booking"}
+            </Label>
+          </div>
+          <p id={switchDescId} className="text-sm text-muted-foreground">
+            Allow visitors to book appointments with you (default schedule: Mon–Fri, 9:00 AM–5:00
+            PM).
           </p>
-          <AppointmentsTable />
         </div>
+
+        <FeatureGate
+          requiredPlan="promax"
+          source="booking_custom_availability"
+          title="Custom Availability Settings"
+          description="Set custom days and hours for your booking calendar"
+          compact
+          headingLevel="h3"
+          effectivePlan={effectivePlan}
+          isPlanLoaded={isPlanLoaded}
+        >
+          <div className="w-full">
+            <CollapsibleAvailabilityForm />
+          </div>
+        </FeatureGate>
+
+        <AppointmentsTable />
       </CardContent>
     </Card>
   );

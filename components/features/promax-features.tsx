@@ -10,14 +10,21 @@ import {
   PiWalletLight,
   PiChecksLight,
 } from "react-icons/pi";
+import type { PlanTier } from "@/lib/plans";
 
-export function ProMaxFeatures() {
+interface ProMaxFeaturesProps {
+  effectivePlan?: PlanTier;
+  isPlanLoaded?: boolean;
+}
+
+export function ProMaxFeatures({ effectivePlan, isPlanLoaded }: ProMaxFeaturesProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold mb-4">ProMax Features</h2>
-        <p className="text-muted-foreground mb-6">
-          Unlock payment processing, verification, and advanced customization with ProMax.
+        <h2 className="text-2xl font-bold mb-2">ProMax Features</h2>
+        <p className="text-muted-foreground">
+          Unlock appointment payments, referral commissions, and Verified &amp; Vetted badges with
+          ProMax.
         </p>
       </div>
 
@@ -26,7 +33,10 @@ export function ProMaxFeatures() {
           title="Accept Payments"
           description="Charge customers for appointments directly"
           requiredPlan="promax"
+          source="profile_payments"
           icon={PiCreditCardLight}
+          effectivePlan={effectivePlan}
+          isPlanLoaded={isPlanLoaded}
         >
           <PaymentWidget />
         </FeatureGate>
@@ -35,7 +45,10 @@ export function ProMaxFeatures() {
           title="Referral Commissions"
           description="Earn commissions from referrals"
           requiredPlan="promax"
+          source="profile_commissions"
           icon={PiWalletLight}
+          effectivePlan={effectivePlan}
+          isPlanLoaded={isPlanLoaded}
         >
           <CommissionsDashboard />
         </FeatureGate>
@@ -44,7 +57,10 @@ export function ProMaxFeatures() {
           title="Verification Badge"
           description="Get verified and build trust"
           requiredPlan="promax"
+          source="profile_verified_badge"
           icon={PiCheckCircleLight}
+          effectivePlan={effectivePlan}
+          isPlanLoaded={isPlanLoaded}
         >
           <VerificationBadge type="verified" />
         </FeatureGate>
@@ -53,7 +69,10 @@ export function ProMaxFeatures() {
           title="Vetted Badge"
           description="Display your vetted status"
           requiredPlan="promax"
+          source="profile_vetted_badge"
           icon={PiChecksLight}
+          effectivePlan={effectivePlan}
+          isPlanLoaded={isPlanLoaded}
         >
           <VerificationBadge type="vetted" />
         </FeatureGate>

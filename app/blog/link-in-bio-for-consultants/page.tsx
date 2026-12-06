@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import plans from "@/config/plans";
 import { BlogJsonLd } from "@/components/blog-jsonld";
+import { FREE_LINK_LIMIT } from "@/lib/plans";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  SITE_URL,
+  TWITTER_CREATOR,
+} from "@/lib/structured-data";
+
+const PUBLISHED_TIME = "2026-03-09T12:00:00Z";
+const MODIFIED_TIME = "2026-12-06T12:00:00Z";
+const SLUG = "link-in-bio-for-consultants";
+const TITLE = "Link in Bio for Consultants — Why You Need More Than Links";
+const DESCRIPTION =
+  "Consultants need a bio link that books calls, collects payments, and builds trust. Here's how to set one up that actually grows your practice.";
 
 export const metadata: Metadata = {
-  title: "Link in Bio for Consultants — Why You Need More Than Links",
-  description:
-    "Consultants need a bio link that books calls, collects payments, and builds trust. Here's how to set one up that actually grows your practice.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     "link in bio for consultants",
     "consultant link in bio",
@@ -14,13 +28,26 @@ export const metadata: Metadata = {
     "getat.me for consultants",
   ],
   openGraph: {
-    title: "Link in Bio for Consultants — Why You Need More Than Links",
-    description: "Your bio link should book calls and collect payments, not just list URLs.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "article",
-    publishedTime: "2026-03-09T12:00:00Z",
+    locale: "en_US",
+    siteName: "GetAt.Me",
+    url: `${SITE_URL}/blog/${SLUG}`,
+    publishedTime: PUBLISHED_TIME,
+    modifiedTime: MODIFIED_TIME,
+    authors: ["GetAt.Me"],
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    creator: TWITTER_CREATOR,
+    images: [DEFAULT_TWITTER_IMAGE],
   },
   alternates: {
-    canonical: "https://getat.me/blog/link-in-bio-for-consultants",
+    canonical: `${SITE_URL}/blog/${SLUG}`,
   },
 };
 
@@ -28,20 +55,19 @@ export default function LinkInBioForConsultants() {
   return (
     <>
       <BlogJsonLd
-        title="Link in Bio for Consultants — Why You Need More Than Links"
-        description="Consultants need a bio link that books calls, collects payments, and builds trust. Here's how to set one up that actually grows your practice."
-        slug="link-in-bio-for-consultants"
-        publishedTime="2026-03-09T12:00:00Z"
+        title={TITLE}
+        description={DESCRIPTION}
+        slug={SLUG}
+        publishedTime={PUBLISHED_TIME}
+        modifiedTime={MODIFIED_TIME}
       />
-      <article className="prose prose-invert mx-auto max-w-3xl px-6 py-16">
+      <article className="prose prose-lg prose-neutral dark:prose-invert mx-auto">
         <header>
-          <p className="text-sm font-medium uppercase tracking-wider text-blue-600">
+          <p className="text-sm font-medium uppercase tracking-wider text-primary">
             For Consultants
           </p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight">
-            Link in Bio for Consultants — Why You Need More Than Links
-          </h1>
-          <p className="mt-3 text-neutral-400">March 9, 2026 · 5 min read</p>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight">{TITLE}</h1>
+          <p className="mt-3 text-muted-foreground">Updated December 6, 2026 · 5 min read</p>
         </header>
 
         <p className="lead">
@@ -94,39 +120,78 @@ export default function LinkInBioForConsultants() {
         </ol>
 
         <h2>How to Set This Up With GetAt.Me</h2>
-        <p>GetAt.Me was built for exactly this use case. Here&apos;s the 5-minute setup:</p>
+        <p>
+          GetAt.Me was built for exactly this use case. You can launch free ($0/mo, up to{" "}
+          {FREE_LINK_LIMIT} links) and upgrade as you turn on client-conversion tools. Explore the
+          full list on our <Link href="/features">Features page</Link>:
+        </p>
         <ol>
           <li>
-            Sign up and claim your handle (e.g., <code>getat.me/yourname</code>)
+            <strong>Free ($0/mo):</strong> Sign up, claim your handle (e.g.,{" "}
+            <code>getat.me/yourname</code>), pick a theme, and add your core links and sections.
           </li>
-          <li>Add your sections: Hero → Services → Reviews → About → Links</li>
-          <li>Connect Stripe for payments</li>
-          <li>Enable the booking widget with your availability</li>
-          <li>Turn on the referral program — clients get a share for referrals</li>
+          <li>
+            <strong>
+              {plans.pro.name} ({plans.pro.price.annual} billed annually / {plans.pro.price.month}{" "}
+              monthly):
+            </strong>{" "}
+            Unlock unlimited links, enable the native booking widget, collect client reviews, turn
+            on referral tracking, track 30-day analytics, and request concierge custom domain setup.
+          </li>
+          <li>
+            <strong>
+              {plans.promax.name} ({plans.promax.price.annual} billed annually /{" "}
+              {plans.promax.price.month} monthly):
+            </strong>{" "}
+            Configure appointment payment settings, customize your booking availability schedule,
+            track referral commissions, publish rich media posts, and apply for Verified &amp;
+            Vetted badges.
+          </li>
         </ol>
-
-        <h2>Real Results</h2>
         <p>
-          Consultants using relationship-first bio pages see{" "}
-          <strong>3-5x higher conversion rates</strong> compared to generic link-in-bio tools. Why?
-          Because every element on the page is designed to build trust and reduce friction.
+          Comparing options before you switch? Read{" "}
+          <Link href="/blog/linktree-vs-getat-me">Linktree vs GetAt.Me</Link> or our{" "}
+          <Link href="/blog/best-link-in-bio-alternatives-2026">
+            2026 link-in-bio alternatives comparison
+          </Link>
+          .
+        </p>
+
+        <h2>Why Relationship-First Pages Convert Better</h2>
+        <p>
+          Every step a prospect has to take between clicking your bio link and booking a call costs
+          you leads. Bringing booking, social proof, live messaging, and payments onto a single
+          branded page removes friction and builds trust immediately.
         </p>
 
         <h2>Stop Linking. Start Converting.</h2>
         <p>
           Your bio link is the most-clicked URL in your entire online presence. Make it count.
           Don&apos;t send people to a list of links — send them to a page that books calls, collects
-          reviews, and grows your practice on autopilot.
+          reviews, and grows your practice.
         </p>
 
-        <div className="mt-12 rounded-xl border border-neutral-800 bg-neutral-900 p-8 text-center">
+        <div className="mt-12 rounded-xl border border-border bg-card/50 p-8 text-center not-prose space-y-4">
           <p className="text-lg font-semibold">Build your consultant bio page in 5 minutes</p>
-          <Link
-            href="/register"
-            className="mt-4 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white no-underline transition hover:bg-blue-500"
-          >
-            Get Started Free →
-          </Link>
+          <p className="text-sm text-muted-foreground">
+            Start Free ($0/mo), then upgrade to Pro ({plans.pro.price.annual} annual /{" "}
+            {plans.pro.price.month} monthly) or ProMax ({plans.promax.price.annual} annual /{" "}
+            {plans.promax.price.month} monthly) whenever you&apos;re ready.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground no-underline transition hover:bg-primary/90"
+            >
+              Create Your Free Page →
+            </Link>
+            <Link
+              href="/pricing?source=blog_consultants"
+              className="inline-flex items-center justify-center rounded-lg border border-border px-6 py-3 font-semibold text-foreground no-underline transition hover:bg-accent"
+            >
+              Compare Plans &amp; Pricing
+            </Link>
+          </div>
         </div>
       </article>
     </>

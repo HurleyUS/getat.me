@@ -4,6 +4,7 @@ import { internalMutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { highestClerkPlan, planFromId } from "../lib/clerk-billing";
+import { hasFeatureAccess } from "../lib/plans";
 
 /** Materialize only verified billing state; existing Stripe records stay intact. */
 async function reconcileClerkPlan(ctx: MutationCtx, userId: string) {
@@ -33,6 +34,27 @@ async function reconcileClerkPlan(ctx: MutationCtx, userId: string) {
     .unique();
   if (user) await ctx.db.patch(user._id, { subscriptionPlan });
   else await ctx.db.insert("users", { userId, subscriptionPlan });
+  if (hasFeatureAccess(subscriptionPlan, "booking")) {
+    const existingAvailability = await ctx.db
+      .query("bookingAvailability")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .first();
+    if (!existingAvailability) {
+      await ctx.db.insert("bookingAvailability", {
+        userId,
+        enabled: true,
+        defaultStartTime: "09:00",
+        defaultEndTime: "17:00",
+        monday: true,
+        tuesday: true,
+        wednesday: true,
+        thursday: true,
+        friday: true,
+        saturday: false,
+        sunday: false,
+      });
+    }
+  }
   const ends = items
     .filter(
       (item) =>

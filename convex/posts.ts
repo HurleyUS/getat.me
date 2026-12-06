@@ -1,4 +1,6 @@
 import { requireOwner } from "../lib/convex-auth";
+import { resolveConvexEntitlement } from "../lib/convex-entitlements";
+import { hasFeatureAccess } from "../lib/plans";
 import { v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
@@ -16,6 +18,11 @@ export type PostWithMeta = Post & {
   repostOf?: Post | null;
 };
 
+function clampQueryLimit(raw: number | undefined, fallback: number, max: number): number {
+  if (raw === undefined || !Number.isFinite(raw)) return fallback;
+  return Math.min(Math.max(Math.floor(raw), 1), max);
+}
+
 // ============ POST QUERIES ============
 
 export const getPosts = query({
@@ -24,7 +31,7 @@ export const getPosts = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const limit = Math.min(Math.max(args.limit ?? 50, 1), 100);
+    const limit = clampQueryLimit(args.limit, 50, 100);
     const posts = await ctx.db
       .query("posts")
       .withIndex("by_userId", (q) => q.eq("userId", args.userId))
@@ -47,7 +54,7 @@ export const getAllPosts = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const limit = Math.min(Math.max(args.limit ?? 20, 1), 50);
+    const limit = clampQueryLimit(args.limit, 20, 50);
     // Top-level posts only (parentId undefined), newest first, bounded.
     const posts = await ctx.db
       .query("posts")
@@ -102,22 +109,7 @@ export const getPost = query({
     const post = await ctx.db.get(args.postId);
     if (!post) return null;
 
-    const [likeCount, replyCount, repostCount, userLike, userRepost, repostOf] = await Promise.all([
-      ctx.db
-        .query("likes")
-        .withIndex("by_postId", (q) => q.eq("postId", post._id))
-        .collect()
-        .then((likes) => likes.length),
-      ctx.db
-        .query("posts")
-        .withIndex("by_parentId", (q) => q.eq("parentId", post._id))
-        .collect()
-        .then((replies) => replies.length),
-      ctx.db
-        .query("posts")
-        .withIndex("by_repostOfId", (q) => q.eq("repostOfId", post._id))
-        .collect()
-        .then((reposts) => reposts.length),
+    const [userLike, userRepost, repostOf] = await Promise.all([
       args.currentUserId
         ? ctx.db
             .query("likes")
@@ -139,9 +131,9 @@ export const getPost = query({
 
     return {
       ...post,
-      likeCount,
-      replyCount,
-      repostCount,
+      likeCount: post.likeCount ?? 0,
+      replyCount: post.replyCount ?? 0,
+      repostCount: post.repostCount ?? 0,
       isLikedByUser: !!userLike,
       isRepostedByUser: !!userRepost,
       repostOf,
@@ -153,33 +145,20 @@ export const getReplies = query({
   args: {
     postId: v.id("posts"),
     currentUserId: v.optional(v.string()),
+    limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    const limit = clampQueryLimit(args.limit, 50, 100);
     const replies = await ctx.db
       .query("posts")
       .withIndex("by_parentId", (q) => q.eq("parentId", args.postId))
       .order("asc") // Oldest first for threads
-      .collect();
+      .take(limit);
 
-    // Enrich replies with metadata
+    // Enrich replies with metadata using denormalized counters (avoids N+1 .collect() fan-out)
     const enrichedReplies: PostWithMeta[] = await Promise.all(
       replies.map(async (reply) => {
-        const [likeCount, replyCount, repostCount, userLike, userRepost] = await Promise.all([
-          ctx.db
-            .query("likes")
-            .withIndex("by_postId", (q) => q.eq("postId", reply._id))
-            .collect()
-            .then((likes) => likes.length),
-          ctx.db
-            .query("posts")
-            .withIndex("by_parentId", (q) => q.eq("parentId", reply._id))
-            .collect()
-            .then((r) => r.length),
-          ctx.db
-            .query("posts")
-            .withIndex("by_repostOfId", (q) => q.eq("repostOfId", reply._id))
-            .collect()
-            .then((r) => r.length),
+        const [userLike, userRepost] = await Promise.all([
           args.currentUserId
             ? ctx.db
                 .query("likes")
@@ -200,9 +179,9 @@ export const getReplies = query({
 
         return {
           ...reply,
-          likeCount,
-          replyCount,
-          repostCount,
+          likeCount: reply.likeCount ?? 0,
+          replyCount: reply.replyCount ?? 0,
+          repostCount: reply.repostCount ?? 0,
           isLikedByUser: !!userLike,
           isRepostedByUser: !!userRepost,
           repostOf: null,
@@ -225,6 +204,10 @@ export const createPost = mutation({
   },
   handler: async (ctx, args) => {
     await requireOwner(ctx, args.userId);
+    const entitlement = await resolveConvexEntitlement(ctx, args.userId, Date.now());
+    if (entitlement.hasAuthoritativeSnapshot && !hasFeatureAccess(entitlement.plan, "rich_posts")) {
+      throw new Error("Upgrade to ProMax to create posts.");
+    }
     if (args.parentId) {
       const parent = await ctx.db.get(args.parentId);
       if (!parent) {
@@ -328,6 +311,16 @@ export const deletePost = mutation({
       }
     }
 
+    // If this was a repost, keep original.repostCount in sync.
+    if (post.repostOfId) {
+      const original = await ctx.db.get(post.repostOfId);
+      if (original) {
+        await ctx.db.patch(post.repostOfId, {
+          repostCount: Math.max((original.repostCount ?? 0) - 1, 0),
+        });
+      }
+    }
+
     // Delete all affected posts
     for (const postId of postsToDelete) {
       await ctx.db.delete(postId);
@@ -360,11 +353,15 @@ export const likePost = mutation({
       return existingLike._id; // Already liked
     }
 
-    return await ctx.db.insert("likes", {
+    const likeId = await ctx.db.insert("likes", {
       userId: args.userId,
       postId: args.postId,
       createdAt: Date.now(),
     });
+    await ctx.db.patch(args.postId, {
+      likeCount: (post.likeCount ?? 0) + 1,
+    });
+    return likeId;
   },
 });
 
@@ -382,6 +379,12 @@ export const unlikePost = mutation({
 
     if (existingLike) {
       await ctx.db.delete(existingLike._id);
+      const post = await ctx.db.get(args.postId);
+      if (post) {
+        await ctx.db.patch(args.postId, {
+          likeCount: Math.max((post.likeCount ?? 0) - 1, 0),
+        });
+      }
     }
   },
 });
@@ -433,6 +436,10 @@ export const repost = mutation({
   },
   handler: async (ctx, args) => {
     await requireOwner(ctx, args.userId);
+    const entitlement = await resolveConvexEntitlement(ctx, args.userId, Date.now());
+    if (entitlement.hasAuthoritativeSnapshot && !hasFeatureAccess(entitlement.plan, "rich_posts")) {
+      throw new Error("Upgrade to ProMax to create posts.");
+    }
     // Validate the post being reposted exists
     const originalPost = await ctx.db.get(args.postId);
     if (!originalPost) {
@@ -509,7 +516,7 @@ export const getPostLikes = query({
     return await ctx.db
       .query("likes")
       .withIndex("by_postId", (q) => q.eq("postId", args.postId))
-      .collect();
+      .take(500);
   },
 });
 
@@ -521,7 +528,7 @@ export const getUserLikes = query({
     return await ctx.db
       .query("likes")
       .withIndex("by_userId", (q) => q.eq("userId", args.userId))
-      .collect();
+      .take(500);
   },
 });
 

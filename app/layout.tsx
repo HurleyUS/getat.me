@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./fonts/max.css";
 import "./globals.css";
 import Providers from "@/context";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-
-const siteUrl = "https://getat.me";
+import { Toaster } from "@/components/ui/toaster";
+import {
+  SITE_URL,
+  TWITTER_CREATOR,
+  buildOrganizationWebsiteJsonLd,
+  serializeJsonLd,
+} from "@/lib/structured-data";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "GetAt.Me — The Relationship-First Link-In-Bio",
     template: "%s | GetAt.Me",
@@ -30,7 +34,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: siteUrl,
     siteName: "GetAt.Me",
     title: "GetAt.Me — The Relationship-First Link-In-Bio",
     description:
@@ -40,10 +43,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "GetAt.Me — The Relationship-First Link-In-Bio",
     description: "Turn attention into loyal relationships. The modern link-in-bio platform.",
-    creator: "@MichaelH_rley",
-  },
-  alternates: {
-    canonical: siteUrl,
+    creator: TWITTER_CREATOR,
   },
   category: "technology",
   robots: {
@@ -57,42 +57,28 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const orgJsonLd = serializeJsonLd(buildOrganizationWebsiteJsonLd());
+
   return (
     <html lang="en" className="dark">
       <body className="antialiased">
-        <Script
-          id="app-jsonld"
-          type="application/ld+json"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "SoftwareApplication",
-              name: "GetAt.Me",
-              url: siteUrl,
-              applicationCategory: "BusinessApplication",
-              operatingSystem: "Web",
-              description:
-                "The relationship-first link-in-bio platform for creators, consultants, and service-led businesses.",
-              offers: {
-                "@type": "Offer",
-                price: "0",
-                priceCurrency: "USD",
-              },
-              creator: {
-                "@type": "Organization",
-                name: "GetAt.Me",
-                url: siteUrl,
-              },
-            }).replace(/</g, "\\u003c"),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
         <Providers>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+          >
+            Skip to main content
+          </a>
           <Navbar />
-          <div className="flex flex-col items-center justify-center min-h-dvh min-w-dvw max-w-dvw">
+          <main
+            id="main-content"
+            className="flex flex-col items-center justify-center min-h-dvh min-w-dvw max-w-dvw"
+          >
             {children}
-          </div>
+          </main>
           <Footer />
+          <Toaster />
         </Providers>
       </body>
     </html>

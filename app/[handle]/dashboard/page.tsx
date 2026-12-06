@@ -1,15 +1,27 @@
 "use client";
 
-import { useConvexAuth, useQuery } from "convex/react";
+import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useUser, useAuth } from "@clerk/nextjs";
+import { useUser } from "@clerk/nextjs";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useEffect, useState } from "react";
+import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import Link from "next/link";
 import { ShareProfile } from "@/components/features/share-profile";
+import { CustomDomainCard } from "@/components/features/custom-domain-card";
+import { TrackedCheckoutButton } from "@/components/billing/tracked-checkout-button";
+import { useEffectivePlan } from "@/hooks/use-effective-plan";
+import { useUpsellImpression } from "@/hooks/use-upsell-impression";
+import {
+  FREE_LINK_LIMIT,
+  PLAN_CATALOG,
+  formatPlanDisplayName,
+  formatPlanPriceSummary,
+  isPlanGateBypassed,
+} from "@/lib/plans";
 import {
   PiEyeLight,
   PiCursorClickLight,
@@ -26,13 +38,14 @@ import {
   PiTrendDownLight,
   PiWarningLight,
   PiShareNetworkLight,
+  PiLock,
 } from "react-icons/pi";
 
 // Mini bar chart component
 function MiniChart({ data, color = "bg-primary" }: { data: number[]; color?: string }) {
   const max = Math.max(...data, 1);
   return (
-    <div className="flex items-end gap-0.5 h-12">
+    <div className="flex items-end gap-0.5 h-12" aria-hidden="true">
       {data.map((value, i) => (
         <div
           key={i}
@@ -68,18 +81,18 @@ function MetricCard({
         <div className="flex items-start justify-between">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4" aria-hidden="true" />
               {title}
             </div>
             <div className="text-3xl font-bold tracking-tight">{value.toLocaleString()}</div>
             {trend !== undefined && (
               <div
-                className={`flex items-center gap-1 text-xs ${trend >= 0 ? "text-green-600" : "text-red-500"}`}
+                className={`flex items-center gap-1 text-xs ${trend >= 0 ? "text-emerald-400" : "text-rose-400"}`}
               >
                 {trend >= 0 ? (
-                  <PiTrendUpLight className="h-3 w-3" />
+                  <PiTrendUpLight className="h-3 w-3" aria-hidden="true" />
                 ) : (
-                  <PiTrendDownLight className="h-3 w-3" />
+                  <PiTrendDownLight className="h-3 w-3" aria-hidden="true" />
                 )}
                 <span>
                   {trend >= 0 ? "+" : ""}
@@ -93,7 +106,7 @@ function MetricCard({
         </div>
         {href && (
           <div className="mt-4 flex items-center text-xs text-muted-foreground group-hover:text-primary transition-colors">
-            View details <PiArrowUpRightLight className="h-3 w-3 ml-1" />
+            View details <PiArrowUpRightLight className="h-3 w-3 ml-1" aria-hidden="true" />
           </div>
         )}
       </CardContent>
@@ -101,9 +114,48 @@ function MetricCard({
   );
 
   if (href) {
-    return <Link href={href}>{content}</Link>;
+    return (
+      <Link
+        href={href}
+        className="block rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {content}
+      </Link>
+    );
   }
   return content;
+}
+
+// Compact locked Pro metric preview card (keeps 4-col Performance Overview balanced)
+function LockedMetricPreviewCard({
+  title,
+  icon: Icon,
+}: {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+}) {
+  return (
+    <Card className="border-dashed bg-card/40">
+      <CardContent className="pt-6">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-muted-foreground text-sm">
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span>{title}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <PiLock className="h-4 w-4" aria-hidden="true" />
+              <span>Pro Analytics</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Included with Pro ({PLAN_CATALOG.pro.price.annual} annual)
+            </p>
+          </div>
+          <Badge variant="outline">Pro</Badge>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 // Quick action card
@@ -121,7 +173,10 @@ function QuickAction({
   variant?: "default" | "primary";
 }) {
   return (
-    <Link href={href}>
+    <Link
+      href={href}
+      className="block rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <Card
         className={`group cursor-pointer transition-all hover:shadow-md ${variant === "primary" ? "border-primary/50 bg-primary/5" : ""}`}
       >
@@ -129,6 +184,7 @@ function QuickAction({
           <div className="flex items-center gap-4">
             <div
               className={`p-3 rounded-xl ${variant === "primary" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              aria-hidden="true"
             >
               <Icon className="h-5 w-5" />
             </div>
@@ -136,7 +192,10 @@ function QuickAction({
               <div className="font-medium group-hover:text-primary transition-colors">{title}</div>
               <div className="text-sm text-muted-foreground truncate">{description}</div>
             </div>
-            <PiArrowUpRightLight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+            <PiArrowUpRightLight
+              className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0"
+              aria-hidden="true"
+            />
           </div>
         </CardContent>
       </Card>
@@ -149,63 +208,119 @@ export default function DashboardPage() {
   const router = useRouter();
   const handle = params.handle as string;
   const { user: currentUser, isLoaded: userLoaded } = useUser();
-  const { has } = useAuth();
-  const { isAuthenticated } = useConvexAuth();
+  const {
+    isAuthenticated,
+    convexAuthLoading,
+    userProfile: currentUserProfile,
+    effectivePlan,
+    isPlanLoaded,
+    hasUnlimitedLinks,
+    isPro,
+  } = useEffectivePlan();
   const [showShare, setShowShare] = useState(false);
 
-  // Queries
   const userByHandle = useQuery(api.users.getUserByHandle, { handle });
-  const currentUserProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    isAuthenticated ? {} : "skip",
-  );
-  const analytics = useQuery(
-    api.analytics.getAnalytics,
-    isAuthenticated && currentUser?.id ? { userId: currentUser.id, days: 30 } : "skip",
-  );
-  const links = useQuery(
-    api.links.getDashboardLinksByHandle,
-    isAuthenticated && userByHandle?.userId === currentUser?.id ? { handle } : "skip",
-  );
 
   // Check if current user owns this profile
   const isOwner = useMemo(() => {
-    return currentUserProfile && userByHandle && currentUserProfile.userId === userByHandle.userId;
+    return Boolean(
+      currentUserProfile && userByHandle && currentUserProfile.userId === userByHandle.userId,
+    );
   }, [currentUserProfile, userByHandle]);
 
-  // Redirect non-owners
-  useEffect(() => {
-    if (
-      isAuthenticated &&
-      userLoaded &&
-      currentUser &&
-      userByHandle !== undefined &&
-      currentUserProfile !== undefined &&
-      !isOwner
-    ) {
-      router.push(`/${handle}`);
-    }
-  }, [userLoaded, currentUser, userByHandle, isOwner, router, handle]);
+  const bypassGates = isPlanGateBypassed();
+  const effectiveIsPro = isPro || bypassGates;
+  const effectiveUnlimitedLinks = hasUnlimitedLinks || bypassGates;
 
-  // Loading state
-  if (!userLoaded || userByHandle === undefined || analytics === undefined) {
+  const ownerReady = Boolean(isAuthenticated && isOwner && currentUser?.id);
+
+  // Use existing `api.analytics.getAnalytics` (compatible with both pre- and post-Convex-deploy
+  // backends; server strips Pro fields for snapshot-tracked non-Pro users while returning totals).
+  const analytics = useQuery(
+    api.analytics.getAnalytics,
+    ownerReady && isPlanLoaded ? { userId: currentUser!.id, days: 30 } : "skip",
+  );
+  const links = useQuery(api.links.getDashboardLinksByHandle, ownerReady ? { handle } : "skip");
+
+  // Redirect signed-out visitors and non-owners cleanly once auth & profile resolve
+  useEffect(() => {
+    if (!userLoaded || convexAuthLoading || userByHandle === undefined) return;
+    const targetPath = userByHandle?.handle ? `/${userByHandle.handle}` : "/";
+    if (!currentUser || !isAuthenticated) {
+      router.replace(targetPath);
+      return;
+    }
+    if (currentUserProfile !== undefined && !isOwner) {
+      router.replace(targetPath);
+    }
+  }, [
+    userLoaded,
+    convexAuthLoading,
+    currentUser,
+    isAuthenticated,
+    userByHandle,
+    currentUserProfile,
+    isOwner,
+    router,
+  ]);
+
+  // Loading guard (waits on analytics AND links so limit banners never shift or drop impressions)
+  const isWaitingForOwnerData =
+    Boolean(isOwner) && (!isPlanLoaded || analytics === undefined || links === undefined);
+
+  const linkCount = links?.length ?? 0;
+  const atLinkLimit = isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= FREE_LINK_LIMIT;
+  const nearLinkLimit =
+    isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= FREE_LINK_LIMIT - 1;
+
+  const linkLimitRef = useUpsellImpression(
+    Boolean(isOwner && !isWaitingForOwnerData && nearLinkLimit),
+    "dashboard_link_limit",
+    "pro",
+    effectivePlan,
+  );
+  const analyticsUpsellRef = useUpsellImpression(
+    Boolean(isOwner && !isWaitingForOwnerData && isPlanLoaded && !effectiveIsPro),
+    "dashboard_analytics",
+    "pro",
+    effectivePlan,
+  );
+  const bookingUpsellRef = useUpsellImpression(
+    Boolean(isOwner && !isWaitingForOwnerData && isPlanLoaded && !effectiveIsPro),
+    "dashboard_booking",
+    "pro",
+    effectivePlan,
+  );
+
+  if (
+    !userLoaded ||
+    convexAuthLoading ||
+    userByHandle === undefined ||
+    (isAuthenticated && currentUserProfile === undefined) ||
+    isWaitingForOwnerData
+  ) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center space-y-4">
+        <div role="status" aria-live="polite" className="text-center space-y-4">
           <div className="animate-pulse text-muted-foreground">Loading dashboard...</div>
         </div>
       </div>
     );
   }
 
-  // Not owner - show nothing while redirecting
-  if (!isOwner) {
+  // Non-owner or signed-out — render nothing while redirecting
+  if (!isOwner || !userByHandle) {
     return null;
   }
 
-  // Calculate trends (comparing last 7 days to previous 7 days)
-  const last7Days = analytics.eventsByDay.slice(-7);
-  const prev7Days = analytics.eventsByDay.slice(-14, -7);
+  const pageViews = analytics?.pageViews ?? 0;
+  const linkClicks = analytics?.linkClicks ?? 0;
+  const totalEvents = analytics?.totalEvents ?? 0;
+
+  // Compute trends & sparklines only when Pro analytics are active
+  const eventsByDay = effectiveIsPro && analytics ? analytics.eventsByDay : [];
+  const last7Days = eventsByDay.slice(-7);
+  const prev7Days = eventsByDay.slice(-14, -7);
 
   const sumEvents = (
     days: typeof last7Days,
@@ -217,39 +332,29 @@ export default function DashboardPage() {
     return Math.round(((current - previous) / previous) * 100);
   };
 
-  const viewsTrend = calcTrend(
-    sumEvents(last7Days, "pageViews"),
-    sumEvents(prev7Days, "pageViews"),
-  );
-  const clicksTrend = calcTrend(
-    sumEvents(last7Days, "linkClicks"),
-    sumEvents(prev7Days, "linkClicks"),
-  );
-  const bookingsTrend = calcTrend(
-    sumEvents(last7Days, "bookingRequests"),
-    sumEvents(prev7Days, "bookingRequests"),
-  );
-  const messagesTrend = calcTrend(
-    sumEvents(last7Days, "messages"),
-    sumEvents(prev7Days, "messages"),
-  );
+  const viewsTrend = effectiveIsPro
+    ? calcTrend(sumEvents(last7Days, "pageViews"), sumEvents(prev7Days, "pageViews"))
+    : undefined;
+  const clicksTrend = effectiveIsPro
+    ? calcTrend(sumEvents(last7Days, "linkClicks"), sumEvents(prev7Days, "linkClicks"))
+    : undefined;
+  const bookingsTrend = effectiveIsPro
+    ? calcTrend(sumEvents(last7Days, "bookingRequests"), sumEvents(prev7Days, "bookingRequests"))
+    : undefined;
+  const messagesTrend = effectiveIsPro
+    ? calcTrend(sumEvents(last7Days, "messages"), sumEvents(prev7Days, "messages"))
+    : undefined;
 
-  // Chart data (last 14 days)
-  const chartDays = analytics.eventsByDay.slice(-14);
-  const viewsChartData = chartDays.map((d) => d.pageViews);
-  const clicksChartData = chartDays.map((d) => d.linkClicks);
-  const bookingsChartData = chartDays.map((d) => d.bookingRequests);
-  const messagesChartData = chartDays.map((d) => d.messages);
+  const chartDays = eventsByDay.slice(-14);
+  const viewsChartData = effectiveIsPro ? chartDays.map((d) => d.pageViews) : undefined;
+  const clicksChartData = effectiveIsPro ? chartDays.map((d) => d.linkClicks) : undefined;
+  const bookingsChartData = effectiveIsPro ? chartDays.map((d) => d.bookingRequests) : undefined;
+  const messagesChartData = effectiveIsPro ? chartDays.map((d) => d.messages) : undefined;
 
-  const hasUnlimitedLinks = has?.({ feature: "unlimited_links" }) ?? false;
-  const isPro =
-    userByHandle?.subscriptionPlan === "pro" || userByHandle?.subscriptionPlan === "promax";
-  const linkCount = links?.length ?? 0;
-  const linkLimit = hasUnlimitedLinks ? Infinity : 3;
-  const nearLinkLimit = !hasUnlimitedLinks && linkCount >= 2;
+  const linkLimit = effectiveUnlimitedLinks ? Infinity : FREE_LINK_LIMIT;
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-muted/30 w-full">
       {/* Header */}
       <div className="border-b bg-background">
         <Container size="boxed" className="py-6">
@@ -260,20 +365,20 @@ export default function DashboardPage() {
                 Welcome back, @{handle}. Here&apos;s how your page is performing.
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Button variant="outline" onClick={() => setShowShare(true)}>
-                <PiShareNetworkLight className="h-4 w-4 mr-2" />
+                <PiShareNetworkLight className="h-4 w-4 mr-2" aria-hidden="true" />
                 Share
               </Button>
               <Button variant="outline" asChild>
                 <Link href={`/${handle}`}>
-                  <PiEyeLight className="h-4 w-4 mr-2" />
+                  <PiEyeLight className="h-4 w-4 mr-2" aria-hidden="true" />
                   View Profile
                 </Link>
               </Button>
               <Button variant="outline" asChild>
                 <Link href={`/${handle}/account`}>
-                  <PiGearLight className="h-4 w-4 mr-2" />
+                  <PiGearLight className="h-4 w-4 mr-2" aria-hidden="true" />
                   Settings
                 </Link>
               </Button>
@@ -283,76 +388,110 @@ export default function DashboardPage() {
       </div>
 
       <Container size="boxed" className="py-8 space-y-8">
-        {/* Alerts */}
-        {nearLinkLimit && !hasUnlimitedLinks && (
-          <Card className="border-amber-500/50 bg-amber-500/5">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
-                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600">
-                  <PiWarningLight className="h-5 w-5" />
-                </div>
-                <div className="flex-1">
-                  <div className="font-medium text-amber-900 dark:text-amber-100">
-                    You&apos;re approaching your link limit
+        {/* Link Limit Alert */}
+        {nearLinkLimit && !effectiveUnlimitedLinks && (
+          <div ref={linkLimitRef} role="region" aria-labelledby="dashboard-link-limit-heading">
+            <Card className="border-amber-500/50 overflow-hidden">
+              <CardContent className="pt-6 bg-amber-500/10">
+                <div className="flex flex-col md:flex-row md:items-center gap-4">
+                  <div
+                    className="p-2 rounded-lg bg-amber-500/20 text-amber-300 w-fit"
+                    aria-hidden="true"
+                  >
+                    <PiWarningLight className="h-5 w-5" />
                   </div>
-                  <div className="text-sm text-amber-700 dark:text-amber-300">
-                    Free accounts can have up to 3 links. Upgrade to Pro for unlimited links.
+                  <div className="flex-1 space-y-1">
+                    <h2 id="dashboard-link-limit-heading" className="font-semibold text-foreground">
+                      {atLinkLimit
+                        ? `You've reached your ${FREE_LINK_LIMIT}-link free limit (${linkCount}/${FREE_LINK_LIMIT})`
+                        : `You're approaching your ${FREE_LINK_LIMIT}-link free limit (${linkCount}/${FREE_LINK_LIMIT})`}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Upgrade to <strong>Pro</strong> ({formatPlanPriceSummary("pro")}) for
+                      unlimited links, bookings, analytics, and custom domain setup. Unlimited links
+                      alone start on Premium ({PLAN_CATALOG.premium.price.annual} annual).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <TrackedCheckoutButton
+                      planKey="pro"
+                      planPeriod="annual"
+                      source="dashboard_link_limit"
+                      currentPlan={effectivePlan}
+                      size="sm"
+                      aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) for unlimited links`}
+                    >
+                      Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
+                    </TrackedCheckoutButton>
+                    <Button asChild variant="outline" size="sm">
+                      <Link
+                        href="/pricing?source=dashboard_link_limit"
+                        aria-label="Compare Plans for unlimited links"
+                      >
+                        Compare Plans
+                      </Link>
+                    </Button>
                   </div>
                 </div>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-amber-500/50 hover:bg-amber-500/10"
-                >
-                  <Link href="/pricing">Upgrade</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         )}
 
         {/* Key Metrics */}
-        <div>
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <PiChartLineUpLight className="h-5 w-5 text-muted-foreground" />
+        <section aria-labelledby="performance-overview-heading">
+          <h2
+            id="performance-overview-heading"
+            className="text-lg font-semibold mb-4 flex items-center gap-2"
+          >
+            <PiChartLineUpLight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             Performance Overview
             <span className="text-sm font-normal text-muted-foreground ml-2">Last 30 days</span>
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <MetricCard
               title="Page Views"
-              value={analytics.pageViews}
+              value={pageViews}
               icon={PiEyeLight}
               trend={viewsTrend}
-              trendLabel="vs last week"
+              trendLabel={effectiveIsPro ? "vs last week" : undefined}
               chartData={viewsChartData}
             />
             <MetricCard
               title="Link Clicks"
-              value={analytics.linkClicks}
+              value={linkClicks}
               icon={PiCursorClickLight}
               trend={clicksTrend}
-              trendLabel="vs last week"
+              trendLabel={effectiveIsPro ? "vs last week" : undefined}
               chartData={clicksChartData}
             />
-            <MetricCard
-              title="Bookings"
-              value={analytics.bookingRequests}
-              icon={PiCalendarCheckLight}
-              trend={bookingsTrend}
-              trendLabel="vs last week"
-              chartData={bookingsChartData}
-            />
-            <MetricCard
-              title="Messages"
-              value={analytics.messages}
-              icon={PiChatCircleLight}
-              trend={messagesTrend}
-              trendLabel="vs last week"
-              chartData={messagesChartData}
-            />
+            {effectiveIsPro && analytics ? (
+              <>
+                <MetricCard
+                  title="Bookings"
+                  value={analytics.bookingRequests}
+                  icon={PiCalendarCheckLight}
+                  trend={bookingsTrend}
+                  trendLabel="vs last week"
+                  chartData={bookingsChartData}
+                />
+                <MetricCard
+                  title="Messages"
+                  value={analytics.messages}
+                  icon={PiChatCircleLight}
+                  trend={messagesTrend}
+                  trendLabel="vs last week"
+                  chartData={messagesChartData}
+                />
+              </>
+            ) : (
+              <>
+                <LockedMetricPreviewCard title="Bookings" icon={PiCalendarCheckLight} />
+                <LockedMetricPreviewCard title="Messages" icon={PiChatCircleLight} />
+              </>
+            )}
           </div>
-        </div>
+        </section>
 
         {/* Quick Stats Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -364,23 +503,21 @@ export default function DashboardPage() {
                   <div className="text-sm text-muted-foreground">Active Links</div>
                 </div>
                 <div className="text-muted-foreground">
-                  {!hasUnlimitedLinks && <span className="text-xs">/ {linkLimit} max</span>}
+                  {!effectiveUnlimitedLinks && <span className="text-xs">/ {linkLimit} max</span>}
                 </div>
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-2xl font-bold capitalize">
-                    {userByHandle?.subscriptionPlan || "Free"}
-                  </div>
+                  <div className="text-2xl font-bold">{formatPlanDisplayName(effectivePlan)}</div>
                   <div className="text-sm text-muted-foreground">Current Plan</div>
                 </div>
-                {!isPro && (
+                {!effectiveIsPro && (
                   <Button size="sm" variant="outline" asChild>
-                    <Link href="/pricing">Upgrade</Link>
+                    <Link href="/pricing?source=dashboard_plan_card">Upgrade</Link>
                   </Button>
                 )}
               </div>
@@ -391,7 +528,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-2xl font-bold capitalize">
-                    {userByHandle?.theme || "Default"}
+                    {userByHandle.theme || "Default"}
                   </div>
                   <div className="text-sm text-muted-foreground">Theme</div>
                 </div>
@@ -402,7 +539,7 @@ export default function DashboardPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-2xl font-bold">{analytics.totalEvents}</div>
+                  <div className="text-2xl font-bold">{totalEvents}</div>
                   <div className="text-sm text-muted-foreground">Total Events</div>
                 </div>
               </div>
@@ -411,19 +548,31 @@ export default function DashboardPage() {
         </div>
 
         {/* Quick Actions */}
-        <div>
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <PiSparkleLight className="h-5 w-5 text-muted-foreground" />
+        <section aria-labelledby="quick-actions-heading">
+          <h2
+            id="quick-actions-heading"
+            className="text-lg font-semibold mb-4 flex items-center gap-2"
+          >
+            <PiSparkleLight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             Quick Actions
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <QuickAction
-              title="Add New Link"
-              description="Add a link to your profile"
-              icon={PiPlusCircleLight}
-              href={`/${handle}#add-link`}
-              variant={linkCount < linkLimit ? "primary" : "default"}
-            />
+            {atLinkLimit ? (
+              <QuickAction
+                title={`Link Limit Reached (${linkCount}/${FREE_LINK_LIMIT})`}
+                description="Upgrade to unlock unlimited links"
+                icon={PiLock}
+                href="/pricing?source=dashboard_quick_action_links"
+              />
+            ) : (
+              <QuickAction
+                title="Add New Link"
+                description="Add a link to your profile"
+                icon={PiPlusCircleLight}
+                href={`/${handle}#add-link`}
+                variant="primary"
+              />
+            )}
             <QuickAction
               title="Edit Profile"
               description="Update your bio and avatar"
@@ -436,7 +585,7 @@ export default function DashboardPage() {
               icon={PiLinkLight}
               href={`/${handle}`}
             />
-            {isPro && (
+            {effectiveIsPro ? (
               <>
                 <QuickAction
                   title="View Bookings"
@@ -451,90 +600,239 @@ export default function DashboardPage() {
                   href={`/${handle}#messages`}
                 />
               </>
+            ) : (
+              <div ref={bookingUpsellRef} className="md:col-span-2 lg:col-span-2">
+                <Card className="h-full border-dashed">
+                  <CardContent className="pt-6 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2.5 rounded-xl bg-muted" aria-hidden="true">
+                          <PiCalendarCheckLight className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold flex items-center gap-2">
+                            <span>Enable Bookings</span>
+                            <PiLock
+                              className="h-3.5 w-3.5 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                            <span className="sr-only"> (Locked — requires Pro plan)</span>
+                          </h3>
+                          <p className="text-sm text-muted-foreground">
+                            Let visitors book time directly on your page with Pro (
+                            {formatPlanPriceSummary("pro")}).
+                          </p>
+                        </div>
+                      </div>
+                      <Badge variant="outline">Pro</Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <TrackedCheckoutButton
+                        planKey="pro"
+                        planPeriod="annual"
+                        source="dashboard_booking"
+                        currentPlan={effectivePlan}
+                        size="sm"
+                        aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) to enable bookings`}
+                      >
+                        Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
+                      </TrackedCheckoutButton>
+                      <Button asChild variant="outline" size="sm">
+                        <Link
+                          href="/pricing?source=dashboard_booking"
+                          aria-label="Compare Plans for bookings"
+                        >
+                          Compare Plans
+                        </Link>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             )}
             <QuickAction
               title="Account Settings"
-              description="Manage your account"
+              description="Manage your account & billing"
               icon={PiGearLight}
               href={`/${handle}/account`}
             />
           </div>
-        </div>
+        </section>
 
-        {/* Daily Breakdown */}
-        <div>
-          <h2 className="text-lg font-semibold mb-4">Daily Activity</h2>
-          <Card>
-            <CardContent className="pt-6">
-              {analytics.eventsByDay.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <PiChartLineUpLight className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>No activity recorded yet.</p>
-                  <p className="text-sm mt-1">Share your profile to start tracking visits!</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-5 text-xs text-muted-foreground font-medium pb-2 border-b">
-                    <div>Date</div>
-                    <div className="text-right">Views</div>
-                    <div className="text-right">Clicks</div>
-                    <div className="text-right">Bookings</div>
-                    <div className="text-right">Messages</div>
+        {/* Custom Domain Section */}
+        <CustomDomainCard
+          handle={handle}
+          source="dashboard_custom_domain"
+          headingLevel="h2"
+          effectivePlan={effectivePlan}
+          isPlanLoaded={isPlanLoaded}
+        />
+
+        {/* Daily Breakdown / Pro Analytics Gate */}
+        <section aria-labelledby="daily-activity-heading">
+          <h2 id="daily-activity-heading" className="text-lg font-semibold mb-4">
+            Daily Activity
+          </h2>
+          {!effectiveIsPro ? (
+            <div ref={analyticsUpsellRef}>
+              <Card className="border-dashed">
+                <CardContent className="pt-6 space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <h3 className="text-lg font-semibold flex items-center gap-2">
+                        <PiChartLineUpLight className="h-5 w-5 text-primary" aria-hidden="true" />
+                        <span>Unlock 30-Day Trends &amp; Daily Breakdown</span>
+                        <PiLock className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                        <span className="sr-only"> (Locked — requires Pro plan)</span>
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        Free and Premium accounts include basic page-view and link-click totals.
+                        Upgrade to <strong>Pro</strong> ({formatPlanPriceSummary("pro")}) for
+                        week-over-week trends, 14-day sparklines, booking &amp; message metrics, and
+                        daily activity tables.
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="shrink-0">
+                      Pro
+                    </Badge>
                   </div>
-                  {analytics.eventsByDay
-                    .slice(-14)
-                    .reverse()
-                    .map((day) => (
-                      <div
-                        key={day.date}
-                        className="grid grid-cols-5 text-sm py-2 border-b border-border/50 last:border-0"
+                  <div className="flex flex-wrap gap-3">
+                    <TrackedCheckoutButton
+                      planKey="pro"
+                      planPeriod="annual"
+                      source="dashboard_analytics"
+                      currentPlan={effectivePlan}
+                      aria-label={`Upgrade to Pro — ${PLAN_CATALOG.pro.price.annual} billed annually to unlock Pro Analytics`}
+                    >
+                      Upgrade to Pro — {PLAN_CATALOG.pro.price.annual}
+                    </TrackedCheckoutButton>
+                    <Button asChild variant="outline">
+                      <Link
+                        href="/pricing?source=dashboard_analytics"
+                        aria-label="Compare Plans for Pro analytics"
                       >
-                        <div className="font-medium">
-                          {new Date(day.date).toLocaleDateString("en-US", {
-                            weekday: "short",
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </div>
-                        <div className="text-right tabular-nums">{day.pageViews}</div>
-                        <div className="text-right tabular-nums">{day.linkClicks}</div>
-                        <div className="text-right tabular-nums">{day.bookingRequests}</div>
-                        <div className="text-right tabular-nums">{day.messages}</div>
-                      </div>
-                    ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                        Compare Plans
+                      </Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="pt-6">
+                {eventsByDay.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <PiChartLineUpLight
+                      className="h-12 w-12 mx-auto mb-4 opacity-50"
+                      aria-hidden="true"
+                    />
+                    <p>No activity recorded yet.</p>
+                    <p className="text-sm mt-1">Share your profile to start tracking visits!</p>
+                  </div>
+                ) : (
+                  <div
+                    className="overflow-x-auto focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Daily activity breakdown"
+                  >
+                    <table className="w-full min-w-[480px] text-sm">
+                      <caption className="sr-only">
+                        Daily profile views, link clicks, bookings, and messages over the last 14
+                        active days
+                      </caption>
+                      <thead>
+                        <tr className="text-xs text-muted-foreground font-medium border-b">
+                          <th scope="col" className="text-left pb-2 font-medium">
+                            Date
+                          </th>
+                          <th scope="col" className="text-right pb-2 font-medium">
+                            Views
+                          </th>
+                          <th scope="col" className="text-right pb-2 font-medium">
+                            Clicks
+                          </th>
+                          <th scope="col" className="text-right pb-2 font-medium">
+                            Bookings
+                          </th>
+                          <th scope="col" className="text-right pb-2 font-medium">
+                            Messages
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/50">
+                        {eventsByDay
+                          .slice(-14)
+                          .reverse()
+                          .map((day) => (
+                            <tr key={day.date}>
+                              <th scope="row" className="py-2 text-left font-medium">
+                                {new Date(day.date).toLocaleDateString("en-US", {
+                                  weekday: "short",
+                                  month: "short",
+                                  day: "numeric",
+                                })}
+                              </th>
+                              <td className="py-2 text-right tabular-nums">{day.pageViews}</td>
+                              <td className="py-2 text-right tabular-nums">{day.linkClicks}</td>
+                              <td className="py-2 text-right tabular-nums">
+                                {day.bookingRequests}
+                              </td>
+                              <td className="py-2 text-right tabular-nums">{day.messages}</td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </section>
 
         {/* Share Modal */}
         {showShare && (
           <ShareProfile
             handle={handle}
-            brandColor={(userByHandle as unknown as Record<string, string | undefined>)?.brandColor}
+            brandColor={userByHandle.brandColor}
             onClose={() => setShowShare(false)}
           />
         )}
 
         {/* Pro CTA if not subscribed */}
-        {!isPro && (
+        {!effectiveIsPro && (
           <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-primary/20">
             <CardContent className="pt-6">
               <div className="flex flex-col md:flex-row md:items-center gap-6">
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold mb-2">Unlock Pro Features</h3>
+                <div className="flex-1 space-y-2">
+                  <h2 className="text-xl font-bold">Unlock Pro Features</h2>
                   <p className="text-muted-foreground">
-                    Get unlimited links, booking forms, live chat, advanced analytics, and more with
-                    a Pro subscription.
+                    Get unlimited links, booking forms, live chat, detailed analytics, and custom
+                    domain setup with Pro ({formatPlanPriceSummary("pro")}).
                   </p>
                 </div>
-                <Button size="lg" asChild>
-                  <Link href="/pricing">
-                    <PiSparkleLight className="h-4 w-4 mr-2" />
-                    View Plans
-                  </Link>
-                </Button>
+                <div className="flex flex-wrap gap-3">
+                  <TrackedCheckoutButton
+                    planKey="pro"
+                    planPeriod="annual"
+                    source="dashboard_footer_cta"
+                    currentPlan={effectivePlan}
+                    size="lg"
+                    aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) to unlock all Pro features`}
+                  >
+                    <PiSparkleLight className="h-4 w-4 mr-2" aria-hidden="true" />
+                    Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
+                  </TrackedCheckoutButton>
+                  <Button size="lg" variant="outline" asChild>
+                    <Link
+                      href="/pricing?source=dashboard_footer_cta"
+                      aria-label="Compare Plans for Pro features"
+                    >
+                      Compare Plans
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>

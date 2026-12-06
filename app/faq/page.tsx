@@ -1,5 +1,4 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,17 +7,50 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  SITE_URL,
+  TWITTER_CREATOR,
+} from "@/lib/structured-data";
 import { PiQuestionLight, PiEnvelopeSimpleLight, PiArrowRightLight } from "react-icons/pi";
+
+export const metadata: Metadata = {
+  title: "FAQ",
+  description: `Answers to common questions about GetAt.Me Free, Premium (${PLAN_CATALOG.premium.price.annual}), Pro (${PLAN_CATALOG.pro.price.annual}), and ProMax (${PLAN_CATALOG.promax.price.annual}) plans, bookings, analytics, custom domains, and badges.`,
+  alternates: {
+    canonical: `${SITE_URL}/faq`,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: `${SITE_URL}/faq`,
+    siteName: "GetAt.Me",
+    title: "FAQ | GetAt.Me",
+    description:
+      "Answers to common questions about GetAt.Me plans, bookings, payments, referrals, and Verified & Vetted badges.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FAQ | GetAt.Me",
+    description:
+      "Answers to common questions about GetAt.Me plans, bookings, payments, referrals, and Verified & Vetted badges.",
+    creator: TWITTER_CREATOR,
+    images: [DEFAULT_TWITTER_IMAGE],
+  },
+};
 
 export default function FAQPage() {
   const faqs = [
     {
       q: "What is Get At Me?",
-      a: "Get At Me is a modern link-in-bio platform that helps you turn your audience into fans and customers. It goes beyond a simple link page with bookings, payments, referrals, social proof, and real-time messaging -- everything you need to build meaningful relationships from a single link.",
+      a: "Get At Me is a modern link-in-bio platform that helps you turn your audience into fans and customers. It goes beyond a simple link page with bookings, payment settings, referrals, social proof, and real-time messaging -- everything you need to build meaningful relationships from a single link.",
     },
     {
       q: "Is there a free plan?",
-      a: "Yes. The Free plan is yours forever with up to 3 links, custom branding, and a personalized handle. When you're ready for more, upgrade anytime to unlock unlimited links, booking forms, analytics, and all the Pro and ProMax features.",
+      a: `Yes. The Free plan is yours forever with up to ${FREE_LINK_LIMIT} links, custom branding, and a personalized handle. When you're ready for more, upgrade anytime to unlock unlimited links, booking forms, analytics, and all the Pro and ProMax features.`,
     },
     {
       q: "Can I change plans later?",
@@ -26,7 +58,7 @@ export default function FAQPage() {
     },
     {
       q: "Do you support bookings and payments?",
-      a: "Yes. The Pro plan includes booking forms that sync with your Google Calendar. ProMax adds the ability to charge for appointments, accept direct payments, and set custom availability schedules.",
+      a: "Yes. The Pro plan includes booking forms with calendar (.ics) export so visitors can request appointments directly on your page. ProMax adds custom availability schedules and appointment payment settings.",
     },
     {
       q: "How do referrals and social proof work?",
@@ -34,7 +66,7 @@ export default function FAQPage() {
     },
     {
       q: "How do I get verified or vetted?",
-      a: "Verification and vetting are available on all paid plans. Once you upgrade, you can apply for review. Verified accounts receive a badge that signals credibility to visitors. Vetting involves a more thorough review process for an additional trust badge.",
+      a: "Verification and vetting badges are included on the ProMax plan. Once you upgrade to ProMax, you can apply for review. Verified accounts receive a badge that signals credibility to visitors, and Vetted involves a more thorough review for an additional trust badge.",
     },
     {
       q: "Can I post anything I want?",
@@ -52,7 +84,7 @@ export default function FAQPage() {
 
         <div className="relative mx-auto max-w-3xl px-4 text-center space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary animate-fade-in">
-            <PiQuestionLight className="h-4 w-4" />
+            <PiQuestionLight className="h-4 w-4" aria-hidden="true" />
             <span>Got Questions?</span>
           </div>
           <h1 className="text-5xl md:text-6xl font-bold tracking-tight animate-fade-in-up">
@@ -72,6 +104,7 @@ export default function FAQPage() {
       {/* FAQ Accordion Section */}
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-3xl px-4">
+          <h2 className="sr-only">Common Questions</h2>
           <Accordion type="single" collapsible className="space-y-3">
             {faqs.map((item, idx) => (
               <AccordionItem
@@ -81,7 +114,10 @@ export default function FAQPage() {
               >
                 <AccordionTrigger className="text-left text-base font-semibold hover:no-underline py-5 [&[data-state=open]]:text-primary">
                   <span className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-bold text-primary">
+                    <span
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-bold text-primary"
+                      aria-hidden="true"
+                    >
                       {idx + 1}
                     </span>
                     {item.q}
@@ -102,7 +138,10 @@ export default function FAQPage() {
         <div className="absolute top-0 left-1/3 h-64 w-96 bg-radial-[at_50%_0%] from-secondary/10 to-transparent blur-3xl" />
 
         <div className="relative mx-auto max-w-2xl px-4 text-center space-y-6">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+          <div
+            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10"
+            aria-hidden="true"
+          >
             <PiEnvelopeSimpleLight className="h-7 w-7 text-primary" />
           </div>
           <h2 className="text-3xl font-bold tracking-tight">Still have questions?</h2>
@@ -114,7 +153,7 @@ export default function FAQPage() {
             <Button asChild size="lg">
               <Link href="/contact">
                 Contact Us
-                <PiArrowRightLight className="ml-2 h-4 w-4" />
+                <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">

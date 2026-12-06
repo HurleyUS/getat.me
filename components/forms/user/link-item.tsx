@@ -7,6 +7,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { PiPencilSimple, PiTrash, PiClock, PiCalendarCheck, PiCalendarX } from "react-icons/pi";
 import { trackProfileLinkClicked } from "@/lib/analytics";
+import { isSafeHttpUrl } from "@/lib/plans";
 
 function getScheduleStatus(link: {
   publishAt?: number;
@@ -93,7 +94,7 @@ export function LinkItem({ link, handle, isOwner = false, onEdit }: LinkItemProp
       }`}
     >
       <a
-        href={link.href}
+        href={isSafeHttpUrl(link.href) ? link.href : "#"}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-4 flex-1 min-w-0 text-primary-foreground"

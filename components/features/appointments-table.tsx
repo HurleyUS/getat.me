@@ -96,10 +96,7 @@ export function AppointmentsTable() {
   ) as Appointment[] | undefined;
 
   // Get user handle for profile URL
-  const userProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    isAuthenticated && user?.id ? { userId: user.id } : "skip",
-  );
+  const userProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
 
   const cancelAppointment = useMutation(api.booking.cancelAppointment);
   const rescheduleAppointment = useMutation(api.booking.rescheduleAppointment);
@@ -118,32 +115,26 @@ export function AppointmentsTable() {
   };
 
   const handleReschedule = async (appointmentId: Id<"appointments">, appointment: Appointment) => {
-    if (!user?.id) return;
+    if (!user?.id || userProfile === undefined) return;
     setProcessingId(appointmentId);
     try {
       await rescheduleAppointment({ appointmentId });
 
-      // Send email to booker
-      const handle = userProfile?.handle || user.id;
-      const profileUrl = `${window.location.origin}/${handle}`;
+      // Send templated email to booker (rendered & HTML-escaped server-side; never expose raw Clerk userId as a handle)
+      const handle = userProfile?.handle || "getatme";
       const appointmentDateTime = new Date(
         `${appointment.appointmentDate}T${appointment.appointmentTime}`,
       ).toLocaleString();
-
-      const emailHtml = `
-        <p>Hi ${appointment.name},</p>
-        <p>Your appointment scheduled for ${appointmentDateTime} has been rescheduled.</p>
-        <p>Please visit <a href="${profileUrl}">${profileUrl}</a> to select a new time that works for you.</p>
-        <p>Thank you!</p>
-      `;
 
       const res = await fetch("/api/resend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: appointment.email,
-          subject: "Appointment Rescheduled - Please Select New Time",
-          html: emailHtml,
+          template: "appointment_rescheduled",
+          to: appointment.email,
+          bookerName: appointment.name,
+          ownerHandle: handle,
+          appointmentDateTime,
         }),
       });
 
@@ -169,25 +160,19 @@ export function AppointmentsTable() {
     try {
       await cancelAppointment({ appointmentId });
 
-      // Send email to booker
+      // Send templated email to booker (rendered & HTML-escaped server-side)
       const appointmentDateTime = new Date(
         `${appointment.appointmentDate}T${appointment.appointmentTime}`,
       ).toLocaleString();
-
-      const emailHtml = `
-        <p>Hi ${appointment.name},</p>
-        <p>Your appointment scheduled for ${appointmentDateTime} has been cancelled.</p>
-        <p>We apologize for any inconvenience. If you'd like to schedule a new appointment, please visit our booking page.</p>
-        <p>Thank you!</p>
-      `;
 
       const res = await fetch("/api/resend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: appointment.email,
-          subject: "Appointment Cancelled",
-          html: emailHtml,
+          template: "appointment_cancelled",
+          to: appointment.email,
+          bookerName: appointment.name,
+          appointmentDateTime,
         }),
       });
 

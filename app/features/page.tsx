@@ -1,8 +1,15 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  SITE_URL,
+  TWITTER_CREATOR,
+} from "@/lib/structured-data";
 import {
   PiBellLight,
   PiCalendarLight,
@@ -23,11 +30,36 @@ import {
   PiCrownLight,
   PiDiamondLight,
 } from "react-icons/pi";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Features",
+  description:
+    "Explore GetAt.Me features across Free, Premium, Pro, and ProMax: custom links, booking forms, 30-day analytics, custom domains, payments, referrals, and live chat.",
+  alternates: {
+    canonical: `${SITE_URL}/features`,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: `${SITE_URL}/features`,
+    siteName: "GetAt.Me",
+    title: "Features | GetAt.Me",
+    description:
+      "Explore GetAt.Me features across Free, Premium, Pro, and ProMax: custom links, booking forms, 30-day analytics, custom domains, payments, referrals, and live chat.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Features | GetAt.Me",
+    description:
+      "Explore GetAt.Me features across Free, Premium, Pro, and ProMax: custom links, booking forms, 30-day analytics, custom domains, payments, referrals, and live chat.",
+    creator: TWITTER_CREATOR,
+    images: [DEFAULT_TWITTER_IMAGE],
+  },
+};
 
 const badge_colors = {
-  free: "bg-muted/50 text-muted-foreground border-muted",
+  free: "bg-muted/25 text-foreground/90 border-border",
   premium: "bg-secondary/10 text-secondary border-secondary/30",
   pro: "bg-primary/10 text-primary border-primary/30",
   promax: "bg-accent text-accent-foreground border-accent-foreground/20",
@@ -47,8 +79,13 @@ const FeatureCard = ({
   <Card className="group relative overflow-hidden border-border/40 bg-card/30 backdrop-blur-xs transition-all duration-300 hover:border-primary/40 hover:bg-card/50 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1 flex flex-col">
     <CardHeader className="shrink">
       <div className="flex justify-between gap-4">
-        <CardTitle className="text-lg font-bold">{title}</CardTitle>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20">
+        <CardTitle className="text-lg font-bold">
+          <h3>{title}</h3>
+        </CardTitle>
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20"
+          aria-hidden="true"
+        >
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -196,6 +233,13 @@ export default function FeaturesPage() {
         "Stay informed with real-time notifications for bookings, messages, and important interactions.",
       category: "Pro, ProMax",
     },
+    {
+      icon: PiGlobeLight,
+      title: "Custom Domain",
+      description:
+        "Connect your own custom domain to your GetAt.Me page with concierge DNS setup included on Pro and ProMax.",
+      category: "Pro, ProMax",
+    },
   ];
 
   const proMaxFeatures = [
@@ -255,7 +299,7 @@ export default function FeaturesPage() {
         <div className="container relative mx-auto px-4">
           <div className="mx-auto max-w-4xl text-center space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary animate-fade-in">
-              <PiShootingStarLight className="h-4 w-4" />
+              <PiShootingStarLight className="h-4 w-4" aria-hidden="true" />
               <span>Everything You Need</span>
             </div>
             <h1 className="text-5xl font-bold tracking-tight md:text-7xl animate-fade-in-up">
@@ -273,7 +317,7 @@ export default function FeaturesPage() {
               <Button asChild size="lg" className="text-base px-8 h-12">
                 <Link href="/register">
                   Get Started Free
-                  <PiArrowRightLight className="ml-2 h-4 w-4" />
+                  <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="text-base px-8 h-12">
@@ -327,7 +371,10 @@ export default function FeaturesPage() {
 
         <div className="container relative mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center space-y-8">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 animate-float">
+            <div
+              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 animate-float"
+              aria-hidden="true"
+            >
               <PiCheckCircleLight className="h-8 w-8 text-primary" />
             </div>
             <h2 className="text-4xl font-bold tracking-tight md:text-5xl">Ready to Get Started?</h2>
@@ -339,7 +386,7 @@ export default function FeaturesPage() {
               <Button asChild size="lg" className="text-base px-8 h-12">
                 <Link href="/register">
                   Create Your Page
-                  <PiArrowRightLight className="ml-2 h-4 w-4" />
+                  <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="text-base px-8 h-12">

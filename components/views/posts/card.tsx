@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser as useCurrentUser, useAuth } from "@clerk/nextjs";
+import { useUser as useCurrentUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useToast } from "@/hooks/use-toast";
@@ -10,6 +10,9 @@ import { Id } from "@/convex/_generated/dataModel";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
+import { rehypeSanitizeTiptap } from "@/lib/sanitize-markdown";
+import { hasPlanAccess, isPlanGateBypassed, type PlanTier } from "@/lib/plans";
+import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { Card, CardContent, CardHeader, CardFooter, CardTitle } from "../../ui/card";
 import { Button } from "../../ui/button";
 import { Textarea } from "../../ui/textarea";
@@ -25,19 +28,34 @@ import {
 } from "react-icons/pi";
 import { PostWithMeta } from "@/convex/posts";
 import Handle from "../../profile/public/handle";
-import { type User, useUser } from "@/hooks/user";
+import { useUser } from "@/hooks/user";
+
+const REMARK_PLUGINS = [remarkGfm];
+const REHYPE_PLUGINS = [rehypeRaw, rehypeSanitizeTiptap];
 
 interface PostCardProps {
   post: PostWithMeta;
   onReplyCreated?: () => void;
   isReply?: boolean;
   depth?: number;
+  effectivePlan?: PlanTier;
+  isPlanLoaded?: boolean;
 }
 
-export function PostCard({ post, onReplyCreated, isReply = false, depth = 0 }: PostCardProps) {
+export function PostCard({
+  post,
+  onReplyCreated,
+  isReply = false,
+  depth = 0,
+  effectivePlan: providedPlan,
+  isPlanLoaded: providedLoaded,
+}: PostCardProps) {
   const router = useRouter();
   const auth = useCurrentUser();
-  const { has } = useAuth();
+  const skipPlanQuery = providedPlan !== undefined && providedLoaded !== undefined;
+  const planState = useEffectivePlan({ skipQuery: skipPlanQuery });
+  const effectivePlan = providedPlan ?? planState.effectivePlan;
+  const isPlanLoaded = providedLoaded ?? planState.isPlanLoaded;
   const { toast } = useToast();
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [showReplies, setShowReplies] = useState(false);
@@ -66,9 +84,9 @@ export function PostCard({ post, onReplyCreated, isReply = false, depth = 0 }: P
   const isSignedIn = !!auth?.user?.id;
   // Compare against auth.user.id directly — avoids an extra useUser call per card
   const isMyPost = postUser?.userId === (auth?.user?.id ?? "");
-  // ProMax users can reply and repost (dev mode bypasses)
+  // ProMax users can reply and repost (opt-in dev bypass only via NEXT_PUBLIC_BYPASS_PLAN_GATES)
   const canReplyRepost =
-    process.env.NODE_ENV === "development" || (has?.({ plan: "promax" }) ?? false);
+    isPlanGateBypassed() || (isPlanLoaded && hasPlanAccess(effectivePlan, "promax"));
 
   const handleDelete = async (postId: string) => {
     if (!confirm("Are you sure you want to delete this post?")) return;
@@ -137,7 +155,10 @@ export function PostCard({ post, onReplyCreated, isReply = false, depth = 0 }: P
         title: "ProMax required",
         description: "Upgrade to ProMax to reply to posts.",
         action: (
-          <ToastAction altText="View pricing" onClick={() => router.push("/pricing")}>
+          <ToastAction
+            altText="View pricing"
+            onClick={() => router.push("/pricing?source=post_reply")}
+          >
             View pricing
           </ToastAction>
         ),
@@ -197,7 +218,10 @@ export function PostCard({ post, onReplyCreated, isReply = false, depth = 0 }: P
         title: "ProMax required",
         description: "Upgrade to ProMax to repost.",
         action: (
-          <ToastAction altText="View pricing" onClick={() => router.push("/pricing")}>
+          <ToastAction
+            altText="View pricing"
+            onClick={() => router.push("/pricing?source=post_repost")}
+          >
             View pricing
           </ToastAction>
         ),
@@ -255,15 +279,15 @@ export function PostCard({ post, onReplyCreated, isReply = false, depth = 0 }: P
       <CardContent>
         {/* Quote text for quote reposts */}
         {isRepost && post.content && (
-          <div className="prose prose-sm max-w-none mb-3 pb-3 border-b">
-            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+          <div className="prose prose-sm dark:prose-invert max-w-none mb-3 pb-3 border-b">
+            <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS}>
               {post.content}
             </ReactMarkdown>
           </div>
         )}
         {/* Main content (or original post content for pure reposts) */}
-        <div className="prose prose-sm max-w-none">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+        <div className="prose prose-sm dark:prose-invert max-w-none">
+          <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS}>
             {displayContent}
           </ReactMarkdown>
         </div>
@@ -390,6 +414,8 @@ export function PostCard({ post, onReplyCreated, isReply = false, depth = 0 }: P
                 post={reply}
                 isReply
                 depth={depth + 1}
+                effectivePlan={effectivePlan}
+                isPlanLoaded={isPlanLoaded}
                 onReplyCreated={() => {
                   // Replies will auto-refresh via Convex reactivity
                 }}

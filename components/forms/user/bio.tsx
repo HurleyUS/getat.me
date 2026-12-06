@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
 import { Input } from "@/components/ui/input";
@@ -9,13 +9,11 @@ import { useDebouncedCallback } from "@/hooks/use-debounce";
 
 export function BioForm() {
   const { user } = useUser();
+  const { isAuthenticated } = useConvexAuth();
   const [bio, setBio] = useState("");
   const [error, setError] = useState("");
 
-  const userProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    user?.id ? { userId: user.id } : "skip",
-  );
+  const userProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
   const updateUser = useMutation(api.users.updateUser);
 
   useEffect(() => {

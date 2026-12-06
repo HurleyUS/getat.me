@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useUser } from "@clerk/nextjs";
@@ -9,15 +9,13 @@ import { Spinner } from "@/components/ui/spinner";
 
 export function AvatarUpload() {
   const { user } = useUser();
+  const { isAuthenticated } = useConvexAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
   const [isHovering, setIsHovering] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const userProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    user?.id ? { userId: user.id } : "skip",
-  );
+  const userProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
   const generateUploadUrl = useMutation(api.files.generateUploadUrl);
   const uploadAvatar = useMutation(api.users.uploadAvatar);
 

@@ -1,11 +1,65 @@
 import { requireOwner } from "../lib/convex-auth";
+import { resolveConvexEntitlement } from "../lib/convex-entitlements";
+import { hasFeatureAccess } from "../lib/plans";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+
+const MIN_ANALYTICS_DAYS = 1;
+const MAX_ANALYTICS_DAYS = 90;
+const MAX_ANALYTICS_EVENTS = 5000;
+
+function clampDays(days?: number): number {
+  const value = days ?? 30;
+  if (!Number.isFinite(value)) return 30;
+  return Math.min(Math.max(Math.floor(value), MIN_ANALYTICS_DAYS), MAX_ANALYTICS_DAYS);
+}
+
+export const getBasicAnalytics = query({
+  args: {
+    userId: v.string(),
+    days: v.optional(v.number()),
+  },
+  returns: v.object({
+    pageViews: v.number(),
+    linkClicks: v.number(),
+    totalEvents: v.number(),
+  }),
+  handler: async (ctx, args) => {
+    await requireOwner(ctx, args.userId);
+    const days = clampDays(args.days);
+    const startTime = Date.now() - days * 24 * 60 * 60 * 1000;
+
+    const events = await ctx.db
+      .query("analytics")
+      .withIndex("by_userId_createdAt", (q) =>
+        q.eq("userId", args.userId).gte("createdAt", startTime),
+      )
+      .order("desc")
+      .take(MAX_ANALYTICS_EVENTS);
+
+    let pageViews = 0;
+    let linkClicks = 0;
+
+    for (const event of events) {
+      if (event.eventType === "page_view") {
+        pageViews++;
+      } else if (event.eventType === "link_click") {
+        linkClicks++;
+      }
+    }
+
+    return {
+      pageViews,
+      linkClicks,
+      totalEvents: events.length,
+    };
+  },
+});
 
 export const getAnalytics = query({
   args: {
     userId: v.string(),
-    days: v.optional(v.number()), // Number of days to look back, default 30
+    days: v.optional(v.number()), // Number of days to look back, default 30 (clamped 1..90)
   },
   returns: v.object({
     pageViews: v.number(),
@@ -25,15 +79,23 @@ export const getAnalytics = query({
   }),
   handler: async (ctx, args) => {
     await requireOwner(ctx, args.userId);
-    const days = args.days ?? 30;
-    const startTime = Date.now() - days * 24 * 60 * 60 * 1000;
+    const days = clampDays(args.days);
+    const now = Date.now();
+    const startTime = now - days * 24 * 60 * 60 * 1000;
 
-    const events = await ctx.db
-      .query("analytics")
-      .withIndex("by_userId_createdAt", (q) =>
-        q.eq("userId", args.userId).gte("createdAt", startTime),
-      )
-      .collect();
+    const [events, entitlement] = await Promise.all([
+      ctx.db
+        .query("analytics")
+        .withIndex("by_userId_createdAt", (q) =>
+          q.eq("userId", args.userId).gte("createdAt", startTime),
+        )
+        .order("desc")
+        .take(MAX_ANALYTICS_EVENTS),
+      resolveConvexEntitlement(ctx, args.userId, now),
+    ]);
+
+    const allowProAnalytics =
+      !entitlement.hasAuthoritativeSnapshot || hasFeatureAccess(entitlement.plan, "analytics");
 
     const stats = {
       pageViews: 0,
@@ -63,7 +125,7 @@ export const getAnalytics = query({
 
     for (const event of events) {
       const date = new Date(event.createdAt).toISOString().split("T")[0];
-      if (!eventsByDayMap.has(date)) {
+      if (allowProAnalytics && !eventsByDayMap.has(date)) {
         eventsByDayMap.set(date, {
           pageViews: 0,
           linkClicks: 0,
@@ -72,31 +134,35 @@ export const getAnalytics = query({
         });
       }
 
-      const dayStats = eventsByDayMap.get(date)!;
+      const dayStats = allowProAnalytics ? eventsByDayMap.get(date)! : null;
 
       if (event.eventType === "page_view") {
         stats.pageViews++;
-        dayStats.pageViews++;
+        if (dayStats) dayStats.pageViews++;
       } else if (event.eventType === "link_click") {
         stats.linkClicks++;
-        dayStats.linkClicks++;
-      } else if (event.eventType === "booking_request") {
+        if (dayStats) dayStats.linkClicks++;
+      } else if (allowProAnalytics && event.eventType === "booking_request") {
         stats.bookingRequests++;
-        dayStats.bookingRequests++;
-      } else if (event.eventType === "message") {
+        if (dayStats) dayStats.bookingRequests++;
+      } else if (allowProAnalytics && event.eventType === "message") {
         stats.messages++;
-        dayStats.messages++;
+        if (dayStats) dayStats.messages++;
       }
     }
 
-    // Convert map to array and sort by date
-    stats.eventsByDay = Array.from(eventsByDayMap.entries())
-      .map(([date, data]) => ({ date, ...data }))
-      .sort((a, b) => a.date.localeCompare(b.date));
+    if (allowProAnalytics) {
+      stats.eventsByDay = Array.from(eventsByDayMap.entries())
+        .map(([date, data]) => ({ date, ...data }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
 
     return stats;
   },
 });
+
+const ALLOWED_TRACK_EVENTS = new Set(["page_view", "link_click", "booking_request", "message"]);
+const MAX_EVENT_DATA_LENGTH = 512;
 
 export const trackEvent = mutation({
   args: {
@@ -112,10 +178,27 @@ export const trackEvent = mutation({
   },
   returns: v.id("analytics"),
   handler: async (ctx, args) => {
+    if (!ALLOWED_TRACK_EVENTS.has(args.eventType)) {
+      throw new Error("Unsupported analytics event type");
+    }
+    const sanitizedEventData = args.eventData
+      ? {
+          ...(args.eventData.linkId !== undefined
+            ? { linkId: args.eventData.linkId.slice(0, MAX_EVENT_DATA_LENGTH) }
+            : {}),
+          ...(args.eventData.referrer !== undefined
+            ? { referrer: args.eventData.referrer.slice(0, MAX_EVENT_DATA_LENGTH) }
+            : {}),
+          ...(args.eventData.userAgent !== undefined
+            ? { userAgent: args.eventData.userAgent.slice(0, MAX_EVENT_DATA_LENGTH) }
+            : {}),
+        }
+      : undefined;
+
     return await ctx.db.insert("analytics", {
       userId: args.userId,
       eventType: args.eventType,
-      eventData: args.eventData,
+      eventData: sanitizedEventData,
       createdAt: Date.now(),
     });
   },

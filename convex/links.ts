@@ -1,6 +1,40 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireOwner } from "../lib/convex-auth";
+import { resolveConvexEntitlement } from "../lib/convex-entitlements";
+import { FREE_LINK_LIMIT, hasFeatureAccess } from "../lib/plans";
+
+const MAX_LINKS_PER_USER = 200;
+const MAX_HREF_LENGTH = 2048;
+const MAX_ANCHOR_LENGTH = 200;
+
+function validateLinkHref(rawHref: string): string {
+  const trimmed = rawHref.trim();
+  if (trimmed.length > MAX_HREF_LENGTH) {
+    throw new Error("Link URL is too long");
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("Please enter a valid http(s) URL");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Link URLs must use http:// or https://");
+  }
+  return parsed.href;
+}
+
+function validateLinkAnchor(rawAnchor: string): string {
+  const trimmed = rawAnchor.trim();
+  if (!trimmed) {
+    throw new Error("Link label is required");
+  }
+  if (trimmed.length > MAX_ANCHOR_LENGTH) {
+    throw new Error("Link label is too long");
+  }
+  return trimmed;
+}
 
 export const createLink = mutation({
   args: {
@@ -17,15 +51,40 @@ export const createLink = mutation({
   returns: v.id("links"),
   handler: async (ctx, args) => {
     const userId = await requireOwner(ctx, args.userId);
+    const anchor = validateLinkAnchor(args.anchor);
+    const href = validateLinkHref(args.href);
+
     if (args.sectionId) {
       const section = await ctx.db.get(args.sectionId);
       if (section?.userId !== userId) throw new Error("Section not found");
     }
 
+    const [existingLinks, entitlement] = await Promise.all([
+      ctx.db
+        .query("links")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .take(MAX_LINKS_PER_USER),
+      resolveConvexEntitlement(ctx, userId, Date.now()),
+    ]);
+
+    if (existingLinks.length >= MAX_LINKS_PER_USER) {
+      throw new Error("Maximum link limit reached");
+    }
+
+    if (
+      entitlement.hasAuthoritativeSnapshot &&
+      !hasFeatureAccess(entitlement.plan, "unlimited_links") &&
+      existingLinks.length >= FREE_LINK_LIMIT
+    ) {
+      throw new Error(
+        `Free accounts are limited to ${FREE_LINK_LIMIT} links. Upgrade to add more links.`,
+      );
+    }
+
     return await ctx.db.insert("links", {
       userId,
-      anchor: args.anchor,
-      href: args.href,
+      anchor,
+      href,
       weight: args.weight,
       color: args.color,
       icon: args.icon,
@@ -47,13 +106,13 @@ export const getUserLinksByHandle = query({
       .first();
 
     if (!user) {
-      throw new Error("User not found");
+      return [];
     }
 
     const links = await ctx.db
       .query("links")
       .withIndex("by_userId", (q) => q.eq("userId", user.userId))
-      .collect();
+      .take(MAX_LINKS_PER_USER);
 
     // Filter out links that aren't live (for public view)
     const now = Date.now();
@@ -92,7 +151,7 @@ export const getDashboardLinksByHandle = query({
     const links = await ctx.db
       .query("links")
       .withIndex("by_userId", (q) => q.eq("userId", user.userId))
-      .collect();
+      .take(MAX_LINKS_PER_USER);
 
     // Sort by weight (lower weight = higher priority), then by creation time
     return links.sort((a, b) => {
@@ -140,8 +199,8 @@ export const updateLink = mutation({
 
     // Build update object excluding id and userId
     const updateData: Record<string, unknown> = {};
-    if (args.anchor !== undefined) updateData.anchor = args.anchor;
-    if (args.href !== undefined) updateData.href = args.href;
+    if (args.anchor !== undefined) updateData.anchor = validateLinkAnchor(args.anchor);
+    if (args.href !== undefined) updateData.href = validateLinkHref(args.href);
     if (args.weight !== undefined) updateData.weight = args.weight;
     if (args.color !== undefined) updateData.color = args.color;
     if (args.icon !== undefined) updateData.icon = args.icon;

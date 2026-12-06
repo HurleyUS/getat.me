@@ -1,43 +1,48 @@
-import Script from "next/script";
+import { SITE_URL, serializeJsonLd } from "@/lib/structured-data";
 
 interface BlogJsonLdProps {
   title: string;
   description: string;
   slug: string;
   publishedTime: string;
+  modifiedTime?: string;
 }
 
-export function BlogJsonLd({ title, description, slug, publishedTime }: BlogJsonLdProps) {
-  const jsonLd = JSON.stringify({
+export function BlogJsonLd({
+  title,
+  description,
+  slug,
+  publishedTime,
+  modifiedTime,
+}: BlogJsonLdProps) {
+  const jsonLd = serializeJsonLd({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: title,
     description,
-    url: `https://getat.me/blog/${slug}`,
+    image: `${SITE_URL}/opengraph-image`,
+    url: `${SITE_URL}/blog/${slug}`,
     datePublished: publishedTime,
-    dateModified: publishedTime,
+    dateModified: modifiedTime ?? publishedTime,
     author: {
       "@type": "Organization",
       name: "GetAt.Me",
-      url: "https://getat.me",
+      url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       name: "GetAt.Me",
-      url: "https://getat.me",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/opengraph-image`,
+      },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://getat.me/blog/${slug}`,
+      "@id": `${SITE_URL}/blog/${slug}`,
     },
-  }).replace(/</g, "\\u003c");
+  });
 
-  return (
-    <Script
-      id={`blog-jsonld-${slug}`}
-      type="application/ld+json"
-      strategy="beforeInteractive"
-      dangerouslySetInnerHTML={{ __html: jsonLd }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />;
 }

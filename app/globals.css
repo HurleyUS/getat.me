@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -406,7 +407,7 @@
     --accent-foreground: hsl(var(--ctp-mocha-text-hsl));
     --destructive: hsl(var(--ctp-mocha-red-hsl));
     --destructive-hover: hsl(var(--ctp-mocha-maroon-hsl));
-    --destructive-foreground: hsl(var(--ctp-mocha-text-hsl));
+    --destructive-foreground: hsl(var(--ctp-mocha-crust-hsl));
     --border: hsl(var(--ctp-mocha-overlay0-hsl));
     --input: hsl(var(--ctp-mocha-surface0-hsl));
     --ring: hsl(var(--ctp-mocha-overlay0-hsl));
@@ -428,7 +429,7 @@
   }
 
   a {
-    @apply underline-offset-4 hover:underline transition-all ease-out duration-300 focus:outline-hidden;
+    @apply underline-offset-4 hover:underline transition-all ease-out duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
   }
 
   a,
@@ -917,18 +918,10 @@ body:has(button:hover > span > span.theme-dracula) {
   background-size: 32px 32px;
 }
 
-.cl-pricingTableCard {
-  order: 1;
-  &:first-child {
-    order: 0;
-  }
-  &:nth-child(2) {
-    order: 2;
-  }
+.cl-pricingTableCard__pro {
+  @apply border-primary;
 }
 
-.cl-pricingTableCard__promax {
-  @apply order-first col-span-full md:order-2 md:col-span-1 z-50 -mx-4;
-  order: 1;
-  transform: scale(1.05);
+.cl-pricingTableCard__pro .cl-pricingTableCardFooterButton {
+  @apply bg-primary text-primary-foreground hover:bg-primary/90 border-primary;
 }

@@ -1,5 +1,8 @@
 import { v } from "convex/values";
+import { requireOwner } from "../lib/convex-auth";
+import { resolveConvexEntitlement } from "../lib/convex-entitlements";
 import { getHandleError } from "../lib/handles";
+import { hasFeatureAccess } from "../lib/plans";
 import {
   ActionCtx,
   MutationCtx,
@@ -10,7 +13,7 @@ import {
   query,
 } from "./_generated/server";
 
-const profileValidator = v.object({
+const profileFields = {
   _id: v.id("users"),
   _creationTime: v.number(),
   userId: v.string(),
@@ -32,6 +35,14 @@ const profileValidator = v.object({
   subscriptionPlan: v.optional(v.string()),
   avatarUrl: v.optional(v.string()),
   coverUrl: v.optional(v.string()),
+};
+
+const profileValidator = v.object(profileFields);
+
+const currentUserProfileValidator = v.object({
+  ...profileFields,
+  activeLegacyPlan: v.optional(v.string()),
+  hasAuthoritativeSnapshot: v.optional(v.boolean()),
 });
 
 export async function getCurrentUser(ctx: QueryCtx | MutationCtx | ActionCtx, id?: boolean) {
@@ -108,12 +119,18 @@ export const getUserByHandle = query({
       return null;
     }
 
-    // Get URLs for avatar and cover
-    const avatarUrl = profile.avatar ? await ctx.storage.getUrl(profile.avatar) : undefined;
-    const coverUrl = profile.cover ? await ctx.storage.getUrl(profile.cover) : undefined;
+    // Get URLs for avatar, cover, and live billing plan
+    const [avatarUrl, coverUrl, entitlement] = await Promise.all([
+      profile.avatar ? ctx.storage.getUrl(profile.avatar) : Promise.resolve(null),
+      profile.cover ? ctx.storage.getUrl(profile.cover) : Promise.resolve(null),
+      resolveConvexEntitlement(ctx, profile.userId, Date.now(), {
+        fallbackSubscriptionPlan: profile.subscriptionPlan,
+      }),
+    ]);
 
     return {
       ...profile,
+      subscriptionPlan: entitlement.hasBillingRecords ? entitlement.plan : profile.subscriptionPlan,
       avatarUrl: avatarUrl ?? undefined,
       coverUrl: coverUrl ?? undefined,
     };
@@ -363,10 +380,11 @@ export const getUserSubscriptions = query({
     userId: v.string(),
   },
   handler: async (ctx, args) => {
+    await requireOwner(ctx, args.userId);
     return await ctx.db
       .query("subscriptions")
       .withIndex("by_userId", (q) => q.eq("userId", args.userId))
-      .collect();
+      .take(100);
   },
 });
 
@@ -377,26 +395,9 @@ export const userHasFeature = query({
   },
   returns: v.boolean(),
   handler: async (ctx, args) => {
-    // Map of feature names to price IDs that grant those features
-    // ProMax plan has unlimited_links feature
-    const featurePriceIds: Record<string, string[]> = {
-      unlimited_links: ["cplan_34mvyFU9PuD9UMnKRtBd8SKF8Lf", "cplan_34mwfWNyDG0w7w1feCVi4tmm6y9"], // Pro and ProMax
-    };
-
-    const priceIds = featurePriceIds[args.feature];
-    if (!priceIds || priceIds.length === 0) {
-      return false;
-    }
-
-    // Get all subscriptions for this user
-    const subscriptions = await ctx.db
-      .query("subscriptions")
-      .withIndex("by_userId", (q) => q.eq("userId", args.userId))
-      .collect();
-
-    // Check if user has an active subscription with any of the price IDs that grant this feature
-    const now = Date.now();
-    return subscriptions.some((sub) => priceIds.includes(sub.priceId) && sub.expires > now);
+    await requireOwner(ctx, args.userId);
+    const entitlement = await resolveConvexEntitlement(ctx, args.userId, Date.now());
+    return hasFeatureAccess(entitlement.plan, args.feature);
   },
 });
 
@@ -418,7 +419,7 @@ export const getCurrentUserProfile = query({
   args: {
     userId: v.optional(v.string()),
   },
-  returns: v.union(profileValidator, v.null()),
+  returns: v.union(currentUserProfileValidator, v.null()),
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) return null;
@@ -436,12 +437,20 @@ export const getCurrentUserProfile = query({
       return null;
     }
 
-    // Get URLs for avatar and cover
-    const avatarUrl = profile.avatar ? await ctx.storage.getUrl(profile.avatar) : undefined;
-    const coverUrl = profile.cover ? await ctx.storage.getUrl(profile.cover) : undefined;
+    const [avatarUrl, coverUrl, entitlement] = await Promise.all([
+      profile.avatar ? ctx.storage.getUrl(profile.avatar) : Promise.resolve(null),
+      profile.cover ? ctx.storage.getUrl(profile.cover) : Promise.resolve(null),
+      resolveConvexEntitlement(ctx, userId, Date.now(), {
+        fallbackSubscriptionPlan: profile.subscriptionPlan,
+      }),
+    ]);
 
     return {
       ...profile,
+      subscriptionPlan: entitlement.hasBillingRecords ? entitlement.plan : profile.subscriptionPlan,
+      activeLegacyPlan:
+        entitlement.activeLegacyPlan !== "free" ? entitlement.activeLegacyPlan : undefined,
+      hasAuthoritativeSnapshot: entitlement.hasAuthoritativeSnapshot,
       avatarUrl: avatarUrl ?? undefined,
       coverUrl: coverUrl ?? undefined,
     };
@@ -568,7 +577,10 @@ export const setHandle = mutation({
 export const getAllPublicHandles = query({
   args: {},
   handler: async (ctx) => {
-    const users = await ctx.db.query("users").collect();
+    const users = await ctx.db
+      .query("users")
+      .withIndex("by_handle", (q) => q.gte("handle", ""))
+      .take(5000);
     return users
       .filter((u) => !!u.handle)
       .map((u) => ({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { useQuery, useMutation } from "convex/react";
+import { useConvexAuth, useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ interface ReferralsWidgetProps {
 
 export function ReferralsWidget({ userId, handle }: ReferralsWidgetProps) {
   const { user } = useUser();
+  const { isAuthenticated } = useConvexAuth();
   const { toast } = useToast();
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -27,19 +28,35 @@ export function ReferralsWidget({ userId, handle }: ReferralsWidgetProps) {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const referrerProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    user?.id ? { userId: user.id } : "skip",
-  );
+  const referrerProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
   const referredUser = useQuery(api.users.getUserByID, { userId });
   const createReferral = useMutation(api.referrals.createReferral);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user?.id || !firstName || !email) {
+    const trimmedFirstName = firstName.trim();
+    const trimmedEmail = email.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedMessage = message.trim();
+
+    if (!user?.id || !trimmedFirstName || !trimmedEmail) {
       toast({
         title: "Missing information",
         description: "Please fill out all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (
+      trimmedFirstName.length > 100 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) ||
+      trimmedPhone.length > 40 ||
+      trimmedMessage.length > 2000
+    ) {
+      toast({
+        title: "Invalid details",
+        description: "Please enter a valid email address and keep fields within allowed lengths.",
         variant: "destructive",
       });
       return;
@@ -50,53 +67,42 @@ export function ReferralsWidget({ userId, handle }: ReferralsWidgetProps) {
       await createReferral({
         referrerUserId: user.id,
         referredUserId: userId,
-        referredFirstName: firstName,
-        referredEmail: email,
-        referredPhone: phone || undefined,
-        message: message || undefined,
+        referredFirstName: trimmedFirstName,
+        referredEmail: trimmedEmail,
+        referredPhone: trimmedPhone || undefined,
+        message: trimmedMessage || undefined,
       });
 
       // Get referrer's handle for email
       const referrerHandle = referrerProfile?.handle || user.id;
       const profileOwnerEmail = referredUser?.email || "contact@getatme.com";
 
-      // Send email to referee (person being referred)
-      const refereeEmailHtml = `
-        <p>Hi ${firstName},</p>
-        <p><strong>@${referrerHandle}</strong> referred you to <strong>@${handle}</strong>.</p>
-        ${message ? `<p>Message: ${message}</p>` : ""}
-        <p>Visit <a href="${window.location.origin}/${handle}">${window.location.origin}/${handle}</a> to learn more.</p>
-        <p>Thank you!</p>
-      `;
-
-      // Send email to referred user (profile owner)
-      const referredEmailHtml = `
-        <p>Hi @${handle},</p>
-        <p><strong>@${referrerHandle}</strong> referred <strong>${firstName}</strong> to you.</p>
-        <p><strong>Email:</strong> ${email}</p>
-        ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ""}
-        ${message ? `<p><strong>Message:</strong> ${message}</p>` : ""}
-        <p>Thank you!</p>
-      `;
-
-      // Send emails
+      // Send templated emails (rendered & HTML-escaped server-side)
       const [refereeRes, referredRes] = await Promise.all([
         fetch("/api/resend", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email,
-            subject: `@${referrerHandle} referred you to @${handle}`,
-            html: refereeEmailHtml,
+            template: "referral_referee",
+            to: trimmedEmail,
+            firstName: trimmedFirstName,
+            referrerHandle,
+            targetHandle: handle,
+            message: trimmedMessage || undefined,
           }),
         }),
         fetch("/api/resend", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: profileOwnerEmail,
-            subject: `@${referrerHandle} referred ${firstName} to you`,
-            html: referredEmailHtml,
+            template: "referral_owner",
+            to: profileOwnerEmail,
+            targetHandle: handle,
+            referrerHandle,
+            firstName: trimmedFirstName,
+            refereeEmail: trimmedEmail,
+            phone: trimmedPhone || undefined,
+            message: trimmedMessage || undefined,
           }),
         }),
       ]);

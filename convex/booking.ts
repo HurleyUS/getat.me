@@ -1,6 +1,31 @@
 import { requireOwner } from "../lib/convex-auth";
+import { resolveConvexEntitlement } from "../lib/convex-entitlements";
+import { hasFeatureAccess } from "../lib/plans";
 import { v } from "convex/values";
 import { mutation, query, internalMutation } from "./_generated/server";
+
+function isCustomSchedule(args: {
+  defaultStartTime?: string;
+  defaultEndTime?: string;
+  monday?: boolean;
+  tuesday?: boolean;
+  wednesday?: boolean;
+  thursday?: boolean;
+  friday?: boolean;
+  saturday?: boolean;
+  sunday?: boolean;
+}): boolean {
+  if (args.defaultStartTime !== undefined && args.defaultStartTime !== "09:00") return true;
+  if (args.defaultEndTime !== undefined && args.defaultEndTime !== "17:00") return true;
+  if (args.monday === false) return true;
+  if (args.tuesday === false) return true;
+  if (args.wednesday === false) return true;
+  if (args.thursday === false) return true;
+  if (args.friday === false) return true;
+  if (args.saturday === true) return true;
+  if (args.sunday === true) return true;
+  return false;
+}
 
 export const getBookingAvailability = query({
   args: {
@@ -50,6 +75,15 @@ export const updateBookingAvailability = mutation({
   },
   handler: async (ctx, args) => {
     await requireOwner(ctx, args.userId);
+    const entitlement = await resolveConvexEntitlement(ctx, args.userId, Date.now());
+    if (entitlement.hasAuthoritativeSnapshot) {
+      if (!hasFeatureAccess(entitlement.plan, "booking")) {
+        throw new Error("Upgrade to Pro to enable bookings.");
+      }
+      if (isCustomSchedule(args) && !hasFeatureAccess(entitlement.plan, "custom_availability")) {
+        throw new Error("Upgrade to ProMax to customize booking availability.");
+      }
+    }
     const existing = await ctx.db
       .query("bookingAvailability")
       .withIndex("by_userId", (q) => q.eq("userId", args.userId))
@@ -114,14 +148,13 @@ export const getAppointments = query({
   handler: async (ctx, args) => {
     const appointments = await ctx.db
       .query("appointments")
-      .withIndex("by_userId", (q) => q.eq("userId", args.userId))
-      .filter((q) =>
-        q.and(
-          q.gte(q.field("appointmentDate"), args.startDate),
-          q.lte(q.field("appointmentDate"), args.endDate),
-        ),
+      .withIndex("by_userId_date", (q) =>
+        q
+          .eq("userId", args.userId)
+          .gte("appointmentDate", args.startDate)
+          .lte("appointmentDate", args.endDate),
       )
-      .collect();
+      .take(500);
     // Public availability must not disclose customer names or contact details.
     return appointments.map(({ appointmentDate, appointmentTime, status }) => ({
       appointmentDate,
@@ -140,7 +173,8 @@ export const getAllAppointments = query({
     const appointments = await ctx.db
       .query("appointments")
       .withIndex("by_userId", (q) => q.eq("userId", args.userId))
-      .collect();
+      .order("desc")
+      .take(500);
 
     // Sort by date and time (most recent first)
     return appointments.sort((a, b) => {
@@ -162,11 +196,19 @@ export const createAppointment = mutation({
     appointmentTime: v.string(),
   },
   handler: async (ctx, args) => {
-    const availability = await ctx.db
-      .query("bookingAvailability")
-      .withIndex("by_userId", (q) => q.eq("userId", args.userId))
-      .unique();
-    if (!availability?.enabled) throw new Error("This profile is not accepting bookings");
+    const [availability, entitlement] = await Promise.all([
+      ctx.db
+        .query("bookingAvailability")
+        .withIndex("by_userId", (q) => q.eq("userId", args.userId))
+        .unique(),
+      resolveConvexEntitlement(ctx, args.userId, Date.now()),
+    ]);
+    if (
+      !availability?.enabled ||
+      (entitlement.hasAuthoritativeSnapshot && !hasFeatureAccess(entitlement.plan, "booking"))
+    ) {
+      throw new Error("This profile is not accepting bookings");
+    }
     // Input validation
     const name = args.name.trim();
     if (name.length < 2 || name.length > 100) {

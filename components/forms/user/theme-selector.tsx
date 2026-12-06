@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PiCheck } from "react-icons/pi";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,12 +23,10 @@ type Theme = (typeof themes)[number];
 
 export function ThemeSelector() {
   const { user } = useUser();
+  const { isAuthenticated } = useConvexAuth();
   const [selectedTheme, setSelectedTheme] = useState<Theme>("Mocha");
 
-  const userProfile = useQuery(
-    api.users.getCurrentUserProfile,
-    user?.id ? { userId: user.id } : "skip",
-  );
+  const userProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
   const updateUser = useMutation(api.users.updateUser);
 
   useEffect(() => {
