@@ -95,5 +95,8 @@
     "core-js",
     "sentry"
   ],
+  "engines": {
+    "node": "24.x"
+  },
   "packageManager": "bun@1.3.1"
 }
