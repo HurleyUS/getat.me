@@ -10,7 +10,6 @@ import Image from "next/image";
 import { Id } from "@/convex/_generated/dataModel";
 import { trackPageView } from "@/lib/analytics";
 import {
-  FREE_LINK_LIMIT,
   PLAN_CATALOG,
   hasPlanAccess,
   isPlanGateBypassed,
@@ -47,6 +46,7 @@ import { FeatureGate } from "@/components/features/feature-gate";
 import {
   PiCalendarLight,
   PiChatCircleLight,
+  PiGiftLight,
   PiPaperPlaneTiltLight,
   PiShootingStarLight,
   PiStarLight,
@@ -142,13 +142,19 @@ export default function ProfilePage() {
     effectivePlan,
     convexSubscriptionPlan,
     hasAuthoritativeSnapshot,
+    bonusLinkSlots,
+    remainingBonusLinkSlots,
+    effectiveFreeLinkLimit,
     isPlanLoaded,
     hasUnlimitedLinks,
   } = useEffectivePlan();
   const [editingLink, setEditingLink] = useState<Id<"links"> | null>(null);
+  const [limitUnlockAnnouncement, setLimitUnlockAnnouncement] = useState("");
   const hasTrackedPageView = useRef(false);
   const limitBannerRef = useRef<HTMLDivElement | null>(null);
-  const prevLinkCountRef = useRef<number | null>(null);
+  const addLinkContainerRef = useRef<HTMLDivElement | null>(null);
+  const prevAtFreeLinkLimitRef = useRef<boolean | null>(null);
+  const prevEffectiveFreeLinkLimitRef = useRef<number | null>(null);
 
   const userByHandle = useQuery(api.users.getUserByHandle, { handle });
   const branding = useQuery(api.branding.getBranding, { handle });
@@ -185,15 +191,34 @@ export default function ProfilePage() {
 
   const effectiveUnlimitedLinks = hasUnlimitedLinks || isPlanGateBypassed();
 
-  // Move keyboard focus onto LimitBanner when an owner adds their 3rd link and AddLinkForm unmounts
+  // Manage keyboard focus cleanly when crossing `effectiveFreeLinkLimit` in either direction
   useEffect(() => {
     if (!isOwner || !isPlanLoaded || effectiveUnlimitedLinks || !links) return;
-    const prev = prevLinkCountRef.current;
-    prevLinkCountRef.current = links.length;
-    if (prev !== null && prev < FREE_LINK_LIMIT && links.length >= FREE_LINK_LIMIT) {
+    const isNowAtLimit = links.length >= effectiveFreeLinkLimit;
+    const wasAtLimit = prevAtFreeLinkLimitRef.current;
+    const prevLimit = prevEffectiveFreeLinkLimitRef.current;
+    prevAtFreeLinkLimitRef.current = isNowAtLimit;
+    prevEffectiveFreeLinkLimitRef.current = effectiveFreeLinkLimit;
+
+    if (wasAtLimit === false && isNowAtLimit) {
       limitBannerRef.current?.focus();
+    } else if (wasAtLimit === true && !isNowAtLimit) {
+      const unlockedViaBonus = prevLimit !== null && effectiveFreeLinkLimit > prevLimit;
+      const announcement = unlockedViaBonus
+        ? `Bonus link slot unlocked. You can now add up to ${effectiveFreeLinkLimit} links.`
+        : "Link slot available. You can now add another link.";
+      setLimitUnlockAnnouncement("");
+      requestAnimationFrame(() => setLimitUnlockAnnouncement(announcement));
+      const active = document.activeElement;
+      const focusWasInBannerOrLost =
+        !active ||
+        active === document.body ||
+        (limitBannerRef.current !== null && limitBannerRef.current.contains(active));
+      if (focusWasInBannerOrLost) {
+        addLinkContainerRef.current?.focus();
+      }
     }
-  }, [isOwner, isPlanLoaded, effectiveUnlimitedLinks, links]);
+  }, [isOwner, isPlanLoaded, effectiveUnlimitedLinks, links, effectiveFreeLinkLimit]);
 
   // Track page view (only once, only for confirmed non-owners)
   useEffect(() => {
@@ -352,9 +377,9 @@ export default function ProfilePage() {
   };
 
   const atFreeLinkLimit =
-    isPlanLoaded && !effectiveUnlimitedLinks && links.length >= FREE_LINK_LIMIT;
+    isPlanLoaded && !effectiveUnlimitedLinks && links.length >= effectiveFreeLinkLimit;
   const approachingFreeLinkLimit =
-    isPlanLoaded && !effectiveUnlimitedLinks && links.length === FREE_LINK_LIMIT - 1;
+    isPlanLoaded && !effectiveUnlimitedLinks && links.length === effectiveFreeLinkLimit - 1;
 
   return (
     <div className="flex min-h-screen flex-col w-full" style={brandingStyle}>
@@ -453,11 +478,19 @@ export default function ProfilePage() {
           <div className="lg:col-span-9">
             <div className="space-y-6">
               {isOwner && (
-                <div id="add-link" tabIndex={-1} className="scroll-mt-24 space-y-4">
+                <div
+                  id="add-link"
+                  ref={addLinkContainerRef}
+                  tabIndex={-1}
+                  className="scroll-mt-24 space-y-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
+                >
+                  <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                    {limitUnlockAnnouncement}
+                  </span>
                   {/* Add Link Form */}
                   {!atFreeLinkLimit && <AddLinkForm />}
 
-                  {/* Approaching Limit Nudge (2 of 3 free links used) */}
+                  {/* Approaching Limit Nudge (N-1 of N free links used) */}
                   {approachingFreeLinkLimit && (
                     <div
                       role="region"
@@ -466,7 +499,7 @@ export default function ProfilePage() {
                     >
                       <p className="text-foreground">
                         <strong>
-                          {links.length} of {FREE_LINK_LIMIT} free links used.
+                          {links.length} of {effectiveFreeLinkLimit} free links used.
                         </strong>{" "}
                         <span className="text-muted-foreground">
                           Unlimited links start on Premium ({PLAN_CATALOG.premium.price.annual}), or
@@ -497,11 +530,15 @@ export default function ProfilePage() {
                     </div>
                   )}
 
-                  {/* Hard Link Limit Banner (3 of 3 free links used) */}
+                  {/* Hard Link Limit Banner */}
                   {atFreeLinkLimit && (
                     <LimitBanner
                       headingLevel="h2"
                       linkCount={links.length}
+                      freeLinkLimit={effectiveFreeLinkLimit}
+                      bonusLinkSlots={bonusLinkSlots}
+                      remainingBonusLinkSlots={remainingBonusLinkSlots}
+                      handle={userByHandle.handle ?? handle}
                       currentPlan={effectivePlan}
                       isPlanLoaded={isPlanLoaded}
                       bannerRef={limitBannerRef}
@@ -688,14 +725,56 @@ export default function ProfilePage() {
         </Container>
       )}
 
+      {/* Public profile viral invite CTA (signed-out visitors on real profiles only) */}
+      {!isOwner && !userByHandle.userId.startsWith("demo_") && userByHandle.handle && (
+        <SignedOut>
+          <Container size="boxed" className="pb-24 sm:pb-14">
+            <aside
+              aria-label="Create your own GetAt.Me page"
+              className="rounded-xl border border-border bg-card text-card-foreground px-5 py-4 shadow-sm"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <p className="flex items-start sm:items-center gap-2.5 text-sm text-card-foreground">
+                  <PiGiftLight
+                    className="mt-0.5 sm:mt-0 h-5 w-5 shrink-0 text-card-foreground"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                  <span>
+                    Build your own free <strong>GetAt.Me</strong> page via{" "}
+                    <strong>@{userByHandle.handle}</strong>{" "}
+                    {hasPlanAccess(normalizePlanTier(userByHandle.subscriptionPlan), "premium")
+                      ? "and start with "
+                      : "and you both unlock "}
+                    <strong>+1 bonus link slot</strong>.
+                  </span>
+                </p>
+                <Link
+                  href={`/?ref=${encodeURIComponent(userByHandle.handle)}`}
+                  rel="nofollow"
+                  prefetch={false}
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                >
+                  Claim Your Free Page
+                </Link>
+              </div>
+            </aside>
+          </Container>
+        </SignedOut>
+      )}
+
       {/* Edit Link Modal */}
       {linkToEdit && <EditLinkForm link={linkToEdit} onClose={() => setEditingLink(null)} />}
 
       {/* Live Chat Widget - Floating */}
       {!isOwner && <LiveChatWidget profileUserId={userByHandle.userId} profileHandle={handle} />}
 
-      {/* Share Button - Floating */}
-      <ShareButton handle={handle} brandColor={userByHandle.brandColor} />
+      {/* Share Button - Floating (offset to bottom-left for visitors so it never overlaps LiveChatWidget) */}
+      <ShareButton
+        handle={handle}
+        brandColor={userByHandle.brandColor}
+        position={isOwner ? "bottom-right" : "bottom-left"}
+      />
     </div>
   );
 }

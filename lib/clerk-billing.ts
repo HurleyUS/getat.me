@@ -3,22 +3,52 @@ import { LEGACY_PLAN_IDS, PLAN_RANK, planFromId, type PlanTier } from "./plans";
 
 export { LEGACY_PLAN_IDS, planFromId };
 
-const itemSchema = z.object({
+const CLERK_SUBSCRIPTION_STATUSES = [
+  "active",
+  "canceled",
+  "ended",
+  "expired",
+  "incomplete",
+  "past_due",
+  "upcoming",
+  "abandoned",
+] as const;
+
+export const clerkBillingItemSchema = z.object({
   id: z.string().min(1),
-  status: z.enum([
-    "active",
-    "canceled",
-    "ended",
-    "expired",
-    "incomplete",
-    "past_due",
-    "upcoming",
-    "abandoned",
-  ]),
+  status: z.enum(CLERK_SUBSCRIPTION_STATUSES),
   plan_id: z.string().nullable().optional(),
-  plan: z.object({ id: z.string() }).nullable().optional(),
+  plan: z
+    .object({
+      id: z.string(),
+      slug: z.string().nullable().optional(),
+      is_default: z.boolean().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  payer: z
+    .object({
+      user_id: z.string().nullable().optional(),
+      organization_id: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   period_end: z.number().int().nonnegative().nullable().optional(),
 });
+
+export interface ClerkBillingSnapshotItem {
+  id: string;
+  planId: string;
+  status: (typeof CLERK_SUBSCRIPTION_STATUSES)[number];
+  periodEnd: number | null;
+}
+
+export interface ClerkBillingSnapshotArgs {
+  userId: string;
+  subscriptionId: string;
+  updatedAt: number;
+  items: ClerkBillingSnapshotItem[];
+}
 
 const snapshotSchema = z.object({
   id: z.string().min(1),
@@ -28,11 +58,11 @@ const snapshotSchema = z.object({
     user_id: z.string().nullable().optional(),
     organization_id: z.string().nullable().optional(),
   }),
-  items: z.array(itemSchema).max(100),
+  items: z.array(clerkBillingItemSchema).max(100),
 });
 
 /** Parse Clerk's webhook-specific `items` snapshot only after Svix verification. */
-export function parseClerkSubscription(event: unknown) {
+export function parseClerkSubscription(event: unknown): ClerkBillingSnapshotArgs | null {
   const envelope = z.object({ type: z.string(), data: z.unknown() }).parse(event);
   if (
     ![

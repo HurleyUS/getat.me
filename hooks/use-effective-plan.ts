@@ -4,6 +4,11 @@ import { useAuth } from "@clerk/nextjs";
 import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import {
+  clampBonusLinkSlots,
+  getEffectiveFreeLinkLimit,
+  getRemainingBonusLinkSlots,
+} from "@/lib/invite-referrals";
+import {
   hasPlanAccess,
   hasUnlimitedLinksEntitlement,
   resolveClerkPlan,
@@ -26,6 +31,9 @@ export function useEffectivePlan(options?: { skipQuery?: boolean }) {
     (!shouldQueryProfile || userProfile !== undefined);
   const hasUnlimitedLinks = hasUnlimitedLinksEntitlement({ has, activeLegacyPlan });
   const isPro = hasPlanAccess(effectivePlan, "pro");
+  const bonusLinkSlots = clampBonusLinkSlots(userProfile?.bonusLinkSlots);
+  const remainingBonusLinkSlots = getRemainingBonusLinkSlots(bonusLinkSlots);
+  const effectiveFreeLinkLimit = getEffectiveFreeLinkLimit(bonusLinkSlots);
 
   return {
     userId,
@@ -39,6 +47,9 @@ export function useEffectivePlan(options?: { skipQuery?: boolean }) {
     effectivePlan,
     convexSubscriptionPlan: userProfile?.subscriptionPlan,
     hasAuthoritativeSnapshot: userProfile?.hasAuthoritativeSnapshot,
+    bonusLinkSlots,
+    remainingBonusLinkSlots,
+    effectiveFreeLinkLimit,
     isPlanLoaded,
     hasUnlimitedLinks,
     isPro,

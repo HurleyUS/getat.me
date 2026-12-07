@@ -104,6 +104,7 @@ export default defineSchema({
     .index("by_recommendedUserId", ["recommendedUserId"])
     .index("by_recommenderUserId", ["recommenderUserId"])
     .index("by_recommended_recommender", ["recommendedUserId", "recommenderUserId"]),
+  // Pro business-to-client lead referrals (distinct from Phase 2 growth `inviteReferrals` below).
   referrals: defineTable({
     referrerUserId: v.string(), // User sending the referral
     referredUserId: v.string(), // User being referred
@@ -115,6 +116,21 @@ export default defineSchema({
   })
     .index("by_referrerUserId", ["referrerUserId"])
     .index("by_referredUserId", ["referredUserId"]),
+  // Phase 2 product-growth creator invites (awards bonus free link slots; no price changes).
+  // Preserve this table in schema across any emergency rollback to protect earned slots.
+  inviteReferrals: defineTable({
+    referrerUserId: v.string(),
+    inviteeUserId: v.string(),
+    referrerHandle: v.string(),
+    inviteeHandle: v.string(),
+    rewardType: v.literal("bonus_link_slot"),
+    referrerAwarded: v.boolean(),
+    inviteeAwarded: v.boolean(),
+    createdAt: v.number(),
+  })
+    .index("by_referrerUserId", ["referrerUserId"])
+    .index("by_referrerUserId_awarded", ["referrerUserId", "referrerAwarded"])
+    .index("by_inviteeUserId", ["inviteeUserId"]),
   messages: defineTable({
     conversationId: v.string(), // Composite: userId1_userId2 (sorted)
     senderUserId: v.string(),

@@ -1,8 +1,11 @@
 import { v } from "convex/values";
 import { requireOwner } from "../lib/convex-auth";
 import { resolveConvexEntitlement } from "../lib/convex-entitlements";
+import { resolveBonusLinkSlots } from "../lib/convex-invite-referrals";
 import { getHandleError } from "../lib/handles";
+import { MAX_REFERRAL_BONUS_LINKS, normalizeReferralHandle } from "../lib/invite-referrals";
 import { hasFeatureAccess } from "../lib/plans";
+import type { Id } from "./_generated/dataModel";
 import {
   ActionCtx,
   MutationCtx,
@@ -43,6 +46,7 @@ const currentUserProfileValidator = v.object({
   ...profileFields,
   activeLegacyPlan: v.optional(v.string()),
   hasAuthoritativeSnapshot: v.optional(v.boolean()),
+  bonusLinkSlots: v.optional(v.number()),
 });
 
 export async function getCurrentUser(ctx: QueryCtx | MutationCtx | ActionCtx, id?: boolean) {
@@ -445,12 +449,18 @@ export const getCurrentUserProfile = query({
       }),
     ]);
 
+    // Paid accounts with unlimited links skip `inviteReferrals` reads/subscriptions completely.
+    const bonusLinkSlots = hasFeatureAccess(entitlement.plan, "unlimited_links")
+      ? undefined
+      : (await resolveBonusLinkSlots(ctx, userId)).bonusLinkSlots;
+
     return {
       ...profile,
       subscriptionPlan: entitlement.hasBillingRecords ? entitlement.plan : profile.subscriptionPlan,
       activeLegacyPlan:
         entitlement.activeLegacyPlan !== "free" ? entitlement.activeLegacyPlan : undefined,
       hasAuthoritativeSnapshot: entitlement.hasAuthoritativeSnapshot,
+      bonusLinkSlots,
       avatarUrl: avatarUrl ?? undefined,
       coverUrl: coverUrl ?? undefined,
     };
@@ -521,6 +531,141 @@ export const uploadCover = mutation({
   },
 });
 
+export interface ClaimHandleResult {
+  userDocId: Id<"users">;
+  handle: string;
+  referralAttributed: boolean;
+  referrerHandle: string | null;
+  inviteeBonusLinks: number;
+  referrerAwarded: boolean;
+}
+
+/**
+ * Shared atomic handle-claim & optional invite-referral attribution helper.
+ * Preserves 100% backward compatibility for `api.users.setHandle` while giving
+ * `api.inviteReferrals.claimHandleWithReferral` atomic attribution & anti-fraud guards.
+ */
+export async function claimHandleInternal(
+  ctx: MutationCtx,
+  params: {
+    userId: string;
+    handle: string;
+    referredByHandle?: string;
+  },
+): Promise<ClaimHandleResult> {
+  const { userId } = params;
+  const handle = params.handle.trim().toLowerCase();
+  const handleError = getHandleError(handle);
+  if (handleError) throw new Error(handleError);
+
+  // Check if handle is unique
+  const existingUser = await ctx.db
+    .query("users")
+    .withIndex("by_handle", (q) => q.eq("handle", handle))
+    .first();
+
+  if (existingUser) {
+    if (existingUser.userId === userId) {
+      const existingBonus = await resolveBonusLinkSlots(ctx, userId);
+      return {
+        userDocId: existingUser._id,
+        handle,
+        referralAttributed: false,
+        referrerHandle: null,
+        inviteeBonusLinks: existingBonus.bonusLinkSlots,
+        referrerAwarded: false,
+      };
+    }
+    throw new Error("Handle is already taken");
+  }
+
+  // Check if current user exists
+  const currentUser = await ctx.db
+    .query("users")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .first();
+
+  const isFirstHandleClaim = !currentUser?.handle;
+
+  let userDocId: Id<"users">;
+  if (!currentUser) {
+    userDocId = await ctx.db.insert("users", {
+      userId,
+      handle,
+    });
+  } else {
+    await ctx.db.patch(currentUser._id, {
+      handle,
+    });
+    userDocId = currentUser._id;
+  }
+
+  let referralAttributed = false;
+  let attributedReferrerHandle: string | null = null;
+  let referrerAwarded = false;
+
+  const normalizedRef = isFirstHandleClaim
+    ? normalizeReferralHandle(params.referredByHandle)
+    : null;
+
+  if (normalizedRef && normalizedRef !== handle) {
+    const [referrer, existingIncoming, existingOutgoing, existingLink] = await Promise.all([
+      ctx.db
+        .query("users")
+        .withIndex("by_handle", (q) => q.eq("handle", normalizedRef))
+        .first(),
+      ctx.db
+        .query("inviteReferrals")
+        .withIndex("by_inviteeUserId", (q) => q.eq("inviteeUserId", userId))
+        .first(),
+      ctx.db
+        .query("inviteReferrals")
+        .withIndex("by_referrerUserId", (q) => q.eq("referrerUserId", userId))
+        .first(),
+      ctx.db
+        .query("links")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .first(),
+    ]);
+
+    const isEligible =
+      referrer !== null &&
+      !referrer.userId.startsWith("demo_") &&
+      referrer.userId !== userId &&
+      existingIncoming === null &&
+      existingOutgoing === null &&
+      existingLink === null;
+
+    if (isEligible && referrer) {
+      const referrerBonus = await resolveBonusLinkSlots(ctx, referrer.userId);
+      referrerAwarded = referrerBonus.bonusLinkSlots < MAX_REFERRAL_BONUS_LINKS;
+      await ctx.db.insert("inviteReferrals", {
+        referrerUserId: referrer.userId,
+        inviteeUserId: userId,
+        referrerHandle: normalizedRef,
+        inviteeHandle: handle,
+        rewardType: "bonus_link_slot",
+        referrerAwarded,
+        inviteeAwarded: true,
+        createdAt: Date.now(),
+      });
+      referralAttributed = true;
+      attributedReferrerHandle = normalizedRef;
+    }
+  }
+
+  const finalBonus = await resolveBonusLinkSlots(ctx, userId);
+
+  return {
+    userDocId,
+    handle,
+    referralAttributed,
+    referrerHandle: attributedReferrerHandle,
+    inviteeBonusLinks: finalBonus.bonusLinkSlots,
+    referrerAwarded,
+  };
+}
+
 export const setHandle = mutation({
   args: {
     handle: v.string(),
@@ -535,42 +680,11 @@ export const setHandle = mutation({
     if (args.userId && args.userId !== identity.subject) {
       throw new Error("You can only claim a handle for your own account.");
     }
-    const userId = identity.subject;
-    const handle = args.handle.trim().toLowerCase();
-    const handleError = getHandleError(handle);
-    if (handleError) throw new Error(handleError);
-
-    // Check if handle is unique
-    const existingUser = await ctx.db
-      .query("users")
-      .withIndex("by_handle", (q) => q.eq("handle", handle))
-      .first();
-
-    if (existingUser) {
-      if (existingUser.userId === userId) return existingUser._id;
-      throw new Error("Handle is already taken");
-    }
-
-    // Check if current user exists
-    const currentUser = await ctx.db
-      .query("users")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .first();
-
-    if (!currentUser) {
-      // Create user if doesn't exist
-      const newUserId = await ctx.db.insert("users", {
-        userId: userId,
-        handle,
-      });
-      return newUserId;
-    } else {
-      // Update user with handle
-      await ctx.db.patch(currentUser._id, {
-        handle,
-      });
-      return currentUser._id;
-    }
+    const result = await claimHandleInternal(ctx, {
+      userId: identity.subject,
+      handle: args.handle,
+    });
+    return result.userDocId;
   },
 });
 

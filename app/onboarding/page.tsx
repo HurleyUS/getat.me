@@ -1,13 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { getHandleError } from "@/lib/handles";
+import { useConvex, useConvexAuth, useMutation, useQuery } from "convex/react";
+import {
+  PiCheckCircleLight,
+  PiGiftLight,
+  PiLinkLight,
+  PiRocketLaunchLight,
+  PiSparkleLight,
+  PiSpinnerLight,
+  PiXCircleLight,
+} from "react-icons/pi";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
-import { trackProfileCreated, trackFormSubmit } from "@/lib/analytics";
 import {
   Card,
   CardContent,
@@ -18,14 +25,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  PiCheckCircleLight,
-  PiXCircleLight,
-  PiSpinnerLight,
-  PiLinkLight,
-  PiSparkleLight,
-  PiRocketLaunchLight,
-} from "react-icons/pi";
+import { useToast } from "@/hooks/use-toast";
+import { trackFormSubmit, trackProfileCreated, trackReferralAttributed } from "@/lib/analytics";
+import { getHandleError } from "@/lib/handles";
+import { normalizeReferralHandle } from "@/lib/invite-referrals";
+import { clearStoredReferralHandle, readStoredReferralHandle } from "@/lib/invite-referral-storage";
+import { resolveValidatedReferrer } from "@/lib/invite-validation-cache";
+import { FREE_LINK_LIMIT } from "@/lib/plans";
 
 // Debounce hook for handle availability checking
 function useDebounce<T>(value: T, delay: number): T {
@@ -44,13 +50,43 @@ function useDebounce<T>(value: T, delay: number): T {
   return debouncedValue;
 }
 
-export default function OnboardingPage() {
+function isMissingClaimWithReferralError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const msg = err.message.toLowerCase();
+  return (
+    msg.includes("claimhandlewithreferral") &&
+    (msg.includes("could not find public function") || msg.includes("not found"))
+  );
+}
+
+function OnboardingFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <div role="status" aria-live="polite" className="text-center space-y-4">
+        <PiSpinnerLight
+          className="h-8 w-8 animate-spin mx-auto text-muted-foreground"
+          aria-hidden="true"
+          focusable="false"
+        />
+        <div className="text-muted-foreground">Loading...</div>
+      </div>
+    </div>
+  );
+}
+
+function OnboardingContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const convex = useConvex();
+  const { toast } = useToast();
   const { user, isLoaded: userLoaded } = useUser();
   const { isAuthenticated } = useConvexAuth();
   const [handle, setHandle] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [candidateRef, setCandidateRef] = useState<string | null>(null);
+  const [verifiedReferrer, setVerifiedReferrer] = useState<string | null>(null);
+  const claimedInSessionRef = useRef(false);
 
   // Debounce handle for availability check
   const debouncedHandle = useDebounce(handle, 300);
@@ -63,7 +99,39 @@ export default function OnboardingPage() {
     !getHandleError(debouncedHandle) ? { handle: debouncedHandle } : "skip",
   );
 
-  const setHandleMutation = useMutation(api.users.setHandle);
+  const claimHandleWithReferral = useMutation(api.inviteReferrals.claimHandleWithReferral);
+  const setHandleFallback = useMutation(api.users.setHandle);
+
+  const urlRefParam = searchParams.get("ref");
+
+  // Resolve and validate `?ref=` via one-shot query, falling back to stored valid referrer
+  useEffect(() => {
+    const stored = readStoredReferralHandle();
+    const optimistic = normalizeReferralHandle(urlRefParam) ?? stored;
+    setCandidateRef(optimistic);
+    if (!optimistic) {
+      setVerifiedReferrer(null);
+      return;
+    }
+
+    let cancelled = false;
+    void resolveValidatedReferrer(convex, urlRefParam, stored).then((resolved) => {
+      if (cancelled) return;
+      if (resolved.handle) {
+        setCandidateRef(resolved.handle);
+        setVerifiedReferrer(resolved.handle);
+      } else if (resolved.confirmedInvalid) {
+        setCandidateRef(null);
+        setVerifiedReferrer(null);
+      } else {
+        setVerifiedReferrer(null);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [convex, urlRefParam]);
 
   // Derive availability state
   const handleError = getHandleError(handle);
@@ -77,30 +145,30 @@ export default function OnboardingPage() {
     handleAvailability !== undefined &&
     !isCheckingAvailability;
 
-  // Redirect if user already has a handle
+  // Redirect if user already has a handle (guarded so reactive Convex updates never race submit)
   useEffect(() => {
-    if (userLoaded && user?.id && userProfile?.handle) {
+    if (
+      userLoaded &&
+      user?.id &&
+      userProfile?.handle &&
+      !isSubmitting &&
+      !claimedInSessionRef.current
+    ) {
       router.replace(`/${userProfile.handle}`);
     }
-  }, [userLoaded, user?.id, userProfile?.handle, router]);
+  }, [userLoaded, user?.id, userProfile?.handle, isSubmitting, router]);
 
   // Show loading state while checking user
   if (!userLoaded || !user?.id || !isAuthenticated || userProfile === undefined) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center space-y-4">
-          <PiSpinnerLight className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
-          <div className="text-muted-foreground">Loading...</div>
-        </div>
-      </div>
-    );
+    return <OnboardingFallback />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    const validationError = getHandleError(handle.trim().toLowerCase());
+    const normalizedHandle = handle.trim().toLowerCase();
+    const validationError = getHandleError(normalizedHandle);
     if (validationError) {
       setError(validationError);
       return;
@@ -112,24 +180,65 @@ export default function OnboardingPage() {
     }
 
     setIsSubmitting(true);
+    claimedInSessionRef.current = true;
 
     try {
-      await setHandleMutation({
-        handle: handle.trim().toLowerCase(),
-      });
-      // Track profile creation
+      const refToSubmit = verifiedReferrer ?? candidateRef ?? undefined;
+      let referralAttributed = false;
+      let attributedReferrer: string | null = null;
+      let inviteeBonusLinks = 0;
+      let referrerAwarded = false;
+
+      try {
+        const result = await claimHandleWithReferral({
+          handle: normalizedHandle,
+          referredByHandle: refToSubmit,
+        });
+        referralAttributed = result.referralAttributed;
+        attributedReferrer = result.referrerHandle;
+        inviteeBonusLinks = result.inviteeBonusLinks;
+        referrerAwarded = result.referrerAwarded;
+      } catch (err) {
+        if (!isMissingClaimWithReferralError(err)) {
+          throw err;
+        }
+        // Deploy-skew fallback ONLY when `claimHandleWithReferral` is absent
+        await setHandleFallback({ handle: normalizedHandle });
+      }
+
+      clearStoredReferralHandle();
+
+      // Always track form + profile creation using authoritative server attribution result
       trackFormSubmit("onboarding");
-      trackProfileCreated(handle.trim().toLowerCase());
-      // Redirect to profile page
-      router.push(`/${handle.trim().toLowerCase()}`);
+      trackProfileCreated(normalizedHandle, {
+        wasReferred: referralAttributed,
+        refHandle: referralAttributed ? attributedReferrer : undefined,
+      });
+
+      if (referralAttributed && attributedReferrer) {
+        trackReferralAttributed({
+          refHandle: attributedReferrer,
+          inviteeBonusLinks,
+          referrerAwarded,
+        });
+        toast({
+          title: "Bonus link slot unlocked!",
+          description: `Invited by @${attributedReferrer} — you now start with ${FREE_LINK_LIMIT + inviteeBonusLinks} free links.`,
+        });
+      }
+
+      router.push(`/${normalizedHandle}`);
     } catch (err) {
+      claimedInSessionRef.current = false;
       setError(err instanceof Error ? err.message : "Failed to set handle");
       setIsSubmitting(false);
     }
   };
 
+  const freeLinksPreviewCount = verifiedReferrer ? FREE_LINK_LIMIT + 1 : FREE_LINK_LIMIT;
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-start px-4 pt-12 pb-12 sm:pt-20">
       {/* Background decoration */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-40 left-1/2 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-radial-[at_50%_0%] from-primary/20 via-transparent to-transparent blur-3xl" />
@@ -163,7 +272,7 @@ export default function OnboardingPage() {
       <Card className="w-full max-w-md border-2">
         <CardHeader className="text-center pb-2">
           <div className="mx-auto mb-4 h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center">
-            <PiSparkleLight className="h-8 w-8 text-primary" />
+            <PiSparkleLight className="h-8 w-8 text-primary" aria-hidden="true" focusable="false" />
           </div>
           <CardTitle className="text-2xl">Claim Your Handle</CardTitle>
           <CardDescription className="text-base">
@@ -175,7 +284,7 @@ export default function OnboardingPage() {
             {/* Live URL Preview */}
             <div className="rounded-xl bg-muted/50 border border-border/50 p-4 text-center">
               <div className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
-                <PiLinkLight className="h-3 w-3" />
+                <PiLinkLight className="h-3 w-3" aria-hidden="true" focusable="false" />
                 Your profile URL
               </div>
               <div className="font-mono text-lg">
@@ -212,10 +321,26 @@ export default function OnboardingPage() {
                   {handle.length >= 3 && (
                     <>
                       {isCheckingAvailability && (
-                        <PiSpinnerLight className="h-5 w-5 animate-spin text-muted-foreground" />
+                        <PiSpinnerLight
+                          className="h-5 w-5 animate-spin text-muted-foreground"
+                          aria-hidden="true"
+                          focusable="false"
+                        />
                       )}
-                      {isAvailable && <PiCheckCircleLight className="h-5 w-5 text-green-500" />}
-                      {isTaken && <PiXCircleLight className="h-5 w-5 text-red-500" />}
+                      {isAvailable && (
+                        <PiCheckCircleLight
+                          className="h-5 w-5 text-green-500"
+                          aria-hidden="true"
+                          focusable="false"
+                        />
+                      )}
+                      {isTaken && (
+                        <PiXCircleLight
+                          className="h-5 w-5 text-red-500"
+                          aria-hidden="true"
+                          focusable="false"
+                        />
+                      )}
                     </>
                   )}
                 </div>
@@ -227,13 +352,13 @@ export default function OnboardingPage() {
               )}
               {isAvailable && (
                 <p className="text-sm text-green-600 flex items-center gap-1">
-                  <PiCheckCircleLight className="h-4 w-4" />
+                  <PiCheckCircleLight className="h-4 w-4" aria-hidden="true" focusable="false" />
                   This handle is available!
                 </p>
               )}
               {isTaken && (
                 <p className="text-sm text-red-500 flex items-center gap-1">
-                  <PiXCircleLight className="h-4 w-4" />
+                  <PiXCircleLight className="h-4 w-4" aria-hidden="true" focusable="false" />
                   This handle is already taken
                 </p>
               )}
@@ -241,6 +366,23 @@ export default function OnboardingPage() {
               <p className="text-xs text-muted-foreground">
                 Lowercase letters, numbers, underscores, and hyphens only
               </p>
+            </div>
+
+            {/* Always-mounted polite live region below input so #handle autoFocus never shifts */}
+            <div role="status" aria-live="polite" aria-atomic="true">
+              {verifiedReferrer ? (
+                <div className="flex items-start gap-2.5 rounded-lg border border-primary/40 bg-card px-3.5 py-2.5 text-sm text-foreground">
+                  <PiGiftLight
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                  <p>
+                    Invited by <strong>@{verifiedReferrer}</strong> — claiming your handle unlocks{" "}
+                    <strong>+1 bonus link slot</strong> for both of you!
+                  </p>
+                </div>
+              ) : null}
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
@@ -251,12 +393,20 @@ export default function OnboardingPage() {
             >
               {isSubmitting ? (
                 <>
-                  <PiSpinnerLight className="h-5 w-5 animate-spin mr-2" />
+                  <PiSpinnerLight
+                    className="h-5 w-5 animate-spin mr-2"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
                   Creating your page...
                 </>
               ) : (
                 <>
-                  <PiRocketLaunchLight className="h-5 w-5 mr-2" />
+                  <PiRocketLaunchLight
+                    className="h-5 w-5 mr-2"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
                   Claim @{handle || "yourhandle"}
                 </>
               )}
@@ -279,8 +429,10 @@ export default function OnboardingPage() {
             <div className="text-xs text-muted-foreground">Profile views</div>
           </div>
           <div className="space-y-1">
-            <div className="text-2xl font-bold text-primary">3</div>
-            <div className="text-xs text-muted-foreground">Free links</div>
+            <div className="text-2xl font-bold text-primary">{freeLinksPreviewCount}</div>
+            <div className="text-xs text-muted-foreground">
+              {verifiedReferrer ? `Free links (${FREE_LINK_LIMIT} + 1 bonus)` : "Free links"}
+            </div>
           </div>
           <div className="space-y-1">
             <div className="text-2xl font-bold text-primary">9</div>
@@ -289,5 +441,13 @@ export default function OnboardingPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={<OnboardingFallback />}>
+      <OnboardingContent />
+    </Suspense>
   );
 }

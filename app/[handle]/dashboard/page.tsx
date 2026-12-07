@@ -4,7 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
 import { useParams, useRouter } from "next/navigation";
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,17 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ShareProfile } from "@/components/features/share-profile";
 import { CustomDomainCard } from "@/components/features/custom-domain-card";
+import { InviteFriendsCard } from "@/components/features/invite-friends-card";
 import { TrackedCheckoutButton } from "@/components/billing/tracked-checkout-button";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
+import { trackReferralLinkCopied } from "@/lib/analytics";
+import { copyTextPreservingFocus } from "@/lib/clipboard";
+import {
+  MAX_REFERRAL_BONUS_LINKS,
+  buildInviteUrl,
+  normalizeReferralHandle,
+} from "@/lib/invite-referrals";
 import {
   FREE_LINK_LIMIT,
   PLAN_CATALOG,
@@ -39,6 +47,9 @@ import {
   PiWarningLight,
   PiShareNetworkLight,
   PiLock,
+  PiGiftLight,
+  PiCopyLight,
+  PiCheckLight,
 } from "react-icons/pi";
 
 // Mini bar chart component
@@ -213,11 +224,16 @@ export default function DashboardPage() {
     convexAuthLoading,
     userProfile: currentUserProfile,
     effectivePlan,
+    bonusLinkSlots,
+    remainingBonusLinkSlots,
+    effectiveFreeLinkLimit,
     isPlanLoaded,
     hasUnlimitedLinks,
     isPro,
   } = useEffectivePlan();
   const [showShare, setShowShare] = useState(false);
+  const [copiedLimitInvite, setCopiedLimitInvite] = useState(false);
+  const [limitInviteStatus, setLimitInviteStatus] = useState("");
 
   const userByHandle = useQuery(api.users.getUserByHandle, { handle });
 
@@ -269,9 +285,45 @@ export default function DashboardPage() {
     Boolean(isOwner) && (!isPlanLoaded || analytics === undefined || links === undefined);
 
   const linkCount = links?.length ?? 0;
-  const atLinkLimit = isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= FREE_LINK_LIMIT;
+  const atLinkLimit =
+    isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= effectiveFreeLinkLimit;
   const nearLinkLimit =
-    isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= FREE_LINK_LIMIT - 1;
+    isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= effectiveFreeLinkLimit - 1;
+
+  const normalizedOwnerHandle = normalizeReferralHandle(userByHandle?.handle ?? handle);
+  const canUnlockLimitViaInvite =
+    Boolean(normalizedOwnerHandle) &&
+    remainingBonusLinkSlots > 0 &&
+    linkCount < FREE_LINK_LIMIT + MAX_REFERRAL_BONUS_LINKS;
+
+  const handleCopyLimitInvite = useCallback(async () => {
+    if (!normalizedOwnerHandle) return;
+    const url = buildInviteUrl(normalizedOwnerHandle);
+    const ok = await copyTextPreservingFocus(url);
+    if (ok) {
+      setCopiedLimitInvite(true);
+      setLimitInviteStatus("");
+      requestAnimationFrame(() =>
+        setLimitInviteStatus(
+          "Invite link copied. You unlock 1 bonus link slot once a friend joins and claims a handle.",
+        ),
+      );
+      trackReferralLinkCopied({
+        surface: "dashboard_link_limit",
+        method: "copy",
+        currentPlan: effectivePlan,
+        bonusLinksEarned: bonusLinkSlots,
+      });
+      window.setTimeout(() => setCopiedLimitInvite(false), 2500);
+    } else {
+      setLimitInviteStatus("");
+      requestAnimationFrame(() =>
+        setLimitInviteStatus(
+          "Unable to copy automatically. Copy your invite link from the Invite Friends card below.",
+        ),
+      );
+    }
+  }, [bonusLinkSlots, effectivePlan, normalizedOwnerHandle]);
 
   const linkLimitRef = useUpsellImpression(
     Boolean(isOwner && !isWaitingForOwnerData && nearLinkLimit),
@@ -351,7 +403,7 @@ export default function DashboardPage() {
   const bookingsChartData = effectiveIsPro ? chartDays.map((d) => d.bookingRequests) : undefined;
   const messagesChartData = effectiveIsPro ? chartDays.map((d) => d.messages) : undefined;
 
-  const linkLimit = effectiveUnlimitedLinks ? Infinity : FREE_LINK_LIMIT;
+  const linkLimit = effectiveUnlimitedLinks ? Infinity : effectiveFreeLinkLimit;
 
   return (
     <div className="min-h-screen bg-muted/30 w-full">
@@ -403,13 +455,14 @@ export default function DashboardPage() {
                   <div className="flex-1 space-y-1">
                     <h2 id="dashboard-link-limit-heading" className="font-semibold text-foreground">
                       {atLinkLimit
-                        ? `You've reached your ${FREE_LINK_LIMIT}-link free limit (${linkCount}/${FREE_LINK_LIMIT})`
-                        : `You're approaching your ${FREE_LINK_LIMIT}-link free limit (${linkCount}/${FREE_LINK_LIMIT})`}
+                        ? `You've reached your ${effectiveFreeLinkLimit}-link free limit (${linkCount}/${effectiveFreeLinkLimit})`
+                        : `You're approaching your ${effectiveFreeLinkLimit}-link free limit (${linkCount}/${effectiveFreeLinkLimit})`}
                     </h2>
                     <p className="text-sm text-muted-foreground">
                       Upgrade to <strong>Pro</strong> ({formatPlanPriceSummary("pro")}) for
-                      unlimited links, bookings, analytics, and custom domain setup. Unlimited links
-                      alone start on Premium ({PLAN_CATALOG.premium.price.annual} annual).
+                      unlimited links immediately, bookings, analytics, and custom domain setup.
+                      Unlimited links alone start on Premium ({PLAN_CATALOG.premium.price.annual}{" "}
+                      annual).
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -433,6 +486,51 @@ export default function DashboardPage() {
                     </Button>
                   </div>
                 </div>
+                {canUnlockLimitViaInvite && (
+                  <div className="mt-4 border-t border-border/60 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <PiGiftLight
+                        className="h-4 w-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                        focusable="false"
+                      />
+                      <span>
+                        Not ready to upgrade yet? Earn +1 free link slot once a friend joins &amp;
+                        claims a handle ({remainingBonusLinkSlots} left).
+                      </span>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleCopyLimitInvite}
+                      className="h-auto min-h-8 px-2.5 py-1 text-xs focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                    >
+                      {copiedLimitInvite ? (
+                        <>
+                          <PiCheckLight
+                            className="h-3.5 w-3.5 mr-1.5"
+                            aria-hidden="true"
+                            focusable="false"
+                          />
+                          Invite link copied
+                        </>
+                      ) : (
+                        <>
+                          <PiCopyLight
+                            className="h-3.5 w-3.5 mr-1.5"
+                            aria-hidden="true"
+                            focusable="false"
+                          />
+                          Copy invite link
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
+                <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                  {limitInviteStatus}
+                </span>
               </CardContent>
             </Card>
           </div>
@@ -559,7 +657,7 @@ export default function DashboardPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {atLinkLimit ? (
               <QuickAction
-                title={`Link Limit Reached (${linkCount}/${FREE_LINK_LIMIT})`}
+                title={`Link Limit Reached (${linkCount}/${effectiveFreeLinkLimit})`}
                 description="Upgrade to unlock unlimited links"
                 icon={PiLock}
                 href="/pricing?source=dashboard_quick_action_links"
@@ -658,6 +756,16 @@ export default function DashboardPage() {
             />
           </div>
         </section>
+
+        {/* Invite Friends for Bonus Links (GETATME-FUNNEL-PHASE2) */}
+        <InviteFriendsCard
+          handle={userByHandle.handle ?? handle}
+          effectivePlan={effectivePlan}
+          isPlanLoaded={isPlanLoaded}
+          hasUnlimitedLinks={effectiveUnlimitedLinks}
+          effectiveIsPro={effectiveIsPro}
+          headingLevel="h2"
+        />
 
         {/* Custom Domain Section */}
         <CustomDomainCard

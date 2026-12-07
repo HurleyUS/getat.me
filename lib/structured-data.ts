@@ -1,3 +1,4 @@
+import { MAX_REFERRAL_BONUS_LINKS } from "./invite-referrals";
 import { FREE_LINK_LIMIT, PAID_PLAN_ORDER, PLAN_CATALOG } from "./plans";
 
 export const SITE_URL = "https://getat.me";
@@ -101,7 +102,7 @@ export function buildSoftwareApplicationJsonLd() {
         {
           "@type": "Offer",
           name: "GetAt.Me Free",
-          description: `Up to ${FREE_LINK_LIMIT} links, custom themes, and your personalized getat.me handle.`,
+          description: `Up to ${FREE_LINK_LIMIT} base links (plus up to ${MAX_REFERRAL_BONUS_LINKS} bonus links via friend invites), custom themes, and your personalized getat.me handle.`,
           price: "0",
           priceCurrency: "USD",
           url: `${SITE_URL}/pricing`,

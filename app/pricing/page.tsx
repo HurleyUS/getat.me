@@ -15,6 +15,7 @@ import {
   PricingTableSkeleton,
   PricingViewTracker,
 } from "@/components/pricing/pricing-page-client";
+import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
 import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
 import {
   DEFAULT_OG_IMAGE,
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
 const comparisonRows = [
   {
     feature: "Links",
-    free: `Up to ${FREE_LINK_LIMIT}`,
+    free: `Up to ${FREE_LINK_LIMIT} (+ up to ${MAX_REFERRAL_BONUS_LINKS} with friend invites)`,
     premium: "Unlimited",
     pro: "Unlimited",
     promax: "Unlimited",
@@ -86,7 +87,7 @@ const comparisonRows = [
     promax: "Included + custom schedules",
   },
   {
-    feature: "Referrals, social proof & live messaging",
+    feature: "Client referrals, social proof & live messaging",
     free: "Not included",
     premium: "Not included",
     pro: "Included",
@@ -111,7 +112,7 @@ const comparisonRows = [
 const pricingFaqs = [
   {
     q: "What is included on the Free plan?",
-    a: `The Free plan is $0/mo forever with up to ${FREE_LINK_LIMIT} links, custom themes and branding, basic page-view and link-click totals, and your personal getat.me/yourname handle. No credit card is required.`,
+    a: `The Free plan is $0/mo forever with ${FREE_LINK_LIMIT} base links (plus up to ${MAX_REFERRAL_BONUS_LINKS} bonus link slots via friend invites, up to ${FREE_LINK_LIMIT + MAX_REFERRAL_BONUS_LINKS} total), custom themes and branding, basic page-view and link-click totals, and your personal getat.me/yourname handle. No credit card is required.`,
   },
   {
     q: "Which plan should I choose — Premium, Pro, or ProMax?",
@@ -164,8 +165,9 @@ export default function PricingPage() {
             </span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto animate-fade-in-up-delay-1">
-            Start free forever with up to {FREE_LINK_LIMIT} links, or upgrade when you are ready.
-            Paid plans start at {PLAN_CATALOG.premium.price.annual} billed annually (
+            Start free forever with {FREE_LINK_LIMIT} base links (plus up to{" "}
+            {MAX_REFERRAL_BONUS_LINKS} bonus links via friend invites), or upgrade when you are
+            ready. Paid plans start at {PLAN_CATALOG.premium.price.annual} billed annually (
             {PLAN_CATALOG.pro.price.annual} for Pro, {PLAN_CATALOG.promax.price.annual} for ProMax).
           </p>
         </div>

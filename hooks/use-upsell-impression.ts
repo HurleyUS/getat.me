@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useViewportImpression } from "@/hooks/use-viewport-impression";
 import { trackUpsellViewed } from "@/lib/analytics";
 import type { PaidPlanKey, PlanTier } from "@/lib/plans";
 
@@ -14,35 +14,7 @@ export function useUpsellImpression<T extends HTMLElement = HTMLDivElement>(
   requiredPlan: PaidPlanKey,
   currentPlan: PlanTier,
 ) {
-  const [node, setNode] = useState<T | null>(null);
-  const trackedRef = useRef(false);
-
-  useEffect(() => {
-    if (!enabled || !node || trackedRef.current) return;
-
-    const fireOnce = () => {
-      if (trackedRef.current) return;
-      trackedRef.current = true;
-      trackUpsellViewed({ surface, requiredPlan, currentPlan });
-    };
-
-    if (typeof IntersectionObserver === "undefined") {
-      fireOnce();
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          fireOnce();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [enabled, node, surface, requiredPlan, currentPlan]);
-
-  return setNode;
+  return useViewportImpression<T>(enabled, () => {
+    trackUpsellViewed({ surface, requiredPlan, currentPlan });
+  });
 }

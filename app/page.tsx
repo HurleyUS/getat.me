@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SignedIn, SignedOut, SignUpButton } from "@clerk/nextjs";
+import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { InviteSignUpButton } from "@/components/invites/invite-signup-button";
+import { InviteWelcomeBanner } from "@/components/invites/invite-welcome-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HomePostComposer } from "@/components/features/home-post-composer";
 import { Container } from "@/components/layout/container";
 import { PostsList } from "@/components/views/posts/list-all";
+import { resolveRefFromSearchParams } from "@/lib/invite-referrals";
 import { PLAN_CATALOG } from "@/lib/plans";
 import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
   SITE_URL,
   TWITTER_CREATOR,
   buildSoftwareApplicationJsonLd,
@@ -47,6 +52,7 @@ export const metadata: Metadata = {
     title: "GetAt.Me — The Relationship-First Link-In-Bio",
     description:
       "Turn your audience into fans & customers. Beautiful link pages with bookings, payments, referrals, and live messaging.",
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
@@ -54,12 +60,19 @@ export const metadata: Metadata = {
     description:
       "Turn your audience into fans & customers. Beautiful link pages with bookings, payments, referrals, and live messaging.",
     creator: TWITTER_CREATOR,
+    images: [DEFAULT_TWITTER_IMAGE],
   },
 };
 
 const jsonLdString = serializeJsonLd(buildSoftwareApplicationJsonLd());
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ ref?: string | string[] }>;
+}) {
+  const initialRef = await resolveRefFromSearchParams(searchParams);
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString }} />
@@ -73,10 +86,7 @@ export default function HomePage() {
             <div className="absolute top-1/3 right-0 h-48 w-48 bg-radial-[at_100%_50%] from-primary/10 to-transparent blur-3xl" />
 
             <div className="relative max-w-5xl mx-auto text-center space-y-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary animate-fade-in">
-                <PiRocketLight className="h-4 w-4" />
-                <span>Launch your link page in minutes</span>
-              </div>
+              <InviteWelcomeBanner initialRef={initialRef} variant="hero-pill" />
 
               <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1] animate-fade-in-up">
                 Turn your audience into
@@ -93,12 +103,7 @@ export default function HomePage() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up-delay-2">
-                <SignUpButton mode="modal" fallbackRedirectUrl="/onboarding">
-                  <Button size="lg" className="text-base px-8 h-12">
-                    Create Your Free Page
-                    <PiArrowRightLight className="ml-2 h-4 w-4" />
-                  </Button>
-                </SignUpButton>
+                <InviteSignUpButton initialRef={initialRef} label="Create Your Free Page" />
                 <Button asChild variant="outline" size="lg" className="text-base px-8 h-12">
                   <Link href="/pricing">See Plans & Pricing</Link>
                 </Button>
@@ -295,12 +300,7 @@ export default function HomePage() {
                 link page starts free.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <SignUpButton mode="modal" fallbackRedirectUrl="/onboarding">
-                  <Button size="lg" className="text-base px-8 h-12">
-                    Create Your Page Now
-                    <PiArrowRightLight className="ml-2 h-4 w-4" />
-                  </Button>
-                </SignUpButton>
+                <InviteSignUpButton initialRef={initialRef} label="Create Your Page Now" />
               </div>
             </div>
           </section>

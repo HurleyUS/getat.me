@@ -11,6 +11,17 @@ import {
   planFromId,
 } from "../lib/clerk-billing";
 import {
+  MIN_CLERK_EPOCH_MS,
+  buildBaselineFreeSnapshot,
+  extractFirstJsonValue,
+  extractHttpStatusFromCliText,
+  isPayeeNotActiveError,
+  normalizeClerkApiSubscription,
+  planBackfillActions,
+  sanitizeCliStderrExcerpt,
+  stripAnsiCodes,
+} from "../lib/clerk-billing-backfill";
+import {
   FREE_LINK_LIMIT,
   formatPlanDisplayName,
   hasFeatureAccess,
@@ -922,5 +933,513 @@ describe("lib/plans.ts entitlement & slug unit rules", () => {
 
     (process.env as Record<string, string | undefined>).NODE_ENV = "production";
     expect(isPlanGateBypassed()).toBe(false);
+  });
+});
+
+describe("Clerk Billing backfill parser, decision planner, and idempotency", () => {
+  const realUpdatedAt = 1_796_443_909_986;
+  const realPeriodEnd = 1_796_703_109_772;
+  const freePlanId = "cplan_34pOH0ULcg9CZ7y4uaS8h1tCwXm";
+
+  test("normalizeClerkApiSubscription parses real subscription_items and items shapes and guards against invalid/org/unmapped payloads", () => {
+    // Production ProMax shape (`subscription_items`, root payer user_id null)
+    const prodProMax = normalizeClerkApiSubscription("user_promax", {
+      id: "csub_prod_1",
+      object: "commerce_subscription",
+      updated_at: realUpdatedAt,
+      created_at: realUpdatedAt - 10_000,
+      payer: { user_id: null, organization_id: null },
+      subscription_items: [
+        {
+          id: "csub_item_1",
+          status: "active",
+          plan_id: plans.promax.id,
+          period_end: realPeriodEnd,
+        },
+      ],
+    });
+    expect(prodProMax).toEqual({
+      userId: "user_promax",
+      subscriptionId: "csub_prod_1",
+      updatedAt: realUpdatedAt,
+      items: [
+        {
+          id: "csub_item_1",
+          planId: plans.promax.id,
+          status: "active",
+          periodEnd: realPeriodEnd,
+        },
+      ],
+    });
+
+    // `items` array + nested `plan.id` + `created_at` fallback + free_user slug alone (is_default false)
+    const prodFreeUser = normalizeClerkApiSubscription("user_free", {
+      id: "csub_free_1",
+      object: "commerce_subscription",
+      updated_at: null,
+      created_at: MIN_CLERK_EPOCH_MS + 5000,
+      items: [
+        {
+          id: "csub_item_free",
+          status: "active",
+          plan: { id: freePlanId, slug: "free_user", is_default: false },
+          period_end: null,
+        },
+      ],
+    });
+    expect(prodFreeUser?.updatedAt).toBe(MIN_CLERK_EPOCH_MS + 5000);
+    expect(prodFreeUser?.items[0]?.planId).toBe(freePlanId);
+    expect(prodFreeUser?.items[0]?.periodEnd).toBeNull();
+
+    // `plan.is_default === true` alone (non-free_user slug) also allowed as default free plan
+    const defaultFlagFree = normalizeClerkApiSubscription("user_free_default_flag", {
+      id: "csub_free_default",
+      object: "commerce_subscription",
+      updated_at: realUpdatedAt,
+      subscription_items: [
+        {
+          id: "csub_item_default",
+          status: "active",
+          plan: { id: freePlanId, slug: "starter_default", is_default: true },
+          period_end: null,
+        },
+      ],
+    });
+    expect(defaultFlagFree?.items[0]?.planId).toBe(freePlanId);
+
+    // Unmapped historical ended/expired items are allowed without throwing
+    const historicalUnmapped = normalizeClerkApiSubscription("user_hist", {
+      id: "csub_hist",
+      object: "commerce_subscription",
+      updated_at: realUpdatedAt,
+      subscription_items: [
+        {
+          id: "item_ended",
+          status: "ended",
+          plan_id: "cplan_old_legacy_retired",
+          period_end: realUpdatedAt - 5000,
+        },
+        {
+          id: "item_expired",
+          status: "expired",
+          plan_id: "cplan_old_legacy_retired_2",
+          period_end: realUpdatedAt - 10_000,
+        },
+      ],
+    });
+    expect(historicalUnmapped?.items).toHaveLength(2);
+
+    // Org-scoped payer at root or item level returns null (skipped)
+    expect(
+      normalizeClerkApiSubscription("user_org", {
+        id: "csub_org",
+        object: "commerce_subscription",
+        updated_at: realUpdatedAt,
+        payer: { user_id: null, organization_id: "org_123" },
+        subscription_items: [],
+      }),
+    ).toBeNull();
+    expect(
+      normalizeClerkApiSubscription("user_org_item", {
+        id: "csub_org_item",
+        object: "commerce_subscription",
+        updated_at: realUpdatedAt,
+        subscription_items: [
+          {
+            id: "item_org",
+            status: "active",
+            plan_id: plans.pro.id,
+            payer: { organization_id: "org_123" },
+          },
+        ],
+      }),
+    ).toBeNull();
+
+    // Mismatched payer.user_id at root or item level throws
+    expect(() =>
+      normalizeClerkApiSubscription("user_expected", {
+        id: "csub_bad_payer",
+        object: "commerce_subscription",
+        updated_at: realUpdatedAt,
+        payer: { user_id: "user_other" },
+        subscription_items: [],
+      }),
+    ).toThrow("payer.user_id mismatch");
+    expect(() =>
+      normalizeClerkApiSubscription("user_expected", {
+        id: "csub_bad_item_payer",
+        object: "commerce_subscription",
+        updated_at: realUpdatedAt,
+        subscription_items: [
+          {
+            id: "item_bad_payer",
+            status: "active",
+            plan_id: plans.pro.id,
+            payer: { user_id: "user_other" },
+          },
+        ],
+      }),
+    ).toThrow("item payer.user_id mismatch");
+
+    // Missing items array throws (never silently defaults to [])
+    expect(() =>
+      normalizeClerkApiSubscription("user_missing_items", {
+        id: "csub_no_items",
+        object: "commerce_subscription",
+        updated_at: realUpdatedAt,
+      }),
+    ).toThrow("missing subscription_items/items");
+
+    // Invalid / epoch-seconds timestamps throw
+    for (const badTs of [0, 1, 1_700_000_000]) {
+      expect(() =>
+        normalizeClerkApiSubscription("user_bad_ts", {
+          id: "csub_bad_ts",
+          object: "commerce_subscription",
+          updated_at: badTs,
+          subscription_items: [],
+        }),
+      ).toThrow("epoch-ms");
+    }
+
+    // Unknown status throws
+    expect(() =>
+      normalizeClerkApiSubscription("user_bad_status", {
+        id: "csub_bad_status",
+        object: "commerce_subscription",
+        updated_at: realUpdatedAt,
+        subscription_items: [
+          { id: "item_1", status: "trialing", plan_id: plans.pro.id, period_end: null },
+        ],
+      }),
+    ).toThrow("Invalid Clerk billing subscription payload");
+
+    // Missing plan_id AND plan.id throws
+    expect(() =>
+      normalizeClerkApiSubscription("user_no_plan", {
+        id: "csub_no_plan",
+        object: "commerce_subscription",
+        updated_at: realUpdatedAt,
+        subscription_items: [{ id: "item_1", status: "active", period_end: null }],
+      }),
+    ).toThrow("no plan ID");
+
+    // Unmapped active OR canceled paid plan ID fails loud instead of silently downgrading to free
+    for (const status of ["active", "canceled"] as const) {
+      expect(() =>
+        normalizeClerkApiSubscription("user_unmapped", {
+          id: "csub_unmapped",
+          object: "commerce_subscription",
+          updated_at: realUpdatedAt,
+          subscription_items: [
+            {
+              id: "item_1",
+              status,
+              plan_id: "cplan_unknown_paid_tier",
+              plan: { id: "cplan_unknown_paid_tier", slug: "enterprise", is_default: false },
+              period_end: realPeriodEnd,
+            },
+          ],
+        }),
+      ).toThrow("Unmapped paid Clerk plan ID");
+    }
+  });
+
+  test("CLI JSON/status/stderr helpers survive ANSI codes, bracketed [404]/[ERROR] prefixes, trace IDs, and redact secrets/emails", () => {
+    expect(stripAnsiCodes("\x1b[31mError\x1b[0m")).toBe("Error");
+
+    const bracketedErr = `\x1b[31mError [404]:\x1b[0m {"errors":[{"code":"payee_not_active","meta":{"trace":"tr_500_401"}}]}\n[hint] see docs`;
+    const parsedErr = extractFirstJsonValue(bracketedErr, { preferObject: true });
+    expect(parsedErr).toEqual({
+      errors: [{ code: "payee_not_active", meta: { trace: "tr_500_401" } }],
+    });
+    // Extracts explicit [404] from CLI preamble, NOT 500/401 from JSON trace payload
+    const status = extractHttpStatusFromCliText("Error [404]:", parsedErr);
+    expect(status).toBe(404);
+    expect(isPayeeNotActiveError(parsedErr, status)).toBe(true);
+
+    // Arbitrary 3-digit numbers in trace IDs do NOT fabricate an HTTP status
+    expect(extractHttpStatusFromCliText("trace_id=req_500_401_429", parsedErr)).toBeUndefined();
+    expect(extractHttpStatusFromCliText("HTTP/2 422 Unprocessable Entity")).toBe(422);
+    expect(extractHttpStatusFromCliText("status_code: 503")).toBe(503);
+    expect(extractHttpStatusFromCliText("", { status: 400, errors: [] })).toBe(400);
+
+    // Balanced string-escaped JSON parsing ignores braces inside JSON string values
+    const withTrailing = `[warn] notice\n[{"id":"user_1","note":"contains } and ]"}]\n[update] new CLI available`;
+    expect(extractFirstJsonValue(withTrailing)).toEqual([
+      { id: "user_1", note: "contains } and ]" },
+    ]);
+
+    // Sanitizer redacts Convex keys, secret keys, bearer tokens, and emails
+    const syntheticApiKey = ["sk", "live", "redactiontest0001"].join("_");
+    const sanitized = sanitizeCliStderrExcerpt(
+      `Failed for alice@example.com with prod:quiet-elephant-218|supersecret ${syntheticApiKey} Bearer tok_xyz`,
+    );
+    expect(sanitized).not.toContain("alice@example.com");
+    expect(sanitized).not.toContain("supersecret");
+    expect(sanitized).not.toContain(syntheticApiKey);
+    expect(sanitized).not.toContain("tok_xyz");
+    expect(sanitized).toContain("[REDACTED_EMAIL]");
+    expect(sanitized).toContain("[REDACTED_CONVEX_KEY]");
+    expect(sanitized).toContain("[REDACTED_KEY]");
+  });
+
+  test("isPayeeNotActiveError strictly matches Clerk payee_not_active on 400/404/422 only", () => {
+    const validErr = { errors: [{ code: "payee_not_active", message: "Payee not active" }] };
+    expect(isPayeeNotActiveError(validErr)).toBe(true);
+    expect(isPayeeNotActiveError(validErr, 400)).toBe(true);
+    expect(isPayeeNotActiveError(validErr, 404)).toBe(true);
+    expect(isPayeeNotActiveError(validErr, 422)).toBe(true);
+
+    // Must reject transient/auth/server statuses even with matching body
+    for (const status of [401, 403, 429, 500, 502, 503]) {
+      expect(isPayeeNotActiveError(validErr, status)).toBe(false);
+    }
+
+    // Must reject other error codes, mixed arrays, empty arrays, and malformed payloads
+    expect(isPayeeNotActiveError({ errors: [{ code: "resource_not_found" }] }, 404)).toBe(false);
+    expect(
+      isPayeeNotActiveError(
+        { errors: [{ code: "payee_not_active" }, { code: "rate_limited" }] },
+        404,
+      ),
+    ).toBe(false);
+    expect(isPayeeNotActiveError({ errors: [] }, 404)).toBe(false);
+    expect(isPayeeNotActiveError(null, 404)).toBe(false);
+    expect(isPayeeNotActiveError("payee_not_active", 404)).toBe(false);
+  });
+
+  test("planBackfillActions enforces duplicate guards, ghost-user prevention, legacy/paid protections, and dry-run booking notices", () => {
+    const proMaxSub = normalizeClerkApiSubscription("user_paid", {
+      id: "csub_paid",
+      object: "commerce_subscription",
+      updated_at: realUpdatedAt,
+      subscription_items: [
+        { id: "item_pm", status: "active", plan_id: plans.promax.id, period_end: realPeriodEnd },
+      ],
+    })!;
+    const clerkOnlyPaidSub = normalizeClerkApiSubscription("user_clerk_only_pro", {
+      id: "csub_clerk_only_pro",
+      object: "commerce_subscription",
+      updated_at: realUpdatedAt,
+      subscription_items: [
+        { id: "item_pro", status: "active", plan_id: plans.pro.id, period_end: realPeriodEnd },
+      ],
+    })!;
+    const clerkOnlyFreeSub = normalizeClerkApiSubscription("user_clerk_only_free", {
+      id: "csub_clerk_only_free",
+      object: "commerce_subscription",
+      updated_at: realUpdatedAt,
+      subscription_items: [
+        {
+          id: "item_free",
+          status: "active",
+          plan: { id: freePlanId, slug: "free_user", is_default: true },
+          period_end: null,
+        },
+      ],
+    })!;
+
+    const convexFreeSub = normalizeClerkApiSubscription("user_convex_free_sub", {
+      id: "csub_convex_free_sub",
+      object: "commerce_subscription",
+      updated_at: realUpdatedAt - 5000,
+      subscription_items: [
+        {
+          id: "item_convex_free",
+          status: "active",
+          plan: { id: freePlanId, slug: "free_user", is_default: true },
+          period_end: null,
+        },
+      ],
+    })!;
+
+    const plan = planBackfillActions({
+      clerkUserIds: new Set([
+        "user_paid",
+        "user_up_to_date",
+        "user_convex_free_sub",
+        "user_free_convex",
+        "user_free_convex_pass2",
+        "user_org_payer",
+        "user_missing_lookup",
+        "user_legacy",
+        "user_conflict_paid",
+        "user_clerk_only_pro",
+        "user_clerk_only_free",
+        "user_clerk_only_inactive",
+      ]),
+      clerkSubscriptionsByUserId: new Map([
+        ["user_paid", proMaxSub],
+        ["user_up_to_date", { ...proMaxSub, userId: "user_up_to_date" }],
+        ["user_convex_free_sub", convexFreeSub],
+        ["user_clerk_only_pro", clerkOnlyPaidSub],
+        ["user_clerk_only_free", clerkOnlyFreeSub],
+      ]),
+      payeeNotActiveUserIds: new Set([
+        "user_free_convex",
+        "user_free_convex_pass2",
+        "user_legacy",
+        "user_conflict_paid",
+        "user_clerk_only_inactive",
+      ]),
+      orgScopedUserIds: new Set(["user_org_payer"]),
+      convexUsers: [
+        { userId: "demo_luna_photo" },
+        { userId: "user_orphan_deleted" },
+        { userId: "user_paid", subscriptionPlan: "promax" },
+        { userId: "user_up_to_date", subscriptionPlan: "promax" },
+        { userId: "user_convex_free_sub" },
+        { userId: "user_free_convex" },
+        { userId: "user_free_convex_pass2" },
+        { userId: "user_org_payer" },
+        { userId: "user_missing_lookup" },
+        { userId: "user_legacy" },
+        { userId: "user_conflict_paid", subscriptionPlan: "pro" },
+      ],
+      existingSnapshots: [
+        { userId: "user_paid", updatedAt: realUpdatedAt - 10_000 },
+        { userId: "user_up_to_date", updatedAt: realUpdatedAt },
+        { userId: "user_free_convex_pass2", updatedAt: 1 },
+      ],
+      legacySubscriptionUserIds: new Set(["user_legacy"]),
+      existingBookingAvailabilityUserIds: new Set(["user_paid"]),
+      now: realUpdatedAt,
+    });
+
+    const byId = new Map(plan.actions.map((a) => [a.userId, a]));
+    expect(byId.get("demo_luna_photo")?.kind).toBe("skip_demo_or_non_clerk");
+    expect(byId.get("user_orphan_deleted")?.kind).toBe("skip_demo_or_non_clerk");
+    expect(byId.get("user_paid")?.kind).toBe("apply_subscription");
+    expect(byId.get("user_paid")?.willAutoInitBookingAvailability).toBe(false);
+    expect(byId.get("user_convex_free_sub")?.kind).toBe("apply_subscription");
+    expect(byId.get("user_convex_free_sub")?.derivedPlan).toBe("free");
+    expect(byId.get("user_clerk_only_pro")?.kind).toBe("apply_subscription");
+    expect(byId.get("user_clerk_only_pro")?.willAutoInitBookingAvailability).toBe(true);
+    expect(byId.get("user_clerk_only_free")?.kind).toBe("skip_non_convex_free");
+    expect(byId.get("user_clerk_only_inactive")?.kind).toBe("skip_non_convex_free");
+    expect(byId.get("user_up_to_date")?.kind).toBe("skip_up_to_date");
+    expect(byId.get("user_free_convex")?.kind).toBe("apply_baseline_free");
+    expect(byId.get("user_free_convex")?.snapshot?.updatedAt).toBe(1);
+    expect(byId.get("user_free_convex_pass2")?.kind).toBe("skip_up_to_date");
+    expect(byId.get("user_org_payer")?.kind).toBe("skip_org_scoped");
+    expect(byId.get("user_missing_lookup")?.kind).toBe("needs_manual_review");
+    expect(byId.get("user_legacy")?.kind).toBe("skip_legacy_subscription");
+    expect(byId.get("user_conflict_paid")?.kind).toBe("needs_manual_review");
+
+    // Counts map matches exact action totals
+    expect(plan.counts).toEqual({
+      apply_subscription: 3,
+      apply_baseline_free: 1,
+      skip_up_to_date: 2,
+      skip_demo_or_non_clerk: 2,
+      skip_non_convex_free: 2,
+      skip_legacy_subscription: 1,
+      skip_org_scoped: 1,
+      needs_manual_review: 2,
+    });
+    expect(Object.values(plan.counts).reduce((sum, n) => sum + n, 0)).toBe(plan.actions.length);
+
+    // Duplicate userId in Convex users or snapshots aborts loudly
+    expect(() =>
+      planBackfillActions({
+        clerkUserIds: new Set(["user_dup"]),
+        clerkSubscriptionsByUserId: new Map(),
+        payeeNotActiveUserIds: new Set(),
+        convexUsers: [{ userId: "user_dup" }, { userId: "user_dup" }],
+        existingSnapshots: [],
+        legacySubscriptionUserIds: new Set(),
+        existingBookingAvailabilityUserIds: new Set(),
+      }),
+    ).toThrow("Duplicate Convex users row");
+
+    expect(() =>
+      planBackfillActions({
+        clerkUserIds: new Set(["user_dup"]),
+        clerkSubscriptionsByUserId: new Map(),
+        payeeNotActiveUserIds: new Set(),
+        convexUsers: [{ userId: "user_dup" }],
+        existingSnapshots: [
+          { userId: "user_dup", updatedAt: 1 },
+          { userId: "user_dup", updatedAt: 2 },
+        ],
+        legacySubscriptionUserIds: new Set(),
+        existingBookingAvailabilityUserIds: new Set(),
+      }),
+    ).toThrow("Duplicate Convex clerkBillingSnapshots row");
+  });
+
+  test("baseline free snapshot is idempotent, activates all 4 Convex gates, preserves profile fields, and yields immediately to real Clerk webhooks", async () => {
+    const t = convexTest(schema, modules);
+    const owner = t.withIdentity({ subject: "owner" });
+
+    await owner.mutation(api.users.setHandle, { handle: "backfilled_free" });
+    await owner.mutation(api.users.updateUser, { userId: "owner", bio: "Keep my bio" });
+
+    const baseline = buildBaselineFreeSnapshot("owner");
+    expect(baseline.updatedAt).toBe(1);
+
+    // Apply twice -> idempotent no-op on second run; preserves handle & bio
+    await t.mutation(internal.subscriptions.applyClerkSnapshot, baseline);
+    await t.mutation(internal.subscriptions.applyClerkSnapshot, baseline);
+
+    const profile = await owner.query(api.users.getCurrentUserProfile, {});
+    expect(profile?.handle).toBe("backfilled_free");
+    expect(profile?.bio).toBe("Keep my bio");
+    expect(profile?.hasAuthoritativeSnapshot).toBe(true);
+    expect(profile?.subscriptionPlan).toBe("free");
+
+    // Server-side gates now enforce immediately (3 links max, booking blocked, posts blocked, analytics stripped)
+    await t.mutation(api.analytics.trackEvent, { userId: "owner", eventType: "page_view" });
+    await t.mutation(api.analytics.trackEvent, { userId: "owner", eventType: "booking_request" });
+    await t.mutation(api.analytics.trackEvent, { userId: "owner", eventType: "message" });
+    const freeAnalytics = await owner.query(api.analytics.getAnalytics, {
+      userId: "owner",
+      days: 30,
+    });
+    expect(freeAnalytics.pageViews).toBe(1);
+    expect(freeAnalytics.bookingRequests).toBe(0);
+    expect(freeAnalytics.messages).toBe(0);
+    expect(freeAnalytics.eventsByDay).toEqual([]);
+
+    for (let i = 1; i <= FREE_LINK_LIMIT; i++) {
+      await owner.mutation(api.links.createLink, {
+        anchor: `Link ${i}`,
+        href: `https://example.com/${i}`,
+      });
+    }
+    await expect(
+      owner.mutation(api.links.createLink, { anchor: "Link 4", href: "https://example.com/4" }),
+    ).rejects.toThrow("limited to 3 links");
+    await expect(
+      owner.mutation(api.booking.updateBookingAvailability, { userId: "owner", enabled: true }),
+    ).rejects.toThrow("Upgrade to Pro");
+    await expect(
+      owner.mutation(api.posts.createPost, { userId: "owner", content: "Blocked" }),
+    ).rejects.toThrow("Upgrade to ProMax");
+
+    // Real Clerk webhook (`updatedAt >> 1`) immediately supersedes baseline snapshot and unlocks Pro
+    const webhookRes = await t.fetch("/clerk", {
+      method: "POST",
+      headers: signedRequest(event({ planId: plans.pro.id, updatedAt: realUpdatedAt })).headers,
+      body: JSON.stringify(event({ planId: plans.pro.id, updatedAt: realUpdatedAt })),
+    });
+    expect(webhookRes.status).toBe(200);
+
+    // Re-running baseline after real upgrade is a strict no-op (cannot downgrade paid user!)
+    await t.mutation(internal.subscriptions.applyClerkSnapshot, baseline);
+
+    const upgraded = await owner.query(api.users.getCurrentUserProfile, {});
+    expect(upgraded?.subscriptionPlan).toBe("pro");
+    expect(upgraded?.hasAuthoritativeSnapshot).toBe(true);
+    // 4th link and full Pro analytics now succeed
+    await owner.mutation(api.links.createLink, { anchor: "Pro 4", href: "https://example.com/4" });
+    const proAnalytics = await owner.query(api.analytics.getAnalytics, {
+      userId: "owner",
+      days: 30,
+    });
+    expect(proAnalytics.bookingRequests).toBe(1);
+    expect(proAnalytics.messages).toBe(1);
+    expect(proAnalytics.eventsByDay.length).toBeGreaterThan(0);
   });
 });

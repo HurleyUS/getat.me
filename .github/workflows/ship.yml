@@ -65,21 +65,63 @@ jobs:
         run: bun install --production --frozen-lockfile
 
       - name: Pull Vercel production environment
-        run: bunx --bun vercel pull --yes --environment="${{ github.event.inputs.environment || 'production' }}" --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_ENV: ${{ github.event.inputs.environment || 'production' }}
+        run: bunx vercel pull --yes --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
+
+      - name: Deploy Convex production
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          unset CONVEX_DEPLOYMENT
+          if [ -n "${CONVEX_DEPLOY_KEY:-}" ]; then
+            case "$CONVEX_DEPLOY_KEY" in
+              *"|"*) ;;
+              *)
+                echo "::error::CONVEX_DEPLOY_KEY is malformed (missing deployment separator)."
+                exit 1
+                ;;
+            esac
+            deploy_target="${CONVEX_DEPLOY_KEY%%|*}"
+            case "$deploy_target" in
+              prod:*)
+                deploy_slug="${deploy_target#prod:}"
+                ;;
+              *)
+                echo "::error::CONVEX_DEPLOY_KEY must target a prod:* deployment."
+                exit 1
+                ;;
+            esac
+            if [ -z "$deploy_slug" ] || [ "$deploy_slug" = "third-oyster-960" ]; then
+              echo "::error::CONVEX_DEPLOY_KEY targets an invalid or stale production deployment."
+              exit 1
+            fi
+            if [ -f ".vercel/.env.production.local" ]; then
+              convex_url="$(sed -n 's/^NEXT_PUBLIC_CONVEX_URL=//p' .vercel/.env.production.local | head -n 1 | tr -d '"'\''\r ')"
+              if [ -n "$convex_url" ]; then
+                url_host="${convex_url#https://}"
+                url_host="${url_host#http://}"
+                url_slug="${url_host%%.*}"
+                if [ "$deploy_slug" != "$url_slug" ]; then
+                  echo "::error::CONVEX_DEPLOY_KEY deployment target does not match Vercel NEXT_PUBLIC_CONVEX_URL."
+                  exit 1
+                fi
+              fi
+            fi
+            bunx convex deploy --yes --typecheck=disable --codegen=disable
+            echo "- Convex deploy: deployed (prod:${deploy_slug})" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::CONVEX_DEPLOY_KEY is not configured in GitHub Secrets — skipping Convex deploy."
+            echo "- Convex deploy: skipped (CONVEX_DEPLOY_KEY secret not set)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Build Vercel output
         env:
           NEXT_SKIP_BUILD_TYPECHECK: "1"
-          CONVEX_DEPLOYMENT: ${{ secrets.CONVEX_DEPLOYMENT }}
-          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
         run: |
           export GZ_OPT="-9"
-          if [ -n "${CONVEX_DEPLOYMENT:-}" ] && [ -n "${CONVEX_DEPLOY_KEY:-}" ]; then
-            bunx convex deploy --yes --cmd 'bunx --bun vercel build --prod --token="$VERCEL_TOKEN"'
-          else
-            unset CONVEX_DEPLOYMENT CONVEX_DEPLOY_KEY
-            bunx --bun vercel build --prod --token="$VERCEL_TOKEN"
-          fi
+          unset CONVEX_DEPLOYMENT CONVEX_DEPLOY_KEY
+          bunx vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Archive Vercel output
         run: |

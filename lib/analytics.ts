@@ -1,5 +1,11 @@
 import posthog from "posthog-js";
 import {
+  INVITE_SHARE_METHODS,
+  MAX_REFERRAL_BONUS_LINKS,
+  normalizeReferralHandle,
+  type InviteShareMethod,
+} from "./invite-referrals";
+import {
   PLAN_CATALOG,
   PLAN_RANK,
   getPlanNumericPrice,
@@ -44,12 +50,16 @@ export interface ActiveSubscriptionItemSummary {
 
 const PENDING_CHECKOUT_STORAGE_KEY = "getatme_pending_checkout_v1";
 const SUBSCRIBED_DEDUPE_PREFIX = "getatme_subscribed_v1:";
+const REFERRAL_LANDING_DEDUPE_PREFIX = "getatme_ref_landing_v1:";
 const PENDING_CHECKOUT_TTL_MS = 30 * 60 * 1000;
 const RECENT_SUBSCRIPTION_WINDOW_MS = 10 * 60 * 1000;
+
+const ALLOWED_INVITE_SHARE_METHODS = new Set<string>(INVITE_SHARE_METHODS);
 
 let testingClient: AnalyticsClient | null = null;
 const memoryStorage = new Map<string, string>();
 const memoryDedupeSet = new Set<string>();
+const memoryReferralLandingDedupeSet = new Set<string>();
 
 export function setAnalyticsClientForTesting(client: AnalyticsClient | null): void {
   testingClient = client;
@@ -59,6 +69,7 @@ export function resetAnalyticsStateForTesting(): void {
   testingClient = null;
   memoryStorage.clear();
   memoryDedupeSet.clear();
+  memoryReferralLandingDedupeSet.clear();
 }
 
 export function ensurePostHogInitialized(): boolean {
@@ -614,6 +625,97 @@ export function evaluateUpgradedConversion(params: {
   };
 }
 
+// ── Referral Loop Events (GETATME-FUNNEL-PHASE2) ─────────────────────────────
+
+export function trackReferralLandingViewed(params: {
+  surface?: string | null;
+  refHandle?: string | null;
+  hasValidRef: boolean;
+  storage?: StorageLike | null;
+}): boolean {
+  const surface = sanitizeAnalyticsSource(params.surface, "other");
+  const safeHandle = params.hasValidRef ? normalizeReferralHandle(params.refHandle) : null;
+  const hasValidRef = Boolean(params.hasValidRef && safeHandle);
+  const dedupeKey = `${surface}:${safeHandle ?? "invalid"}`;
+  const storageKey = `${REFERRAL_LANDING_DEDUPE_PREFIX}${dedupeKey}`;
+  const dedupeStorage = params.storage !== undefined ? params.storage : getBrowserSessionStorage();
+
+  if (memoryReferralLandingDedupeSet.has(dedupeKey)) return false;
+  if (dedupeStorage) {
+    try {
+      if (dedupeStorage.getItem(storageKey) !== null) {
+        memoryReferralLandingDedupeSet.add(dedupeKey);
+        return false;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }
+
+  memoryReferralLandingDedupeSet.add(dedupeKey);
+  if (dedupeStorage) {
+    try {
+      dedupeStorage.setItem(storageKey, "1");
+    } catch {
+      // Ignore storage write errors (Safari Private Mode)
+    }
+  }
+
+  safeCapture("referral_landing_viewed", {
+    surface,
+    has_valid_ref: hasValidRef,
+    ...(safeHandle ? { ref_handle: safeHandle } : {}),
+  });
+  return true;
+}
+
+export function trackReferralWidgetViewed(params: {
+  surface: string;
+  currentPlan: PlanTier;
+  bonusLinksEarned: number;
+  bonusLinksCap?: number;
+}): void {
+  safeCapture("referral_widget_viewed", {
+    surface: sanitizeAnalyticsSource(params.surface, "dashboard"),
+    current_plan: params.currentPlan,
+    bonus_links_earned: Math.max(0, Math.floor(params.bonusLinksEarned)),
+    bonus_links_cap: params.bonusLinksCap ?? MAX_REFERRAL_BONUS_LINKS,
+  });
+}
+
+export function trackReferralLinkCopied(params: {
+  surface: string;
+  method: InviteShareMethod;
+  currentPlan: PlanTier;
+  bonusLinksEarned: number;
+}): void {
+  const method: InviteShareMethod = ALLOWED_INVITE_SHARE_METHODS.has(params.method)
+    ? params.method
+    : "copy";
+  safeCapture("referral_link_copied", {
+    surface: sanitizeAnalyticsSource(params.surface, "dashboard"),
+    method,
+    current_plan: params.currentPlan,
+    bonus_links_earned: Math.max(0, Math.floor(params.bonusLinksEarned)),
+  });
+}
+
+export function trackReferralAttributed(params: {
+  refHandle: string;
+  inviteeBonusLinks: number;
+  referrerAwarded: boolean;
+}): boolean {
+  const safeHandle = normalizeReferralHandle(params.refHandle);
+  if (!safeHandle) return false;
+  safeCapture("referral_attributed", {
+    ref_handle: safeHandle,
+    reward_type: "bonus_link_slot",
+    invitee_bonus_links: Math.max(0, Math.floor(params.inviteeBonusLinks)),
+    referrer_awarded: Boolean(params.referrerAwarded),
+  });
+  return true;
+}
+
 // ── Existing Analytics Helpers (preserved for backwards compatibility) ───────
 
 export function trackPageView(path: string, properties?: Record<string, unknown>) {
@@ -644,8 +746,16 @@ export function trackSignIn(method?: string) {
   safeCapture("user_signed_in", { method });
 }
 
-export function trackProfileCreated(handle: string) {
-  safeCapture("profile_created", { handle });
+export function trackProfileCreated(
+  handle: string,
+  options?: { wasReferred?: boolean; refHandle?: string | null },
+) {
+  const safeRef = options?.wasReferred ? normalizeReferralHandle(options.refHandle) : null;
+  safeCapture("profile_created", {
+    handle,
+    ...(options?.wasReferred !== undefined ? { was_referred: Boolean(options.wasReferred) } : {}),
+    ...(safeRef ? { ref_handle: safeRef } : {}),
+  });
 }
 
 export function trackLinkAdded(linkType?: string) {

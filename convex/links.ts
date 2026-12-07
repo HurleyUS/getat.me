@@ -2,6 +2,8 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireOwner } from "../lib/convex-auth";
 import { resolveConvexEntitlement } from "../lib/convex-entitlements";
+import { resolveBonusLinkSlots } from "../lib/convex-invite-referrals";
+import { getEffectiveFreeLinkLimit } from "../lib/invite-referrals";
 import { FREE_LINK_LIMIT, hasFeatureAccess } from "../lib/plans";
 
 const MAX_LINKS_PER_USER = 200;
@@ -76,9 +78,15 @@ export const createLink = mutation({
       !hasFeatureAccess(entitlement.plan, "unlimited_links") &&
       existingLinks.length >= FREE_LINK_LIMIT
     ) {
-      throw new Error(
-        `Free accounts are limited to ${FREE_LINK_LIMIT} links. Upgrade to add more links.`,
-      );
+      const { bonusLinkSlots } = await resolveBonusLinkSlots(ctx, userId);
+      const effectiveFreeLinkLimit = getEffectiveFreeLinkLimit(bonusLinkSlots);
+      if (existingLinks.length >= effectiveFreeLinkLimit) {
+        throw new Error(
+          bonusLinkSlots > 0
+            ? `Free accounts are limited to ${effectiveFreeLinkLimit} links (${FREE_LINK_LIMIT} free + ${bonusLinkSlots} referral bonus). Upgrade to add more links.`
+            : `Free accounts are limited to ${FREE_LINK_LIMIT} links. Upgrade to add more links.`,
+        );
+      }
     }
 
     return await ctx.db.insert("links", {

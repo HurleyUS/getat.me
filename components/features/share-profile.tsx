@@ -164,8 +164,11 @@ export function ShareProfile({ handle, brandColor, onClose, inline = false }: Sh
           text: shareText,
           url: profileUrl,
         });
-      } catch {
-        // User cancelled or error — fall back to copy
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+        // Fallback to copy only on non-cancel errors
         handleCopy();
       }
     } else {
@@ -187,8 +190,14 @@ export function ShareProfile({ handle, brandColor, onClose, inline = false }: Sh
       {!inline && onClose && (
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Share Profile</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            <PiXLight className="h-4 w-4" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            aria-label="Close share dialog"
+          >
+            <PiXLight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       )}
@@ -258,17 +267,27 @@ export function ShareProfile({ handle, brandColor, onClose, inline = false }: Sh
 
 // ── Small share button for public profiles ──────────────────────────────
 
-export function ShareButton({ handle, brandColor }: { handle: string; brandColor?: string }) {
+export function ShareButton({
+  handle,
+  brandColor,
+  position = "bottom-right",
+}: {
+  handle: string;
+  brandColor?: string;
+  position?: "bottom-right" | "bottom-left";
+}) {
   const [open, setOpen] = useState(false);
+  const positionClass = position === "bottom-left" ? "bottom-4 left-4" : "bottom-4 right-4";
 
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full bg-background/80 backdrop-blur border px-3 py-2 text-sm font-medium text-muted-foreground shadow-lg hover:text-foreground hover:bg-background transition-all dark:bg-background/60"
+        className={`fixed ${positionClass} z-40 flex items-center gap-1.5 rounded-full bg-background/80 backdrop-blur border px-3 py-2 text-sm font-medium text-muted-foreground shadow-lg hover:text-foreground hover:bg-background transition-all dark:bg-background/60`}
         aria-label="Share this profile"
       >
-        <PiShareNetworkLight className="h-4 w-4" />
+        <PiShareNetworkLight className="h-4 w-4" aria-hidden="true" />
         Share
       </button>
       {open && (
