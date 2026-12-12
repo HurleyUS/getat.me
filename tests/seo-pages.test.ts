@@ -1,0 +1,1290 @@
+import { afterEach, describe, expect, mock, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+// Mock browser-only Clerk & Convex client hooks for pure SSR rendering tests of the 17 SEO pages
+// (no other test file imports `@clerk/nextjs` or `convex/react`).
+mock.module("@clerk/nextjs", () => ({
+  useAuth: () => ({
+    isLoaded: true,
+    isSignedIn: false,
+    userId: null,
+    has: () => false,
+  }),
+  useClerk: () => ({
+    openUserProfile: () => {},
+  }),
+}));
+
+mock.module("convex/react", () => ({
+  useConvexAuth: () => ({
+    isAuthenticated: false,
+    isLoading: false,
+  }),
+  useQuery: () => undefined,
+}));
+
+import plans from "../.config/plans";
+import HandleLayout from "../app/[handle]/layout";
+import CompareHubPage, {
+  dynamic as compareHubDynamic,
+  metadata as compareHubMetadata,
+} from "../app/compare/page";
+import CompetitorComparisonPage, {
+  dynamic as compareSlugDynamic,
+  dynamicParams as compareSlugDynamicParams,
+  generateMetadata as generateCompareMetadata,
+  generateStaticParams as generateCompareParams,
+} from "../app/compare/[slug]/page";
+import robots from "../app/robots";
+import sitemap from "../app/sitemap";
+import TemplatesHubPage, {
+  dynamic as templatesHubDynamic,
+  metadata as templatesHubMetadata,
+} from "../app/templates/page";
+import TemplateDetailPage, {
+  dynamic as templateSlugDynamic,
+  dynamicParams as templateSlugDynamicParams,
+  generateMetadata as generateTemplateMetadata,
+  generateStaticParams as generateTemplateParams,
+} from "../app/templates/[slug]/page";
+import UseCasesHubPage, {
+  dynamic as useCasesHubDynamic,
+  metadata as useCasesHubMetadata,
+} from "../app/use-cases/page";
+import UseCaseDetailPage, {
+  dynamic as useCaseSlugDynamic,
+  dynamicParams as useCaseSlugDynamicParams,
+  generateMetadata as generateUseCaseMetadata,
+  generateStaticParams as generateUseCaseParams,
+} from "../app/use-cases/[slug]/page";
+import { SeoBreadcrumbs } from "../components/seo/seo-breadcrumbs";
+import { SeoFaqSection } from "../components/seo/seo-faq-section";
+import {
+  createCheckoutAttempt,
+  evaluateUpgradedConversion,
+  resetAnalyticsStateForTesting,
+  sanitizeAnalyticsSource,
+  setAnalyticsClientForTesting,
+  trackCheckoutStarted,
+  trackLinkClick,
+  trackPricingViewed,
+  trackReferralLandingViewed,
+  trackSubscribed,
+  trackUpsellViewed,
+} from "../lib/analytics";
+import { RESERVED_HANDLES } from "../lib/handles";
+import { resetReferralStorageForTesting } from "../lib/invite-referral-storage";
+import { resolveReferralLandingSurface } from "../lib/invite-referrals";
+import { LINK_TEMPLATE_BY_ID } from "../lib/link-templates";
+import { PAID_PLAN_ORDER, PLAN_CATALOG } from "../lib/plans";
+import {
+  COMPARISON_DISCLAIMER,
+  COMPARISON_PAGES,
+  getComparisonBySlug,
+} from "../lib/seo/comparisons";
+import {
+  resolveSeoCtaState,
+  sanitizeInternalHref,
+  shouldTrackSeoUpsellImpression,
+} from "../lib/seo/cta";
+import { SEO_HUB_PAGES, getSeoSitemapEntries, resolveRelatedLinks } from "../lib/seo/registry";
+import { SEO_LAST_MODIFIED, SEO_SECTIONS } from "../lib/seo/sections";
+import { buildSitemapEntries } from "../lib/seo/sitemap";
+import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
+import type { SeoBasePageData } from "../lib/seo/types";
+import { USE_CASE_PAGES, getUseCaseBySlug } from "../lib/seo/use-cases";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  SITE_URL,
+  TWITTER_CREATOR,
+  buildSeoPageGraphJsonLd,
+  serializeJsonLd,
+  toCanonicalUrl,
+} from "../lib/structured-data";
+import { BUILT_IN_THEMES } from "../lib/themes";
+import { config as proxyConfig } from "../proxy";
+
+const rootDir = `${import.meta.dir}/..`;
+
+const ALL_SEO_PAGES: readonly SeoBasePageData[] = [
+  SEO_HUB_PAGES.compare,
+  SEO_HUB_PAGES.useCases,
+  SEO_HUB_PAGES.templates,
+  ...COMPARISON_PAGES,
+  ...USE_CASE_PAGES,
+  ...TEMPLATE_PAGES,
+];
+
+function resolveRenderedTitle(
+  title: string | { default?: string; template?: string; absolute?: string } | null | undefined,
+): string {
+  if (!title) return "";
+  if (typeof title === "string") return `${title} | GetAt.Me`;
+  if (title.absolute) return title.absolute;
+  return title.default ?? "";
+}
+
+afterEach(() => {
+  resetAnalyticsStateForTesting();
+  resetReferralStorageForTesting();
+});
+
+describe("SEO registries, route metadata, prototype pollution, and link graph", () => {
+  test("all 17 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
+    expect(ALL_SEO_PAGES).toHaveLength(17);
+
+    const paths = new Set<string>();
+    const sources = new Set<string>();
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    const h1s = new Set<string>();
+    const faqQuestions = new Set<string>();
+
+    for (const page of ALL_SEO_PAGES) {
+      expect(paths.has(page.path)).toBe(false);
+      paths.add(page.path);
+
+      expect(sources.has(page.source)).toBe(false);
+      sources.add(page.source);
+      expect(sanitizeAnalyticsSource(page.source)).toBe(page.source);
+
+      expect(page.lastModified).toBe(SEO_LAST_MODIFIED);
+
+      expect(titles.has(page.title)).toBe(false);
+      titles.add(page.title);
+
+      expect(descriptions.has(page.description)).toBe(false);
+      descriptions.add(page.description);
+      expect(page.description.length).toBeGreaterThanOrEqual(120);
+      expect(page.description.length).toBeLessThanOrEqual(160);
+
+      expect(h1s.has(page.h1)).toBe(false);
+      h1s.add(page.h1);
+
+      expect(page.faqs.length).toBeGreaterThanOrEqual(3);
+      for (const faq of page.faqs) {
+        expect(faqQuestions.has(faq.question)).toBe(false);
+        faqQuestions.add(faq.question);
+        expect(faq.answer.length).toBeGreaterThan(40);
+      }
+    }
+  });
+
+  test("real exported hub metadata and dynamic generateMetadata satisfy SEO length, canonical, OG, and Twitter invariants", async () => {
+    const sitemapUrls = new Set(getSeoSitemapEntries().map((entry) => entry.url));
+
+    const hubEntries = [
+      { path: SEO_HUB_PAGES.compare.path, metadata: compareHubMetadata },
+      { path: SEO_HUB_PAGES.useCases.path, metadata: useCasesHubMetadata },
+      { path: SEO_HUB_PAGES.templates.path, metadata: templatesHubMetadata },
+    ];
+
+    const detailEntries = await Promise.all([
+      ...COMPARISON_PAGES.map(async (p) => ({
+        path: p.path,
+        metadata: await generateCompareMetadata({ params: Promise.resolve({ slug: p.slug }) }),
+      })),
+      ...USE_CASE_PAGES.map(async (p) => ({
+        path: p.path,
+        metadata: await generateUseCaseMetadata({ params: Promise.resolve({ slug: p.slug }) }),
+      })),
+      ...TEMPLATE_PAGES.map(async (p) => ({
+        path: p.path,
+        metadata: await generateTemplateMetadata({ params: Promise.resolve({ slug: p.slug }) }),
+      })),
+    ]);
+
+    const allResolved = [...hubEntries, ...detailEntries];
+    expect(allResolved).toHaveLength(17);
+
+    for (const { path, metadata } of allResolved) {
+      const renderedTitle = resolveRenderedTitle(
+        metadata.title as string | { absolute?: string; default?: string } | undefined,
+      );
+      expect(renderedTitle.length).toBeGreaterThan(20);
+      expect(renderedTitle.length).toBeLessThanOrEqual(65);
+      // Never double-brand GetAt.Me
+      expect(renderedTitle.match(/GetAt\.Me/g)?.length ?? 0).toBe(1);
+
+      const canonical = metadata.alternates?.canonical;
+      expect(canonical).toBe(toCanonicalUrl(path));
+      expect(sitemapUrls.has(String(canonical))).toBe(true);
+
+      const og = metadata.openGraph as
+        | { url?: string; siteName?: string; images?: Array<{ url?: string }> }
+        | undefined;
+      expect(og?.url).toBe(String(canonical));
+      expect(og?.siteName).toBe("GetAt.Me");
+      expect(og?.images?.[0]?.url).toBe(DEFAULT_OG_IMAGE.url);
+
+      const twitter = metadata.twitter as
+        | { creator?: string; images?: Array<{ url?: string }> }
+        | undefined;
+      expect(twitter?.creator).toBe(TWITTER_CREATOR);
+      expect(twitter?.images?.[0]?.url).toBe(DEFAULT_TWITTER_IMAGE.url);
+
+      const robotsMeta = metadata.robots as { index?: boolean; follow?: boolean } | undefined;
+      expect(robotsMeta?.index).toBe(true);
+      expect(robotsMeta?.follow).toBe(true);
+    }
+  });
+
+  test("Map lookups and generateMetadata reject prototype-pollution keys and unknown slugs with 404", async () => {
+    const badSlugs = [
+      "__proto__",
+      "constructor",
+      "prototype",
+      "toString",
+      "valueOf",
+      "hasOwnProperty",
+      "nonexistent-slug",
+    ];
+
+    for (const slug of badSlugs) {
+      expect(getComparisonBySlug(slug)).toBeNull();
+      expect(getUseCaseBySlug(slug)).toBeNull();
+      expect(getTemplateBySlug(slug)).toBeNull();
+      expect(LINK_TEMPLATE_BY_ID.get(slug)).toBeUndefined();
+
+      await expect(generateCompareMetadata({ params: Promise.resolve({ slug }) })).rejects.toThrow(
+        "NEXT_HTTP_ERROR_FALLBACK;404",
+      );
+      await expect(generateUseCaseMetadata({ params: Promise.resolve({ slug }) })).rejects.toThrow(
+        "NEXT_HTTP_ERROR_FALLBACK;404",
+      );
+      await expect(generateTemplateMetadata({ params: Promise.resolve({ slug }) })).rejects.toThrow(
+        "NEXT_HTTP_ERROR_FALLBACK;404",
+      );
+    }
+  });
+
+  test("built-in themes stay in sync with globals.css, theme-selector, and [handle]/page; link template IDs and cross-links resolve", async () => {
+    const globalsCss = await Bun.file(`${rootDir}/app/globals.css`).text();
+    const themeSelectorSrc = await Bun.file(
+      `${rootDir}/components/forms/user/theme-selector.tsx`,
+    ).text();
+    const handlePageSrc = await Bun.file(`${rootDir}/app/[handle]/page.tsx`).text();
+
+    expect(BUILT_IN_THEMES).toHaveLength(9);
+    for (const theme of BUILT_IN_THEMES) {
+      expect(globalsCss).toContain(`.theme-${theme.slug}`);
+      expect(themeSelectorSrc).toContain(`"${theme.name}"`);
+      expect(handlePageSrc).toContain(`"${theme.slug}"`);
+    }
+
+    for (const tpl of TEMPLATE_PAGES) {
+      expect(tpl.recommendedLinkTemplateIds.length).toBeGreaterThanOrEqual(4);
+      for (const id of tpl.recommendedLinkTemplateIds) {
+        expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+      }
+    }
+
+    const validInternalPaths = new Set<string>([
+      ...ALL_SEO_PAGES.map((p) => p.path),
+      "/blog/best-link-in-bio-alternatives-2026",
+      "/blog/linktree-vs-getat-me",
+      "/blog/link-in-bio-for-consultants",
+    ]);
+    const inboundCounts = new Map<string, number>();
+
+    const recordLinks = (cards: ReturnType<typeof resolveRelatedLinks>) => {
+      for (const card of cards) {
+        expect(validInternalPaths.has(card.href)).toBe(true);
+        inboundCounts.set(card.href, (inboundCounts.get(card.href) ?? 0) + 1);
+      }
+    };
+
+    for (const page of COMPARISON_PAGES) {
+      recordLinks(
+        resolveRelatedLinks({
+          comparisons: page.relatedComparisonSlugs,
+          useCases: page.relatedUseCaseSlugs,
+          templates: page.relatedTemplateSlugs,
+          blogs: page.relatedBlogSlugs,
+        }),
+      );
+    }
+    for (const page of USE_CASE_PAGES) {
+      recordLinks(
+        resolveRelatedLinks({
+          comparisons: page.relatedComparisonSlugs,
+          useCases: page.relatedUseCaseSlugs,
+          templates: page.relatedTemplateSlugs,
+          blogs: page.relatedBlogSlugs,
+        }),
+      );
+    }
+    for (const page of TEMPLATE_PAGES) {
+      recordLinks(
+        resolveRelatedLinks({
+          comparisons: page.relatedComparisonSlugs,
+          useCases: page.relatedUseCaseSlugs,
+          templates: page.relatedTemplateSlugs,
+          blogs: page.relatedBlogSlugs,
+        }),
+      );
+    }
+
+    // Every detail page receives at least 1 cross-silo / sibling inbound link (in addition to its hub)
+    for (const page of [...COMPARISON_PAGES, ...USE_CASE_PAGES, ...TEMPLATE_PAGES]) {
+      expect(inboundCounts.get(page.path) ?? 0).toBeGreaterThanOrEqual(1);
+    }
+
+    // Core navigation and marketing pages link to the new hubs
+    const navbarSrc = await Bun.file(`${rootDir}/components/navbar.tsx`).text();
+    const footerSrc = await Bun.file(`${rootDir}/components/footer.tsx`).text();
+    const homeSrc = await Bun.file(`${rootDir}/app/page.tsx`).text();
+    const featuresSrc = await Bun.file(`${rootDir}/app/features/page.tsx`).text();
+    const pricingSrc = await Bun.file(`${rootDir}/app/pricing/page.tsx`).text();
+    const faqSrc = await Bun.file(`${rootDir}/app/faq/page.tsx`).text();
+    const blogSrc = await Bun.file(`${rootDir}/app/blog/page.tsx`).text();
+
+    expect(navbarSrc).toContain("/compare");
+    expect(navbarSrc).toContain("/templates");
+    for (const src of [footerSrc, homeSrc, featuresSrc, pricingSrc, faqSrc, blogSrc]) {
+      expect(src).toContain("/compare");
+      expect(src).toContain("/use-cases");
+      expect(src).toContain("/templates");
+    }
+  });
+});
+
+describe("Pricing, billing, and shipped-claim integrity across all new SEO code", () => {
+  test("zero dollar literals in SEO source files, all GetAt.Me prices derived from .config/plans.ts, zero unshipped claims or WRR leaks", async () => {
+    const forbiddenPhrases = [
+      "Google Calendar",
+      "direct Stripe appointment",
+      "Payment processing",
+      "one-click full-page template cloning",
+      "real-time push notifications",
+      "drag-and-drop section reordering",
+      "$700 WRR",
+      "25 Pro subscribers",
+      "~3x",
+    ];
+
+    expect(await Bun.file(`${rootDir}/lib/seo/competitor-pricing.ts`).exists()).toBe(false);
+
+    const scanFiles = [
+      ...Array.from(new Bun.Glob("**/*.ts").scanSync({ cwd: `${rootDir}/lib/seo` })).map(
+        (f) => `lib/seo/${f}`,
+      ),
+      ...Array.from(
+        new Bun.Glob("**/*.{ts,tsx}").scanSync({ cwd: `${rootDir}/components/seo` }),
+      ).map((f) => `components/seo/${f}`),
+      ...Array.from(
+        new Bun.Glob("{compare,use-cases,templates}/**/*.{ts,tsx}").scanSync({
+          cwd: `${rootDir}/app`,
+        }),
+      ).map((f) => `app/${f}`),
+      "lib/structured-data.ts",
+    ];
+
+    expect(scanFiles.length).toBeGreaterThanOrEqual(20);
+
+    for (const relPath of scanFiles) {
+      const src = await Bun.file(`${rootDir}/${relPath}`).text();
+      expect(src, `${relPath} must not hard-code any dollar figure`).not.toMatch(/\$[0-9]/);
+      for (const phrase of forbiddenPhrases) {
+        expect(src, `${relPath} must not contain forbidden claim "${phrase}"`).not.toContain(
+          phrase,
+        );
+      }
+    }
+
+    // Runtime verification: evaluated GetAt.Me copy reflects live .config/plans.ts values
+    const serializedComparisons = JSON.stringify(COMPARISON_PAGES);
+    expect(serializedComparisons).toContain(plans.pro.price.annual);
+    expect(serializedComparisons).toContain(plans.pro.price.month);
+    expect(serializedComparisons).toContain(plans.premium.price.annual);
+    expect(serializedComparisons).toContain(plans.promax.price.annual);
+    for (const comp of COMPARISON_PAGES) {
+      expect(comp.pricingDisclaimer).toBe(COMPARISON_DISCLAIMER);
+    }
+
+    // Blog linktree post must not double-brand its title
+    const linktreeBlogSrc = await Bun.file(
+      `${rootDir}/app/blog/linktree-vs-getat-me/page.tsx`,
+    ).text();
+    expect(linktreeBlogSrc).not.toContain("Outgrow Linktree for GetAt.Me");
+  });
+});
+
+describe("SSR rendering of all 17 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
+  test("all 17 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
+    const allowedCatalogDollars = new Set(
+      PAID_PLAN_ORDER.flatMap((key) => [
+        `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
+        `$${PLAN_CATALOG[key].monthlyPrice.toFixed(2)}`,
+      ]),
+    );
+
+    const renderedPages: Array<{ page: SeoBasePageData; html: string }> = [
+      {
+        page: SEO_HUB_PAGES.compare,
+        html: renderToStaticMarkup(createElement(CompareHubPage)),
+      },
+      {
+        page: SEO_HUB_PAGES.useCases,
+        html: renderToStaticMarkup(createElement(UseCasesHubPage)),
+      },
+      {
+        page: SEO_HUB_PAGES.templates,
+        html: renderToStaticMarkup(createElement(TemplatesHubPage)),
+      },
+    ];
+
+    for (const comp of COMPARISON_PAGES) {
+      const element = await CompetitorComparisonPage({
+        params: Promise.resolve({ slug: comp.slug }),
+      });
+      renderedPages.push({ page: comp, html: renderToStaticMarkup(element) });
+    }
+    for (const uc of USE_CASE_PAGES) {
+      const element = await UseCaseDetailPage({
+        params: Promise.resolve({ slug: uc.slug }),
+      });
+      renderedPages.push({ page: uc, html: renderToStaticMarkup(element) });
+    }
+    for (const tpl of TEMPLATE_PAGES) {
+      const element = await TemplateDetailPage({
+        params: Promise.resolve({ slug: tpl.slug }),
+      });
+      renderedPages.push({ page: tpl, html: renderToStaticMarkup(element) });
+    }
+
+    expect(renderedPages).toHaveLength(17);
+
+    for (const { page, html } of renderedPages) {
+      const h1Matches = html.match(/<h1\b/g) ?? [];
+      expect(h1Matches, `${page.path} must render exactly one <h1>`).toHaveLength(1);
+
+      // Must contain clean /register and /pricing?source= CTA links with zero ?ref= injection
+      expect(html).toContain('href="/register"');
+      expect(html).toContain(`href="/pricing?source=${page.source}"`);
+      expect(html).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+
+      // Valid JSON-LD script present and parseable
+      const scriptMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      expect(scriptMatch?.[1], `${page.path} must render JSON-LD script`).toBeTruthy();
+      const parsedLd = JSON.parse(scriptMatch![1]!) as {
+        "@context": string;
+        "@graph": Array<Record<string, unknown>>;
+      };
+      expect(parsedLd["@context"]).toBe("https://schema.org");
+      expect(Array.isArray(parsedLd["@graph"])).toBe(true);
+
+      // Every dollar figure in rendered HTML (including JSON-LD) must come strictly from PLAN_CATALOG
+      for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+        expect(
+          allowedCatalogDollars.has(match[0]),
+          `${page.path} rendered non-Clerk dollar figure ${match[0]}`,
+        ).toBe(true);
+      }
+
+      // No duplicate nested region landmarks sharing the same aria-labelledby
+      const regionLabelledByMatches = Array.from(
+        html.matchAll(/role="region"[^>]*aria-labelledby="([^"]+)"/g),
+      );
+      expect(
+        regionLabelledByMatches,
+        `${page.path} must not duplicate section aria-labelledby on inner role="region"`,
+      ).toHaveLength(0);
+    }
+  });
+
+  test("every SEO page emits valid single-@context @graph JSON-LD matching SSR FAQ markup verbatim", () => {
+    const hubPaths = new Set([
+      SEO_HUB_PAGES.compare.path,
+      SEO_HUB_PAGES.useCases.path,
+      SEO_HUB_PAGES.templates.path,
+    ]);
+
+    for (const page of ALL_SEO_PAGES) {
+      const isHub = hubPaths.has(page.path);
+      const breadcrumbs = isHub
+        ? [
+            { name: "Home", path: "/" },
+            { name: page.eyebrow, path: page.path },
+          ]
+        : [
+            { name: "Home", path: "/" },
+            { name: "Hub", path: `/${page.path.split("/")[1]}` },
+            { name: page.title, path: page.path },
+          ];
+
+      const graph = buildSeoPageGraphJsonLd({
+        path: page.path,
+        name: page.title,
+        description: page.description,
+        dateModified: page.lastModified,
+        breadcrumbs,
+        faqs: page.faqs,
+        ...(isHub
+          ? {
+              collectionItems: [
+                { name: "Item 1", path: `${page.path}/item-1` },
+                { name: "Item 2", path: `${page.path}/item-2` },
+              ],
+            }
+          : {}),
+      });
+
+      const serialized = serializeJsonLd(graph);
+      const parsed = JSON.parse(serialized) as {
+        "@context": string;
+        "@graph": Array<Record<string, unknown>>;
+      };
+
+      expect(parsed["@context"]).toBe("https://schema.org");
+      expect(Array.isArray(parsed["@graph"])).toBe(true);
+
+      // Zero nested @context keys inside @graph nodes
+      for (const node of parsed["@graph"]) {
+        expect(node["@context"]).toBeUndefined();
+      }
+
+      const types = parsed["@graph"].map((n) => n["@type"]);
+      if (isHub) {
+        expect(types).toContain("CollectionPage");
+        expect(types).toContain("ItemList");
+        expect(types).not.toContain("WebPage");
+      } else {
+        expect(types).toContain("WebPage");
+        expect(types).not.toContain("CollectionPage");
+      }
+      expect(types).toContain("BreadcrumbList");
+      expect(types).toContain("SoftwareApplication");
+      expect(types).toContain("FAQPage");
+
+      const breadcrumbNode = parsed["@graph"].find((n) => n["@type"] === "BreadcrumbList") as {
+        itemListElement: Array<{ position: number; item: string }>;
+      };
+      breadcrumbNode.itemListElement.forEach((entry, idx) => {
+        expect(entry.position).toBe(idx + 1);
+        expect(entry.item.startsWith(SITE_URL)).toBe(true);
+      });
+
+      const softwareNode = parsed["@graph"].find((n) => n["@type"] === "SoftwareApplication") as {
+        publisher: { "@id": string };
+        offers: { offers: Array<{ name: string; price: string }> };
+      };
+      expect(softwareNode.publisher["@id"]).toBe(`${SITE_URL}/#organization`);
+      expect(
+        softwareNode.offers.offers.some(
+          (o) => o.price === PLAN_CATALOG.pro.annualMonthlyPrice.toFixed(2),
+        ),
+      ).toBe(true);
+
+      // Verify pure-SSR FAQ markup renders EVERY question & answer verbatim matching FAQPage JSON-LD
+      const faqHtml = renderToStaticMarkup(createElement(SeoFaqSection, { faqs: page.faqs }));
+      const faqNode = parsed["@graph"].find((n) => n["@type"] === "FAQPage") as {
+        mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
+      };
+      expect(faqNode.mainEntity).toHaveLength(page.faqs.length);
+      expect(faqHtml).toContain("<details");
+      expect(faqHtml).toContain("<summary");
+      for (const faq of page.faqs) {
+        const decodedHtml = faqHtml
+          .replace(/&#x27;/g, "'")
+          .replace(/&apos;/g, "'")
+          .replace(/&quot;/g, '"')
+          .replace(/&amp;/g, "&");
+        expect(decodedHtml).toContain(faq.question);
+        expect(decodedHtml).toContain(faq.answer);
+      }
+    }
+
+    // Breadcrumb SSR check
+    const crumbHtml = renderToStaticMarkup(
+      createElement(SeoBreadcrumbs, {
+        items: [
+          { name: "Home", path: "/" },
+          { name: "Compare", path: "/compare" },
+          { name: "vs Linktree", path: "/compare/linktree" },
+        ],
+      }),
+    );
+    expect(crumbHtml).toContain('aria-label="Breadcrumb"');
+    expect(crumbHtml).toContain('aria-current="page"');
+  });
+
+  test("serializeJsonLd handles XSS breakouts and undefined; toCanonicalUrl rejects off-origin and dot-segment paths", () => {
+    const xssPayload = serializeJsonLd({
+      bad: "</script></SCRIPT><!--\u2028\u2029",
+    });
+    expect(xssPayload).not.toContain("</script>");
+    expect(xssPayload).not.toContain("</SCRIPT>");
+    expect(xssPayload).not.toContain("<!--");
+    expect(xssPayload).toContain("\\u003c/script>");
+    expect(xssPayload).toContain("\\u2028");
+    expect(xssPayload).toContain("\\u2029");
+    expect(JSON.parse(xssPayload)).toEqual({ bad: "</script></SCRIPT><!--\u2028\u2029" });
+    expect(serializeJsonLd(undefined)).toBe("null");
+
+    expect(toCanonicalUrl("/compare/linktree/")).toBe(`${SITE_URL}/compare/linktree`);
+    expect(toCanonicalUrl("/")).toBe(SITE_URL);
+    for (const badPath of [
+      "//evil.com",
+      "/\\evil.com",
+      "/.//evil.com",
+      "/..//evil.com",
+      "/%2e//evil.com",
+      "/./\\evil.com",
+      "/\t/evil.com",
+      "/\n/evil.com",
+      "https://evil.com",
+      "javascript:alert(1)",
+    ]) {
+      expect(() => toCanonicalUrl(badPath)).toThrow();
+    }
+  });
+});
+
+describe("Security, routing guards, and PostHog funnel attribution on SEO pages", () => {
+  test("sanitizeInternalHref rejects WHATWG control-char, dot-segment, backslash & open-redirect payloads", () => {
+    for (const bad of [
+      "//evil.com",
+      "/\\evil.com",
+      "/.//evil.com",
+      "/..//evil.com",
+      "/%2e//evil.com",
+      "/./\\evil.com",
+      "/\t/evil.com",
+      "/\n/evil.com",
+      "/\r/evil.com",
+      "https://evil.com",
+      "javascript:alert(1)",
+      "data:text/html,<script>",
+    ]) {
+      expect(sanitizeInternalHref(bad)).toBe("/");
+      expect(sanitizeInternalHref(bad, "//evil.com")).toBe("/");
+    }
+
+    expect(sanitizeInternalHref("/pricing?source=compare_linktree#plans")).toBe(
+      "/pricing?source=compare_linktree#plans",
+    );
+  });
+
+  test("CTA state machine (including loading_plan & legacy Stripe), upsell gating, and PostHog funnel events", async () => {
+    expect(
+      resolveSeoCtaState({
+        authLoaded: false,
+        isSignedIn: true,
+        userId: "u1",
+        isPlanLoaded: false,
+        effectivePlan: "pro",
+      }),
+    ).toBe("signed_out");
+    expect(
+      resolveSeoCtaState({
+        authLoaded: true,
+        isSignedIn: false,
+        userId: null,
+        isPlanLoaded: true,
+        effectivePlan: "free",
+      }),
+    ).toBe("signed_out");
+    expect(
+      resolveSeoCtaState({
+        authLoaded: true,
+        isSignedIn: true,
+        userId: "u1",
+        isPlanLoaded: false,
+        effectivePlan: "free",
+      }),
+    ).toBe("loading_plan");
+    expect(
+      resolveSeoCtaState({
+        authLoaded: true,
+        isSignedIn: true,
+        userId: "u1",
+        isPlanLoaded: true,
+        effectivePlan: "free",
+      }),
+    ).toBe("free");
+    expect(
+      resolveSeoCtaState({
+        authLoaded: true,
+        isSignedIn: true,
+        userId: "u1",
+        isPlanLoaded: true,
+        effectivePlan: "premium",
+      }),
+    ).toBe("premium");
+    expect(
+      resolveSeoCtaState({
+        authLoaded: true,
+        isSignedIn: true,
+        userId: "u1",
+        isPlanLoaded: true,
+        effectivePlan: "pro",
+      }),
+    ).toBe("pro");
+    expect(
+      resolveSeoCtaState({
+        authLoaded: true,
+        isSignedIn: true,
+        userId: "u1",
+        isPlanLoaded: true,
+        effectivePlan: "promax",
+      }),
+    ).toBe("promax");
+
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "hero",
+        isPlanLoaded: true,
+        effectivePlan: "free",
+      }),
+    ).toBe(false);
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "full",
+        isPlanLoaded: false,
+        effectivePlan: "free",
+      }),
+    ).toBe(false);
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "full",
+        isPlanLoaded: true,
+        effectivePlan: "free",
+      }),
+    ).toBe(true);
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "full",
+        isPlanLoaded: true,
+        effectivePlan: "premium",
+      }),
+    ).toBe(true);
+    // Legacy Stripe Premium (with Clerk Free) and legacy Pro/ProMax must never fire upsell_viewed
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "full",
+        isPlanLoaded: true,
+        effectivePlan: "premium",
+        hasActiveLegacyPlan: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "full",
+        isPlanLoaded: true,
+        effectivePlan: "pro",
+        hasActiveLegacyPlan: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "full",
+        isPlanLoaded: true,
+        effectivePlan: "pro",
+      }),
+    ).toBe(false);
+    expect(
+      shouldTrackSeoUpsellImpression({
+        variant: "full",
+        isPlanLoaded: true,
+        effectivePlan: "promax",
+      }),
+    ).toBe(false);
+
+    const captured: Array<{ event: string; props?: Record<string, unknown> }> = [];
+    setAnalyticsClientForTesting({
+      capture: (event, props) => captured.push({ event, props }),
+    });
+
+    // Test isSignedIn optionality on trackUpsellViewed
+    trackUpsellViewed({ surface: "compare_linktree", requiredPlan: "pro", currentPlan: "free" });
+    trackUpsellViewed({
+      surface: "compare_linktree",
+      requiredPlan: "pro",
+      currentPlan: "free",
+      isSignedIn: false,
+    });
+    trackUpsellViewed({
+      surface: "compare_linktree",
+      requiredPlan: "pro",
+      currentPlan: "free",
+      isSignedIn: true,
+    });
+
+    expect(captured[0]?.props).not.toHaveProperty("is_signed_in");
+    expect(captured[1]?.props).toMatchObject({ surface: "compare_linktree", is_signed_in: false });
+    expect(captured[2]?.props).toMatchObject({ surface: "compare_linktree", is_signed_in: true });
+
+    // End-to-end SEO source attribution + direct checkout -> /upgraded dedupe
+    const source = "compare_stan_store";
+    trackLinkClick("seo_compare_plans_cta", `/pricing?source=${source}`, {
+      source,
+      page_type: "compare",
+      slug: "stan-store",
+      plan: "pro",
+    });
+    trackPricingViewed({ source, currentPlan: "free", isSignedIn: true });
+    const attempt = createCheckoutAttempt({
+      attemptId: "att_seo_1",
+      userId: "user_seo_1",
+      targetPlan: "pro",
+      planPeriod: "annual",
+      previousPlan: "free",
+      source,
+      storage: null,
+    });
+    trackCheckoutStarted({
+      plan: "pro",
+      planPeriod: "annual",
+      source,
+      currentPlan: "free",
+      isSignedIn: true,
+      attemptId: attempt.attemptId,
+    });
+    // First subscribed event (e.g. TrackedCheckoutButton onSubscriptionComplete)
+    expect(
+      trackSubscribed({
+        plan: "pro",
+        planPeriod: "annual",
+        source,
+        userId: "user_seo_1",
+        attemptId: attempt.attemptId,
+        storage: null,
+        pendingStorage: null,
+      }),
+    ).toBe(true);
+
+    // Follow-up arrival at /upgraded with same attemptId deduplicates cleanly
+    const decision = evaluateUpgradedConversion({
+      userId: "user_seo_1",
+      confirmedPlan: "pro",
+      expectedPlanParam: "pro",
+      queryPeriod: "annual",
+      querySource: source,
+      queryAttempt: attempt.attemptId,
+      pendingCheckout: attempt,
+    });
+    expect(decision.shouldTrack).toBe(true);
+    expect(decision.source).toBe(source);
+    expect(
+      trackSubscribed({
+        plan: decision.confirmedPaidPlan ?? "pro",
+        planPeriod: decision.planPeriod,
+        source: decision.source,
+        userId: "user_seo_1",
+        attemptId: decision.attemptId,
+        storage: null,
+        pendingStorage: null,
+      }),
+    ).toBe(false);
+
+    const checkoutEvent = captured.find((e) => e.event === "checkout_started");
+    const subscribedEvents = captured.filter((e) => e.event === "subscribed");
+    expect(subscribedEvents).toHaveLength(1);
+    expect(checkoutEvent?.props).toMatchObject({
+      plan: "pro",
+      price: PLAN_CATALOG.pro.annualMonthlyPrice,
+      source,
+    });
+    expect(subscribedEvents[0]?.props).toMatchObject({
+      plan: "pro",
+      price: PLAN_CATALOG.pro.annualMonthlyPrice,
+      source,
+    });
+
+    // PricingBottomCta source propagation + Suspense guard
+    expect(sanitizeAnalyticsSource("compare_linktree", "pricing_bottom_cta")).toBe(
+      "compare_linktree",
+    );
+    expect(sanitizeAnalyticsSource(null, "pricing_bottom_cta")).toBe("pricing_bottom_cta");
+    expect(sanitizeAnalyticsSource("javascript:alert(1)", "pricing_bottom_cta")).toBe(
+      "pricing_bottom_cta",
+    );
+    const pricingPageSrc = await Bun.file(`${rootDir}/app/pricing/page.tsx`).text();
+    expect(pricingPageSrc).toMatch(/<Suspense[\s\S]*?<PricingBottomCta\s*\/>[\s\S]*?<\/Suspense>/);
+
+    // referral_landing_viewed on compare, use_cases, templates surfaces (valid, invalid, dedupe)
+    for (const surface of ["compare", "use_cases", "templates"] as const) {
+      expect(
+        trackReferralLandingViewed({
+          surface,
+          refHandle: "alice_one",
+          hasValidRef: true,
+          storage: null,
+        }),
+      ).toBe(true);
+      // Session dedupe
+      expect(
+        trackReferralLandingViewed({
+          surface,
+          refHandle: "alice_one",
+          hasValidRef: true,
+          storage: null,
+        }),
+      ).toBe(false);
+      // Invalid handle omits ref_handle
+      expect(
+        trackReferralLandingViewed({
+          surface,
+          refHandle: "invalid!!",
+          hasValidRef: false,
+          storage: null,
+        }),
+      ).toBe(true);
+    }
+
+    const referralEvents = captured.filter((e) => e.event === "referral_landing_viewed");
+    expect(referralEvents).toHaveLength(6);
+    for (const surface of ["compare", "use_cases", "templates"] as const) {
+      const validEvt = referralEvents.find(
+        (e) => e.props?.surface === surface && e.props?.has_valid_ref === true,
+      );
+      const invalidEvt = referralEvents.find(
+        (e) => e.props?.surface === surface && e.props?.has_valid_ref === false,
+      );
+      expect(validEvt?.props).toMatchObject({
+        surface,
+        has_valid_ref: true,
+        ref_handle: "alice_one",
+      });
+      expect(invalidEvt?.props).toMatchObject({ surface, has_valid_ref: false });
+      expect(invalidEvt?.props).not.toHaveProperty("ref_handle");
+    }
+  });
+
+  test("app/[handle]/layout.tsx blocks reserved & metadata handles; proxy.ts matcher anchors boundaries", async () => {
+    for (const badHandle of [
+      "compare",
+      " use-cases ",
+      "templates",
+      "monitoring",
+      "opengraph-image",
+      "twitter-image",
+      "COMPARE",
+    ]) {
+      await expect(
+        HandleLayout({
+          children: "ok",
+          params: Promise.resolve({ handle: badHandle }),
+        }),
+      ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    }
+
+    const okResult = await HandleLayout({
+      children: "ok",
+      params: Promise.resolve({ handle: "alice_one" }),
+    });
+    expect(okResult).toBeTruthy();
+
+    const catchAllMatcher = proxyConfig.matcher[0];
+    expect(catchAllMatcher).toBeDefined();
+    const regex = new RegExp(`^${catchAllMatcher}$`);
+
+    expect(regex.test("/robots.txt")).toBe(false);
+    expect(regex.test("/sitemap.xml")).toBe(false);
+    expect(regex.test("/monitoring")).toBe(false);
+    expect(regex.test("/monitoring/tunnel")).toBe(false);
+    expect(regex.test("/max/max45.eot")).toBe(false);
+
+    expect(regex.test("/monitoring-tips")).toBe(true);
+    expect(regex.test("/compare/linktree")).toBe(true);
+    expect(regex.test("/alice_one")).toBe(true);
+  });
+
+  test("dangerouslySetInnerHTML is confined strictly to components/seo/seo-json-ld.tsx", async () => {
+    const files = [
+      ...Array.from(
+        new Bun.Glob("{compare,use-cases,templates}/**/*.{ts,tsx}").scanSync({
+          cwd: `${rootDir}/app`,
+        }),
+      ).map((f) => `app/${f}`),
+      ...Array.from(
+        new Bun.Glob("**/*.{ts,tsx}").scanSync({ cwd: `${rootDir}/components/seo` }),
+      ).map((f) => `components/seo/${f}`),
+    ];
+
+    for (const relPath of files) {
+      const src = await Bun.file(`${rootDir}/${relPath}`).text();
+      if (relPath === "components/seo/seo-json-ld.tsx") {
+        expect(src).toContain("serializeJsonLd");
+      } else {
+        expect(src, `${relPath} must not use dangerouslySetInnerHTML`).not.toContain(
+          "dangerouslySetInnerHTML",
+        );
+      }
+      expect(src).not.toContain("rehype-raw");
+    }
+  });
+});
+
+describe("Server-side Convex-free guard, static SSG invariants, and Convex alias safety", () => {
+  test("all 6 SEO server route modules and lib/seo/** have zero Convex imports and lock static SSG exports", async () => {
+    const entryFiles = [
+      ...Array.from(
+        new Bun.Glob("{compare,use-cases,templates}/**/*.{ts,tsx}").scanSync({
+          cwd: `${rootDir}/app`,
+        }),
+      ).map((f) => `app/${f}`),
+      ...Array.from(new Bun.Glob("**/*.ts").scanSync({ cwd: `${rootDir}/lib/seo` })).map(
+        (f) => `lib/seo/${f}`,
+      ),
+    ];
+
+    const visited = new Set<string>();
+    const queue = [...entryFiles];
+    const importRegex = /(?:from|import)\s+["']([^"']+)["']/g;
+
+    const resolveLocalFile = async (fromRel: string, specifier: string): Promise<string | null> => {
+      let baseRel: string;
+      if (specifier.startsWith("@/config/")) {
+        baseRel = `.config/${specifier.slice("@/config/".length)}`;
+      } else if (specifier.startsWith("@/")) {
+        baseRel = specifier.slice(2);
+      } else if (specifier.startsWith(".")) {
+        const dir = fromRel.includes("/") ? fromRel.slice(0, fromRel.lastIndexOf("/")) : "";
+        const joined = new URL(specifier, `file:///${dir}/`).pathname.slice(1);
+        baseRel = joined;
+      } else {
+        return null;
+      }
+
+      for (const candidate of [
+        baseRel,
+        `${baseRel}.ts`,
+        `${baseRel}.tsx`,
+        `${baseRel}/index.ts`,
+        `${baseRel}/index.tsx`,
+      ]) {
+        if (await Bun.file(`${rootDir}/${candidate}`).exists()) {
+          return candidate;
+        }
+      }
+      return null;
+    };
+
+    while (queue.length > 0) {
+      const current = queue.pop();
+      if (!current || visited.has(current)) continue;
+      visited.add(current);
+
+      const src = await Bun.file(`${rootDir}/${current}`).text();
+      // Client islands (e.g. SeoConversionCta using useEffectivePlan for signed-in legacy Stripe safety)
+      // execute only in the browser and skip Convex queries when signed out.
+      if (
+        src.trimStart().startsWith('"use client"') ||
+        src.trimStart().startsWith("'use client'")
+      ) {
+        continue;
+      }
+      for (const match of src.matchAll(importRegex)) {
+        const spec = match[1] ?? "";
+        expect(spec, `${current} must not import Convex (${spec})`).not.toMatch(
+          /^convex(?:\/|$)|^@\/convex\/|^\.\.?\/.*convex\/|use-effective-plan/,
+        );
+        const resolved = await resolveLocalFile(current, spec);
+        if (resolved && !visited.has(resolved)) {
+          queue.push(resolved);
+        }
+      }
+    }
+
+    // All 6 route modules export force-static & all 3 [slug] routes lock dynamicParams = false
+    expect(compareHubDynamic).toBe("force-static");
+    expect(useCasesHubDynamic).toBe("force-static");
+    expect(templatesHubDynamic).toBe("force-static");
+    expect(compareSlugDynamic).toBe("force-static");
+    expect(useCaseSlugDynamic).toBe("force-static");
+    expect(templateSlugDynamic).toBe("force-static");
+    expect(compareSlugDynamicParams).toBe(false);
+    expect(useCaseSlugDynamicParams).toBe(false);
+    expect(templateSlugDynamicParams).toBe(false);
+
+    expect(generateCompareParams().map((p) => p.slug)).toEqual(COMPARISON_PAGES.map((p) => p.slug));
+    expect(generateUseCaseParams().map((p) => p.slug)).toEqual(USE_CASE_PAGES.map((p) => p.slug));
+    expect(generateTemplateParams().map((p) => p.slug)).toEqual(TEMPLATE_PAGES.map((p) => p.slug));
+
+    // None of the 6 route files import @clerk/nextjs or dynamic Next.js bailout APIs
+    const routeFiles = [
+      "app/compare/page.tsx",
+      "app/compare/[slug]/page.tsx",
+      "app/use-cases/page.tsx",
+      "app/use-cases/[slug]/page.tsx",
+      "app/templates/page.tsx",
+      "app/templates/[slug]/page.tsx",
+    ];
+    for (const file of routeFiles) {
+      const src = await Bun.file(`${rootDir}/${file}`).text();
+      expect(src).not.toContain("@clerk/nextjs");
+      expect(src).not.toContain("useSearchParams");
+      expect(src).not.toContain("cookies(");
+      expect(src).not.toContain("headers(");
+      expect(src).not.toContain("unstable_noStore");
+      expect(src).not.toContain("<main");
+    }
+  });
+
+  test("Convex-bundled shared modules use relative imports only; root shell keeps plain Convex auth and validated InviteCapture", async () => {
+    for (const rel of ["lib/handles.ts", "lib/invite-referrals.ts", "lib/seo/sections.ts"]) {
+      const src = await Bun.file(`${rootDir}/${rel}`).text();
+      expect(src, `${rel} must not use @/ alias (breaks convex/tsconfig.json)`).not.toContain("@/");
+    }
+
+    for (const section of SEO_SECTIONS) {
+      expect(RESERVED_HANDLES.has(section.segment)).toBe(true);
+      expect(resolveReferralLandingSurface(section.path)).toBe(section.referralSurface);
+    }
+    expect(RESERVED_HANDLES.has("monitoring")).toBe(true);
+    expect(RESERVED_HANDLES.has("opengraph-image")).toBe(true);
+    expect(RESERVED_HANDLES.has("twitter-image")).toBe(true);
+
+    const convexSrc = await Bun.file(`${rootDir}/context/convex.tsx`).text();
+    const navbarSrc = await Bun.file(`${rootDir}/components/navbar.tsx`).text();
+    const inviteCaptureSrc = await Bun.file(
+      `${rootDir}/components/invites/invite-capture.tsx`,
+    ).text();
+
+    expect(convexSrc).toContain("useAuth={useAuth}");
+    expect(convexSrc).not.toContain("useSeoAwareClerkAuth");
+    expect(navbarSrc).not.toContain("isSeoPath");
+    expect(inviteCaptureSrc).not.toContain("isConvexFreeSeoPath");
+    expect(inviteCaptureSrc).toContain("validateReferrerHandleOnce");
+  });
+});
+
+describe("Sitemap resilience, robots crawlability, and accessibility structural checks", () => {
+  test("buildSitemapEntries handles unset env, placeholder host, errors, 25ms abort timeout, and reserved-handle filtering", async () => {
+    const baseStatic = getSeoSitemapEntries();
+    expect(baseStatic).toHaveLength(17);
+
+    let called = false;
+    const noEnvResult = await buildSitemapEntries({
+      staticEntries: baseStatic,
+      convexUrl: undefined,
+      fetchPublicHandles: async () => {
+        called = true;
+        return [];
+      },
+    });
+    expect(called).toBe(false);
+    expect(noEnvResult).toHaveLength(17);
+
+    const placeholderResult = await buildSitemapEntries({
+      staticEntries: baseStatic,
+      convexUrl: "https://placeholder.convex.cloud",
+      fetchPublicHandles: async () => {
+        called = true;
+        return [];
+      },
+    });
+    expect(called).toBe(false);
+    expect(placeholderResult).toHaveLength(17);
+
+    // Timeout cleanly aborts AbortSignal within 25ms
+    let observedAborted = false;
+    const timedOutResult = await buildSitemapEntries({
+      staticEntries: baseStatic,
+      convexUrl: "https://example-deployment.convex.cloud",
+      timeoutMs: 25,
+      fetchPublicHandles: (signal) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener("abort", () => {
+            observedAborted = true;
+            reject(new Error("aborted"));
+          });
+        }),
+    });
+    expect(observedAborted).toBe(true);
+    expect(timedOutResult).toHaveLength(17);
+
+    // Rejecting fetcher falls back cleanly
+    const errorResult = await buildSitemapEntries({
+      staticEntries: baseStatic,
+      convexUrl: "https://example-deployment.convex.cloud",
+      fetchPublicHandles: async () => {
+        throw new Error("Convex paused");
+      },
+    });
+    expect(errorResult).toHaveLength(17);
+
+    // Filters reserved handles and deduplicates
+    const merged = await buildSitemapEntries({
+      staticEntries: [...baseStatic, baseStatic[0]!],
+      convexUrl: "https://example-deployment.convex.cloud",
+      fetchPublicHandles: async () => [
+        { handle: "compare", _creationTime: 1_700_000_000_000 },
+        { handle: "use-cases", _creationTime: 1_700_000_000_000 },
+        { handle: "templates", _creationTime: 1_700_000_000_000 },
+        { handle: "opengraph-image", _creationTime: 1_700_000_000_000 },
+        { handle: "twitter-image", _creationTime: 1_700_000_000_000 },
+        { handle: "alice_one", _creationTime: 1_700_000_000_000 },
+        { handle: "ALICE_ONE", _creationTime: 1_700_000_000_000 },
+      ],
+    });
+    expect(merged).toHaveLength(18);
+    expect(merged.some((e) => e.url === `${SITE_URL}/alice_one`)).toBe(true);
+
+    // Real app/sitemap.ts default export with NEXT_PUBLIC_CONVEX_URL unset
+    const prevConvexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
+    try {
+      delete process.env.NEXT_PUBLIC_CONVEX_URL;
+      const entries = await sitemap();
+      const urls = entries.map((e) => e.url);
+      expect(new Set(urls).size).toBe(urls.length);
+      for (const page of ALL_SEO_PAGES) {
+        expect(urls).toContain(toCanonicalUrl(page.path));
+      }
+      // Untouched legal/contact pages retain their historical lastModified dates
+      const privacyEntry = entries.find((e) => e.url === `${SITE_URL}/privacy`);
+      const termsEntry = entries.find((e) => e.url === `${SITE_URL}/terms`);
+      const contactEntry = entries.find((e) => e.url === `${SITE_URL}/contact`);
+      expect(privacyEntry?.lastModified).toEqual(new Date("2026-05-15T00:00:00Z"));
+      expect(termsEntry?.lastModified).toEqual(new Date("2026-05-15T00:00:00Z"));
+      expect(contactEntry?.lastModified).toEqual(new Date("2026-12-06T00:00:00Z"));
+    } finally {
+      if (prevConvexUrl !== undefined) {
+        process.env.NEXT_PUBLIC_CONVEX_URL = prevConvexUrl;
+      }
+    }
+  });
+
+  test("robots.ts allows all 17 SEO paths and new UI components enforce table & link-text accessibility", async () => {
+    const robotsConfig = robots();
+    expect(robotsConfig.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
+    const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
+    const disallows = rules.flatMap((r) => (Array.isArray(r.disallow) ? r.disallow : []));
+
+    for (const page of ALL_SEO_PAGES) {
+      for (const rule of disallows) {
+        const cleanRule = rule.replace(/\$$/, "");
+        expect(
+          page.path.startsWith(cleanRule),
+          `${page.path} must not match disallow ${rule}`,
+        ).toBe(false);
+      }
+    }
+
+    const tableSrc = await Bun.file(`${rootDir}/components/seo/seo-comparison-table.tsx`).text();
+    expect(tableSrc).toContain('role="region"');
+    expect(tableSrc).toContain("tabIndex={0}");
+    expect(tableSrc).toContain("aria-label={caption}");
+    expect(tableSrc).toContain("<caption");
+    expect(tableSrc).toContain('scope="col"');
+    expect(tableSrc).toContain('scope="row"');
+
+    // No generic Lighthouse-flagged link text in new SEO pages/components
+    const seoUiFiles = [
+      ...Array.from(
+        new Bun.Glob("{compare,use-cases,templates}/**/*.tsx").scanSync({ cwd: `${rootDir}/app` }),
+      ).map((f) => `app/${f}`),
+      ...Array.from(new Bun.Glob("**/*.tsx").scanSync({ cwd: `${rootDir}/components/seo` })).map(
+        (f) => `components/seo/${f}`,
+      ),
+    ];
+    for (const file of seoUiFiles) {
+      const src = await Bun.file(`${rootDir}/${file}`).text();
+      expect(src).not.toMatch(/>\s*(Click here|Learn more|Read more|Here)\s*</i);
+    }
+  });
+});

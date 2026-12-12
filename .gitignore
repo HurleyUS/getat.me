@@ -42,3 +42,8 @@ next-env.d.ts
 # Sentry Config File
 .env.sentry-build-plugin
 .env*.local
+
+# Local audit & review reports
+.lighthouseci/
+*.report.html
+*.report.json

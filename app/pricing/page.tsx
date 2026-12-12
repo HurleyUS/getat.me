@@ -94,7 +94,7 @@ const comparisonRows = [
     promax: "Included",
   },
   {
-    feature: "Accept payments for bookings",
+    feature: "Appointment payment settings",
     free: "Not included",
     premium: "Not included",
     pro: "Not included",
@@ -116,7 +116,7 @@ const pricingFaqs = [
   },
   {
     q: "Which plan should I choose — Premium, Pro, or ProMax?",
-    a: `Choose Premium (${PLAN_CATALOG.premium.price.annual} annual / ${PLAN_CATALOG.premium.price.month} monthly) if you only need unlimited links. Choose Pro (${PLAN_CATALOG.pro.price.annual} annual / ${PLAN_CATALOG.pro.price.month} monthly) for bookings, detailed 30-day analytics, concierge custom domain setup, social proof, referrals, and live messaging. Choose ProMax (${PLAN_CATALOG.promax.price.annual} annual / ${PLAN_CATALOG.promax.price.month} monthly) to accept payments, set custom booking availability, publish rich media posts, earn referral commissions, and apply for Verified & Vetted badges.`,
+    a: `Choose Premium (${PLAN_CATALOG.premium.price.annual} annual / ${PLAN_CATALOG.premium.price.month} monthly) if you only need unlimited links. Choose Pro (${PLAN_CATALOG.pro.price.annual} annual / ${PLAN_CATALOG.pro.price.month} monthly) for bookings, detailed 30-day analytics, concierge custom domain setup, social proof, referrals, and live messaging. Choose ProMax (${PLAN_CATALOG.promax.price.annual} annual / ${PLAN_CATALOG.promax.price.month} monthly) to configure appointment payment settings, set custom booking availability, publish rich media posts, earn referral commissions, and apply for Verified & Vetted badges.`,
   },
   {
     q: "Can I change plans later?",
@@ -303,10 +303,29 @@ export default function PricingPage() {
             {PLAN_CATALOG.pro.price.annual} billed annually) whenever you are ready.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <PricingBottomCta />
+            <Suspense
+              fallback={
+                <Button asChild size="lg">
+                  <Link href="/register">Get Started Free</Link>
+                </Button>
+              }
+            >
+              <PricingBottomCta />
+            </Suspense>
             <Button asChild variant="outline" size="lg">
               <Link href="/contact">Talk to Us</Link>
             </Button>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground">
+            <Link href="/compare" className="font-medium hover:text-foreground">
+              Compare GetAt.Me vs Linktree, Beacons &amp; Stan Store
+            </Link>
+            <Link href="/use-cases" className="font-medium hover:text-foreground">
+              Explore Role Use Cases
+            </Link>
+            <Link href="/templates" className="font-medium hover:text-foreground">
+              Preview Bio Page Templates
+            </Link>
           </div>
         </div>
       </section>

@@ -11,11 +11,11 @@ import {
 } from "@/lib/structured-data";
 
 const PUBLISHED_TIME = "2026-03-09T12:00:00Z";
-const MODIFIED_TIME = "2026-12-06T12:00:00Z";
+const MODIFIED_TIME = "2026-12-12T12:00:00Z";
 const SLUG = "link-in-bio-for-consultants";
-const TITLE = "Link in Bio for Consultants — Why You Need More Than Links";
+const TITLE = "Consultant Bio Link Strategy — Editorial Playbook";
 const DESCRIPTION =
-  "Consultants need a bio link that books calls, collects payments, and builds trust. Here's how to set one up that actually grows your practice.";
+  "A consultant playbook for turning bio link clicks into discovery calls, testimonials, and referrals — plus how to structure your GetAt.Me hub.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -67,12 +67,18 @@ export default function LinkInBioForConsultants() {
             For Consultants
           </p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight">{TITLE}</h1>
-          <p className="mt-3 text-muted-foreground">Updated December 6, 2026 · 5 min read</p>
+          <p className="mt-3 text-muted-foreground">Updated December 12, 2026 · 5 min read</p>
         </header>
 
         <p className="lead">
-          You&apos;re a consultant. Your Instagram bio is prime real estate. And you&apos;re wasting
-          it on a list of links that goes nowhere.
+          You&apos;re a consultant. Your Instagram and LinkedIn bio is prime real estate. And
+          you&apos;re wasting it on a list of links that goes nowhere. Want our structured workflow
+          or visual layout recipe? Check{" "}
+          <Link href="/use-cases/consultants">GetAt.Me for Consultants</Link> and the{" "}
+          <Link href="/templates/consultant-booking-page">
+            Consultant Discovery-Call Bio Blueprint
+          </Link>
+          .
         </p>
 
         <h2>The Problem With Generic Link-in-Bio Tools</h2>
@@ -91,7 +97,8 @@ export default function LinkInBioForConsultants() {
             page
           </li>
           <li>
-            <strong>Payments</strong> — Accept deposits, session fees, or retainers directly
+            <strong>Appointment payment settings</strong> — Configure appointment pricing and
+            currency settings on ProMax alongside outbound payment links
           </li>
           <li>
             <strong>Referrals</strong> — Turn happy clients into a growth engine
@@ -149,10 +156,11 @@ export default function LinkInBioForConsultants() {
           </li>
         </ol>
         <p>
-          Comparing options before you switch? Read{" "}
-          <Link href="/blog/linktree-vs-getat-me">Linktree vs GetAt.Me</Link> or our{" "}
+          Comparing options before you switch? See our structured{" "}
+          <Link href="/compare/linktree">GetAt.Me vs Linktree comparison</Link>,{" "}
+          <Link href="/compare/stan-store">GetAt.Me vs Stan Store</Link>, or our{" "}
           <Link href="/blog/best-link-in-bio-alternatives-2026">
-            2026 link-in-bio alternatives comparison
+            2026 link-in-bio alternatives guide
           </Link>
           .
         </p>

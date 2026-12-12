@@ -4,9 +4,9 @@ export default clerkMiddleware();
 
 export const config = {
   matcher: [
-    // Match all routes except Next internals and static files so Clerk auth()
-    // can detect middleware on public pages that render auth-aware components.
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Match all routes except Next internals, boundary-anchored crawler/tunnel endpoints
+    // (`robots.txt`, `sitemap.xml`, `/monitoring`), and static asset files.
+    "/((?!_next|robots\\.txt$|sitemap\\.xml$|monitoring(?:/|$)|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|eot|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
     "/account(.*)",
     "/onboarding(.*)",

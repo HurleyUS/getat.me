@@ -18,8 +18,43 @@ export const DEFAULT_TWITTER_IMAGE = {
   alt: "GetAt.Me — The Relationship-First Link-In-Bio",
 };
 
+function hasAsciiControlChar(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/**
+ * Resolves a site-relative path to a canonical same-origin HTTPS URL on `SITE_URL`,
+ * rejecting protocol-relative, backslash, control-character, and off-origin inputs.
+ */
+export function toCanonicalUrl(path: string): string {
+  const trimmed = path.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    hasAsciiControlChar(trimmed)
+  ) {
+    throw new Error(`Invalid site-relative canonical path: ${path}`);
+  }
+  const parsed = new URL(trimmed, SITE_URL);
+  if (
+    parsed.origin !== SITE_URL ||
+    !parsed.pathname.startsWith("/") ||
+    parsed.pathname.startsWith("//")
+  ) {
+    throw new Error(`Canonical path escaped SITE_URL origin: ${path}`);
+  }
+  const normalizedPath = parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, "") : "";
+  return `${SITE_URL}${normalizedPath}`;
+}
+
 export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data)
+  const raw = JSON.stringify(data) ?? "null";
+  return raw
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
@@ -49,7 +84,7 @@ export function buildOrganizationWebsiteJsonLd() {
   };
 }
 
-export function buildSoftwareApplicationJsonLd() {
+function buildSoftwareApplicationNode() {
   const paidOffers = PAID_PLAN_ORDER.map((key) => {
     const plan = PLAN_CATALOG[key];
     return {
@@ -84,12 +119,12 @@ export function buildSoftwareApplicationJsonLd() {
   const maxMonthlyPrice = Math.max(...PAID_PLAN_ORDER.map((key) => PLAN_CATALOG[key].monthlyPrice));
 
   return {
-    "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}/#software`,
     name: "GetAt.Me",
     url: SITE_URL,
     description:
-      "The relationship-first link-in-bio platform for creators, consultants, and service-led businesses. Links, bookings, payments, referrals, analytics, and messaging from a single page.",
+      "The relationship-first link-in-bio platform for creators, consultants, and service-led businesses. Links, bookings, appointment payment settings, referrals, analytics, and live messaging from a single page.",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     offers: {
@@ -112,19 +147,144 @@ export function buildSoftwareApplicationJsonLd() {
       ],
     },
     publisher: {
-      "@type": "Organization",
-      name: "GetAt.Me",
-      url: SITE_URL,
+      "@id": `${SITE_URL}/#organization`,
     },
     featureList: [
       "Custom link-in-bio pages",
-      "Online booking & scheduling",
-      "Payment processing",
-      "Referral tracking",
-      "Live messaging",
-      "Analytics dashboard",
-      "Custom themes & branding",
-      "Custom domain concierge setup (Pro)",
+      "Native booking form with owner .ics calendar export (Pro)",
+      "Appointment payment settings (ProMax)",
+      "Client referral network & social proof reviews (Pro)",
+      "Live visitor messaging (Pro)",
+      "30-day trends & daily analytics breakdown (Pro)",
+      "9 built-in themes & custom branding",
+      "Concierge custom domain DNS setup (Pro)",
     ],
+  };
+}
+
+export function buildSoftwareApplicationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    ...buildSoftwareApplicationNode(),
+  };
+}
+
+interface BreadcrumbInput {
+  readonly name: string;
+  readonly path: string;
+}
+
+interface FaqInput {
+  readonly question: string;
+  readonly answer: string;
+}
+
+interface CollectionItemInput {
+  readonly name: string;
+  readonly path: string;
+  readonly description?: string;
+}
+
+function buildBreadcrumbNode(canonicalUrl: string, items: readonly BreadcrumbInput[]) {
+  return {
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: toCanonicalUrl(item.path),
+    })),
+  };
+}
+
+function buildFaqPageNode(canonicalUrl: string, faqs: readonly FaqInput[]) {
+  return {
+    "@type": "FAQPage",
+    "@id": `${canonicalUrl}#faq`,
+    url: canonicalUrl,
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+function buildCollectionItemListNode(canonicalUrl: string, items: readonly CollectionItemInput[]) {
+  return {
+    "@type": "ItemList",
+    "@id": `${canonicalUrl}#itemlist`,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: toCanonicalUrl(item.path),
+      ...(item.description ? { description: item.description } : {}),
+    })),
+  };
+}
+
+export function buildSeoPageGraphJsonLd(params: {
+  path: string;
+  name: string;
+  description: string;
+  dateModified: string;
+  breadcrumbs: readonly BreadcrumbInput[];
+  faqs?: readonly FaqInput[];
+  collectionItems?: readonly CollectionItemInput[];
+}) {
+  const canonicalUrl = toCanonicalUrl(params.path);
+  const isCollection = Boolean(params.collectionItems && params.collectionItems.length > 0);
+
+  const pageNode: Record<string, unknown> = {
+    "@type": isCollection ? "CollectionPage" : "WebPage",
+    "@id": `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name: params.name,
+    description: params.description,
+    dateModified: params.dateModified,
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    breadcrumb: {
+      "@id": `${canonicalUrl}#breadcrumb`,
+    },
+    about: {
+      "@id": `${SITE_URL}/#software`,
+    },
+    ...(isCollection
+      ? {
+          mainEntity: {
+            "@id": `${canonicalUrl}#itemlist`,
+          },
+        }
+      : {}),
+  };
+
+  const graph: Array<Record<string, unknown>> = [
+    pageNode,
+    buildBreadcrumbNode(canonicalUrl, params.breadcrumbs),
+    buildSoftwareApplicationNode(),
+  ];
+
+  if (params.collectionItems && params.collectionItems.length > 0) {
+    graph.push(buildCollectionItemListNode(canonicalUrl, params.collectionItems));
+  }
+
+  if (params.faqs && params.faqs.length > 0) {
+    graph.push(buildFaqPageNode(canonicalUrl, params.faqs));
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
   };
 }

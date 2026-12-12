@@ -1,3 +1,5 @@
+import { SEO_SECTIONS } from "./seo/sections";
+
 /** Static destinations must never be claimed as public profile handles. */
 export const RESERVED_HANDLES = new Set([
   "account",
@@ -12,7 +14,9 @@ export const RESERVED_HANDLES = new Set([
   "features",
   "help",
   "login",
+  "monitoring",
   "onboarding",
+  "opengraph-image",
   "pricing",
   "privacy",
   "register",
@@ -23,8 +27,10 @@ export const RESERVED_HANDLES = new Set([
   "support",
   "terms",
   "thanks",
+  "twitter-image",
   "upgraded",
   "upload",
+  ...SEO_SECTIONS.map((section) => section.segment),
 ]);
 
 /** Returns a customer-facing reason a normalized handle cannot be claimed. */

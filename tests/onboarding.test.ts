@@ -98,11 +98,18 @@ describe("a creator can safely claim and reopen a profile", () => {
     "account",
     "contact",
     "upgraded",
+    "compare",
+    "use-cases",
+    "templates",
+    "monitoring",
+    "opengraph-image",
+    "twitter-image",
   ])("rejects unusable profile URL %s", async (handle) => {
     const t = convexTest(schema, modules);
     await expect(
       t.withIdentity({ subject: "owner" }).mutation(api.users.setHandle, { handle }),
     ).rejects.toThrow();
+    expect(await t.query(api.users.isHandleUnique, { handle })).toBe(false);
   });
 
   test("reads customized paid profiles without a return validation error", async () => {

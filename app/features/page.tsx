@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
+import { FREE_LINK_LIMIT } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_OG_IMAGE,
@@ -163,8 +165,7 @@ export default function FeaturesPage() {
     {
       icon: PiLinkLight,
       title: "Links Links Links",
-      description:
-        "Add as many links as you like to your page on paid plans. Free plans include 3 links to get you started.",
+      description: `Add unlimited links on paid plans. Free plans include ${FREE_LINK_LIMIT} base links (plus up to ${MAX_REFERRAL_BONUS_LINKS} bonus links via friend invites) to get you started.`,
       category: "Free, Premium, Pro, ProMax",
     },
     {
@@ -195,7 +196,7 @@ export default function FeaturesPage() {
       icon: PiCalendarLight,
       title: "Booking Form",
       description:
-        "Add a booking form that syncs with your Google Calendar. Let visitors book time with you seamlessly.",
+        "Let visitors request appointments directly on your page with one-click owner .ics calendar export.",
       category: "Pro, ProMax",
     },
     {
@@ -245,9 +246,9 @@ export default function FeaturesPage() {
   const proMaxFeatures = [
     {
       icon: PiCreditCardLight,
-      title: "Accept Payments",
+      title: "Appointment Payment Settings",
       description:
-        "Charge customers for appointments directly through your booking form. Get paid seamlessly and securely.",
+        "Configure appointment pricing and currency settings for bookings directly from your ProMax dashboard.",
       category: "ProMax",
     },
     {
@@ -357,7 +358,7 @@ export default function FeaturesPage() {
       {/* ProMax Features */}
       <FeatureSection
         title="ProMax Features"
-        description="Unlock the full potential with payment processing, verification, and advanced customization."
+        description="Unlock the full potential with appointment payment settings, badge applications, and advanced customization."
         features={proMaxFeatures}
         icon={PiDiamondLight}
         accentColor="border-primary/20 bg-primary/10 text-primary"
@@ -392,6 +393,17 @@ export default function FeaturesPage() {
               <Button asChild variant="outline" size="lg" className="text-base px-8 h-12">
                 <Link href="/pricing">See Plans & Pricing</Link>
               </Button>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
+              <Link href="/compare" className="font-medium hover:text-foreground">
+                Compare GetAt.Me vs Alternatives
+              </Link>
+              <Link href="/use-cases" className="font-medium hover:text-foreground">
+                See Industry Use Cases
+              </Link>
+              <Link href="/templates" className="font-medium hover:text-foreground">
+                Explore Setup Blueprints &amp; Themes
+              </Link>
             </div>
           </div>
         </div>

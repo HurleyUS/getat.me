@@ -160,6 +160,17 @@ export default function FAQPage() {
               <Link href="/pricing">View Pricing</Link>
             </Button>
           </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
+            <Link href="/compare" className="font-medium hover:text-foreground">
+              Compare GetAt.Me vs Alternatives
+            </Link>
+            <Link href="/use-cases" className="font-medium hover:text-foreground">
+              Browse Use Cases
+            </Link>
+            <Link href="/templates" className="font-medium hover:text-foreground">
+              Explore Bio Page Templates
+            </Link>
+          </div>
         </div>
       </section>
     </div>

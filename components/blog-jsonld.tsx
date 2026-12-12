@@ -26,11 +26,13 @@ export function BlogJsonLd({
     dateModified: modifiedTime ?? publishedTime,
     author: {
       "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
       name: "GetAt.Me",
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
       name: "GetAt.Me",
       url: SITE_URL,
       logo: {

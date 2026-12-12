@@ -232,7 +232,9 @@ export function PricingTableSection() {
 }
 
 export function PricingBottomCta() {
+  const searchParams = useSearchParams();
   const { isPlanLoaded, isSignedIn, effectivePlan, isPro, userProfile } = useEffectivePlan();
+  const ctaSource = sanitizeAnalyticsSource(searchParams.get("source"), "pricing_bottom_cta");
 
   if (!isPlanLoaded || !isSignedIn) {
     return (
@@ -262,7 +264,7 @@ export function PricingBottomCta() {
     <TrackedCheckoutButton
       planKey="pro"
       planPeriod="annual"
-      source="pricing_bottom_cta"
+      source={ctaSource}
       currentPlan={effectivePlan}
       fallbackHref="/register"
       size="lg"

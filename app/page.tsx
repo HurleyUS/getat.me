@@ -178,7 +178,7 @@ export default async function HomePage({
                     icon: PiCalendarLight,
                     title: "Booking Forms",
                     description:
-                      "Let visitors book time directly from your page. Syncs with Google Calendar so you never double-book.",
+                      "Let visitors request appointments directly on your page with one-click .ics calendar export for your calendar app.",
                   },
                   {
                     icon: PiStarLight,
@@ -218,13 +218,24 @@ export default async function HomePage({
                 ))}
               </div>
 
-              <div className="text-center mt-12">
+              <div className="text-center mt-12 space-y-4">
                 <Button asChild variant="outline" size="lg" className="text-base">
                   <Link href="/features">
                     Explore All Features
-                    <PiArrowRightLight className="ml-2 h-4 w-4" />
+                    <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                  <Link href="/compare" className="font-medium hover:text-foreground">
+                    Compare GetAt.Me vs Linktree &amp; Alternatives
+                  </Link>
+                  <Link href="/use-cases" className="font-medium hover:text-foreground">
+                    Explore Use Cases
+                  </Link>
+                  <Link href="/templates" className="font-medium hover:text-foreground">
+                    Browse Bio Page Templates
+                  </Link>
+                </div>
               </div>
             </div>
           </section>

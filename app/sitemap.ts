@@ -1,91 +1,104 @@
 import type { MetadataRoute } from "next";
-import { fetchQuery } from "convex/nextjs";
+import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
-
-const BASE_URL = "https://getat.me";
+import { getSeoSitemapEntries } from "@/lib/seo/registry";
+import { SEO_LAST_MODIFIED } from "@/lib/seo/sections";
+import { buildSitemapEntries } from "@/lib/seo/sitemap";
+import { SITE_URL, toCanonicalUrl } from "@/lib/structured-data";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const updatedLastMod = new Date(`${SEO_LAST_MODIFIED}T00:00:00Z`);
+
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: BASE_URL,
-      lastModified: new Date(),
+      url: SITE_URL,
+      lastModified: updatedLastMod,
       changeFrequency: "daily",
       priority: 1,
     },
     {
-      url: `${BASE_URL}/features`,
-      lastModified: new Date(),
+      url: toCanonicalUrl("/features"),
+      lastModified: updatedLastMod,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${BASE_URL}/pricing`,
-      lastModified: new Date(),
+      url: toCanonicalUrl("/pricing"),
+      lastModified: updatedLastMod,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.9,
     },
     {
-      url: `${BASE_URL}/faq`,
-      lastModified: new Date(),
+      url: toCanonicalUrl("/faq"),
+      lastModified: updatedLastMod,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${BASE_URL}/contact`,
-      lastModified: new Date(),
+      url: toCanonicalUrl("/contact"),
+      lastModified: new Date("2026-12-06T00:00:00Z"),
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
-      url: `${BASE_URL}/privacy`,
-      lastModified: new Date(),
+      url: toCanonicalUrl("/privacy"),
+      lastModified: new Date("2026-05-15T00:00:00Z"),
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${BASE_URL}/terms`,
-      lastModified: new Date(),
+      url: toCanonicalUrl("/terms"),
+      lastModified: new Date("2026-05-15T00:00:00Z"),
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${BASE_URL}/blog`,
-      lastModified: new Date(),
+      url: toCanonicalUrl("/blog"),
+      lastModified: updatedLastMod,
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
-      url: `${BASE_URL}/blog/best-link-in-bio-alternatives-2026`,
-      lastModified: new Date("2026-12-06"),
+      url: toCanonicalUrl("/blog/best-link-in-bio-alternatives-2026"),
+      lastModified: updatedLastMod,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${BASE_URL}/blog/linktree-vs-getat-me`,
-      lastModified: new Date("2026-12-06"),
+      url: toCanonicalUrl("/blog/linktree-vs-getat-me"),
+      lastModified: updatedLastMod,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${BASE_URL}/blog/link-in-bio-for-consultants`,
-      lastModified: new Date("2026-12-06"),
+      url: toCanonicalUrl("/blog/link-in-bio-for-consultants"),
+      lastModified: updatedLastMod,
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    ...getSeoSitemapEntries(),
   ];
 
-  try {
-    const profiles = await fetchQuery(api.users.getAllPublicHandles);
-    const profilePages: MetadataRoute.Sitemap = profiles.map((p) => ({
-      url: `${BASE_URL}/${p.handle}`,
-      lastModified: new Date(p._creationTime),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    }));
-    return [...staticPages, ...profilePages];
-  } catch {
-    return staticPages;
-  }
+  const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL?.trim();
+
+  return buildSitemapEntries({
+    staticEntries: staticPages,
+    convexUrl,
+    timeoutMs: 3000,
+    fetchPublicHandles: async (signal) => {
+      if (!convexUrl) return [];
+      const abortableFetch: typeof fetch = Object.assign(
+        (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
+          fetch(input, { ...init, signal }),
+        { preconnect: fetch.preconnect },
+      );
+      const client = new ConvexHttpClient(convexUrl, {
+        logger: false,
+        fetch: abortableFetch,
+      });
+      return await client.query(api.users.getAllPublicHandles);
+    },
+  });
 }

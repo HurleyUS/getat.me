@@ -83,7 +83,7 @@ export const PLAN_CATALOG: Record<PaidPlanKey, PlanCatalogEntry> = {
     price: plans.promax.price,
     annualMonthlyPrice: parseMonthlyPrice(plans.promax.price.annual),
     monthlyPrice: parseMonthlyPrice(plans.promax.price.month),
-    tagline: "Accept payments, custom availability, rich posts & verified badges.",
+    tagline: "Appointment payment settings, custom availability, rich posts & badge applications.",
   },
 };
 

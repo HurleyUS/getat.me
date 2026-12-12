@@ -1,0 +1,137 @@
+import type { LinkTemplateId } from "@/lib/link-templates";
+import type { PlanTier } from "@/lib/plans";
+import type { ThemeSlug } from "@/lib/themes";
+
+export type ComparisonSlug = "linktree" | "beacons" | "stan-store" | "carrd" | "bio-link";
+
+export type UseCaseSlug =
+  | "consultants"
+  | "coaches"
+  | "freelancers"
+  | "creators"
+  | "local-businesses";
+
+export type TemplateSlug =
+  | "consultant-booking-page"
+  | "creator-media-kit-bio"
+  | "freelancer-portfolio-hub"
+  | "musician-artist-epk";
+
+export type BlogSlug =
+  | "best-link-in-bio-alternatives-2026"
+  | "linktree-vs-getat-me"
+  | "link-in-bio-for-consultants";
+
+export interface SeoFaqItem {
+  readonly question: string;
+  readonly answer: string;
+}
+
+export interface SeoComparisonRow {
+  readonly feature: string;
+  readonly getAtMe: string;
+  readonly competitor: string;
+}
+
+export interface SeoBasePageData {
+  readonly path: string;
+  readonly source: string;
+  readonly lastModified: string;
+  readonly changeFrequency: "weekly" | "monthly";
+  readonly priority: number;
+  readonly title: string;
+  readonly description: string;
+  readonly eyebrow: string;
+  readonly h1: string;
+  readonly lead: string;
+  readonly faqs: readonly SeoFaqItem[];
+}
+
+export interface CompetitorComparison extends SeoBasePageData {
+  readonly slug: ComparisonSlug;
+  readonly competitorName: string;
+  readonly competitorCategory: string;
+  readonly shortSummary: string;
+  readonly verdictHeadline: string;
+  readonly verdictBody: string;
+  readonly competitorFreeTier: string;
+  readonly competitorPaidSummary: string;
+  readonly competitorCustomDomain: string;
+  readonly competitorBooking: string;
+  readonly pricingDisclaimer: string;
+  readonly rows: readonly SeoComparisonRow[];
+  readonly chooseCompetitorPoints: readonly string[];
+  readonly chooseGetAtMePoints: readonly string[];
+  readonly migrationSteps: readonly {
+    readonly title: string;
+    readonly description: string;
+  }[];
+  readonly relatedComparisonSlugs: readonly ComparisonSlug[];
+  readonly relatedUseCaseSlugs: readonly UseCaseSlug[];
+  readonly relatedTemplateSlugs: readonly TemplateSlug[];
+  readonly relatedBlogSlugs: readonly BlogSlug[];
+}
+
+export interface UseCasePageData extends SeoBasePageData {
+  readonly slug: UseCaseSlug;
+  readonly audienceName: string;
+  readonly shortSummary: string;
+  readonly problemStatement: string;
+  readonly outcomeHeadline: string;
+  readonly outcomeBody: string;
+  readonly featureHighlights: readonly {
+    readonly title: string;
+    readonly description: string;
+    readonly tier: PlanTier;
+  }[];
+  readonly tierMappingRows: readonly {
+    readonly capability: string;
+    readonly tier: string;
+    readonly details: string;
+  }[];
+  readonly launchSteps: readonly {
+    readonly title: string;
+    readonly description: string;
+  }[];
+  readonly relatedComparisonSlugs: readonly ComparisonSlug[];
+  readonly relatedUseCaseSlugs: readonly UseCaseSlug[];
+  readonly relatedTemplateSlugs: readonly TemplateSlug[];
+  readonly relatedBlogSlugs: readonly BlogSlug[];
+}
+
+interface TemplateBlueprintBlock {
+  readonly title: string;
+  readonly description: string;
+  readonly tier: PlanTier;
+}
+
+export interface TemplatePageData extends SeoBasePageData {
+  readonly slug: TemplateSlug;
+  readonly shortName: string;
+  readonly shortSummary: string;
+  readonly bestFor: string;
+  readonly primaryTheme: ThemeSlug;
+  readonly alternateTheme: ThemeSlug;
+  readonly mockHandle: string;
+  readonly mockHeadline: string;
+  readonly mockBio: string;
+  readonly mockLinks: readonly string[];
+  readonly mockHighlightPill: string;
+  readonly recommendedLinkTemplateIds: readonly LinkTemplateId[];
+  readonly blueprintBlocks: readonly TemplateBlueprintBlock[];
+  readonly setupSteps: readonly {
+    readonly title: string;
+    readonly description: string;
+  }[];
+  readonly relatedComparisonSlugs: readonly ComparisonSlug[];
+  readonly relatedUseCaseSlugs: readonly UseCaseSlug[];
+  readonly relatedTemplateSlugs: readonly TemplateSlug[];
+  readonly relatedBlogSlugs: readonly BlogSlug[];
+}
+
+export interface SeoRelatedLinkCard {
+  readonly href: string;
+  readonly category: string;
+  readonly title: string;
+  readonly description: string;
+}

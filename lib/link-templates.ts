@@ -16,7 +16,7 @@ export const LINK_TEMPLATE_CATEGORIES: LinkTemplateCategory[] = [
   "Payment",
 ];
 
-export const LINK_TEMPLATES: LinkTemplate[] = [
+const LINK_TEMPLATE_DATA = [
   // Social
   {
     id: "instagram",
@@ -208,4 +208,12 @@ export const LINK_TEMPLATES: LinkTemplate[] = [
     urlPlaceholder: "https://buymeacoffee.com/yourname",
     description: "Let supporters buy you a coffee",
   },
-];
+] as const satisfies readonly LinkTemplate[];
+
+export type LinkTemplateId = (typeof LINK_TEMPLATE_DATA)[number]["id"];
+
+export const LINK_TEMPLATES: readonly LinkTemplate[] = LINK_TEMPLATE_DATA;
+
+export const LINK_TEMPLATE_BY_ID: ReadonlyMap<string, LinkTemplate> = new Map(
+  LINK_TEMPLATE_DATA.map((template) => [template.id, template]),
+);

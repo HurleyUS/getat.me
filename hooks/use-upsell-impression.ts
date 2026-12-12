@@ -13,8 +13,9 @@ export function useUpsellImpression<T extends HTMLElement = HTMLDivElement>(
   surface: string,
   requiredPlan: PaidPlanKey,
   currentPlan: PlanTier,
+  isSignedIn?: boolean,
 ) {
   return useViewportImpression<T>(enabled, () => {
-    trackUpsellViewed({ surface, requiredPlan, currentPlan });
+    trackUpsellViewed({ surface, requiredPlan, currentPlan, isSignedIn });
   });
 }

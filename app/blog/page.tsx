@@ -39,26 +39,26 @@ export const metadata: Metadata = {
 const posts = [
   {
     slug: "best-link-in-bio-alternatives-2026",
-    title: "Best Link in Bio Alternatives in 2026",
+    title: "Best Link in Bio Alternatives 2026 — Editorial Guide",
     description:
-      "We compared the top link-in-bio tools for 2026 — Linktree, Beacons, Stan Store, Bio.link, and GetAt.Me — so you can pick the right one.",
-    date: "Updated December 6, 2026",
+      "We compared the top link-in-bio tools for 2026 — Linktree, Beacons, Stan Store, Bio.link, and GetAt.Me — on pricing, bookings, analytics, and custom domains.",
+    date: "Updated December 12, 2026",
     category: "Creator Tools",
   },
   {
     slug: "linktree-vs-getat-me",
-    title: "Linktree vs GetAt.Me — Which Link-in-Bio Is Right for You?",
+    title: "Why Creators & Consultants Outgrow Linktree",
     description:
-      "An honest comparison of Linktree and GetAt.Me. See which platform wins on design, features, pricing, and relationship-building.",
-    date: "Updated December 6, 2026",
+      "An editorial perspective on Linktree vs GetAt.Me: when a classic link list is enough, and when native bookings, reviews, and custom domains matter.",
+    date: "Updated December 12, 2026",
     category: "Creator Tools",
   },
   {
     slug: "link-in-bio-for-consultants",
-    title: "Link in Bio for Consultants — Why You Need More Than Links",
+    title: "Consultant Bio Link Strategy — Editorial Playbook",
     description:
-      "Consultants need a bio link that books calls, collects payments, and builds trust. Here's how to set one up.",
-    date: "Updated December 6, 2026",
+      "A consultant playbook for turning bio link clicks into discovery calls, testimonials, and referrals — plus how to structure your GetAt.Me hub.",
+    date: "Updated December 12, 2026",
     category: "For Consultants",
   },
 ];
@@ -68,7 +68,20 @@ export default function BlogIndex() {
     <div>
       <h1 className="text-4xl font-extrabold tracking-tight">Blog</h1>
       <p className="mt-3 text-lg text-muted-foreground">
-        Guides and insights for creators and consultants who want to grow.
+        Guides and insights for creators and consultants who want to grow. Looking for side-by-side
+        specs? Explore our{" "}
+        <Link href="/compare" className="text-primary hover:underline">
+          Platform Comparisons
+        </Link>
+        ,{" "}
+        <Link href="/use-cases" className="text-primary hover:underline">
+          Use Cases
+        </Link>
+        , and{" "}
+        <Link href="/templates" className="text-primary hover:underline">
+          Setup Blueprints
+        </Link>
+        .
       </p>
       <div className="mt-10 space-y-8">
         {posts.map((post) => (

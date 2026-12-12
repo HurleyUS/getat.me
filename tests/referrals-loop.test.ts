@@ -180,8 +180,25 @@ describe("lib/invite-referrals.ts pure normalization, cap math, and URL helpers"
     expect(resolveReferralLandingSurface("/register")).toBe("register");
     expect(resolveReferralLandingSurface("/pricing")).toBe("pricing");
     expect(resolveReferralLandingSurface("/onboarding")).toBe("onboarding");
+    expect(resolveReferralLandingSurface("/compare")).toBe("compare");
+    expect(resolveReferralLandingSurface("/compare/linktree?ref=alice")).toBe("compare");
+    expect(resolveReferralLandingSurface("/use-cases")).toBe("use_cases");
+    expect(resolveReferralLandingSurface("/use-cases/consultants#faq")).toBe("use_cases");
+    expect(resolveReferralLandingSurface("/templates")).toBe("templates");
+    expect(resolveReferralLandingSurface("/templates/consultant-booking-page")).toBe("templates");
+    // Exact segment boundary: non-reserved handles starting with SEO prefixes remain profiles
+    expect(resolveReferralLandingSurface("/compare_pro")).toBe("profile");
+    expect(resolveReferralLandingSurface("/templates_hq")).toBe("profile");
     expect(resolveReferralLandingSurface("/mhurley")).toBe("profile");
+    // Reserved single-segment routes do not leak into "profile"
+    expect(resolveReferralLandingSurface("/privacy")).toBe("other");
+    expect(resolveReferralLandingSurface("/monitoring")).toBe("other");
     expect(resolveReferralLandingSurface("/secret/deep/path")).toBe("other");
+    // Reserved SEO/system segments rejected as referral handles
+    expect(normalizeReferralHandle("compare")).toBeNull();
+    expect(normalizeReferralHandle("use-cases")).toBeNull();
+    expect(normalizeReferralHandle("templates")).toBeNull();
+    expect(normalizeReferralHandle("monitoring")).toBeNull();
   });
 });
 

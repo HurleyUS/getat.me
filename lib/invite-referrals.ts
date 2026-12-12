@@ -1,5 +1,6 @@
 import { getHandleError } from "./handles";
 import { FREE_LINK_LIMIT } from "./plans";
+import { SEO_SECTIONS } from "./seo/sections";
 
 /** Maximum bonus free link slots a user can unlock via friend invites (3 base -> 6 max). */
 export const MAX_REFERRAL_BONUS_LINKS = 3;
@@ -133,18 +134,30 @@ export async function resolveRefFromSearchParams(
   return normalizeReferralHandle(raw);
 }
 
+const STATIC_REFERRAL_SURFACES: readonly (readonly [string, string])[] = [
+  ["/register", "register"],
+  ["/pricing", "pricing"],
+  ["/onboarding", "onboarding"],
+  ["/features", "features"],
+  ["/blog", "blog"],
+  ["/faq", "faq"],
+  ["/contact", "contact"],
+  ...SEO_SECTIONS.map((section) => [section.path, section.referralSurface] as const),
+];
+
 /** Map a Next.js pathname to a bounded, PII-free PostHog analytics surface name. */
 export function resolveReferralLandingSurface(pathname?: string | null): string {
   if (!pathname) return "other";
-  const clean = pathname.split("?")[0]?.trim().toLowerCase() ?? "";
+  const clean = pathname.split(/[?#]/)[0]?.trim().toLowerCase() ?? "";
   if (clean === "" || clean === "/") return "home";
-  if (clean === "/register" || clean.startsWith("/register/")) return "register";
-  if (clean === "/pricing" || clean.startsWith("/pricing/")) return "pricing";
-  if (clean === "/onboarding" || clean.startsWith("/onboarding/")) return "onboarding";
-  if (clean === "/features" || clean.startsWith("/features/")) return "features";
-  if (clean === "/blog" || clean.startsWith("/blog/")) return "blog";
-  if (clean === "/faq" || clean.startsWith("/faq/")) return "faq";
-  if (clean === "/contact" || clean.startsWith("/contact/")) return "contact";
-  if (/^\/[a-z0-9_-]{3,32}$/.test(clean)) return "profile";
+
+  for (const [prefix, surface] of STATIC_REFERRAL_SURFACES) {
+    if (clean === prefix || clean.startsWith(`${prefix}/`)) {
+      return surface;
+    }
+  }
+  if (/^\/[a-z0-9_-]{3,32}$/.test(clean) && getHandleError(clean.slice(1)) === null) {
+    return "profile";
+  }
   return "other";
 }

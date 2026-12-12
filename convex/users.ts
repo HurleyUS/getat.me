@@ -410,9 +410,13 @@ export const isHandleUnique = query({
     handle: v.string(),
   },
   handler: async (ctx, args) => {
+    const normalized = args.handle.trim().toLowerCase();
+    if (getHandleError(normalized) !== null) {
+      return false;
+    }
     const handle = await ctx.db
       .query("users")
-      .withIndex("by_handle", (q) => q.eq("handle", args.handle))
+      .withIndex("by_handle", (q) => q.eq("handle", normalized))
       .first();
 
     return !handle;
@@ -696,9 +700,13 @@ export const getAllPublicHandles = query({
       .withIndex("by_handle", (q) => q.gte("handle", ""))
       .take(5000);
     return users
-      .filter((u) => !!u.handle)
+      .filter((u) => {
+        if (!u.handle) return false;
+        const normalized = u.handle.trim().toLowerCase();
+        return getHandleError(normalized) === null;
+      })
       .map((u) => ({
-        handle: u.handle as string,
+        handle: (u.handle as string).trim().toLowerCase(),
         _creationTime: u._creationTime,
       }));
   },
