@@ -29,6 +29,11 @@ export function useEffectivePlan(options?: { skipQuery?: boolean }) {
     authLoaded &&
     (!isSignedIn || !convexAuthLoading) &&
     (!shouldQueryProfile || userProfile !== undefined);
+  // Strictly requires Convex to have returned `getCurrentUserProfile` (either profile or `null`
+  // for pre-onboarding accounts) before any signed-in checkout CTA opens, so a transient Convex
+  // auth handoff or outage never fails open for legacy Stripe payers.
+  const isLegacyPlanChecked =
+    authLoaded && (!isSignedIn || (shouldQueryProfile && userProfile !== undefined));
   const hasUnlimitedLinks = hasUnlimitedLinksEntitlement({ has, activeLegacyPlan });
   const isPro = hasPlanAccess(effectivePlan, "pro");
   const bonusLinkSlots = clampBonusLinkSlots(userProfile?.bonusLinkSlots);
@@ -51,6 +56,7 @@ export function useEffectivePlan(options?: { skipQuery?: boolean }) {
     remainingBonusLinkSlots,
     effectiveFreeLinkLimit,
     isPlanLoaded,
+    isLegacyPlanChecked,
     hasUnlimitedLinks,
     isPro,
   };

@@ -1,0 +1,79 @@
+# PostHog SEO Conversion Funnel Dashboard
+
+This document and its companion machine-readable definition ([seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json)) define the PostHog dashboard for measuring conversion across all 17 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`).
+
+## 1. Tracked Funnel Events
+
+All four funnel events are emitted via `lib/analytics.ts` to PostHog (`NEXT_PUBLIC_POSTHOG_API_HOST`, default `https://us.i.posthog.com`):
+
+| Step | Event | Emitted By | Attribution Properties |
+| --- | --- | --- | --- |
+| 1 | `upsell_viewed` | `SeoConversionCta` (`variant="full"`, via `useUpsellImpression`) | `source` **and** `surface` (same sanitized slug), `required_plan`, `current_plan`, `is_signed_in` |
+| 2 | `pricing_viewed` | `PricingViewTracker` on `/pricing` | `source` (from `?source=`), `current_plan`, `is_signed_in` |
+| 3 | `checkout_started` | `PricingTableSection`, `PricingBottomCta`, `SeoConversionCta` (`TrackedCheckoutButton`) | `source`, `plan`, `plan_id`, `plan_period`, `price`, `currency`, `current_plan`, `attempt_id` |
+| 4 | `subscribed` | `TrackedCheckoutButton` & `/upgraded` (deduplicated per user/attempt/item) | `source`, `plan`, `plan_id`, `plan_period`, `price`, `currency`, `previous_plan`, `attempt_id` |
+
+### Why Step 1 uses `coalesce(nullIf(properties.source, ''), properties.surface, '')`
+
+Prior to this follow-up, `trackUpsellViewed` emitted only `surface` (not `source`). `trackUpsellViewed` now emits **both** `surface` and `source` with the identical sanitized slug. Using HogQL `coalesce(nullIf(properties.source, ''), properties.surface, '')` in Step 1 and the breakdown ensures historical events before this deploy and all new events aggregate cleanly with zero `(none)` Step-1 drop-offs.
+
+### Why the dashboard includes companion 3-step funnels
+
+1. **Direct-to-Checkout (`upsell_viewed -> checkout_started -> subscribed`)**: Signed-in Free/Premium visitors on SEO pages can click **Upgrade to Pro** directly inside `SeoConversionCta`, opening Clerk Checkout without visiting `/pricing`. In the strict 4-step funnel those conversions do not hit `pricing_viewed`; the 3-step direct funnel captures them.
+2. **Pricing-Entry (`pricing_viewed -> checkout_started -> subscribed`)**: `shouldTrackSeoUpsellImpression` fires `upsell_viewed` only on the lower full-card CTA (`variant="full"`), not the above-the-fold hero CTA (`variant="hero"`). High-intent visitors who click the hero **Compare Plans & Pricing** button immediately go to `/pricing?source=...` without emitting `upsell_viewed`; the pricing-entry funnel captures them.
+
+## 2. Canonical SEO Source Values (17 Pages)
+
+The anchored RE2 filter used across all tiles is:
+
+```re2
+^(compare_|use_cases?_|templates?_)
+```
+
+Notice the optional `s?` so both plural hub sources (`use_cases_hub`, `templates_hub`) and singular leaf sources (`use_case_*`, `template_*`) are included while unrelated sources (`direct`, `pricing_page`, `pricing_bottom_cta`, `blog_*`, `dashboard_*`, `limit_banner_*`) are excluded:
+
+- **Compare silo (6):** `compare_hub`, `compare_linktree`, `compare_beacons`, `compare_stan_store`, `compare_carrd`, `compare_bio_link`
+- **Use-case silo (6):** `use_cases_hub`, `use_case_consultants`, `use_case_coaches`, `use_case_freelancers`, `use_case_creators`, `use_case_local_businesses`
+- **Template silo (5):** `templates_hub`, `template_consultant_booking`, `template_creator_media_kit`, `template_freelancer_portfolio`, `template_musician_epk`
+
+## 3. Creating the Dashboard in PostHog
+
+Only the public project ingestion token (`NEXT_PUBLIC_POSTHOG_API_KEY`) is configured in Vercel and `.env*`; no PostHog Personal API Key (`POSTHOG_PERSONAL_API_KEY`) is stored in this repository. To provision the dashboard in PostHog, choose either option below.
+
+### Option A — PostHog UI (2 minutes)
+
+1. Open **Dashboards -> New dashboard** in PostHog (`https://us.posthog.com`) and name it **GetAt.Me SEO Conversion Funnel**.
+2. Click **Add insight -> Funnel**:
+   - Steps (ordered, 14-day conversion window, last 30 days):
+     1. `upsell_viewed` — add a HogQL filter on Step 1:
+        `match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(compare_|use_cases?_|templates?_)')`
+     2. `pricing_viewed`
+     3. `checkout_started`
+     4. `subscribed`
+   - **Breakdown**: HogQL expression `coalesce(nullIf(properties.source, ''), properties.surface, '')` (or event property `source` for events captured after this deploy).
+   - **Breakdown attribution**: **Specific step -> Step 1 (`upsell_viewed`)** so users who visit `/register` before `/pricing` stay attributed to their originating SEO page.
+3. Repeat for the companion tiles in [seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json) (Direct-to-Checkout 3-step, Pricing-Entry 3-step, Silo Breakdown, and Subscribed Trend).
+
+### Option B — PostHog REST API or Terraform IaC
+
+Generate a scoped Personal API Key at `https://us.posthog.com/settings/user-api-keys` (scopes: `dashboard:write`, `insight:write`), export `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` in your local shell (never commit them), and apply [seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json):
+
+```bash
+# 1. Create the dashboard and capture its numeric ID
+DASHBOARD_ID=$(curl -sS -X POST "https://us.posthog.com/api/projects/${POSTHOG_PROJECT_ID}/dashboards/" \
+  -H "Authorization: Bearer ${POSTHOG_PERSONAL_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d "$(jq '.dashboard' docs/posthog/seo-conversion-funnel.dashboard.json)" \
+  | jq -r '.id')
+
+# 2. Create each insight attached to the dashboard
+jq -c '.insights[]' docs/posthog/seo-conversion-funnel.dashboard.json | while read -r insight; do
+  curl -sS -X POST "https://us.posthog.com/api/projects/${POSTHOG_PROJECT_ID}/insights/" \
+    -H "Authorization: Bearer ${POSTHOG_PERSONAL_API_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "$(echo "$insight" | jq --argjson dashId "$DASHBOARD_ID" '{name, description, dashboards: [$dashId], query}')" \
+    | jq -r '.short_id'
+done
+```
+
+Each tile's `query` object also maps 1:1 to `posthog_insight.query_json` in the official `posthog/posthog` Terraform provider.

@@ -2,6 +2,9 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireOwner } from "../lib/convex-auth";
 
+const MAX_SECTIONS_PER_USER = 100;
+const MAX_SECTION_UNASSIGN_LINKS = 500;
+
 export const getSectionsByHandle = query({
   args: { handle: v.string() },
   handler: async (ctx, args) => {
@@ -14,7 +17,7 @@ export const getSectionsByHandle = query({
     const sections = await ctx.db
       .query("sections")
       .withIndex("by_userId", (q) => q.eq("userId", user.userId))
-      .collect();
+      .take(MAX_SECTIONS_PER_USER);
 
     return sections.sort((a, b) => a.weight - b.weight);
   },
@@ -29,7 +32,7 @@ export const getUserSections = query({
     const sections = await ctx.db
       .query("sections")
       .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .collect();
+      .take(MAX_SECTIONS_PER_USER);
 
     return sections.sort((a, b) => a.weight - b.weight);
   },
@@ -46,11 +49,14 @@ export const createSection = mutation({
   handler: async (ctx, args) => {
     const userId = await requireOwner(ctx, args.userId);
 
-    // Get current max weight
+    // Get current max weight (bounded to MAX_SECTIONS_PER_USER)
     const existing = await ctx.db
       .query("sections")
       .withIndex("by_userId", (q) => q.eq("userId", userId!))
-      .collect();
+      .take(MAX_SECTIONS_PER_USER);
+    if (existing.length >= MAX_SECTIONS_PER_USER) {
+      throw new Error("Maximum section limit reached");
+    }
     const maxWeight = existing.reduce((max, s) => Math.max(max, s.weight), -1);
 
     return await ctx.db.insert("sections", {
@@ -104,11 +110,14 @@ export const deleteSection = mutation({
       throw new Error("Section not found");
     }
 
-    // Unassign all links from this section
+    // Unassign all links from this section without risking dangling references
     const links = await ctx.db
       .query("links")
       .withIndex("by_userId", (q) => q.eq("userId", userId!))
-      .collect();
+      .take(MAX_SECTION_UNASSIGN_LINKS);
+    if (links.length === MAX_SECTION_UNASSIGN_LINKS) {
+      throw new Error("Section has too many links to delete automatically; please contact support");
+    }
     for (const link of links) {
       if (link.sectionId === args.id) {
         await ctx.db.patch(link._id, { sectionId: undefined });

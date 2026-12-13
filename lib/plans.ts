@@ -118,6 +118,17 @@ export function parsePaidPlanKey(raw?: string | null): PaidPlanKey | null {
   return tier === "free" ? null : tier;
 }
 
+/**
+ * Returns true for any active legacy Stripe subscription indicator — including both
+ * mapped tiers (`"premium"`, `"permium"`, `"pro"`, `"promax"`) and an unmapped
+ * unexpired legacy Stripe sentinel (`"legacy"`) — while ignoring empty/`"free"` values.
+ */
+export function hasActiveLegacySubscription(activeLegacyPlan?: string | null): boolean {
+  if (!activeLegacyPlan) return false;
+  const normalized = activeLegacyPlan.trim().toLowerCase();
+  return normalized.length > 0 && normalized !== "free";
+}
+
 export function isSafeHttpUrl(raw: unknown): raw is string {
   if (typeof raw !== "string") return false;
   const trimmed = raw.trim();

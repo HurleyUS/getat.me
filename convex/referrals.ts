@@ -2,6 +2,8 @@ import { requireOwner } from "../lib/convex-auth";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
+const MAX_REFERRALS_LIST = 500;
+
 export const getReferralsSent = query({
   args: {
     userId: v.string(),
@@ -12,7 +14,7 @@ export const getReferralsSent = query({
       .query("referrals")
       .withIndex("by_referrerUserId", (q) => q.eq("referrerUserId", args.userId))
       .order("desc")
-      .collect();
+      .take(MAX_REFERRALS_LIST);
   },
 });
 
@@ -26,7 +28,7 @@ export const getReferralsReceived = query({
       .query("referrals")
       .withIndex("by_referredUserId", (q) => q.eq("referredUserId", args.userId))
       .order("desc")
-      .collect();
+      .take(MAX_REFERRALS_LIST);
   },
 });
 

@@ -1,10 +1,12 @@
 import type { MutationCtx, QueryCtx } from "../convex/_generated/server";
-import { highestClerkPlan } from "./clerk-billing";
+import { highestClerkPlan, planFromId } from "./clerk-billing";
 import { PLAN_RANK, normalizePlanTier, type PlanTier } from "./plans";
 
 interface ConvexEntitlement {
   plan: PlanTier;
   activeLegacyPlan: PlanTier;
+  /** True when an unexpired legacy `subscriptions` row exists whose `priceId` has no plan mapping. */
+  hasUnmappedActiveLegacy: boolean;
   /** True when either `clerkBillingSnapshots` or legacy `subscriptions` has rows for this user. */
   hasBillingRecords: boolean;
   /**
@@ -60,6 +62,9 @@ export async function resolveConvexEntitlement(
   }));
 
   const activeLegacyPlan = highestClerkPlan(legacyItems, now);
+  const hasUnmappedActiveLegacy = legacy.some(
+    (item) => item.expires > now && !planFromId(item.priceId),
+  );
   const hasAuthoritativeSnapshot = snapshot !== null;
   const hasBillingRecords = hasAuthoritativeSnapshot || legacy.length > 0;
 
@@ -69,6 +74,7 @@ export async function resolveConvexEntitlement(
     return {
       plan,
       activeLegacyPlan,
+      hasUnmappedActiveLegacy,
       hasBillingRecords,
       hasAuthoritativeSnapshot,
     };
@@ -89,6 +95,7 @@ export async function resolveConvexEntitlement(
   return {
     plan,
     activeLegacyPlan: "free",
+    hasUnmappedActiveLegacy: false,
     hasBillingRecords: false,
     hasAuthoritativeSnapshot: false,
   };

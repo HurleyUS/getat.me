@@ -462,7 +462,11 @@ export const getCurrentUserProfile = query({
       ...profile,
       subscriptionPlan: entitlement.hasBillingRecords ? entitlement.plan : profile.subscriptionPlan,
       activeLegacyPlan:
-        entitlement.activeLegacyPlan !== "free" ? entitlement.activeLegacyPlan : undefined,
+        entitlement.activeLegacyPlan !== "free"
+          ? entitlement.activeLegacyPlan
+          : entitlement.hasUnmappedActiveLegacy
+            ? "legacy"
+            : undefined,
       hasAuthoritativeSnapshot: entitlement.hasAuthoritativeSnapshot,
       bonusLinkSlots,
       avatarUrl: avatarUrl ?? undefined,
@@ -692,23 +696,37 @@ export const setHandle = mutation({
   },
 });
 
+const MAX_SITEMAP_HANDLES = 1000;
+
 export const getAllPublicHandles = query({
   args: {},
+  returns: v.array(
+    v.object({
+      handle: v.string(),
+      _creationTime: v.number(),
+    }),
+  ),
   handler: async (ctx) => {
     const users = await ctx.db
       .query("users")
-      .withIndex("by_handle", (q) => q.gte("handle", ""))
-      .take(5000);
-    return users
-      .filter((u) => {
-        if (!u.handle) return false;
-        const normalized = u.handle.trim().toLowerCase();
-        return getHandleError(normalized) === null;
-      })
-      .map((u) => ({
-        handle: (u.handle as string).trim().toLowerCase(),
+      .withIndex("by_handle", (q) => q.gt("handle", ""))
+      .take(MAX_SITEMAP_HANDLES);
+    const seen = new Set<string>();
+    const results: Array<{ handle: string; _creationTime: number }> = [];
+    for (const u of users) {
+      if (!u.handle) continue;
+      const normalized = u.handle.trim().toLowerCase();
+      // Require exact lowercase match with `by_handle` lookups so sitemap never emits soft-404 URLs.
+      if (u.handle !== normalized || getHandleError(normalized) !== null || seen.has(normalized)) {
+        continue;
+      }
+      seen.add(normalized);
+      results.push({
+        handle: normalized,
         _creationTime: u._creationTime,
-      }));
+      });
+    }
+    return results;
   },
 });
 

@@ -1,0 +1,252 @@
+{
+  "schemaVersion": "1.0.0",
+  "posthogHost": "https://us.posthog.com",
+  "sourcePattern": "^(compare_|use_cases?_|templates?_)",
+  "dashboard": {
+    "name": "GetAt.Me SEO Conversion Funnel",
+    "description": "Tracks SEO landing page conversion across compare_*, use_case_* (plus use_cases_hub), and template_* (plus templates_hub) from upsell impression through Clerk Billing subscription.",
+    "pinned": true,
+    "tags": ["seo", "conversion", "funnel", "billing"]
+  },
+  "insights": [
+    {
+      "slug": "seo-funnel-by-source-4-step",
+      "name": "SEO Conversion Funnel by Source (upsell_viewed -> pricing_viewed -> checkout_started -> subscribed)",
+      "description": "Primary 4-step ordered funnel filtered on Step 1 to SEO sources and attributed to Step 1 (index 0) so visitors who sign up via /register before visiting /pricing stay attributed to their originating SEO page. Uses HogQL coalesce(source, surface) so both new and historical upsell_viewed events resolve cleanly.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "upsell_viewed",
+              "name": "Upsell Viewed (SEO CTA)",
+              "properties": [
+                {
+                  "type": "hogql",
+                  "key": "match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(compare_|use_cases?_|templates?_)')"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "pricing_viewed",
+              "name": "Pricing Viewed"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "hogql",
+            "breakdown": "coalesce(nullIf(properties.source, ''), properties.surface, '')"
+          }
+        }
+      }
+    },
+    {
+      "slug": "seo-direct-checkout-funnel-by-source",
+      "name": "SEO Direct-to-Checkout Funnel by Source (upsell_viewed -> checkout_started -> subscribed)",
+      "description": "Companion 3-step funnel capturing signed-in Free/Premium users who trigger TrackedCheckoutButton directly from SeoConversionCta without visiting /pricing.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "upsell_viewed",
+              "name": "Upsell Viewed (SEO CTA)",
+              "properties": [
+                {
+                  "type": "hogql",
+                  "key": "match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(compare_|use_cases?_|templates?_)')"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "hogql",
+            "breakdown": "coalesce(nullIf(properties.source, ''), properties.surface, '')"
+          }
+        }
+      }
+    },
+    {
+      "slug": "seo-pricing-entry-funnel-by-source",
+      "name": "SEO Pricing-Entry Funnel by Source (pricing_viewed -> checkout_started -> subscribed)",
+      "description": "Companion 3-step funnel capturing high-intent visitors who click an above-the-fold SEO hero CTA (which navigates to /pricing?source=... without scrolling to the full-card upsell_viewed block).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "pricing_viewed",
+              "name": "Pricing Viewed (from SEO)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "source",
+                  "operator": "regex",
+                  "value": "^(compare_|use_cases?_|templates?_)"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "source"
+          }
+        }
+      }
+    },
+    {
+      "slug": "seo-funnel-by-silo",
+      "name": "SEO Conversion Funnel by Silo (compare vs use_case vs template)",
+      "description": "Aggregates the 4-step SEO funnel into top-level content silos so comparison, use-case, and template pages can be compared side by side.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "upsell_viewed",
+              "name": "Upsell Viewed (SEO CTA)",
+              "properties": [
+                {
+                  "type": "hogql",
+                  "key": "match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(compare_|use_cases?_|templates?_)')"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "pricing_viewed",
+              "name": "Pricing Viewed"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "hogql",
+            "breakdown": "multiIf(startsWith(coalesce(nullIf(properties.source, ''), properties.surface, ''), 'compare_'), 'compare', startsWith(coalesce(nullIf(properties.source, ''), properties.surface, ''), 'use_case'), 'use_case', startsWith(coalesce(nullIf(properties.source, ''), properties.surface, ''), 'template'), 'template', 'other')"
+          }
+        }
+      }
+    },
+    {
+      "slug": "seo-subscribed-trend-by-source",
+      "name": "SEO Subscribed Conversions by Source",
+      "description": "Weekly trend of confirmed Clerk Billing subscribed events attributed to SEO pages, broken down by source.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "week",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed (SEO Source)",
+              "math": "dau",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "source",
+                  "operator": "regex",
+                  "value": "^(compare_|use_cases?_|templates?_)"
+                }
+              ]
+            }
+          ],
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "source"
+          }
+        }
+      }
+    }
+  ]
+}

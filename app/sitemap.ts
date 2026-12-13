@@ -86,7 +86,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return buildSitemapEntries({
     staticEntries: staticPages,
     convexUrl,
-    timeoutMs: 3000,
+    timeoutMs: 5000,
+    onError: (error) => {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("[sitemap] Failed to fetch public handles:", message);
+    },
     fetchPublicHandles: async (signal) => {
       if (!convexUrl) return [];
       const abortableFetch: typeof fetch = Object.assign(

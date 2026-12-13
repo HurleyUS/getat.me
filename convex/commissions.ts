@@ -2,6 +2,9 @@ import { requireOwner } from "../lib/convex-auth";
 import { v } from "convex/values";
 import { internalMutation, query } from "./_generated/server";
 
+const MAX_COMMISSIONS_LIST = 200;
+const MAX_COMMISSIONS_STATS = 2000;
+
 export const getCommissions = query({
   args: {
     userId: v.string(),
@@ -24,7 +27,7 @@ export const getCommissions = query({
       .query("commissions")
       .withIndex("by_referrerUserId", (q) => q.eq("referrerUserId", args.userId))
       .order("desc")
-      .collect();
+      .take(MAX_COMMISSIONS_LIST);
   },
 });
 
@@ -43,7 +46,11 @@ export const getCommissionStats = query({
     const commissions = await ctx.db
       .query("commissions")
       .withIndex("by_referrerUserId", (q) => q.eq("referrerUserId", args.userId))
-      .collect();
+      .order("desc")
+      .take(MAX_COMMISSIONS_STATS + 1);
+    if (commissions.length > MAX_COMMISSIONS_STATS) {
+      throw new Error("Commission history exceeds aggregation bound; please contact support");
+    }
 
     const stats = {
       totalEarned: 0,

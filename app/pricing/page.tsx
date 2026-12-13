@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PiTagLight, PiCheckCircleLight } from "react-icons/pi";
+import { PiArrowRightLight, PiCheckCircleLight, PiTagLight } from "react-icons/pi";
 import {
   Accordion,
   AccordionContent,
@@ -302,20 +302,25 @@ export default function PricingPage() {
             Start free with no credit card required, or upgrade to Pro (
             {PLAN_CATALOG.pro.price.annual} billed annually) whenever you are ready.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Suspense
-              fallback={
-                <Button asChild size="lg">
-                  <Link href="/register">Get Started Free</Link>
-                </Button>
-              }
-            >
-              <PricingBottomCta />
-            </Suspense>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/contact">Talk to Us</Link>
-            </Button>
-          </div>
+          <Suspense
+            fallback={
+              <div className="flex flex-col items-center">
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Button asChild size="lg">
+                    <Link href="/register">
+                      Get Started Free
+                      <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" size="lg">
+                    <Link href="/contact">Talk to Us</Link>
+                  </Button>
+                </div>
+              </div>
+            }
+          >
+            <PricingBottomCta />
+          </Suspense>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground">
             <Link href="/compare" className="font-medium hover:text-foreground">
               Compare GetAt.Me vs Linktree, Beacons &amp; Stan Store

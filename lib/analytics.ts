@@ -325,8 +325,10 @@ export function trackUpsellViewed(params: {
   currentPlan: PlanTier;
   isSignedIn?: boolean;
 }): void {
+  const safeSurface = sanitizeAnalyticsSource(params.surface, "app");
   safeCapture("upsell_viewed", {
-    surface: sanitizeAnalyticsSource(params.surface, "app"),
+    surface: safeSurface,
+    source: safeSurface,
     required_plan: params.requiredPlan,
     current_plan: params.currentPlan,
     ...(params.isSignedIn !== undefined ? { is_signed_in: params.isSignedIn } : {}),

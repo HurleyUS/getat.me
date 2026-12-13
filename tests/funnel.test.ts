@@ -117,6 +117,7 @@ describe("PostHog conversion funnel tracking and deduplication", () => {
         event: "upsell_viewed",
         props: {
           surface: "limit_banner_links",
+          source: "limit_banner_links",
           required_plan: "pro",
           current_plan: "free",
         },

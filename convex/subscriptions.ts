@@ -141,6 +141,8 @@ export const createSubscription = internalMutation({
   },
 });
 
+const MAX_USER_SUBSCRIPTIONS = 100;
+
 export const getSubscriptionsBy = query({
   args: {
     key: v.string(),
@@ -159,17 +161,22 @@ export const getSubscriptionsBy = query({
         if (subscription?.userId !== owner) return null;
         return subscription;
       }
-      case "priceId":
-        return await ctx.db
+      case "priceId": {
+        // Scope strictly to the caller's own `by_userId` index before filtering by `priceId`
+        // so Convex never scans other customers' subscriptions on the same price.
+        const ownedSubscriptions = await ctx.db
           .query("subscriptions")
-          .withIndex("by_priceId", (q) => q.eq("priceId", args.value))
-          .filter((q) => q.eq(q.field("userId"), owner))
-          .collect();
+          .withIndex("by_userId", (q) => q.eq("userId", owner))
+          .order("desc")
+          .take(MAX_USER_SUBSCRIPTIONS);
+        return ownedSubscriptions.filter((subscription) => subscription.priceId === args.value);
+      }
       case "userId":
         return await ctx.db
           .query("subscriptions")
           .withIndex("by_userId", (q) => q.eq("userId", args.value))
-          .collect();
+          .order("desc")
+          .take(MAX_USER_SUBSCRIPTIONS);
       default:
         throw new Error("Invalid key");
     }

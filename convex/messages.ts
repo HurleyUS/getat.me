@@ -162,6 +162,8 @@ export const sendMessage = mutation({
   },
 });
 
+const MAX_MARK_READ_SCAN = 200;
+
 export const markMessagesAsRead = mutation({
   args: {
     userId1: v.string(),
@@ -173,16 +175,17 @@ export const markMessagesAsRead = mutation({
     if (args.readerUserId !== args.userId1 && args.readerUserId !== args.userId2)
       throw new Error("Not a conversation participant");
     const conversationId = getConversationId(args.userId1, args.userId2);
-    const messages = await ctx.db
+    // Bound reads before filtering unread messages in JS so large threads never full-scan.
+    const recentMessages = await ctx.db
       .query("messages")
       .withIndex("by_conversationId", (q) => q.eq("conversationId", conversationId))
-      .filter((q) =>
-        q.and(q.eq(q.field("receiverUserId"), args.readerUserId), q.eq(q.field("read"), false)),
-      )
-      .collect();
+      .order("desc")
+      .take(MAX_MARK_READ_SCAN);
 
-    for (const message of messages) {
-      await ctx.db.patch(message._id, { read: true });
+    for (const message of recentMessages) {
+      if (message.receiverUserId === args.readerUserId && !message.read) {
+        await ctx.db.patch(message._id, { read: true });
+      }
     }
   },
 });

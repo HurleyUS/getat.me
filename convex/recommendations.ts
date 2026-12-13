@@ -2,6 +2,9 @@ import { requireOwner } from "../lib/convex-auth";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
+const MAX_RECOMMENDATIONS_LIST = 100;
+const MAX_RECOMMENDATION_STATS = 500;
+
 export const getRecommendations = query({
   args: {
     userId: v.string(),
@@ -10,7 +13,8 @@ export const getRecommendations = query({
     return await ctx.db
       .query("recommendations")
       .withIndex("by_recommendedUserId", (q) => q.eq("recommendedUserId", args.userId))
-      .collect();
+      .order("desc")
+      .take(MAX_RECOMMENDATIONS_LIST);
   },
 });
 
@@ -77,7 +81,8 @@ export const getRecommendationStats = query({
     const recommendations = await ctx.db
       .query("recommendations")
       .withIndex("by_recommendedUserId", (q) => q.eq("recommendedUserId", args.userId))
-      .collect();
+      .order("desc")
+      .take(MAX_RECOMMENDATION_STATS);
 
     if (recommendations.length === 0) {
       return { count: 0, averageRating: 0 };

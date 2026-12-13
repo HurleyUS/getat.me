@@ -32,6 +32,7 @@ export async function buildSitemapEntries(params: {
   convexUrl?: string | null;
   timeoutMs?: number;
   fetchPublicHandles: (signal: AbortSignal) => Promise<readonly PublicHandleSitemapRow[]>;
+  onError?: (error: unknown) => void;
 }): Promise<MetadataRoute.Sitemap> {
   const seenUrls = new Set<string>();
   const dedupedStatic: MetadataRoute.Sitemap = [];
@@ -52,16 +53,24 @@ export async function buildSitemapEntries(params: {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   try {
+    let timedOut = false;
     const timeoutPromise = new Promise<null>((resolve) => {
       timer = setTimeout(() => {
+        timedOut = true;
         controller.abort();
+        params.onError?.(new Error(`Timed out after ${timeoutMs}ms`));
         resolve(null);
       }, timeoutMs);
     });
 
     const handlesPromise = Promise.resolve()
       .then(() => params.fetchPublicHandles(controller.signal))
-      .catch(() => null);
+      .catch((error: unknown) => {
+        if (!timedOut) {
+          params.onError?.(error);
+        }
+        return null;
+      });
 
     const profiles = await Promise.race([handlesPromise, timeoutPromise]);
     if (!profiles || profiles.length === 0) {
@@ -88,7 +97,8 @@ export async function buildSitemapEntries(params: {
     }
 
     return [...dedupedStatic, ...profileEntries];
-  } catch {
+  } catch (error) {
+    params.onError?.(error);
     return dedupedStatic;
   } finally {
     if (timer !== undefined) {

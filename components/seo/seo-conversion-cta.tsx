@@ -10,7 +10,12 @@ import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
 import { sanitizeAnalyticsSource } from "@/lib/analytics";
 import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
-import { FREE_LINK_LIMIT, PLAN_CATALOG, type PlanPeriod } from "@/lib/plans";
+import {
+  FREE_LINK_LIMIT,
+  PLAN_CATALOG,
+  hasActiveLegacySubscription,
+  type PlanPeriod,
+} from "@/lib/plans";
 import {
   resolveSeoCtaState,
   shouldTrackSeoUpsellImpression,
@@ -503,19 +508,27 @@ export function SeoConversionCta({
   heading = "Start free today, upgrade to Pro whenever you are ready",
   subtitle,
 }: SeoConversionCtaProps) {
-  const { authLoaded, isSignedIn, userId, isPlanLoaded, effectivePlan, activeLegacyPlan } =
-    useEffectivePlan();
+  const {
+    authLoaded,
+    isSignedIn,
+    userId,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    effectivePlan,
+    activeLegacyPlan,
+  } = useEffectivePlan();
   const { openUserProfile } = useClerk();
   const [selectedPeriod, setSelectedPeriod] = useState<PlanPeriod>("annual");
 
   const safeSource = sanitizeAnalyticsSource(source, "seo_page");
   const pricingHref = `/pricing?source=${encodeURIComponent(safeSource)}`;
-  const hasActiveLegacyPlan = Boolean(activeLegacyPlan);
+  const hasActiveLegacyPlan = hasActiveLegacySubscription(activeLegacyPlan);
+  const resolvedPlanLoaded = isPlanLoaded && isLegacyPlanChecked;
   const ctaState = resolveSeoCtaState({
     authLoaded,
     isSignedIn,
     userId,
-    isPlanLoaded,
+    isPlanLoaded: resolvedPlanLoaded,
     effectivePlan,
   });
   const checkoutPeriod: PlanPeriod = variant === "hero" ? "annual" : selectedPeriod;
@@ -523,7 +536,7 @@ export function SeoConversionCta({
   const upsellRef = useUpsellImpression<HTMLElement>(
     shouldTrackSeoUpsellImpression({
       variant,
-      isPlanLoaded,
+      isPlanLoaded: resolvedPlanLoaded,
       effectivePlan,
       hasActiveLegacyPlan,
     }),

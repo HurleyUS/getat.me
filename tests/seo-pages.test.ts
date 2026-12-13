@@ -1,27 +1,104 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import * as realNextNavigation from "next/navigation";
 
-// Mock browser-only Clerk & Convex client hooks for pure SSR rendering tests of the 17 SEO pages
-// (no other test file imports `@clerk/nextjs` or `convex/react`).
+// Mutable state for the single consolidated browser-hook mock (reset in `afterEach` so
+// all SEO page SSR tests and `/pricing` CTA SSR tests coexist without mock.module collisions).
+interface MockClerkAuthState {
+  isLoaded: boolean;
+  isSignedIn: boolean;
+  userId: string | null;
+  has: (params: { plan: string } | { feature: string }) => boolean;
+}
+
+interface MockConvexState {
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  profile: Record<string, unknown> | null | undefined;
+}
+
+const defaultClerkAuthState = (): MockClerkAuthState => ({
+  isLoaded: true,
+  isSignedIn: false,
+  userId: null,
+  has: () => false,
+});
+
+const defaultConvexState = (): MockConvexState => ({
+  isAuthenticated: false,
+  isLoading: false,
+  profile: undefined,
+});
+
+let mockClerkAuth: MockClerkAuthState = defaultClerkAuthState();
+let mockConvexState: MockConvexState = defaultConvexState();
+let mockSearchParamsString = "";
+
+function resetSsrMocks() {
+  mockClerkAuth = defaultClerkAuthState();
+  mockConvexState = defaultConvexState();
+  mockSearchParamsString = "";
+}
+
 mock.module("@clerk/nextjs", () => ({
   useAuth: () => ({
-    isLoaded: true,
-    isSignedIn: false,
-    userId: null,
-    has: () => false,
+    ...mockClerkAuth,
+    getToken: async () => null,
+  }),
+  useSession: () => ({
+    session: { reload: async () => {} },
   }),
   useClerk: () => ({
     openUserProfile: () => {},
   }),
+  SignedIn: ({ children }: { children: ReactNode }) =>
+    mockClerkAuth.isSignedIn
+      ? createElement("span", { "data-testid": "clerk-signed-in" }, children)
+      : null,
+  PricingTable: ({ newSubscriptionRedirectUrl }: { newSubscriptionRedirectUrl?: string }) =>
+    createElement("div", {
+      "data-testid": "clerk-pricing-table",
+      "data-redirect-url": newSubscriptionRedirectUrl ?? "",
+    }),
+}));
+
+mock.module("@clerk/nextjs/experimental", () => ({
+  CheckoutButton: ({
+    planId,
+    planPeriod,
+    newSubscriptionRedirectUrl,
+    children,
+  }: {
+    planId: string;
+    planPeriod?: string;
+    newSubscriptionRedirectUrl?: string;
+    children: ReactNode;
+  }) =>
+    createElement(
+      "div",
+      {
+        "data-testid": "clerk-checkout-button",
+        "data-plan-id": planId,
+        "data-plan-period": planPeriod ?? "",
+        "data-redirect-url": newSubscriptionRedirectUrl ?? "",
+      },
+      children,
+    ),
 }));
 
 mock.module("convex/react", () => ({
   useConvexAuth: () => ({
-    isAuthenticated: false,
-    isLoading: false,
+    isAuthenticated: mockConvexState.isAuthenticated,
+    isLoading: mockConvexState.isLoading,
   }),
-  useQuery: () => undefined,
+  useQuery: (_queryRef: unknown, args: unknown) =>
+    args === "skip" ? undefined : mockConvexState.profile,
+}));
+
+mock.module("next/navigation", () => ({
+  ...realNextNavigation,
+  useSearchParams: () => new URLSearchParams(mockSearchParamsString),
 }));
 
 import plans from "../.config/plans";
@@ -58,6 +135,7 @@ import UseCaseDetailPage, {
   generateMetadata as generateUseCaseMetadata,
   generateStaticParams as generateUseCaseParams,
 } from "../app/use-cases/[slug]/page";
+import { PricingBottomCta, PricingTableSection } from "../components/pricing/pricing-page-client";
 import { SeoBreadcrumbs } from "../components/seo/seo-breadcrumbs";
 import { SeoFaqSection } from "../components/seo/seo-faq-section";
 import {
@@ -127,6 +205,7 @@ function resolveRenderedTitle(
 }
 
 afterEach(() => {
+  resetSsrMocks();
   resetAnalyticsStateForTesting();
   resetReferralStorageForTesting();
 });
@@ -814,8 +893,20 @@ describe("Security, routing guards, and PostHog funnel attribution on SEO pages"
     });
 
     expect(captured[0]?.props).not.toHaveProperty("is_signed_in");
-    expect(captured[1]?.props).toMatchObject({ surface: "compare_linktree", is_signed_in: false });
-    expect(captured[2]?.props).toMatchObject({ surface: "compare_linktree", is_signed_in: true });
+    expect(captured[0]?.props).toMatchObject({
+      surface: "compare_linktree",
+      source: "compare_linktree",
+    });
+    expect(captured[1]?.props).toMatchObject({
+      surface: "compare_linktree",
+      source: "compare_linktree",
+      is_signed_in: false,
+    });
+    expect(captured[2]?.props).toMatchObject({
+      surface: "compare_linktree",
+      source: "compare_linktree",
+      is_signed_in: true,
+    });
 
     // End-to-end SEO source attribution + direct checkout -> /upgraded dedupe
     const source = "compare_stan_store";
@@ -904,6 +995,101 @@ describe("Security, routing guards, and PostHog funnel attribution on SEO pages"
     );
     const pricingPageSrc = await Bun.file(`${rootDir}/app/pricing/page.tsx`).text();
     expect(pricingPageSrc).toMatch(/<Suspense[\s\S]*?<PricingBottomCta\s*\/>[\s\S]*?<\/Suspense>/);
+
+    // PricingBottomCta & PricingTableSection SSR guard tests across auth/plan/legacy states
+    // 1. Signed-out visitor: Get Started Free + Talk to Us, Clerk PricingTable immediate
+    mockSearchParamsString = "source=compare_linktree";
+    const signedOutBottom = renderToStaticMarkup(createElement(PricingBottomCta));
+    const signedOutTable = renderToStaticMarkup(createElement(PricingTableSection));
+    expect(signedOutBottom).toContain('href="/register"');
+    expect(signedOutBottom).toContain("Get Started Free");
+    expect(signedOutBottom).toContain("Talk to Us");
+    expect(signedOutBottom).not.toContain("clerk-checkout-button");
+    expect(signedOutTable).toContain('data-testid="clerk-pricing-table"');
+    expect(signedOutTable).toContain("/upgraded?source=compare_linktree");
+
+    // 2. Signed-in user while Convex auth handoff has not completed (`isAuthenticated: false`)
+    //    must fail closed — never flash Clerk CheckoutButton, PricingTable, or /register.
+    mockClerkAuth = { isLoaded: true, isSignedIn: true, userId: "user_loading", has: () => false };
+    mockConvexState = { isAuthenticated: false, isLoading: false, profile: undefined };
+    const loadingBottom = renderToStaticMarkup(createElement(PricingBottomCta));
+    const loadingTable = renderToStaticMarkup(createElement(PricingTableSection));
+    expect(loadingBottom).toContain("Checking plan");
+    expect(loadingBottom).toContain("disabled");
+    expect(loadingBottom).not.toContain("clerk-checkout-button");
+    expect(loadingBottom).not.toContain('href="/register"');
+    expect(loadingTable).not.toContain('data-testid="clerk-pricing-table"');
+    expect(loadingTable).toContain('aria-label="Loading subscription plans"');
+
+    // 3. Brand-new signed-in user (`userProfile: null` before onboarding) resolves to CheckoutButton
+    mockClerkAuth = { isLoaded: true, isSignedIn: true, userId: "user_new", has: () => false };
+    mockConvexState = { isAuthenticated: true, isLoading: false, profile: null };
+    const newUserBottom = renderToStaticMarkup(createElement(PricingBottomCta));
+    const newUserTable = renderToStaticMarkup(createElement(PricingTableSection));
+    expect(newUserBottom).toContain('data-testid="clerk-checkout-button"');
+    expect(newUserBottom).toContain(
+      `Upgrade to Pro (${PLAN_CATALOG.pro.price.annual} billed annually)`,
+    );
+    expect(newUserBottom).toContain("source=compare_linktree");
+    expect(newUserTable).toContain('data-testid="clerk-pricing-table"');
+
+    // 4. Legacy Stripe Premium payer (Clerk free, `isPro === false`) — MUST NOT see CheckoutButton
+    //    or PricingTable (zero double-subscribe path), sees Contact Billing Support + Dashboard + live notice.
+    mockClerkAuth = { isLoaded: true, isSignedIn: true, userId: "user_legacy", has: () => false };
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: { userId: "user_legacy", handle: "Alice_One", activeLegacyPlan: "premium" },
+    };
+    const legacyBottom = renderToStaticMarkup(createElement(PricingBottomCta));
+    const legacyTable = renderToStaticMarkup(createElement(PricingTableSection));
+    expect(legacyBottom).toContain("Contact Billing Support");
+    expect(legacyBottom).toContain('href="/contact"');
+    expect(legacyBottom).toContain('href="/alice_one/dashboard"');
+    expect(legacyBottom).toContain("Go to Dashboard");
+    expect(legacyBottom).toContain("aria-describedby=");
+    expect(legacyBottom).toContain("active legacy subscription");
+    expect(legacyBottom).not.toContain("Upgrade to Pro");
+    expect(legacyBottom).not.toContain("clerk-checkout-button");
+    expect(legacyBottom).not.toContain("Talk to Us");
+    expect(legacyTable).not.toContain('data-testid="clerk-pricing-table"');
+    expect(legacyTable).toContain("Active Legacy Subscription (GetAt.Me Premium)");
+    expect(legacyTable).toContain('href="/contact"');
+    expect(legacyTable).toContain('href="#compare-plans-heading"');
+
+    // 5. Unmapped active legacy Stripe row (`activeLegacyPlan: "legacy"`, no handle) fails closed
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: { userId: "user_legacy", activeLegacyPlan: "legacy" },
+    };
+    const unmappedLegacyBottom = renderToStaticMarkup(createElement(PricingBottomCta));
+    const unmappedLegacyTable = renderToStaticMarkup(createElement(PricingTableSection));
+    expect(unmappedLegacyBottom).toContain("Contact Billing Support");
+    expect(unmappedLegacyBottom).toContain('href="/onboarding"');
+    expect(unmappedLegacyBottom).toContain("Set Up Profile");
+    expect(unmappedLegacyBottom).not.toContain("clerk-checkout-button");
+    expect(unmappedLegacyTable).not.toContain('data-testid="clerk-pricing-table"');
+    expect(unmappedLegacyTable).toContain(">Active Legacy Subscription<");
+
+    // 6. Clerk Pro subscriber (non-legacy) sees Go to Dashboard + Talk to Us, no CheckoutButton
+    mockClerkAuth = {
+      isLoaded: true,
+      isSignedIn: true,
+      userId: "user_pro",
+      has: (p) => "plan" in p && p.plan === "pro",
+    };
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: { userId: "user_pro", handle: "studio_pro" },
+    };
+    const proBottom = renderToStaticMarkup(createElement(PricingBottomCta));
+    expect(proBottom).toContain('href="/studio_pro/dashboard"');
+    expect(proBottom).toContain("Go to Dashboard");
+    expect(proBottom).toContain("Talk to Us");
+    expect(proBottom).not.toContain("clerk-checkout-button");
+    resetSsrMocks();
 
     // referral_landing_viewed on compare, use_cases, templates surfaces (valid, invalid, dedupe)
     for (const surface of ["compare", "use_cases", "templates"] as const) {
@@ -1198,15 +1384,21 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(observedAborted).toBe(true);
     expect(timedOutResult).toHaveLength(17);
 
-    // Rejecting fetcher falls back cleanly
+    // Rejecting fetcher falls back cleanly and invokes onError hook
+    const sitemapErrors: unknown[] = [];
     const errorResult = await buildSitemapEntries({
       staticEntries: baseStatic,
       convexUrl: "https://example-deployment.convex.cloud",
       fetchPublicHandles: async () => {
         throw new Error("Convex paused");
       },
+      onError: (err) => {
+        sitemapErrors.push(err);
+      },
     });
     expect(errorResult).toHaveLength(17);
+    expect(sitemapErrors).toHaveLength(1);
+    expect((sitemapErrors[0] as Error).message).toBe("Convex paused");
 
     // Filters reserved handles and deduplicates
     const merged = await buildSitemapEntries({
