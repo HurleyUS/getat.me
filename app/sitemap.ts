@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
-import { ConvexHttpClient } from "convex/browser";
-import { api } from "@/convex/_generated/api";
 import { getSeoSitemapEntries } from "@/lib/seo/registry";
 import { SEO_LAST_MODIFIED } from "@/lib/seo/sections";
-import { buildSitemapEntries } from "@/lib/seo/sitemap";
+import { evaluateSitemapEntries } from "@/lib/seo/sitemap";
+import { fetchPublicSitemapHandlesFromConvex } from "@/lib/sitemap-handles-server";
 import { SITE_URL, toCanonicalUrl } from "@/lib/structured-data";
 
-export const revalidate = 3600;
+export const revalidate = 900;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const updatedLastMod = new Date(`${SEO_LAST_MODIFIED}T00:00:00Z`);
@@ -82,27 +81,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL?.trim();
+  const isProdRuntime =
+    process.env.VERCEL_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
 
-  return buildSitemapEntries({
+  const result = await evaluateSitemapEntries({
     staticEntries: staticPages,
     convexUrl,
     timeoutMs: 5000,
     onError: (error) => {
       const message = error instanceof Error ? error.message : String(error);
-      console.error("[sitemap] Failed to fetch public handles:", message);
+      console.error("[sitemap] Public handles degraded:", message);
     },
     fetchPublicHandles: async (signal) => {
       if (!convexUrl) return [];
-      const abortableFetch: typeof fetch = Object.assign(
-        (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
-          fetch(input, { ...init, signal }),
-        { preconnect: fetch.preconnect },
-      );
-      const client = new ConvexHttpClient(convexUrl, {
-        logger: false,
-        fetch: abortableFetch,
-      });
-      return await client.query(api.users.getAllPublicHandles);
+      return await fetchPublicSitemapHandlesFromConvex(convexUrl, signal);
     },
   });
+
+  if (result.status === "skipped_unconfigured" && isProdRuntime) {
+    console.error(
+      "[sitemap] NEXT_PUBLIC_CONVEX_URL is missing or invalid; serving static-only sitemap",
+    );
+  }
+
+  if (
+    isProdRuntime &&
+    (result.status === "degraded_fetch_error" || result.status === "degraded_empty_handles")
+  ) {
+    // Throw during production ISR revalidation so Next.js retains the last-known-good cached
+    // sitemap (with profile handles) instead of overwriting the cache with a 0-handle snapshot.
+    throw new Error("Sitemap public handles unavailable during production revalidation");
+  }
+
+  return result.entries;
 }

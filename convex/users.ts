@@ -745,33 +745,50 @@ export const setHandle = mutation({
 
 const MAX_SITEMAP_HANDLES = 1000;
 
+function resolveSitemapHandleLimit(rawLimit?: number): number {
+  if (typeof rawLimit !== "number" || !Number.isFinite(rawLimit)) {
+    return MAX_SITEMAP_HANDLES;
+  }
+  return Math.min(MAX_SITEMAP_HANDLES, Math.max(1, Math.floor(rawLimit)));
+}
+
+function getCanonicalPublicHandle(handle?: string): string | null {
+  if (!handle) return null;
+  const normalized = handle.trim().toLowerCase();
+  if (handle !== normalized || getHandleError(normalized) !== null) {
+    return null;
+  }
+  return normalized;
+}
+
 export const getAllPublicHandles = query({
-  args: {},
+  args: {
+    limit: v.optional(v.number()),
+  },
   returns: v.array(
     v.object({
       handle: v.string(),
       _creationTime: v.number(),
     }),
   ),
-  handler: async (ctx) => {
-    const users = await ctx.db
-      .query("users")
-      .withIndex("by_handle", (q) => q.gt("handle", ""))
-      .take(MAX_SITEMAP_HANDLES);
+  handler: async (ctx, args) => {
+    const effectiveLimit = resolveSitemapHandleLimit(args.limit);
     const seen = new Set<string>();
     const results: Array<{ handle: string; _creationTime: number }> = [];
-    for (const u of users) {
-      if (!u.handle) continue;
-      const normalized = u.handle.trim().toLowerCase();
-      // Require exact lowercase match with `by_handle` lookups so sitemap never emits soft-404 URLs.
-      if (u.handle !== normalized || getHandleError(normalized) !== null || seen.has(normalized)) {
-        continue;
+    let scanned = 0;
+
+    // Stream ordered `by_handle` rows and stop once `effectiveLimit` valid handles are found
+    // (or `MAX_SITEMAP_HANDLES` rows scanned), avoiding UTF-8 prefix starvation from legacy
+    // uppercase/invalid rows while keeping DB bandwidth strictly bounded.
+    for await (const u of ctx.db.query("users").withIndex("by_handle", (q) => q.gt("handle", ""))) {
+      scanned++;
+      const canonical = getCanonicalPublicHandle(u.handle);
+      if (canonical && !seen.has(canonical)) {
+        seen.add(canonical);
+        results.push({ handle: canonical, _creationTime: u._creationTime });
+        if (results.length >= effectiveLimit) break;
       }
-      seen.add(normalized);
-      results.push({
-        handle: normalized,
-        _creationTime: u._creationTime,
-      });
+      if (scanned >= MAX_SITEMAP_HANDLES) break;
     }
     return results;
   },
