@@ -1,10 +1,21 @@
 import posthog from "posthog-js";
 import {
+  ACTIVATION_ENTRY_METHODS,
+  ACTIVATION_EVENTS,
+  isFreeActivationEligible,
+  resolveLinkActivationMilestones,
+  type ActivationEntryMethod,
+  type ActivationLinkMilestoneEvent,
+} from "./activation";
+import {
   INVITE_SHARE_METHODS,
   MAX_REFERRAL_BONUS_LINKS,
+  clampBonusLinkSlots,
+  getEffectiveFreeLinkLimit,
   normalizeReferralHandle,
   type InviteShareMethod,
 } from "./invite-referrals";
+import { LINK_TEMPLATE_BY_ID } from "./link-templates";
 import {
   PLAN_CATALOG,
   PLAN_RANK,
@@ -51,15 +62,28 @@ export interface ActiveSubscriptionItemSummary {
 const PENDING_CHECKOUT_STORAGE_KEY = "getatme_pending_checkout_v1";
 const SUBSCRIBED_DEDUPE_PREFIX = "getatme_subscribed_v1:";
 const REFERRAL_LANDING_DEDUPE_PREFIX = "getatme_ref_landing_v1:";
+const ACTIVATION_DEDUPE_PREFIX = "getatme_activation_v1:";
+const ACTIVATION_CONTEXT_PREFIX = "getatme_activation_ctx_v1:";
 const PENDING_CHECKOUT_TTL_MS = 30 * 60 * 1000;
 const RECENT_SUBSCRIPTION_WINDOW_MS = 10 * 60 * 1000;
+const ACTIVATION_FUTURE_SKEW_TOLERANCE_MS = 60 * 1000;
+const ACTIVATION_MAX_SECONDS_SINCE_ONBOARDING = 365 * 24 * 60 * 60;
 
 const ALLOWED_INVITE_SHARE_METHODS = new Set<string>(INVITE_SHARE_METHODS);
+const ALLOWED_ACTIVATION_ENTRY_METHODS = new Set<string>(ACTIVATION_ENTRY_METHODS);
+
+interface ActivationContextRecord {
+  userId: string;
+  onboardingCompletedAtMs: number;
+  wasReferred: boolean;
+}
 
 let testingClient: AnalyticsClient | null = null;
 const memoryStorage = new Map<string, string>();
 const memoryDedupeSet = new Set<string>();
 const memoryReferralLandingDedupeSet = new Set<string>();
+const memoryActivationDedupeSet = new Set<string>();
+const memoryActivationContextMap = new Map<string, ActivationContextRecord>();
 
 export function setAnalyticsClientForTesting(client: AnalyticsClient | null): void {
   testingClient = client;
@@ -70,6 +94,8 @@ export function resetAnalyticsStateForTesting(): void {
   memoryStorage.clear();
   memoryDedupeSet.clear();
   memoryReferralLandingDedupeSet.clear();
+  memoryActivationDedupeSet.clear();
+  memoryActivationContextMap.clear();
 }
 
 export function ensurePostHogInitialized(): boolean {
@@ -107,6 +133,26 @@ function safeCapture(eventName: string, properties?: Record<string, unknown>): v
       return;
     }
     if (!ensurePostHogInitialized()) return;
+    posthog.capture(eventName, properties);
+  } catch {
+    // Analytics must never break UI or checkout flows.
+  }
+}
+
+function safeCaptureForUser(
+  eventName: string,
+  userId: string,
+  properties?: Record<string, unknown>,
+): void {
+  try {
+    if (testingClient) {
+      testingClient.capture(eventName, properties);
+      return;
+    }
+    if (!ensurePostHogInitialized()) return;
+    if (typeof posthog._isIdentified === "function" && !posthog._isIdentified()) {
+      posthog.identify(userId);
+    }
     posthog.capture(eventName, properties);
   } catch {
     // Analytics must never break UI or checkout flows.
@@ -718,6 +764,299 @@ export function trackReferralAttributed(params: {
     referrer_awarded: Boolean(params.referrerAwarded),
   });
   return true;
+}
+
+// ── Free User Activation Funnel Events ───────────────────────────────────────
+
+function resolveCascadeStorages(
+  storage?: StorageLike | null,
+  fallbackStorage?: StorageLike | null,
+): StorageLike[] {
+  const candidates: Array<StorageLike | null | undefined> =
+    storage !== undefined || fallbackStorage !== undefined
+      ? [storage, fallbackStorage]
+      : [getBrowserLocalStorage(), getBrowserSessionStorage()];
+  const resolved: StorageLike[] = [];
+  for (const candidate of candidates) {
+    if (candidate && !resolved.includes(candidate)) {
+      resolved.push(candidate);
+    }
+  }
+  return resolved;
+}
+
+function hasCascadeDedupeKey(
+  memorySet: Set<string>,
+  prefix: string,
+  key: string,
+  storages: readonly StorageLike[],
+): boolean {
+  if (memorySet.has(key)) return true;
+  const fullKey = `${prefix}${key}`;
+  for (const storage of storages) {
+    try {
+      if (storage.getItem(fullKey) !== null) {
+        memorySet.add(key);
+        return true;
+      }
+    } catch {
+      // Continue down the storage cascade.
+    }
+  }
+  return false;
+}
+
+function writeCascadeDedupeKey(
+  memorySet: Set<string>,
+  prefix: string,
+  key: string,
+  storages: readonly StorageLike[],
+): void {
+  memorySet.add(key);
+  const fullKey = `${prefix}${key}`;
+  for (const storage of storages) {
+    try {
+      storage.setItem(fullKey, "1");
+      return;
+    } catch {
+      // Try the next storage tier (e.g. sessionStorage when localStorage throws QuotaExceededError).
+    }
+  }
+}
+
+function removeCascadeKey(fullKey: string, storages: readonly StorageLike[]): void {
+  for (const storage of storages) {
+    if (typeof storage.removeItem !== "function") continue;
+    try {
+      storage.removeItem(fullKey);
+    } catch {
+      // Ignore storage removal errors.
+    }
+  }
+}
+
+function writeActivationContext(
+  record: ActivationContextRecord,
+  storages: readonly StorageLike[],
+): void {
+  memoryActivationContextMap.set(record.userId, record);
+  const fullKey = `${ACTIVATION_CONTEXT_PREFIX}${record.userId}`;
+  const serialized = JSON.stringify(record);
+  for (const storage of storages) {
+    try {
+      storage.setItem(fullKey, serialized);
+      return;
+    } catch {
+      // Fall through to next tier.
+    }
+  }
+}
+
+function readActivationContext(
+  userId: string,
+  now: number,
+  storages: readonly StorageLike[],
+): { wasReferred: boolean; secondsSinceOnboarding?: number } | null {
+  const fullKey = `${ACTIVATION_CONTEXT_PREFIX}${userId}`;
+  let record: ActivationContextRecord | null = memoryActivationContextMap.get(userId) ?? null;
+
+  if (!record) {
+    for (const storage of storages) {
+      let raw: string | null = null;
+      try {
+        raw = storage.getItem(fullKey);
+      } catch {
+        continue;
+      }
+      if (raw === null) continue;
+      try {
+        const parsed = JSON.parse(raw) as Partial<ActivationContextRecord>;
+        if (
+          parsed &&
+          parsed.userId === userId &&
+          typeof parsed.onboardingCompletedAtMs === "number" &&
+          Number.isFinite(parsed.onboardingCompletedAtMs) &&
+          typeof parsed.wasReferred === "boolean"
+        ) {
+          record = {
+            userId,
+            onboardingCompletedAtMs: parsed.onboardingCompletedAtMs,
+            wasReferred: parsed.wasReferred,
+          };
+          memoryActivationContextMap.set(userId, record);
+          break;
+        }
+      } catch {
+        // Corrupted JSON entry below will be cleaned up.
+      }
+      memoryActivationContextMap.delete(userId);
+      removeCascadeKey(fullKey, storages);
+      return null;
+    }
+  }
+
+  if (!record || record.userId !== userId) return null;
+
+  const deltaMs = now - record.onboardingCompletedAtMs;
+  if (!Number.isFinite(deltaMs) || deltaMs < -ACTIVATION_FUTURE_SKEW_TOLERANCE_MS) {
+    memoryActivationContextMap.delete(userId);
+    removeCascadeKey(fullKey, storages);
+    return null;
+  }
+
+  const rawSeconds = deltaMs < 0 ? 0 : Math.floor(deltaMs / 1000);
+  const secondsSinceOnboarding =
+    rawSeconds <= ACTIVATION_MAX_SECONDS_SINCE_ONBOARDING ? rawSeconds : undefined;
+
+  return {
+    wasReferred: record.wasReferred,
+    ...(secondsSinceOnboarding !== undefined ? { secondsSinceOnboarding } : {}),
+  };
+}
+
+function buildSharedActivationProperties(params: {
+  surface: string;
+  defaultSurface: string;
+  linkCount: number;
+  bonusLinksEarned: number;
+}) {
+  const bonusLinksEarned = clampBonusLinkSlots(params.bonusLinksEarned);
+  const freeLinkLimit = getEffectiveFreeLinkLimit(bonusLinksEarned);
+  const linkCount = Number.isFinite(params.linkCount)
+    ? Math.max(0, Math.floor(params.linkCount))
+    : 0;
+  return {
+    current_plan: "free" as const,
+    is_signed_in: true as const,
+    surface: sanitizeAnalyticsSource(params.surface, params.defaultSurface),
+    link_count: linkCount,
+    free_link_limit: freeLinkLimit,
+    bonus_links_earned: bonusLinksEarned,
+    has_bonus_slots: bonusLinksEarned > 0,
+    at_free_limit: linkCount >= freeLinkLimit,
+  };
+}
+
+export function trackOnboardingCompleted(params: {
+  userId?: string | null;
+  isSignedIn: boolean;
+  effectivePlan: PlanTier;
+  isPlanLoaded: boolean;
+  isLegacyPlanChecked: boolean;
+  activeLegacyPlan?: string | null;
+  hasUnlimitedLinks?: boolean;
+  wasReferred: boolean;
+  bonusLinksEarned: number;
+  surface?: string;
+  now?: number;
+  storage?: StorageLike | null;
+  fallbackStorage?: StorageLike | null;
+}): boolean {
+  if (!isFreeActivationEligible(params)) return false;
+  const userId = params.userId!.trim();
+  const storages = resolveCascadeStorages(params.storage, params.fallbackStorage);
+  const dedupeKey = `${userId}:${ACTIVATION_EVENTS.onboardingCompleted}`;
+  if (
+    hasCascadeDedupeKey(memoryActivationDedupeSet, ACTIVATION_DEDUPE_PREFIX, dedupeKey, storages)
+  ) {
+    return false;
+  }
+
+  const now = params.now ?? Date.now();
+  const wasReferred = Boolean(params.wasReferred);
+  writeCascadeDedupeKey(memoryActivationDedupeSet, ACTIVATION_DEDUPE_PREFIX, dedupeKey, storages);
+  writeActivationContext(
+    {
+      userId,
+      onboardingCompletedAtMs: now,
+      wasReferred,
+    },
+    storages,
+  );
+
+  safeCaptureForUser(ACTIVATION_EVENTS.onboardingCompleted, userId, {
+    ...buildSharedActivationProperties({
+      surface: params.surface ?? "onboarding",
+      defaultSurface: "onboarding",
+      linkCount: 0,
+      bonusLinksEarned: params.bonusLinksEarned,
+    }),
+    was_referred: wasReferred,
+  });
+
+  return true;
+}
+
+export function trackActivationLinkMilestone(params: {
+  userId?: string | null;
+  isSignedIn: boolean;
+  effectivePlan: PlanTier;
+  isPlanLoaded: boolean;
+  isLegacyPlanChecked: boolean;
+  activeLegacyPlan?: string | null;
+  hasUnlimitedLinks?: boolean;
+  previousLinkCount: number;
+  nextLinkCount: number;
+  bonusLinksEarned: number;
+  entryMethod?: ActivationEntryMethod | string;
+  templateId?: string | null;
+  surface?: string;
+  now?: number;
+  storage?: StorageLike | null;
+  fallbackStorage?: StorageLike | null;
+}): ActivationLinkMilestoneEvent[] {
+  if (!isFreeActivationEligible(params)) return [];
+  const milestones = resolveLinkActivationMilestones({
+    previousLinkCount: params.previousLinkCount,
+    nextLinkCount: params.nextLinkCount,
+  });
+  if (milestones.length === 0) return [];
+
+  const userId = params.userId!.trim();
+  const storages = resolveCascadeStorages(params.storage, params.fallbackStorage);
+  const now = params.now ?? Date.now();
+  const context = readActivationContext(userId, now, storages);
+
+  const entryMethod: ActivationEntryMethod =
+    params.entryMethod && ALLOWED_ACTIVATION_ENTRY_METHODS.has(params.entryMethod)
+      ? (params.entryMethod as ActivationEntryMethod)
+      : "manual";
+  const rawTemplateId = params.templateId?.trim();
+  const safeTemplateId =
+    entryMethod !== "manual" && rawTemplateId && LINK_TEMPLATE_BY_ID.has(rawTemplateId)
+      ? rawTemplateId
+      : undefined;
+
+  const emitted: ActivationLinkMilestoneEvent[] = [];
+  for (const milestone of milestones) {
+    const dedupeKey = `${userId}:${milestone}`;
+    if (
+      hasCascadeDedupeKey(memoryActivationDedupeSet, ACTIVATION_DEDUPE_PREFIX, dedupeKey, storages)
+    ) {
+      continue;
+    }
+
+    writeCascadeDedupeKey(memoryActivationDedupeSet, ACTIVATION_DEDUPE_PREFIX, dedupeKey, storages);
+
+    safeCaptureForUser(milestone, userId, {
+      ...buildSharedActivationProperties({
+        surface: params.surface ?? "profile_add_link",
+        defaultSurface: "profile_add_link",
+        linkCount: params.nextLinkCount,
+        bonusLinksEarned: params.bonusLinksEarned,
+      }),
+      entry_method: entryMethod,
+      ...(safeTemplateId ? { template_id: safeTemplateId } : {}),
+      ...(context?.secondsSinceOnboarding !== undefined
+        ? { seconds_since_onboarding: context.secondsSinceOnboarding }
+        : {}),
+      ...(context !== null ? { was_referred: context.wasReferred } : {}),
+    });
+
+    emitted.push(milestone);
+  }
+
+  return emitted;
 }
 
 // ── Existing Analytics Helpers (preserved for backwards compatibility) ───────

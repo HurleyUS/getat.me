@@ -4,11 +4,15 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser, SignedOut, SignUpButton } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Id } from "@/convex/_generated/dataModel";
-import { trackPageView } from "@/lib/analytics";
+import {
+  resolveProfileActivationNudgeState,
+  type ProfileActivationNudgeState,
+} from "@/lib/activation";
+import { trackActivationLinkMilestone, trackPageView } from "@/lib/analytics";
 import {
   PLAN_CATALOG,
   hasPlanAccess,
@@ -17,7 +21,13 @@ import {
   normalizePlanTier,
 } from "@/lib/plans";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
-import { AddLinkForm } from "@/components/forms/user/add-link";
+import { ProfileActivationNudge } from "@/components/activation/profile-activation-nudge";
+import {
+  AddLinkForm,
+  type AddLinkPrefillRequest,
+  type PendingActivationLinkSubmission,
+} from "@/components/forms/user/add-link";
+import type { LinkTemplate } from "@/lib/link-templates";
 import { AvatarUpload } from "@/components/forms/user/avatar";
 import { CoverUpload } from "@/components/forms/user/cover";
 import { BioForm } from "@/components/forms/user/bio";
@@ -47,14 +57,17 @@ import { useUpsellImpression } from "@/hooks/use-upsell-impression";
 import {
   LIMIT_UPSELL_SOURCES,
   resolveLinkLimitUpsellState,
+  resolveUpsellGateState,
   shouldTrackUpsellImpression,
 } from "@/lib/limit-upsell";
 import {
+  PiArrowDownLight,
   PiCalendarLight,
   PiChatCircleLight,
   PiGiftLight,
   PiPaperPlaneTiltLight,
   PiShootingStarLight,
+  PiSparkleLight,
   PiStarLight,
 } from "react-icons/pi";
 import { Container } from "@/components/layout/container";
@@ -62,6 +75,8 @@ import { SocialProofWidget } from "@/components/features/social-proof-widget";
 import { PostsList } from "@/components/views/posts/list-all";
 import AddPostForm from "@/components/forms/user/add-post";
 import { ShareButton } from "@/components/features/share-profile";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const VALID_THEME_CLASSES = new Set([
   "mocha",
@@ -159,6 +174,10 @@ export default function ProfilePage() {
   } = useEffectivePlan();
   const [editingLink, setEditingLink] = useState<Id<"links"> | null>(null);
   const [limitUnlockAnnouncement, setLimitUnlockAnnouncement] = useState("");
+  const [prefillRequest, setPrefillRequest] = useState<AddLinkPrefillRequest | null>(null);
+  const prefillNonceRef = useRef(0);
+  const pendingLinkSubmissionRef = useRef<PendingActivationLinkSubmission | null>(null);
+  const hasHandledAddLinkHashRef = useRef(false);
   const hasTrackedPageView = useRef(false);
   const limitBannerRef = useRef<HTMLDivElement | null>(null);
   const addLinkContainerRef = useRef<HTMLDivElement | null>(null);
@@ -221,6 +240,121 @@ export default function ProfilePage() {
     activeLegacyPlan,
     bypassGates,
   });
+  const proGateState = resolveUpsellGateState({
+    requiredPlan: "pro",
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates,
+  });
+  const activationNudgeState: ProfileActivationNudgeState = resolveProfileActivationNudgeState({
+    isOwner,
+    isSignedIn,
+    userId,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    hasUnlimitedLinks,
+    linkCount: resolvedLinkCount,
+    bonusLinkSlots,
+    approachingLinkState,
+    atLinkLimitState,
+    proGateState,
+    bypassGates,
+  });
+
+  const handleSelectStarterTemplate = useCallback((template: LinkTemplate) => {
+    setPrefillRequest({
+      template,
+      entryMethod: "starter_nudge",
+      nonce: ++prefillNonceRef.current,
+    });
+  }, []);
+
+  const handleLinkSubmitting = useCallback((submission: PendingActivationLinkSubmission) => {
+    pendingLinkSubmissionRef.current = submission;
+  }, []);
+
+  const handleLinkSubmitSettled = useCallback((nonce: number) => {
+    if (pendingLinkSubmissionRef.current?.nonce === nonce) {
+      pendingLinkSubmissionRef.current = null;
+    }
+  }, []);
+
+  const handleJumpToAddLink = useCallback((e?: React.MouseEvent<HTMLAnchorElement>) => {
+    const target = addLinkContainerRef.current;
+    if (!target) return;
+    e?.preventDefault();
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  }, []);
+
+  // Synchronize activation link milestones ahead of LimitBanner's IntersectionObserver so
+  // `three_links_added` strictly precedes `upsell_viewed` (`limit_banner_links`) in PostHog.
+  useIsomorphicLayoutEffect(() => {
+    const pending = pendingLinkSubmissionRef.current;
+    if (!pending || !isOwner || links === undefined) return;
+    if (links.length <= pending.previousLinkCount) return;
+
+    pendingLinkSubmissionRef.current = null;
+    trackActivationLinkMilestone({
+      userId,
+      isSignedIn,
+      effectivePlan,
+      isPlanLoaded,
+      isLegacyPlanChecked,
+      activeLegacyPlan,
+      hasUnlimitedLinks,
+      previousLinkCount: pending.previousLinkCount,
+      nextLinkCount: links.length,
+      bonusLinksEarned: bonusLinkSlots,
+      entryMethod: pending.entryMethod,
+      templateId: pending.templateId,
+      surface: "profile_add_link",
+    });
+  }, [
+    isOwner,
+    links,
+    userId,
+    isSignedIn,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    hasUnlimitedLinks,
+    bonusLinkSlots,
+  ]);
+
+  // One-shot scroll/focus when arriving at `/[handle]#add-link` (e.g. from /onboarding or dashboard)
+  useEffect(() => {
+    if (
+      hasHandledAddLinkHashRef.current ||
+      !isOwner ||
+      isWaitingForOwnerAuth ||
+      links === undefined ||
+      typeof window === "undefined"
+    ) {
+      return;
+    }
+    if (window.location.hash !== "#add-link") return;
+    hasHandledAddLinkHashRef.current = true;
+    const target = addLinkContainerRef.current;
+    if (!target) return;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    const active = document.activeElement;
+    if (!active || active === document.body) {
+      target.focus({ preventScroll: true });
+    }
+  }, [isOwner, isWaitingForOwnerAuth, links]);
 
   const approachingLinksRef = useUpsellImpression<HTMLDivElement>(
     Boolean(
@@ -485,6 +619,32 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        {/* Mobile-only activation jump strip above the stacked sidebar for new Free owners */}
+        {isOwner && activationNudgeState.kind !== "hidden" && (
+          <div className="mb-6 lg:hidden">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/40 bg-card text-card-foreground px-4 py-3 text-sm">
+              <div className="flex items-center gap-2 min-w-0">
+                <PiSparkleLight
+                  className="h-4 w-4 text-primary shrink-0"
+                  aria-hidden="true"
+                  focusable="false"
+                />
+                <span className="truncate font-medium">
+                  {activationNudgeState.linkCount} of {activationNudgeState.targetLinks} links added
+                </span>
+              </div>
+              <a
+                href="#add-link"
+                onClick={handleJumpToAddLink}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              >
+                <span>Add a link</span>
+                <PiArrowDownLight className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />
+              </a>
+            </div>
+          </div>
+        )}
+
         {/* Two Column Layout */}
         <div className="grid lg:grid-cols-12 gap-8 pb-12">
           {/* Left Column - Settings (Owner) or Sidebar (Public) */}
@@ -550,9 +710,26 @@ export default function ProfilePage() {
                   {/* Add Link Form */}
                   {!atFreeLinkLimit && (
                     <AddLinkForm
+                      currentLinkCount={links.length}
+                      effectivePlan={effectivePlan}
+                      bonusLinkSlots={bonusLinkSlots}
+                      hasUnlimitedLinks={hasUnlimitedLinks}
+                      isSignedIn={isSignedIn}
                       isPlanLoaded={isPlanLoaded}
                       activeLegacyPlan={activeLegacyPlan}
                       isLegacyPlanChecked={isLegacyPlanChecked}
+                      prefillRequest={prefillRequest}
+                      onLinkSubmitting={handleLinkSubmitting}
+                      onLinkSubmitSettled={handleLinkSubmitSettled}
+                    />
+                  )}
+
+                  {/* Next-step activation prompt (1-2 links, strictly non-overlapping with limit banners) */}
+                  {activationNudgeState.kind === "next_step" && (
+                    <ProfileActivationNudge
+                      state={activationNudgeState}
+                      existingLinks={links}
+                      onSelectStarterTemplate={handleSelectStarterTemplate}
                     />
                   )}
 
@@ -616,13 +793,21 @@ export default function ProfilePage() {
 
               {/* Links List */}
               {links.length === 0 ? (
-                <div className="text-center py-12">
-                  <p className="text-muted-foreground">
-                    {isOwner
-                      ? "Add your first link to get started!"
-                      : "This user hasn't added any links yet."}
-                  </p>
-                </div>
+                isOwner && activationNudgeState.kind === "empty" ? (
+                  <ProfileActivationNudge
+                    state={activationNudgeState}
+                    existingLinks={links}
+                    onSelectStarterTemplate={handleSelectStarterTemplate}
+                  />
+                ) : (
+                  <div className="text-center py-12">
+                    <p className="text-muted-foreground">
+                      {isOwner
+                        ? "Add your first link to get started!"
+                        : "This user hasn't added any links yet."}
+                    </p>
+                  </div>
+                )
               ) : isOwner ? (
                 <SortableLinks links={links} handle={handle} onEdit={(id) => setEditingLink(id)} />
               ) : (
@@ -730,7 +915,11 @@ export default function ProfilePage() {
       {isOwner && (
         <Container size="boxed">
           {/* Booking Section */}
-          <div id="bookings" tabIndex={-1} className="py-4 scroll-mt-24">
+          <div
+            id="bookings"
+            tabIndex={-1}
+            className="py-4 scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
             <FeatureGate
               requiredPlan="pro"
               source={LIMIT_UPSELL_SOURCES.profileBooking}

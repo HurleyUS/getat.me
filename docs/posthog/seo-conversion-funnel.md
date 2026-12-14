@@ -4,6 +4,8 @@ This document and its companion machine-readable definition ([seo-conversion-fun
 - All 17 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`)
 - All 9 in-app Free-to-Pro limit upsells across links, analytics, custom domain, and booking
 
+For the upstream signed-in Free user activation funnel (`onboarding_completed -> first_link_added -> three_links_added`, time-to-limit, and bridge into these 9 limit upsells), see [free-activation-funnel.md](./free-activation-funnel.md) and [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json).
+
 ## 1. Tracked Funnel Events
 
 All four funnel events are emitted via `lib/analytics.ts` to PostHog (`NEXT_PUBLIC_POSTHOG_API_HOST`, default `https://us.i.posthog.com`):

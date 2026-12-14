@@ -16,6 +16,7 @@ import { InviteFriendsCard } from "@/components/features/invite-friends-card";
 import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
+import { resolveDashboardActivationNudgeState } from "@/lib/activation";
 import { trackReferralLinkCopied } from "@/lib/analytics";
 import { copyTextPreservingFocus } from "@/lib/clipboard";
 import {
@@ -259,6 +260,7 @@ export default function DashboardPage() {
   const handle = params.handle as string;
   const { user: currentUser, isLoaded: userLoaded } = useUser();
   const {
+    userId,
     isSignedIn,
     isAuthenticated,
     convexAuthLoading,
@@ -359,8 +361,39 @@ export default function DashboardPage() {
     isLegacyPlanChecked,
     activeLegacyPlan,
   });
+  const activationNudgeState = resolveDashboardActivationNudgeState({
+    isOwner,
+    isSignedIn,
+    userId,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    hasUnlimitedLinks,
+    linkCount,
+    bonusLinkSlots,
+    linkLimitState,
+    atLinkLimitState,
+    proGateState,
+    bypassGates,
+  });
   const isLegacyPlan = legacyActionState.kind === "legacy_plan";
   const atLinkLimit = atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
+
+  const handleJumpToSection = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      e.preventDefault();
+      const reducedMotion =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      target.focus({ preventScroll: true });
+    },
+    [],
+  );
 
   const normalizedOwnerHandle = normalizeReferralHandle(userByHandle?.handle ?? handle);
   const canUnlockLimitViaInvite =
@@ -523,6 +556,101 @@ export default function DashboardPage() {
       </div>
 
       <Container size="boxed" className="py-8 space-y-8">
+        {/* Free User Activation Next-Step Prompt (0-2 links, strictly non-overlapping with limit alert) */}
+        {activationNudgeState.kind === "active" && (
+          <section aria-labelledby="dashboard-activation-heading">
+            <Card className="border-primary/40 bg-card">
+              <CardContent className="pt-6 space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-medium text-primary">
+                      <PiSparkleLight className="h-4 w-4" aria-hidden="true" focusable="false" />
+                      <span>
+                        {activationNudgeState.freeLinkLimit > activationNudgeState.targetLinks
+                          ? `Starter goal: ${activationNudgeState.linkCount} of ${activationNudgeState.targetLinks} links (${activationNudgeState.freeLinkLimit} free slots available)`
+                          : `${activationNudgeState.linkCount} of ${activationNudgeState.targetLinks} free links added`}
+                      </span>
+                    </div>
+                    <h2 id="dashboard-activation-heading" className="text-lg font-semibold">
+                      {activationNudgeState.linkCount === 0
+                        ? "Add your first link to launch your page"
+                        : `Finish your page — add ${activationNudgeState.remainingLinks} more ${activationNudgeState.remainingLinks === 1 ? "link" : "links"}`}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {activationNudgeState.linkCount === 0
+                        ? "Pages with 3 links (website, top social, and primary offer) convert visitors fastest."
+                        : "Fill out your starter links so visitors always have a clear next step when they land on your page."}
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-1" aria-hidden="true">
+                      {Array.from({ length: activationNudgeState.targetLinks }, (_, index) => (
+                        <span
+                          key={index}
+                          className={`h-2 w-7 rounded-full ${
+                            index < activationNudgeState.linkCount ? "bg-primary" : "bg-muted"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <Button asChild className="min-h-10">
+                      <Link href={`/${handle}#add-link`}>
+                        <PiPlusCircleLight
+                          className="h-4 w-4 mr-2"
+                          aria-hidden="true"
+                          focusable="false"
+                        />
+                        {activationNudgeState.linkCount === 0
+                          ? "Add Your First Link"
+                          : `Add ${activationNudgeState.remainingLinks} More ${activationNudgeState.remainingLinks === 1 ? "Link" : "Links"}`}
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+                {activationNudgeState.showProFeatureLinks && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+                    <span>Up next on Pro:</span>
+                    <a
+                      href="#dashboard-booking-upsell"
+                      onClick={(e) => handleJumpToSection(e, "dashboard-booking-upsell")}
+                      className="inline-flex min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                    >
+                      <PiCalendarCheckLight
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                        focusable="false"
+                      />
+                      <span>Preview Bookings</span>
+                      <PiArrowUpRightLight
+                        className="h-3 w-3"
+                        aria-hidden="true"
+                        focusable="false"
+                      />
+                    </a>
+                    <a
+                      href="#dashboard-analytics-upsell"
+                      onClick={(e) => handleJumpToSection(e, "dashboard-analytics-upsell")}
+                      className="inline-flex min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                    >
+                      <PiChartLineUpLight
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                        focusable="false"
+                      />
+                      <span>Preview 30-Day Analytics</span>
+                      <PiArrowUpRightLight
+                        className="h-3 w-3"
+                        aria-hidden="true"
+                        focusable="false"
+                      />
+                    </a>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
         {/* Link Limit Alert */}
         {(linkLimitState.kind === "upsell" || linkLimitState.kind === "legacy_plan") && (
           <div ref={linkLimitRef} role="region" aria-labelledby="dashboard-link-limit-heading">

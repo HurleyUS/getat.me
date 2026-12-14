@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { useConvexAuth, useQuery } from "convex/react";
@@ -17,8 +18,14 @@ const PRIMARY_NAV_LINKS = [
 ] as const;
 
 export function Navbar() {
+  const pathname = usePathname();
   const { isAuthenticated } = useConvexAuth();
   const userProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
+  const showFinishSetup =
+    isAuthenticated &&
+    userProfile !== undefined &&
+    !userProfile?.handle &&
+    pathname !== "/onboarding";
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -112,7 +119,7 @@ export function Navbar() {
             ))}
           </div>
           <SignedIn>
-            {userProfile?.handle && (
+            {userProfile?.handle ? (
               <>
                 <Link
                   href={`/${userProfile.handle}/dashboard`}
@@ -127,7 +134,14 @@ export function Navbar() {
                   Profile
                 </Link>
               </>
-            )}
+            ) : showFinishSetup ? (
+              <Link
+                href="/onboarding"
+                className="inline-flex items-center rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                Finish Setup
+              </Link>
+            ) : null}
             <UserButton />
           </SignedIn>
           <SignedOut>
@@ -194,7 +208,7 @@ export function Navbar() {
                 </Link>
               ))}
               <SignedIn>
-                {userProfile?.handle && (
+                {userProfile?.handle ? (
                   <>
                     <Link
                       href={`/${userProfile.handle}/dashboard`}
@@ -211,7 +225,15 @@ export function Navbar() {
                       View Profile
                     </Link>
                   </>
-                )}
+                ) : showFinishSetup ? (
+                  <Link
+                    href="/onboarding"
+                    className="flex min-h-11 items-center rounded-md px-3 py-2 font-semibold text-primary hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Finish Setup
+                  </Link>
+                ) : null}
                 <div className="pt-2 px-3">
                   <UserButton />
                 </div>

@@ -1,0 +1,497 @@
+{
+  "schemaVersion": "1.0.0",
+  "posthogHost": "https://us.posthog.com",
+  "activationEvents": ["onboarding_completed", "first_link_added", "three_links_added"],
+  "limitUpsellSourcePattern": "^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$",
+  "dashboard": {
+    "name": "GetAt.Me Free User Activation Funnel",
+    "description": "Measures signed-in Free user activation from onboarding completion through first link added to 3 links added (base Free time-to-limit), segmented by referral cohort and first-link entry method, plus bridge conversion into aa86d0f Free-to-Pro limit upsells.",
+    "pinned": true,
+    "tags": ["activation", "onboarding", "free-tier", "time-to-limit", "funnel"]
+  },
+  "insights": [
+    {
+      "slug": "free-activation-funnel-3-step",
+      "name": "Free User Activation Funnel (onboarding_completed -> first_link_added -> three_links_added)",
+      "description": "Primary ordered 3-step activation funnel for confirmed signed-in non-legacy Free users across a 14-day conversion window.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "onboarding_completed",
+              "name": "Onboarding Completed (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "first_link_added",
+              "name": "First Link Added (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "three_links_added",
+              "name": "3 Links Added (Base Free Limit)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day"
+          }
+        }
+      }
+    },
+    {
+      "slug": "free-activation-time-to-limit",
+      "name": "Free User Time-to-Limit (onboarding_completed -> three_links_added)",
+      "description": "Measures cross-device conversion time distribution and median time from onboarding completion (step 0) to 3 links added (step 2 — base Free threshold; at_free_limit distinguishes organic 3/3 users from referred users with 4-6 bonus slots).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "onboarding_completed",
+              "name": "Onboarding Completed (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "first_link_added",
+              "name": "First Link Added (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "three_links_added",
+              "name": "3 Links Added (Base Free Limit)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "time_to_convert",
+            "funnelFromStep": 0,
+            "funnelToStep": 2,
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day"
+          }
+        }
+      }
+    },
+    {
+      "slug": "free-activation-funnel-by-referral-cohort",
+      "name": "Free User Activation Funnel by Referral Cohort (Organic vs Referred)",
+      "description": "Compares activation from onboarding through 3 links added across organic (was_referred=false, 3 free slots) and referred (was_referred=true, 4+ free slots) Free users. Attributed to Step 0 (onboarding_completed) so cross-device link additions stay cleanly bucketed.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "onboarding_completed",
+              "name": "Onboarding Completed (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "first_link_added",
+              "name": "First Link Added (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "three_links_added",
+              "name": "3 Links Added (Base Free Limit)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "was_referred"
+          }
+        }
+      }
+    },
+    {
+      "slug": "free-activation-funnel-by-first-link-entry-method",
+      "name": "First Link to 3 Links Conversion by Entry Method (starter_nudge vs template_modal vs manual)",
+      "description": "Ordered 2-step funnel (first_link_added -> three_links_added) attributed to Step 0 entry_method so every entrant resolves cleanly with zero (none) bucket and directly evaluates starter-nudge impact.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "first_link_added",
+              "name": "First Link Added (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "three_links_added",
+              "name": "3 Links Added (Base Free Limit)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "entry_method"
+          }
+        }
+      }
+    },
+    {
+      "slug": "free-activation-to-limit-upsell-conversion",
+      "name": "Free Activation to Limit Upsell Conversion (onboarding -> 1 link -> 3 links -> limit upsell -> subscribed)",
+      "description": "End-to-end 5-step ordered funnel bridging Free user activation into all 9 Free-to-Pro limit upsells shipped in aa86d0f and confirmed Clerk Billing subscriptions.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "onboarding_completed",
+              "name": "Onboarding Completed (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "first_link_added",
+              "name": "First Link Added (Free)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "three_links_added",
+              "name": "3 Links Added (Base Free Limit)",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "upsell_viewed",
+              "name": "Limit Upsell Viewed",
+              "properties": [
+                {
+                  "type": "hogql",
+                  "key": "match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$')"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day"
+          }
+        }
+      }
+    },
+    {
+      "slug": "free-activation-weekly-milestones-trend",
+      "name": "Weekly Unique Free Users by Activation Milestone",
+      "description": "Weekly unique active Free users completing onboarding, adding their first link, and reaching 3 links (uses dau math so cross-device deletes/re-adds never double-count users).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "week",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "onboarding_completed",
+              "name": "Onboarding Completed (Free)",
+              "math": "dau",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "first_link_added",
+              "name": "First Link Added (Free)",
+              "math": "dau",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "three_links_added",
+              "name": "3 Links Added (Free)",
+              "math": "dau",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "current_plan",
+                  "operator": "exact",
+                  "value": ["free"]
+                },
+                {
+                  "type": "event",
+                  "key": "is_signed_in",
+                  "operator": "exact",
+                  "value": ["true"]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

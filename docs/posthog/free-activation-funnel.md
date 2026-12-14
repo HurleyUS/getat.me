@@ -1,0 +1,90 @@
+# PostHog Free User Activation Funnel Dashboard (Time-to-Limit)
+
+This document and its companion machine-readable definition ([free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json)) define the PostHog dashboard for measuring signed-in Free user activation from onboarding completion through 3 links added (time-to-limit) and downstream conversion into the Free-to-Pro limit upsells documented in [seo-conversion-funnel.md](./seo-conversion-funnel.md).
+
+## 1. Tracked Activation Events
+
+All three events are emitted via `lib/analytics.ts` to PostHog (`NEXT_PUBLIC_POSTHOG_API_HOST`, default `https://us.posthog.com`), strictly gated by `isFreeActivationEligible` in `lib/activation.ts` (signed-in, plan loaded, legacy Stripe check complete, `effectivePlan === "free"`, `!hasUnlimitedLinks`, and no active legacy Stripe subscription), and deduplicated per Clerk `userId` via a 3-tier storage cascade (`localStorage` -> `sessionStorage` -> in-memory `Set`).
+
+| Step | Event | Emitted By | Deduplication & Ordering Guarantees |
+| --- | --- | --- | --- |
+| 1 | `onboarding_completed` | `app/onboarding/page.tsx` after handle claim (`claimHandleWithReferral` or deploy-skew `setHandle` fallback) and post-claim legacy-plan verification | Deduplicated per `userId`; records `userId`-scoped activation context (`onboardingCompletedAtMs`, `wasReferred`) for same-browser `seconds_since_onboarding` |
+| 2 | `first_link_added` | `components/forms/user/add-link.tsx` & `app/[handle]/page.tsx` when `previousLinkCount === 0 && nextLinkCount >= 1` | Deduplicated per `userId` (delete + re-add never double-counts) |
+| 3 | `three_links_added` | `components/forms/user/add-link.tsx` & `app/[handle]/page.tsx` when `previousLinkCount < 3 && nextLinkCount >= 3` | Deduplicated per `userId`; synchronized ahead of `LimitBanner` mount so `three_links_added` precedes `upsell_viewed` (`limit_banner_links`) in ordered funnels |
+
+### Consistent Property Contract (Zero PII)
+
+Activation events omit `source` (using `surface` only) so they never collide with SEO or limit-upsell `source` attribution breakdowns, and omit handles, URLs, emails, and user-entered link titles.
+
+**Shared properties present on all 3 events:**
+
+| Property | Type | Values / Semantics |
+| --- | --- | --- |
+| `current_plan` | `string` | `"free"` (gated to confirmed non-legacy Free accounts) |
+| `is_signed_in` | `boolean` | `true` |
+| `surface` | `string` | Sanitized slug (`"onboarding"` or `"profile_add_link"`) |
+| `link_count` | `number` | Non-negative integer link count at milestone (`0`, `1`, or actual `nextLinkCount` on `three_links_added`) |
+| `free_link_limit` | `number` | Effective Free link cap (`3` organic, `4..6` with referral bonus slots) |
+| `bonus_links_earned` | `number` | Clamped integer `0..3` |
+| `has_bonus_slots` | `boolean` | `bonus_links_earned > 0` |
+| `at_free_limit` | `boolean` | `link_count >= free_link_limit` (`true` at 3/3 for organic Free users; `false` at 3/4..6 for referred Free users) |
+
+**Step-specific enrichment properties:**
+
+| Event(s) | Property | Type | Semantics |
+| --- | --- | --- | --- |
+| `onboarding_completed` | `was_referred` | `boolean` | Always present (authoritative from `claimHandleWithReferral`, `false` on `setHandle` fallback) |
+| `first_link_added`, `three_links_added` | `entry_method` | `string` | Closed enum: `"manual"`, `"template_modal"`, or `"starter_nudge"` |
+| `first_link_added`, `three_links_added` | `template_id` | `string` (optional) | Included only when `entry_method !== "manual"` and matched against `LINK_TEMPLATE_BY_ID` |
+| `first_link_added`, `three_links_added` | `seconds_since_onboarding` | `number` (optional) | Non-negative integer seconds (`0..31_536_000`) when same-browser `userId`-verified onboarding context exists; omitted on cross-device sessions or clock skew (`>60s` future skew clears corrupted entry) |
+| `first_link_added`, `three_links_added` | `was_referred` | `boolean` (optional) | Carried forward when same-browser `userId`-verified onboarding context exists; always attribute cohort funnels to Step 0 (`onboarding_completed`) so cross-device sessions never land in `(none)` |
+
+## 2. Dashboard Insights & How to Read Them
+
+All 6 tiles in [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json) filter every activation `EventsNode` with canonical PostHog `EventPropertyFilter` exact array-strings (`current_plan = ["free"]`, `is_signed_in = ["true"]`):
+
+1. **`free-activation-funnel-3-step`** (`FunnelsQuery`, `funnelVizType: "steps"`): Primary 3-step ordered funnel (`onboarding_completed -> first_link_added -> three_links_added`, 14-day conversion window, last 30 days).
+2. **`free-activation-time-to-limit`** (`FunnelsQuery`, `funnelVizType: "time_to_convert"`, `funnelFromStep: 0`, `funnelToStep: 2`): Native PostHog cross-device time-to-convert distribution and median duration from onboarding completion to the **3-link base Free threshold** (enabling apples-to-apples comparisons across referral cohorts, while `at_free_limit` distinguishes standard 3/3 users from referred 4–6-slot users).
+3. **`free-activation-funnel-by-referral-cohort`** (`FunnelsQuery`, breakdown `was_referred`, `breakdownAttributionType: "step"`, `breakdownAttributionValue: 0`): Compares organic vs referred Free users across all 3 activation steps without cross-device `(none)` loss. Do not break down Steps 1–2 directly by `was_referred`.
+4. **`free-activation-funnel-by-first-link-entry-method`** (`FunnelsQuery`, 2-step `first_link_added -> three_links_added`, breakdown `entry_method`, `breakdownAttributionType: "step"`, `breakdownAttributionValue: 0`): Evaluates whether starter-nudge chips and template-modal selections convert users from Link #1 to Link #3 at a higher rate than manual entry, with zero `(none)` bucket.
+5. **`free-activation-to-limit-upsell-conversion`** (`FunnelsQuery`, 5-step ordered bridge): Connects `onboarding_completed -> first_link_added -> three_links_added -> upsell_viewed` (matching all 9 canonical `aa86d0f` limit upsell sources via `limitUpsellSourcePattern`) `-> subscribed`. Only `upsell_viewed` impressions occurring *after* `three_links_added` count toward Step 4.
+6. **`free-activation-weekly-milestones-trend`** (`TrendsQuery`, weekly `dau`): Tracks weekly unique Free users reaching each milestone so cross-device link delete/re-add never inflates totals.
+
+## 3. Creating the Dashboard in PostHog
+
+Only `NEXT_PUBLIC_POSTHOG_API_KEY` is stored in Vercel / `.env*`; no `POSTHOG_PERSONAL_API_KEY` is committed to this repository.
+
+### Option A — PostHog UI (2 minutes)
+
+1. Open **Dashboards -> New dashboard** in PostHog (`https://us.posthog.com`) and name it **GetAt.Me Free User Activation Funnel**.
+2. Click **Add insight -> Funnel**:
+   - Steps (ordered, 14-day conversion window, last 30 days):
+     1. `onboarding_completed` (`current_plan = free`, `is_signed_in = true`)
+     2. `first_link_added` (`current_plan = free`, `is_signed_in = true`)
+     3. `three_links_added` (`current_plan = free`, `is_signed_in = true`)
+3. Duplicate the funnel and switch **Graph type** to **Time to convert** (from Step 1 `onboarding_completed` to Step 3 `three_links_added`).
+4. Add the companion tiles from [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json) (Referral Cohort, First-Link Entry Method 2-step, 5-step Limit Upsell Bridge, and Weekly Unique Milestones Trend).
+
+### Option B — PostHog REST API or Terraform IaC
+
+Generate a scoped Personal API Key at `https://us.posthog.com/settings/user-api-keys` (scopes: `dashboard:write`, `insight:write`), export `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` in your local shell (never commit them), and apply [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json):
+
+```bash
+# 1. Create the dashboard and capture its numeric ID
+DASHBOARD_ID=$(curl -sS -X POST "https://us.posthog.com/api/projects/${POSTHOG_PROJECT_ID}/dashboards/" \
+  -H "Authorization: Bearer ${POSTHOG_PERSONAL_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d "$(jq '.dashboard' docs/posthog/free-activation-funnel.dashboard.json)" \
+  | jq -r '.id')
+
+# 2. Create each insight attached to the dashboard
+jq -c '.insights[]' docs/posthog/free-activation-funnel.dashboard.json | while read -r insight; do
+  curl -sS -X POST "https://us.posthog.com/api/projects/${POSTHOG_PROJECT_ID}/insights/" \
+    -H "Authorization: Bearer ${POSTHOG_PERSONAL_API_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "$(echo "$insight" | jq --argjson dashId "$DASHBOARD_ID" '{name, description, dashboards: [$dashId], query}')" \
+    | jq -r '.short_id'
+done
+```
+
+Each tile's `query` object also maps 1:1 to `posthog_insight.query_json` in the official `posthog/posthog` Terraform provider.

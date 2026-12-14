@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
-import { useConvex, useConvexAuth, useMutation, useQuery } from "convex/react";
+import { useAuth, useUser } from "@clerk/nextjs";
+import { useConvex, useMutation, useQuery } from "convex/react";
 import {
   PiCheckCircleLight,
   PiGiftLight,
@@ -15,23 +15,22 @@ import {
 } from "react-icons/pi";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { useToast } from "@/hooks/use-toast";
-import { trackFormSubmit, trackProfileCreated, trackReferralAttributed } from "@/lib/analytics";
+import {
+  trackFormSubmit,
+  trackOnboardingCompleted,
+  trackProfileCreated,
+  trackReferralAttributed,
+} from "@/lib/analytics";
 import { getHandleError } from "@/lib/handles";
-import { normalizeReferralHandle } from "@/lib/invite-referrals";
+import { clampBonusLinkSlots, normalizeReferralHandle } from "@/lib/invite-referrals";
 import { clearStoredReferralHandle, readStoredReferralHandle } from "@/lib/invite-referral-storage";
 import { resolveValidatedReferrer } from "@/lib/invite-validation-cache";
-import { FREE_LINK_LIMIT } from "@/lib/plans";
+import { FREE_LINK_LIMIT, hasUnlimitedLinksEntitlement, resolveEffectivePlan } from "@/lib/plans";
 
 // Debounce hook for handle availability checking
 function useDebounce<T>(value: T, delay: number): T {
@@ -80,7 +79,18 @@ function OnboardingContent() {
   const convex = useConvex();
   const { toast } = useToast();
   const { user, isLoaded: userLoaded } = useUser();
-  const { isAuthenticated } = useConvexAuth();
+  const { has } = useAuth();
+  const {
+    isSignedIn,
+    isAuthenticated,
+    userProfile,
+    activeLegacyPlan,
+    effectivePlan,
+    bonusLinkSlots,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    hasUnlimitedLinks,
+  } = useEffectivePlan();
   const [handle, setHandle] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -90,8 +100,6 @@ function OnboardingContent() {
 
   // Debounce handle for availability check
   const debouncedHandle = useDebounce(handle, 300);
-
-  const userProfile = useQuery(api.users.getCurrentUserProfile, isAuthenticated ? {} : "skip");
 
   // Check handle availability
   const handleAvailability = useQuery(
@@ -158,8 +166,15 @@ function OnboardingContent() {
     }
   }, [userLoaded, user?.id, userProfile?.handle, isSubmitting, router]);
 
-  // Show loading state while checking user
-  if (!userLoaded || !user?.id || !isAuthenticated || userProfile === undefined) {
+  // Show loading state while checking user, plan, and legacy status
+  if (
+    !userLoaded ||
+    !user?.id ||
+    !isAuthenticated ||
+    !isPlanLoaded ||
+    !isLegacyPlanChecked ||
+    userProfile === undefined
+  ) {
     return <OnboardingFallback />;
   }
 
@@ -215,6 +230,54 @@ function OnboardingContent() {
         refHandle: referralAttributed ? attributedReferrer : undefined,
       });
 
+      // Verify post-claim legacy status if the user had no Convex users row before claiming
+      // (getCurrentUserProfile returns null before entitlement lookup when no row exists).
+      let postClaimActiveLegacyPlan = activeLegacyPlan;
+      let postClaimEffectivePlan = effectivePlan;
+      let postClaimHasUnlimitedLinks = hasUnlimitedLinks;
+      let postClaimBonusSlots = bonusLinkSlots;
+      let postClaimVerified = userProfile !== null;
+
+      if (userProfile === null) {
+        try {
+          const verifiedProfile = await convex.query(api.users.getCurrentUserProfile, {});
+          if (verifiedProfile) {
+            postClaimVerified = true;
+            postClaimActiveLegacyPlan = verifiedProfile.activeLegacyPlan ?? null;
+            postClaimEffectivePlan = resolveEffectivePlan({
+              has,
+              activeLegacyPlan: postClaimActiveLegacyPlan,
+            });
+            postClaimHasUnlimitedLinks = hasUnlimitedLinksEntitlement({
+              has,
+              activeLegacyPlan: postClaimActiveLegacyPlan,
+            });
+            postClaimBonusSlots = clampBonusLinkSlots(verifiedProfile.bonusLinkSlots);
+          }
+        } catch {
+          // Fail closed on transient read errors without blocking post-claim navigation.
+          postClaimVerified = false;
+        }
+      }
+
+      if (postClaimVerified) {
+        const finalBonusLinks = clampBonusLinkSlots(
+          Math.max(bonusLinkSlots, inviteeBonusLinks, postClaimBonusSlots),
+        );
+        trackOnboardingCompleted({
+          userId: user.id,
+          isSignedIn,
+          effectivePlan: postClaimEffectivePlan,
+          isPlanLoaded,
+          isLegacyPlanChecked: true,
+          activeLegacyPlan: postClaimActiveLegacyPlan,
+          hasUnlimitedLinks: postClaimHasUnlimitedLinks,
+          wasReferred: referralAttributed,
+          bonusLinksEarned: finalBonusLinks,
+          surface: "onboarding",
+        });
+      }
+
       if (referralAttributed && attributedReferrer) {
         trackReferralAttributed({
           refHandle: attributedReferrer,
@@ -227,7 +290,7 @@ function OnboardingContent() {
         });
       }
 
-      router.push(`/${normalizedHandle}`);
+      router.push(`/${normalizedHandle}#add-link`);
     } catch (err) {
       claimedInSessionRef.current = false;
       setError(err instanceof Error ? err.message : "Failed to set handle");
@@ -246,35 +309,38 @@ function OnboardingContent() {
       </div>
 
       {/* Progress indicator */}
-      <div className="mb-8 flex items-center gap-3">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-bold">
+      <ol
+        aria-label="Setup steps"
+        className="mb-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+      >
+        <li aria-current="step" className="flex items-center gap-2">
+          <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-bold shrink-0">
             1
           </div>
-          <span className="text-sm font-medium">Choose Handle</span>
-        </div>
-        <div className="h-px w-8 bg-border" />
-        <div className="flex items-center gap-2 opacity-40">
-          <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground text-sm">
+          <span className="text-sm font-medium text-foreground">Claim Handle</span>
+        </li>
+        <li aria-hidden="true" className="h-px w-4 sm:w-8 bg-border" />
+        <li className="flex items-center gap-2 text-muted-foreground">
+          <div className="h-8 w-8 rounded-full border border-border bg-muted flex items-center justify-center text-muted-foreground text-sm shrink-0">
             2
           </div>
-          <span className="text-sm">Customize</span>
-        </div>
-        <div className="h-px w-8 bg-border opacity-40" />
-        <div className="flex items-center gap-2 opacity-40">
-          <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground text-sm">
+          <span className="text-sm">Add 3 Links</span>
+        </li>
+        <li aria-hidden="true" className="h-px w-4 sm:w-8 bg-border" />
+        <li className="flex items-center gap-2 text-muted-foreground">
+          <div className="h-8 w-8 rounded-full border border-border bg-muted flex items-center justify-center text-muted-foreground text-sm shrink-0">
             3
           </div>
-          <span className="text-sm">Launch</span>
-        </div>
-      </div>
+          <span className="text-sm">Share &amp; Grow</span>
+        </li>
+      </ol>
 
       <Card className="w-full max-w-md border-2">
         <CardHeader className="text-center pb-2">
           <div className="mx-auto mb-4 h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center">
             <PiSparkleLight className="h-8 w-8 text-primary" aria-hidden="true" focusable="false" />
           </div>
-          <CardTitle className="text-2xl">Claim Your Handle</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Claim Your Handle</h1>
           <CardDescription className="text-base">
             Your handle is your unique identity on GetAt.Me
           </CardDescription>
@@ -420,9 +486,9 @@ function OnboardingContent() {
 
       {/* Features preview */}
       <div className="mt-12 max-w-md w-full">
-        <h3 className="text-sm font-medium text-muted-foreground text-center mb-4">
+        <h2 className="text-sm font-medium text-muted-foreground text-center mb-4">
           What you&apos;ll get
-        </h3>
+        </h2>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div className="space-y-1">
             <div className="text-2xl font-bold text-primary">∞</div>

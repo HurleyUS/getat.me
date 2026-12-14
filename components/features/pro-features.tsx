@@ -30,7 +30,11 @@ export function ProFeatures({
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <div className="md:col-span-2">
+        <div
+          id="analytics"
+          tabIndex={-1}
+          className="md:col-span-2 scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
           <FeatureGate
             title="Analytics"
             description="Track your page performance with detailed 30-day insights"
