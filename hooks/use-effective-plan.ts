@@ -61,3 +61,50 @@ export function useEffectivePlan(options?: { skipQuery?: boolean }) {
     isPro,
   };
 }
+
+interface ProvidedPlanState {
+  effectivePlan?: PlanTier;
+  isPlanLoaded?: boolean;
+  activeLegacyPlan?: string | null;
+  isLegacyPlanChecked?: boolean;
+}
+
+/**
+ * Atomically resolves parent-provided plan + legacy props or falls back to `useEffectivePlan()`.
+ * Only skips the Convex query when ALL FOUR plan props are provided (plus any optional extra
+ * condition such as `handle !== undefined`), preventing partial-prop fail-open or torn reads.
+ */
+export function useResolvedEffectivePlan(provided: ProvidedPlanState, extraSkipCondition = true) {
+  const { effectivePlan, isPlanLoaded, isLegacyPlanChecked, activeLegacyPlan } = provided;
+  const hasProvidedPlanState =
+    effectivePlan !== undefined &&
+    isPlanLoaded !== undefined &&
+    isLegacyPlanChecked !== undefined &&
+    activeLegacyPlan !== undefined;
+  const hookState = useEffectivePlan({ skipQuery: hasProvidedPlanState && extraSkipCondition });
+
+  if (
+    effectivePlan !== undefined &&
+    isPlanLoaded !== undefined &&
+    isLegacyPlanChecked !== undefined &&
+    activeLegacyPlan !== undefined
+  ) {
+    return {
+      effectivePlan,
+      isPlanLoaded,
+      isLegacyPlanChecked,
+      activeLegacyPlan,
+      isSignedIn: hookState.isSignedIn,
+      userProfile: hookState.userProfile,
+    };
+  }
+
+  return {
+    effectivePlan: hookState.effectivePlan,
+    isPlanLoaded: hookState.isPlanLoaded,
+    isLegacyPlanChecked: hookState.isLegacyPlanChecked,
+    activeLegacyPlan: hookState.activeLegacyPlan,
+    isSignedIn: hookState.isSignedIn,
+    userProfile: hookState.userProfile,
+  };
+}

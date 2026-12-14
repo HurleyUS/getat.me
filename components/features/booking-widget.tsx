@@ -16,48 +16,37 @@ import { AppointmentsTable } from "./appointments-table";
 interface BookingWidgetProps {
   effectivePlan?: PlanTier;
   isPlanLoaded?: boolean;
+  activeLegacyPlan?: string | null;
+  isLegacyPlanChecked?: boolean;
   convexSubscriptionPlan?: string;
   hasAuthoritativeSnapshot?: boolean;
 }
 
-export function BookingWidget({
-  effectivePlan,
-  isPlanLoaded,
-  convexSubscriptionPlan,
-  hasAuthoritativeSnapshot,
-}: BookingWidgetProps) {
-  const { user } = useUser();
-  const { isAuthenticated } = useConvexAuth();
+function useAutoInitBookingAvailability(params: {
+  isAuthenticated: boolean;
+  userId?: string;
+  availability: unknown;
+  canAutoInit: boolean;
+}) {
+  const { isAuthenticated, userId, availability, canAutoInit } = params;
   const { toast } = useToast();
-  const switchId = useId();
-  const switchDescId = useId();
-  const availability = useQuery(
-    api.booking.getBookingAvailability,
-    isAuthenticated && user?.id ? { userId: user.id } : "skip",
-  );
   const updateAvailability = useMutation(api.booking.updateBookingAvailability);
-
-  // Match Convex server enforcement: allow initialization when no authoritative snapshot
-  // blocks it (pre-PR-#43 users) OR when Convex already reflects a booking-capable plan.
-  const canAutoInit =
-    !hasAuthoritativeSnapshot ||
-    hasFeatureAccess(normalizePlanTier(convexSubscriptionPlan), "booking");
   const autoInitAttemptedForUserRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (
+    const blocked =
       !isAuthenticated ||
-      !user?.id ||
+      !userId ||
       availability !== null ||
       !canAutoInit ||
-      autoInitAttemptedForUserRef.current === user.id
-    ) {
+      autoInitAttemptedForUserRef.current === userId;
+    if (blocked) {
       return;
     }
 
-    autoInitAttemptedForUserRef.current = user.id;
+    autoInitAttemptedForUserRef.current = userId;
     updateAvailability({
-      userId: user.id,
+      userId,
       enabled: true,
       defaultStartTime: "09:00",
       defaultEndTime: "17:00",
@@ -76,7 +65,40 @@ export function BookingWidget({
         variant: "destructive",
       });
     });
-  }, [isAuthenticated, user?.id, availability, canAutoInit, updateAvailability, toast]);
+  }, [isAuthenticated, userId, availability, canAutoInit, updateAvailability, toast]);
+
+  return updateAvailability;
+}
+
+export function BookingWidget({
+  effectivePlan,
+  isPlanLoaded,
+  activeLegacyPlan,
+  isLegacyPlanChecked,
+  convexSubscriptionPlan,
+  hasAuthoritativeSnapshot,
+}: BookingWidgetProps) {
+  const { user } = useUser();
+  const { isAuthenticated } = useConvexAuth();
+  const { toast } = useToast();
+  const switchId = useId();
+  const switchDescId = useId();
+  const availability = useQuery(
+    api.booking.getBookingAvailability,
+    isAuthenticated && user?.id ? { userId: user.id } : "skip",
+  );
+
+  // Match Convex server enforcement: allow initialization when no authoritative snapshot
+  // blocks it (pre-PR-#43 users) OR when Convex already reflects a booking-capable plan.
+  const canAutoInit =
+    !hasAuthoritativeSnapshot ||
+    hasFeatureAccess(normalizePlanTier(convexSubscriptionPlan), "booking");
+  const updateAvailability = useAutoInitBookingAvailability({
+    isAuthenticated,
+    userId: user?.id,
+    availability,
+    canAutoInit,
+  });
 
   const handleToggle = async (enabled: boolean) => {
     if (!user?.id) return;
@@ -158,6 +180,8 @@ export function BookingWidget({
           headingLevel="h3"
           effectivePlan={effectivePlan}
           isPlanLoaded={isPlanLoaded}
+          activeLegacyPlan={activeLegacyPlan}
+          isLegacyPlanChecked={isLegacyPlanChecked}
         >
           <div className="w-full">
             <CollapsibleAvailabilityForm />

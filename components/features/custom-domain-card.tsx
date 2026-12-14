@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PiGlobeLight, PiLock } from "react-icons/pi";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,15 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { TrackedCheckoutButton } from "@/components/billing/tracked-checkout-button";
-import { useEffectivePlan } from "@/hooks/use-effective-plan";
+import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
+import { useResolvedEffectivePlan } from "@/hooks/use-effective-plan";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
 import { sanitizeAnalyticsSource } from "@/lib/analytics";
+import { resolveUpsellGateState, shouldTrackUpsellImpression } from "@/lib/limit-upsell";
 import {
   PLAN_CATALOG,
   buildCustomDomainContactHref,
   formatPlanPriceSummary,
-  hasPlanAccess,
   isPlanGateBypassed,
   validateCustomDomain,
   type PlanTier,
@@ -30,6 +29,8 @@ interface CustomDomainCardProps {
   headingLevel?: "h2" | "h3";
   effectivePlan?: PlanTier;
   isPlanLoaded?: boolean;
+  activeLegacyPlan?: string | null;
+  isLegacyPlanChecked?: boolean;
 }
 
 export function CustomDomainCard({
@@ -39,12 +40,17 @@ export function CustomDomainCard({
   headingLevel = "h3",
   effectivePlan: providedPlan,
   isPlanLoaded: providedLoaded,
+  activeLegacyPlan: providedActiveLegacyPlan,
+  isLegacyPlanChecked: providedLegacyChecked,
 }: CustomDomainCardProps) {
   const router = useRouter();
-  const skipQuery = providedPlan !== undefined && providedLoaded !== undefined;
-  const hookState = useEffectivePlan({ skipQuery });
-  const effectivePlan = providedPlan ?? hookState.effectivePlan;
-  const isPlanLoaded = providedLoaded ?? hookState.isPlanLoaded;
+  const { effectivePlan, isPlanLoaded, isLegacyPlanChecked, activeLegacyPlan, isSignedIn } =
+    useResolvedEffectivePlan({
+      effectivePlan: providedPlan,
+      isPlanLoaded: providedLoaded,
+      activeLegacyPlan: providedActiveLegacyPlan,
+      isLegacyPlanChecked: providedLegacyChecked,
+    });
 
   const [domain, setDomain] = useState("");
   const [error, setError] = useState("");
@@ -55,25 +61,40 @@ export function CustomDomainCard({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const checkoutBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  const hasProAccess = isPlanGateBypassed() || hasPlanAccess(effectivePlan, "pro");
+  const gateState = resolveUpsellGateState({
+    requiredPlan: "pro",
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates: isPlanGateBypassed(),
+  });
+  const hasProAccess = gateState.kind === "unlocked";
+  const isLegacyPlan = gateState.kind === "legacy_plan";
   const safeSource = sanitizeAnalyticsSource(source, "custom_domain");
   const proPlan = PLAN_CATALOG.pro;
 
   const sectionRef = useUpsellImpression<HTMLElement>(
-    isPlanLoaded && !hasProAccess,
+    shouldTrackUpsellImpression(gateState),
     safeSource,
     "pro",
     effectivePlan,
+    isSignedIn,
   );
 
-  if (!isPlanLoaded && !isPlanGateBypassed()) {
+  if (gateState.kind === "loading") {
     return null;
   }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!hasProAccess) {
+    if (gateState.kind === "legacy_plan") {
+      router.push("/contact");
+      return;
+    }
+
+    if (gateState.kind === "upsell") {
       checkoutBtnRef.current?.click();
       return;
     }
@@ -91,6 +112,12 @@ export function CustomDomainCard({
 
   const HeadingTag = headingLevel;
   const describedBy = error ? `${helperId} ${errorId}` : helperId;
+  const actionButtonClass = compact
+    ? "w-full h-auto min-h-9 py-2 whitespace-normal text-center"
+    : "flex-1 h-auto min-h-9 py-2 whitespace-normal text-center";
+  const secondaryButtonClass = compact
+    ? "w-full h-auto min-h-9 py-2 whitespace-normal text-center"
+    : "h-auto min-h-9 py-2 whitespace-normal text-center";
 
   return (
     <section ref={sectionRef} aria-labelledby={headingId}>
@@ -137,6 +164,7 @@ export function CustomDomainCard({
                 spellCheck={false}
                 placeholder="yourname.com"
                 value={domain}
+                disabled={isLegacyPlan}
                 onChange={(e) => {
                   setDomain(e.target.value);
                   if (error) setError("");
@@ -147,7 +175,9 @@ export function CustomDomainCard({
               <p id={helperId} className="text-xs text-muted-foreground">
                 {hasProAccess
                   ? "Concierge DNS setup is included with your plan. Enter your domain to request connection with our team."
-                  : `Connect a custom domain with Pro (${formatPlanPriceSummary("pro")}) via concierge DNS setup.`}
+                  : isLegacyPlan
+                    ? "Custom domain setup on an active legacy subscription is handled via billing support to prevent overlapping billing."
+                    : `Connect a custom domain with Pro (${formatPlanPriceSummary("pro")}) via concierge DNS setup.`}
               </p>
               {error && (
                 <p id={errorId} role="alert" className="text-xs text-destructive">
@@ -156,7 +186,7 @@ export function CustomDomainCard({
               )}
             </div>
 
-            {hasProAccess ? (
+            {gateState.kind === "unlocked" ? (
               <Button
                 type="submit"
                 size={compact ? "sm" : "default"}
@@ -165,41 +195,19 @@ export function CustomDomainCard({
                 Request Concierge DNS Setup
               </Button>
             ) : (
-              <div className="flex flex-wrap gap-2">
-                <TrackedCheckoutButton
-                  planKey="pro"
-                  planPeriod="annual"
-                  source={safeSource}
-                  currentPlan={effectivePlan}
-                  buttonRef={checkoutBtnRef}
-                  size={compact ? "sm" : "default"}
-                  className={
-                    compact
-                      ? "w-full h-auto min-h-9 py-2 whitespace-normal text-center"
-                      : "flex-1 h-auto min-h-9 py-2 whitespace-normal text-center"
-                  }
-                  aria-label={`Upgrade to Pro to Connect — connect a custom domain (${proPlan.price.annual} billed annually)`}
-                >
-                  Upgrade to Pro to Connect
-                </TrackedCheckoutButton>
-                <Button
-                  asChild
-                  variant="outline"
-                  size={compact ? "sm" : "default"}
-                  className={
-                    compact
-                      ? "w-full h-auto min-h-9 py-2 whitespace-normal text-center"
-                      : "h-auto min-h-9 py-2 whitespace-normal text-center"
-                  }
-                >
-                  <Link
-                    href={`/pricing?source=${encodeURIComponent(safeSource)}`}
-                    aria-label="Compare Plans for custom domain"
-                  >
-                    Compare Plans
-                  </Link>
-                </Button>
-              </div>
+              <UpgradeActionGroup
+                state={gateState}
+                planKey="pro"
+                source={safeSource}
+                currentPlan={effectivePlan}
+                buttonRef={checkoutBtnRef}
+                size={compact ? "sm" : "default"}
+                primaryClassName={actionButtonClass}
+                secondaryClassName={secondaryButtonClass}
+                upgradeLabel="Upgrade to Pro to Connect"
+                upgradeAriaLabel={`Upgrade to Pro to Connect — connect a custom domain (${proPlan.price.annual} billed annually)`}
+                compareAriaLabel="Compare Plans for custom domain"
+              />
             )}
           </form>
         </CardContent>

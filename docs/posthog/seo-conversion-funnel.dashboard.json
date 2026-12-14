@@ -2,11 +2,12 @@
   "schemaVersion": "1.0.0",
   "posthogHost": "https://us.posthog.com",
   "sourcePattern": "^(compare_|use_cases?_|templates?_)",
+  "limitUpsellSourcePattern": "^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$",
   "dashboard": {
     "name": "GetAt.Me SEO Conversion Funnel",
-    "description": "Tracks SEO landing page conversion across compare_*, use_case_* (plus use_cases_hub), and template_* (plus templates_hub) from upsell impression through Clerk Billing subscription.",
+    "description": "Tracks conversion across all 17 static SEO landing pages (compare_*, use_case_*, template_*) and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from upsell impression through Clerk Billing subscription.",
     "pinned": true,
-    "tags": ["seo", "conversion", "funnel", "billing"]
+    "tags": ["seo", "limit-upsells", "conversion", "funnel", "billing"]
   },
   "insights": [
     {
@@ -237,6 +238,187 @@
                   "key": "source",
                   "operator": "regex",
                   "value": "^(compare_|use_cases?_|templates?_)"
+                }
+              ]
+            }
+          ],
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "source"
+          }
+        }
+      }
+    },
+    {
+      "slug": "limit-upsell-funnel-by-source-4-step",
+      "name": "Free-to-Pro Limit Upsell Funnel via /pricing by Source (upsell_viewed -> pricing_viewed -> checkout_started -> subscribed)",
+      "description": "Ordered 4-step funnel isolating Free-to-Pro limit upsell conversions that click Compare Plans to visit /pricing?source=... before checkout. Uses all_events breakdown attribution so scrolling past multiple limit cards on dashboard or profile never misattributes conversions across sources.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "upsell_viewed",
+              "name": "Upsell Viewed (Limit Gate)",
+              "properties": [
+                {
+                  "type": "hogql",
+                  "key": "match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$')"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "pricing_viewed",
+              "name": "Pricing Viewed"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "all_events"
+          },
+          "breakdownFilter": {
+            "breakdown_type": "hogql",
+            "breakdown": "coalesce(nullIf(properties.source, ''), properties.surface, '')"
+          }
+        }
+      }
+    },
+    {
+      "slug": "limit-upsell-direct-checkout-funnel-by-source",
+      "name": "Free-to-Pro Limit Upsell All-Path Funnel by Source (upsell_viewed -> checkout_started -> subscribed)",
+      "description": "Ordered 3-step all-path funnel capturing every Free-to-Pro limit upsell conversion — both direct in-context Clerk Billing checkout clicks (TrackedCheckoutButton) and via-/pricing conversions. Do not sum with the 4-step /pricing tile above (which is a subset of this funnel).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "upsell_viewed",
+              "name": "Upsell Viewed (Limit Gate)",
+              "properties": [
+                {
+                  "type": "hogql",
+                  "key": "match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$')"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "all_events"
+          },
+          "breakdownFilter": {
+            "breakdown_type": "hogql",
+            "breakdown": "coalesce(nullIf(properties.source, ''), properties.surface, '')"
+          }
+        }
+      }
+    },
+    {
+      "slug": "limit-upsell-funnel-by-limit-type",
+      "name": "Free-to-Pro Limit Upsell Funnel by Limit Type (links vs analytics vs custom_domain vs booking)",
+      "description": "Aggregates all 9 Free-to-Pro limit upsell sources into the 4 product limits (links, analytics, custom_domain, booking) using exact source tuple matching and all_events attribution.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "upsell_viewed",
+              "name": "Upsell Viewed (Limit Gate)",
+              "properties": [
+                {
+                  "type": "hogql",
+                  "key": "match(coalesce(nullIf(properties.source, ''), properties.surface, ''), '^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$')"
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "all_events"
+          },
+          "breakdownFilter": {
+            "breakdown_type": "hogql",
+            "breakdown": "multiIf(coalesce(nullIf(properties.source, ''), properties.surface, '') in ('limit_banner_links', 'profile_links_approaching', 'dashboard_link_limit'), 'links', coalesce(nullIf(properties.source, ''), properties.surface, '') in ('dashboard_analytics', 'profile_analytics'), 'analytics', coalesce(nullIf(properties.source, ''), properties.surface, '') in ('dashboard_custom_domain', 'profile_custom_domain'), 'custom_domain', coalesce(nullIf(properties.source, ''), properties.surface, '') in ('dashboard_booking', 'profile_booking'), 'booking', 'other')"
+          }
+        }
+      }
+    },
+    {
+      "slug": "limit-upsell-subscribed-trend-by-source",
+      "name": "Free-to-Pro Limit Upsell Subscribed Conversions by Source",
+      "description": "Weekly trend of confirmed Clerk Billing subscribed events attributed to Free-to-Pro limit upsells, broken down by source.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "week",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed (Limit Upsell Source)",
+              "math": "dau",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "source",
+                  "operator": "regex",
+                  "value": "^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$"
                 }
               ]
             }

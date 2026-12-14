@@ -15,9 +15,16 @@ import type { PlanTier } from "@/lib/plans";
 interface ProMaxFeaturesProps {
   effectivePlan?: PlanTier;
   isPlanLoaded?: boolean;
+  activeLegacyPlan?: string | null;
+  isLegacyPlanChecked?: boolean;
 }
 
-export function ProMaxFeatures({ effectivePlan, isPlanLoaded }: ProMaxFeaturesProps) {
+export function ProMaxFeatures({
+  effectivePlan,
+  isPlanLoaded,
+  activeLegacyPlan,
+  isLegacyPlanChecked,
+}: ProMaxFeaturesProps) {
   return (
     <div className="space-y-6">
       <div>
@@ -37,6 +44,8 @@ export function ProMaxFeatures({ effectivePlan, isPlanLoaded }: ProMaxFeaturesPr
           icon={PiCreditCardLight}
           effectivePlan={effectivePlan}
           isPlanLoaded={isPlanLoaded}
+          activeLegacyPlan={activeLegacyPlan}
+          isLegacyPlanChecked={isLegacyPlanChecked}
         >
           <PaymentWidget />
         </FeatureGate>
@@ -49,6 +58,8 @@ export function ProMaxFeatures({ effectivePlan, isPlanLoaded }: ProMaxFeaturesPr
           icon={PiWalletLight}
           effectivePlan={effectivePlan}
           isPlanLoaded={isPlanLoaded}
+          activeLegacyPlan={activeLegacyPlan}
+          isLegacyPlanChecked={isLegacyPlanChecked}
         >
           <CommissionsDashboard />
         </FeatureGate>
@@ -61,6 +72,8 @@ export function ProMaxFeatures({ effectivePlan, isPlanLoaded }: ProMaxFeaturesPr
           icon={PiCheckCircleLight}
           effectivePlan={effectivePlan}
           isPlanLoaded={isPlanLoaded}
+          activeLegacyPlan={activeLegacyPlan}
+          isLegacyPlanChecked={isLegacyPlanChecked}
         >
           <VerificationBadge type="verified" />
         </FeatureGate>
@@ -73,6 +86,8 @@ export function ProMaxFeatures({ effectivePlan, isPlanLoaded }: ProMaxFeaturesPr
           icon={PiChecksLight}
           effectivePlan={effectivePlan}
           isPlanLoaded={isPlanLoaded}
+          activeLegacyPlan={activeLegacyPlan}
+          isLegacyPlanChecked={isLegacyPlanChecked}
         >
           <VerificationBadge type="vetted" />
         </FeatureGate>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
@@ -8,18 +9,80 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PiPlus, PiGridFour } from "react-icons/pi";
 import { TemplatePickerModal } from "./template-picker-modal";
+import { LIMIT_UPSELL_SOURCES, resolveLegacyUpgradeActionState } from "@/lib/limit-upsell";
 import type { LinkTemplate } from "@/lib/link-templates";
 
-export function AddLinkForm() {
+interface AddLinkFormProps {
+  isPlanLoaded?: boolean;
+  activeLegacyPlan?: string | null;
+  isLegacyPlanChecked?: boolean;
+}
+
+const FREE_LINK_LIMIT_ERROR_REGEX = /free accounts are limited to/i;
+
+const LIMIT_ERROR_LINKS: Partial<
+  Record<"loading" | "upsell" | "legacy_plan", { href: string; label: string }>
+> = {
+  upsell: {
+    href: `/pricing?source=${encodeURIComponent(LIMIT_UPSELL_SOURCES.limitBannerLinks)}`,
+    label: "Upgrade or compare plans",
+  },
+  legacy_plan: {
+    href: "/contact",
+    label: "Contact billing support",
+  },
+};
+
+function AddLinkErrorAlert({
+  error,
+  isLimitError,
+  actionKind,
+}: {
+  error: string;
+  isLimitError: boolean;
+  actionKind: "loading" | "upsell" | "legacy_plan";
+}) {
+  if (!error) return null;
+  const actionLink = isLimitError ? LIMIT_ERROR_LINKS[actionKind] : undefined;
+
+  return (
+    <p role="alert" className="text-sm text-destructive">
+      {error}
+      {actionLink && (
+        <>
+          {" "}
+          <Link
+            href={actionLink.href}
+            className="font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+          >
+            {actionLink.label}
+          </Link>
+        </>
+      )}
+    </p>
+  );
+}
+
+export function AddLinkForm({
+  isPlanLoaded = false,
+  activeLegacyPlan = null,
+  isLegacyPlanChecked = false,
+}: AddLinkFormProps = {}) {
   const { user } = useUser();
   const [anchor, setAnchor] = useState("");
   const [href, setHref] = useState("");
   const [icon, setIcon] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [isLimitError, setIsLimitError] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
 
   const createLink = useMutation(api.links.createLink);
+  const upgradeActionState = resolveLegacyUpgradeActionState({
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+  });
 
   const handleTemplateSelect = (template: LinkTemplate) => {
     setAnchor(template.name);
@@ -31,6 +94,7 @@ export function AddLinkForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setIsLimitError(false);
     setIsSubmitting(true);
 
     if (!anchor.trim() || !href.trim()) {
@@ -65,7 +129,17 @@ export function AddLinkForm() {
       setHref("");
       setIcon(undefined);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create link");
+      const rawMessage = err instanceof Error ? err.message : "Failed to create link";
+      if (FREE_LINK_LIMIT_ERROR_REGEX.test(rawMessage)) {
+        setIsLimitError(true);
+        setError(
+          upgradeActionState.kind === "legacy_plan"
+            ? "You have reached your current link limit on your legacy subscription."
+            : "You have reached your Free plan link limit.",
+        );
+      } else {
+        setError(rawMessage);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -118,7 +192,11 @@ export function AddLinkForm() {
             <PiPlus className="h-4 w-4" />
           </Button>
         </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        <AddLinkErrorAlert
+          error={error}
+          isLimitError={isLimitError}
+          actionKind={upgradeActionState.kind}
+        />
       </form>
 
       {showTemplates && (

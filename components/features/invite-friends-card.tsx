@@ -30,12 +30,15 @@ import {
   normalizeReferralHandle,
   type InviteShareMethod,
 } from "@/lib/invite-referrals";
+import { resolveLegacyUpgradeActionState } from "@/lib/limit-upsell";
 import { FREE_LINK_LIMIT, PLAN_CATALOG, type PlanTier } from "@/lib/plans";
 
 interface InviteFriendsCardProps {
   handle: string;
   effectivePlan: PlanTier;
   isPlanLoaded: boolean;
+  activeLegacyPlan?: string | null;
+  isLegacyPlanChecked?: boolean;
   hasUnlimitedLinks: boolean;
   effectiveIsPro: boolean;
   headingLevel?: "h2" | "h3";
@@ -65,12 +68,20 @@ function InviteFriendsCardInner({
   handle,
   effectivePlan,
   isPlanLoaded,
+  activeLegacyPlan = null,
+  isLegacyPlanChecked = false,
   hasUnlimitedLinks,
   effectiveIsPro,
   headingLevel = "h2",
 }: InviteFriendsCardProps) {
   const { isAuthenticated } = useConvexAuth();
   const inviteStats = useQuery(api.inviteReferrals.getMyInviteStats, isAuthenticated ? {} : "skip");
+  const upgradeActionState = resolveLegacyUpgradeActionState({
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+  });
+  const isLegacyPlan = upgradeActionState.kind === "legacy_plan";
 
   const headingId = useId();
   const progressLabelId = useId();
@@ -242,7 +253,9 @@ function InviteFriendsCardInner({
                 {hasUnlimitedLinks
                   ? "Share your invite link — every friend who creates a free page and claims a handle starts with +1 bonus link slot."
                   : remainingBonusSlots === 0
-                    ? `You unlocked all ${maxBonusLinkSlots} Free bonus slots (${maxTotalFreeLinks} Free links total). Friends who join still start with +1 bonus link slot — upgrade anytime for unlimited links.`
+                    ? isLegacyPlan
+                      ? `You unlocked all ${maxBonusLinkSlots} Free bonus slots (${maxTotalFreeLinks} Free links total). Friends who join still start with +1 bonus link slot — contact billing support to change plans.`
+                      : `You unlocked all ${maxBonusLinkSlots} Free bonus slots (${maxTotalFreeLinks} Free links total). Friends who join still start with +1 bonus link slot — upgrade anytime for unlimited links.`
                     : `Share your invite link. When a friend joins and claims a handle, you both unlock +1 bonus link slot (up to +${maxBonusLinkSlots} bonus slots, ${maxTotalFreeLinks} total on Free).`}
               </CardDescription>
             </div>
@@ -407,8 +420,8 @@ function InviteFriendsCardInner({
             </div>
           )}
 
-          {/* Companion Pro upgrade note (shown only for non-Pro users) */}
-          {!effectiveIsPro && (
+          {/* Companion Pro upgrade note (shown only for non-Pro users after legacy check resolves) */}
+          {!effectiveIsPro && upgradeActionState.kind === "upsell" && (
             <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
               {hasUnlimitedLinks
                 ? "Ready for bookings, 30-day analytics & custom domain? "
@@ -418,6 +431,17 @@ function InviteFriendsCardInner({
                 className="font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
               >
                 Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
+              </Link>
+            </p>
+          )}
+          {!effectiveIsPro && upgradeActionState.kind === "legacy_plan" && (
+            <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
+              Want bookings, 30-day analytics &amp; custom domain on your legacy account?{" "}
+              <Link
+                href="/contact"
+                className="font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+              >
+                Contact billing support
               </Link>
             </p>
           )}

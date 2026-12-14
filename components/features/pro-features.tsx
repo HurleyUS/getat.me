@@ -4,14 +4,22 @@ import { FeatureGate } from "./feature-gate";
 import { AnalyticsDashboard } from "./analytics-dashboard";
 import { NotificationsWidget } from "./notifications-widget";
 import { PiChartBarLight, PiBellLight } from "react-icons/pi";
+import { LIMIT_UPSELL_SOURCES } from "@/lib/limit-upsell";
 import type { PlanTier } from "@/lib/plans";
 
 interface ProFeaturesProps {
   effectivePlan?: PlanTier;
   isPlanLoaded?: boolean;
+  activeLegacyPlan?: string | null;
+  isLegacyPlanChecked?: boolean;
 }
 
-export function ProFeatures({ effectivePlan, isPlanLoaded }: ProFeaturesProps) {
+export function ProFeatures({
+  effectivePlan,
+  isPlanLoaded,
+  activeLegacyPlan,
+  isLegacyPlanChecked,
+}: ProFeaturesProps) {
   return (
     <div className="space-y-6">
       <div>
@@ -27,10 +35,12 @@ export function ProFeatures({ effectivePlan, isPlanLoaded }: ProFeaturesProps) {
             title="Analytics"
             description="Track your page performance with detailed 30-day insights"
             requiredPlan="pro"
-            source="profile_analytics"
+            source={LIMIT_UPSELL_SOURCES.profileAnalytics}
             icon={PiChartBarLight}
             effectivePlan={effectivePlan}
             isPlanLoaded={isPlanLoaded}
+            activeLegacyPlan={activeLegacyPlan}
+            isLegacyPlanChecked={isLegacyPlanChecked}
           >
             <AnalyticsDashboard />
           </FeatureGate>
@@ -45,6 +55,8 @@ export function ProFeatures({ effectivePlan, isPlanLoaded }: ProFeaturesProps) {
             icon={PiBellLight}
             effectivePlan={effectivePlan}
             isPlanLoaded={isPlanLoaded}
+            activeLegacyPlan={activeLegacyPlan}
+            isLegacyPlanChecked={isLegacyPlanChecked}
           >
             <NotificationsWidget />
           </FeatureGate>

@@ -13,7 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ShareProfile } from "@/components/features/share-profile";
 import { CustomDomainCard } from "@/components/features/custom-domain-card";
 import { InviteFriendsCard } from "@/components/features/invite-friends-card";
-import { TrackedCheckoutButton } from "@/components/billing/tracked-checkout-button";
+import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
 import { trackReferralLinkCopied } from "@/lib/analytics";
@@ -23,6 +23,14 @@ import {
   buildInviteUrl,
   normalizeReferralHandle,
 } from "@/lib/invite-referrals";
+import {
+  LIMIT_UPSELL_SOURCES,
+  formatLegacyPlanLabel,
+  resolveLegacyUpgradeActionState,
+  resolveLinkLimitUpsellState,
+  resolveUpsellGateState,
+  shouldTrackUpsellImpression,
+} from "@/lib/limit-upsell";
 import {
   FREE_LINK_LIMIT,
   PLAN_CATALOG,
@@ -140,32 +148,63 @@ function MetricCard({
 // Compact locked Pro metric preview card (keeps 4-col Performance Overview balanced)
 function LockedMetricPreviewCard({
   title,
+  tierLabel,
+  actionLabel,
+  targetId,
   icon: Icon,
+  isLegacyPlan,
 }: {
   title: string;
+  tierLabel: string;
+  actionLabel: string;
+  targetId: string;
   icon: React.ComponentType<{ className?: string }>;
+  isLegacyPlan: boolean;
 }) {
+  const handleJump = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    e.preventDefault();
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  };
+
   return (
-    <Card className="border-dashed bg-card/40">
-      <CardContent className="pt-6">
-        <div className="flex items-start justify-between gap-2">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{title}</span>
+    <a
+      href={`#${targetId}`}
+      onClick={handleJump}
+      aria-label={`${title} — ${tierLabel}. ${actionLabel}`}
+      className="block rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    >
+      <Card className="group h-full cursor-pointer border-dashed bg-card/40 transition-all hover:border-primary/60 hover:shadow-md">
+        <CardContent className="pt-6">
+          <div className="flex items-start justify-between gap-2">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{title}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <PiLock className="h-4 w-4" aria-hidden="true" />
+                <span>{tierLabel}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {isLegacyPlan
+                  ? "Included with Pro — manage via billing support"
+                  : `Included with Pro (${PLAN_CATALOG.pro.price.annual} annual)`}
+              </p>
             </div>
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <PiLock className="h-4 w-4" aria-hidden="true" />
-              <span>Pro Analytics</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Included with Pro ({PLAN_CATALOG.pro.price.annual} annual)
-            </p>
+            <Badge variant="outline">Pro</Badge>
           </div>
-          <Badge variant="outline">Pro</Badge>
-        </div>
-      </CardContent>
-    </Card>
+          <div className="mt-4 flex items-center text-xs text-muted-foreground group-hover:text-primary transition-colors">
+            {actionLabel} <PiArrowUpRightLight className="h-3 w-3 ml-1" aria-hidden="true" />
+          </div>
+        </CardContent>
+      </Card>
+    </a>
   );
 }
 
@@ -220,14 +259,17 @@ export default function DashboardPage() {
   const handle = params.handle as string;
   const { user: currentUser, isLoaded: userLoaded } = useUser();
   const {
+    isSignedIn,
     isAuthenticated,
     convexAuthLoading,
     userProfile: currentUserProfile,
+    activeLegacyPlan,
     effectivePlan,
     bonusLinkSlots,
     remainingBonusLinkSlots,
     effectiveFreeLinkLimit,
     isPlanLoaded,
+    isLegacyPlanChecked,
     hasUnlimitedLinks,
     isPro,
   } = useEffectivePlan();
@@ -280,18 +322,49 @@ export default function DashboardPage() {
     router,
   ]);
 
-  // Loading guard (waits on analytics AND links so limit banners never shift or drop impressions)
+  // Loading guard (waits on legacy plan check, analytics AND links so limit banners never shift or flash checkout)
   const isWaitingForOwnerData =
-    Boolean(isOwner) && (!isPlanLoaded || analytics === undefined || links === undefined);
+    Boolean(isOwner) &&
+    (!isPlanLoaded || !isLegacyPlanChecked || analytics === undefined || links === undefined);
 
   const linkCount = links?.length ?? 0;
-  const atLinkLimit =
-    isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= effectiveFreeLinkLimit;
-  const nearLinkLimit =
-    isPlanLoaded && !effectiveUnlimitedLinks && linkCount >= effectiveFreeLinkLimit - 1;
+  const proGateState = resolveUpsellGateState({
+    requiredPlan: "pro",
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates,
+  });
+  const linkLimitState = resolveLinkLimitUpsellState({
+    linkCount,
+    threshold: effectiveFreeLinkLimit - 1,
+    hasUnlimitedLinks: effectiveUnlimitedLinks,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates,
+  });
+  const atLinkLimitState = resolveLinkLimitUpsellState({
+    linkCount,
+    threshold: effectiveFreeLinkLimit,
+    hasUnlimitedLinks: effectiveUnlimitedLinks,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates,
+  });
+  const legacyActionState = resolveLegacyUpgradeActionState({
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+  });
+  const isLegacyPlan = legacyActionState.kind === "legacy_plan";
+  const atLinkLimit = atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
 
   const normalizedOwnerHandle = normalizeReferralHandle(userByHandle?.handle ?? handle);
   const canUnlockLimitViaInvite =
+    !isLegacyPlan &&
     Boolean(normalizedOwnerHandle) &&
     remainingBonusLinkSlots > 0 &&
     linkCount < FREE_LINK_LIMIT + MAX_REFERRAL_BONUS_LINKS;
@@ -309,7 +382,7 @@ export default function DashboardPage() {
         ),
       );
       trackReferralLinkCopied({
-        surface: "dashboard_link_limit",
+        surface: LIMIT_UPSELL_SOURCES.dashboardLinkLimit,
         method: "copy",
         currentPlan: effectivePlan,
         bonusLinksEarned: bonusLinkSlots,
@@ -326,22 +399,32 @@ export default function DashboardPage() {
   }, [bonusLinkSlots, effectivePlan, normalizedOwnerHandle]);
 
   const linkLimitRef = useUpsellImpression(
-    Boolean(isOwner && !isWaitingForOwnerData && nearLinkLimit),
-    "dashboard_link_limit",
+    Boolean(isOwner && !isWaitingForOwnerData && shouldTrackUpsellImpression(linkLimitState)),
+    LIMIT_UPSELL_SOURCES.dashboardLinkLimit,
     "pro",
     effectivePlan,
+    isSignedIn,
   );
   const analyticsUpsellRef = useUpsellImpression(
-    Boolean(isOwner && !isWaitingForOwnerData && isPlanLoaded && !effectiveIsPro),
-    "dashboard_analytics",
+    Boolean(isOwner && !isWaitingForOwnerData && shouldTrackUpsellImpression(proGateState)),
+    LIMIT_UPSELL_SOURCES.dashboardAnalytics,
     "pro",
     effectivePlan,
+    isSignedIn,
   );
   const bookingUpsellRef = useUpsellImpression(
-    Boolean(isOwner && !isWaitingForOwnerData && isPlanLoaded && !effectiveIsPro),
-    "dashboard_booking",
+    Boolean(isOwner && !isWaitingForOwnerData && shouldTrackUpsellImpression(proGateState)),
+    LIMIT_UPSELL_SOURCES.dashboardBooking,
     "pro",
     effectivePlan,
+    isSignedIn,
+  );
+  const footerUpsellRef = useUpsellImpression(
+    Boolean(isOwner && !isWaitingForOwnerData && shouldTrackUpsellImpression(proGateState)),
+    "dashboard_footer_cta",
+    "pro",
+    effectivePlan,
+    isSignedIn,
   );
 
   if (
@@ -441,7 +524,7 @@ export default function DashboardPage() {
 
       <Container size="boxed" className="py-8 space-y-8">
         {/* Link Limit Alert */}
-        {nearLinkLimit && !effectiveUnlimitedLinks && (
+        {(linkLimitState.kind === "upsell" || linkLimitState.kind === "legacy_plan") && (
           <div ref={linkLimitRef} role="region" aria-labelledby="dashboard-link-limit-heading">
             <Card className="border-amber-500/50 overflow-hidden">
               <CardContent className="pt-6 bg-amber-500/10">
@@ -455,36 +538,30 @@ export default function DashboardPage() {
                   <div className="flex-1 space-y-1">
                     <h2 id="dashboard-link-limit-heading" className="font-semibold text-foreground">
                       {atLinkLimit
-                        ? `You've reached your ${effectiveFreeLinkLimit}-link free limit (${linkCount}/${effectiveFreeLinkLimit})`
-                        : `You're approaching your ${effectiveFreeLinkLimit}-link free limit (${linkCount}/${effectiveFreeLinkLimit})`}
+                        ? linkLimitState.kind === "legacy_plan"
+                          ? `You've reached your ${effectiveFreeLinkLimit}-link limit (${linkCount}/${effectiveFreeLinkLimit})`
+                          : `You've reached your ${effectiveFreeLinkLimit}-link free limit (${linkCount}/${effectiveFreeLinkLimit})`
+                        : linkLimitState.kind === "legacy_plan"
+                          ? `You're approaching your ${effectiveFreeLinkLimit}-link limit (${linkCount}/${effectiveFreeLinkLimit})`
+                          : `You're approaching your ${effectiveFreeLinkLimit}-link free limit (${linkCount}/${effectiveFreeLinkLimit})`}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                      Upgrade to <strong>Pro</strong> ({formatPlanPriceSummary("pro")}) for
-                      unlimited links immediately, bookings, analytics, and custom domain setup.
-                      Unlimited links alone start on Premium ({PLAN_CATALOG.premium.price.annual}{" "}
-                      annual).
+                      {linkLimitState.kind === "legacy_plan"
+                        ? "Your account has an active legacy subscription. Contact billing support to move to an unlimited-links plan cleanly."
+                        : `Upgrade to Pro (${formatPlanPriceSummary("pro")}) for unlimited links immediately, bookings, analytics, and custom domain setup. Unlimited links alone start on Premium (${PLAN_CATALOG.premium.price.annual} annual).`}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <TrackedCheckoutButton
-                      planKey="pro"
-                      planPeriod="annual"
-                      source="dashboard_link_limit"
-                      currentPlan={effectivePlan}
-                      size="sm"
-                      aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) for unlimited links`}
-                    >
-                      Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
-                    </TrackedCheckoutButton>
-                    <Button asChild variant="outline" size="sm">
-                      <Link
-                        href="/pricing?source=dashboard_link_limit"
-                        aria-label="Compare Plans for unlimited links"
-                      >
-                        Compare Plans
-                      </Link>
-                    </Button>
-                  </div>
+                  <UpgradeActionGroup
+                    state={linkLimitState}
+                    planKey="pro"
+                    source={LIMIT_UPSELL_SOURCES.dashboardLinkLimit}
+                    currentPlan={effectivePlan}
+                    size="sm"
+                    wrapperClassName="md:max-w-xs"
+                    upgradeLabel={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual})`}
+                    upgradeAriaLabel={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) for unlimited links`}
+                    compareAriaLabel="Compare Plans for unlimited links"
+                  />
                 </div>
                 {canUnlockLimitViaInvite && (
                   <div className="mt-4 border-t border-border/60 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-foreground">
@@ -584,8 +661,22 @@ export default function DashboardPage() {
               </>
             ) : (
               <>
-                <LockedMetricPreviewCard title="Bookings" icon={PiCalendarCheckLight} />
-                <LockedMetricPreviewCard title="Messages" icon={PiChatCircleLight} />
+                <LockedMetricPreviewCard
+                  title="Bookings"
+                  tierLabel="Pro Bookings"
+                  actionLabel={isLegacyPlan ? "Manage via billing support" : "Unlock with Pro"}
+                  targetId="dashboard-booking-upsell"
+                  icon={PiCalendarCheckLight}
+                  isLegacyPlan={isLegacyPlan}
+                />
+                <LockedMetricPreviewCard
+                  title="Messages"
+                  tierLabel="Pro Analytics"
+                  actionLabel={isLegacyPlan ? "Manage via billing support" : "Unlock with Pro"}
+                  targetId="dashboard-analytics-upsell"
+                  icon={PiChatCircleLight}
+                  isLegacyPlan={isLegacyPlan}
+                />
               </>
             )}
           </div>
@@ -610,12 +701,26 @@ export default function DashboardPage() {
             <CardContent className="pt-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-2xl font-bold">{formatPlanDisplayName(effectivePlan)}</div>
+                  <div className="text-2xl font-bold">
+                    {legacyActionState.kind === "legacy_plan"
+                      ? formatLegacyPlanLabel(legacyActionState.legacyPlan, true)
+                      : formatPlanDisplayName(effectivePlan)}
+                  </div>
                   <div className="text-sm text-muted-foreground">Current Plan</div>
                 </div>
-                {!effectiveIsPro && (
+                {!effectiveIsPro && legacyActionState.kind === "upsell" && (
                   <Button size="sm" variant="outline" asChild>
                     <Link href="/pricing?source=dashboard_plan_card">Upgrade</Link>
+                  </Button>
+                )}
+                {!effectiveIsPro && legacyActionState.kind === "legacy_plan" && (
+                  <Button size="sm" variant="outline" asChild>
+                    <Link
+                      href="/contact"
+                      aria-label="Contact billing support to manage your legacy plan"
+                    >
+                      Billing Support
+                    </Link>
                   </Button>
                 )}
               </div>
@@ -655,12 +760,19 @@ export default function DashboardPage() {
             Quick Actions
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {atLinkLimit ? (
+            {atLinkLimitState.kind === "legacy_plan" ? (
+              <QuickAction
+                title={`Link Limit Reached (${linkCount}/${effectiveFreeLinkLimit})`}
+                description="Contact billing support"
+                icon={PiLock}
+                href="/contact"
+              />
+            ) : atLinkLimitState.kind === "upsell" ? (
               <QuickAction
                 title={`Link Limit Reached (${linkCount}/${effectiveFreeLinkLimit})`}
                 description="Upgrade to unlock unlimited links"
                 icon={PiLock}
-                href="/pricing?source=dashboard_quick_action_links"
+                href={`/pricing?source=${encodeURIComponent(LIMIT_UPSELL_SOURCES.dashboardLinkLimit)}`}
               />
             ) : (
               <QuickAction
@@ -683,7 +795,7 @@ export default function DashboardPage() {
               icon={PiLinkLight}
               href={`/${handle}`}
             />
-            {effectiveIsPro ? (
+            {proGateState.kind === "unlocked" ? (
               <>
                 <QuickAction
                   title="View Bookings"
@@ -698,8 +810,15 @@ export default function DashboardPage() {
                   href={`/${handle}#messages`}
                 />
               </>
-            ) : (
-              <div ref={bookingUpsellRef} className="md:col-span-2 lg:col-span-2">
+            ) : proGateState.kind === "upsell" || proGateState.kind === "legacy_plan" ? (
+              <div
+                id="dashboard-booking-upsell"
+                ref={bookingUpsellRef}
+                role="region"
+                aria-labelledby="dashboard-booking-upsell-heading"
+                tabIndex={-1}
+                className="md:col-span-2 lg:col-span-2 scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
                 <Card className="h-full border-dashed">
                   <CardContent className="pt-6 space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -708,7 +827,10 @@ export default function DashboardPage() {
                           <PiCalendarCheckLight className="h-5 w-5 text-primary" />
                         </div>
                         <div>
-                          <h3 className="font-semibold flex items-center gap-2">
+                          <h3
+                            id="dashboard-booking-upsell-heading"
+                            className="font-semibold flex items-center gap-2"
+                          >
                             <span>Enable Bookings</span>
                             <PiLock
                               className="h-3.5 w-3.5 text-muted-foreground"
@@ -717,37 +839,28 @@ export default function DashboardPage() {
                             <span className="sr-only"> (Locked — requires Pro plan)</span>
                           </h3>
                           <p className="text-sm text-muted-foreground">
-                            Let visitors book time directly on your page with Pro (
-                            {formatPlanPriceSummary("pro")}).
+                            {proGateState.kind === "legacy_plan"
+                              ? "Let visitors book time directly on your page with Pro."
+                              : `Let visitors book time directly on your page with Pro (${formatPlanPriceSummary("pro")}).`}
                           </p>
                         </div>
                       </div>
                       <Badge variant="outline">Pro</Badge>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      <TrackedCheckoutButton
-                        planKey="pro"
-                        planPeriod="annual"
-                        source="dashboard_booking"
-                        currentPlan={effectivePlan}
-                        size="sm"
-                        aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) to enable bookings`}
-                      >
-                        Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
-                      </TrackedCheckoutButton>
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          href="/pricing?source=dashboard_booking"
-                          aria-label="Compare Plans for bookings"
-                        >
-                          Compare Plans
-                        </Link>
-                      </Button>
-                    </div>
+                    <UpgradeActionGroup
+                      state={proGateState}
+                      planKey="pro"
+                      source={LIMIT_UPSELL_SOURCES.dashboardBooking}
+                      currentPlan={effectivePlan}
+                      size="sm"
+                      upgradeLabel={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual})`}
+                      upgradeAriaLabel={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) to enable bookings`}
+                      compareAriaLabel="Compare Plans for bookings"
+                    />
                   </CardContent>
                 </Card>
               </div>
-            )}
+            ) : null}
             <QuickAction
               title="Account Settings"
               description="Manage your account & billing"
@@ -762,6 +875,8 @@ export default function DashboardPage() {
           handle={userByHandle.handle ?? handle}
           effectivePlan={effectivePlan}
           isPlanLoaded={isPlanLoaded}
+          activeLegacyPlan={activeLegacyPlan}
+          isLegacyPlanChecked={isLegacyPlanChecked}
           hasUnlimitedLinks={effectiveUnlimitedLinks}
           effectiveIsPro={effectiveIsPro}
           headingLevel="h2"
@@ -770,10 +885,12 @@ export default function DashboardPage() {
         {/* Custom Domain Section */}
         <CustomDomainCard
           handle={handle}
-          source="dashboard_custom_domain"
+          source={LIMIT_UPSELL_SOURCES.dashboardCustomDomain}
           headingLevel="h2"
           effectivePlan={effectivePlan}
           isPlanLoaded={isPlanLoaded}
+          activeLegacyPlan={activeLegacyPlan}
+          isLegacyPlanChecked={isLegacyPlanChecked}
         />
 
         {/* Daily Breakdown / Pro Analytics Gate */}
@@ -781,48 +898,48 @@ export default function DashboardPage() {
           <h2 id="daily-activity-heading" className="text-lg font-semibold mb-4">
             Daily Activity
           </h2>
-          {!effectiveIsPro ? (
-            <div ref={analyticsUpsellRef}>
+          {proGateState.kind === "upsell" || proGateState.kind === "legacy_plan" ? (
+            <div
+              id="dashboard-analytics-upsell"
+              ref={analyticsUpsellRef}
+              role="region"
+              aria-labelledby="dashboard-analytics-upsell-heading"
+              tabIndex={-1}
+              className="scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
               <Card className="border-dashed">
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5">
-                      <h3 className="text-lg font-semibold flex items-center gap-2">
+                      <h3
+                        id="dashboard-analytics-upsell-heading"
+                        className="text-lg font-semibold flex items-center gap-2"
+                      >
                         <PiChartLineUpLight className="h-5 w-5 text-primary" aria-hidden="true" />
                         <span>Unlock 30-Day Trends &amp; Daily Breakdown</span>
                         <PiLock className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                         <span className="sr-only"> (Locked — requires Pro plan)</span>
                       </h3>
                       <p className="text-sm text-muted-foreground">
-                        Free and Premium accounts include basic page-view and link-click totals.
-                        Upgrade to <strong>Pro</strong> ({formatPlanPriceSummary("pro")}) for
-                        week-over-week trends, 14-day sparklines, booking &amp; message metrics, and
-                        daily activity tables.
+                        {proGateState.kind === "legacy_plan"
+                          ? "Free and Premium accounts include basic page-view and link-click totals. Pro unlocks week-over-week trends, 14-day sparklines, booking & message metrics, and daily activity tables."
+                          : `Free and Premium accounts include basic page-view and link-click totals. Upgrade to Pro (${formatPlanPriceSummary("pro")}) for week-over-week trends, 14-day sparklines, booking & message metrics, and daily activity tables.`}
                       </p>
                     </div>
                     <Badge variant="outline" className="shrink-0">
                       Pro
                     </Badge>
                   </div>
-                  <div className="flex flex-wrap gap-3">
-                    <TrackedCheckoutButton
-                      planKey="pro"
-                      planPeriod="annual"
-                      source="dashboard_analytics"
-                      currentPlan={effectivePlan}
-                      aria-label={`Upgrade to Pro — ${PLAN_CATALOG.pro.price.annual} billed annually to unlock Pro Analytics`}
-                    >
-                      Upgrade to Pro — {PLAN_CATALOG.pro.price.annual}
-                    </TrackedCheckoutButton>
-                    <Button asChild variant="outline">
-                      <Link
-                        href="/pricing?source=dashboard_analytics"
-                        aria-label="Compare Plans for Pro analytics"
-                      >
-                        Compare Plans
-                      </Link>
-                    </Button>
-                  </div>
+                  <UpgradeActionGroup
+                    state={proGateState}
+                    planKey="pro"
+                    source={LIMIT_UPSELL_SOURCES.dashboardAnalytics}
+                    currentPlan={effectivePlan}
+                    containerClassName="flex flex-wrap gap-3"
+                    upgradeLabel={`Upgrade to Pro — ${PLAN_CATALOG.pro.price.annual}`}
+                    upgradeAriaLabel={`Upgrade to Pro — ${PLAN_CATALOG.pro.price.annual} billed annually to unlock Pro Analytics`}
+                    compareAriaLabel="Compare Plans for Pro analytics"
+                  />
                 </CardContent>
               </Card>
             </div>
@@ -909,41 +1026,40 @@ export default function DashboardPage() {
         )}
 
         {/* Pro CTA if not subscribed */}
-        {!effectiveIsPro && (
-          <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-primary/20">
-            <CardContent className="pt-6">
-              <div className="flex flex-col md:flex-row md:items-center gap-6">
-                <div className="flex-1 space-y-2">
-                  <h2 className="text-xl font-bold">Unlock Pro Features</h2>
-                  <p className="text-muted-foreground">
-                    Get unlimited links, booking forms, live chat, detailed analytics, and custom
-                    domain setup with Pro ({formatPlanPriceSummary("pro")}).
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <TrackedCheckoutButton
+        {(proGateState.kind === "upsell" || proGateState.kind === "legacy_plan") && (
+          <div ref={footerUpsellRef}>
+            <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-primary/20">
+              <CardContent className="pt-6">
+                <div className="flex flex-col md:flex-row md:items-center gap-6">
+                  <div className="flex-1 space-y-2">
+                    <h2 className="text-xl font-bold">Unlock Pro Features</h2>
+                    <p className="text-muted-foreground">
+                      {proGateState.kind === "legacy_plan"
+                        ? "Get unlimited links, booking forms, live chat, detailed analytics, and custom domain setup with Pro."
+                        : `Get unlimited links, booking forms, live chat, detailed analytics, and custom domain setup with Pro (${formatPlanPriceSummary("pro")}).`}
+                    </p>
+                  </div>
+                  <UpgradeActionGroup
+                    state={proGateState}
                     planKey="pro"
-                    planPeriod="annual"
                     source="dashboard_footer_cta"
                     currentPlan={effectivePlan}
                     size="lg"
-                    aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) to unlock all Pro features`}
-                  >
-                    <PiSparkleLight className="h-4 w-4 mr-2" aria-hidden="true" />
-                    Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
-                  </TrackedCheckoutButton>
-                  <Button size="lg" variant="outline" asChild>
-                    <Link
-                      href="/pricing?source=dashboard_footer_cta"
-                      aria-label="Compare Plans for Pro features"
-                    >
-                      Compare Plans
-                    </Link>
-                  </Button>
+                    wrapperClassName="md:max-w-sm"
+                    containerClassName="flex flex-wrap gap-3"
+                    upgradeLabel={
+                      <>
+                        <PiSparkleLight className="h-4 w-4 mr-2" aria-hidden="true" />
+                        Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
+                      </>
+                    }
+                    upgradeAriaLabel={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) to unlock all Pro features`}
+                    compareAriaLabel="Compare Plans for Pro features"
+                  />
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         )}
       </Container>
     </div>

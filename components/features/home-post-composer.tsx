@@ -5,12 +5,21 @@ import AddPostForm from "@/components/forms/user/add-post";
 import { FeatureGate } from "@/components/features/feature-gate";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
+import { resolveUpsellGateState } from "@/lib/limit-upsell";
 import { isPlanGateBypassed } from "@/lib/plans";
 
 export function HomePostComposer() {
-  const { effectivePlan, isPlanLoaded } = useEffectivePlan();
+  const { effectivePlan, isPlanLoaded, activeLegacyPlan, isLegacyPlanChecked } = useEffectivePlan();
+  const gateState = resolveUpsellGateState({
+    requiredPlan: "promax",
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates: isPlanGateBypassed(),
+  });
 
-  if (!isPlanLoaded && !isPlanGateBypassed()) {
+  if (gateState.kind === "loading") {
     return (
       <div
         className="rounded-lg border border-dashed border-border bg-card p-6 min-h-[168px] space-y-3"
@@ -33,6 +42,8 @@ export function HomePostComposer() {
       icon={PiShootingStarLight}
       effectivePlan={effectivePlan}
       isPlanLoaded={isPlanLoaded}
+      activeLegacyPlan={activeLegacyPlan}
+      isLegacyPlanChecked={isLegacyPlanChecked}
     >
       <AddPostForm />
     </FeatureGate>

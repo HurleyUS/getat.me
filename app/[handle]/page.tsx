@@ -31,7 +31,7 @@ import { EditLinkForm } from "@/components/forms/user/edit-link";
 import { SectionManager } from "@/components/forms/user/section-manager";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { Button } from "@/components/ui/button";
-import { TrackedCheckoutButton } from "@/components/billing/tracked-checkout-button";
+import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { ProFeatures } from "@/components/features/pro-features";
 import { ProMaxFeatures } from "@/components/features/promax-features";
 import { CustomDomainCard } from "@/components/features/custom-domain-card";
@@ -43,6 +43,12 @@ import { ReferralsTables } from "@/components/features/referrals-tables";
 import { MessageThreads } from "@/components/features/message-threads";
 import { BookingSection } from "@/components/features/booking-section";
 import { FeatureGate } from "@/components/features/feature-gate";
+import { useUpsellImpression } from "@/hooks/use-upsell-impression";
+import {
+  LIMIT_UPSELL_SOURCES,
+  resolveLinkLimitUpsellState,
+  shouldTrackUpsellImpression,
+} from "@/lib/limit-upsell";
 import {
   PiCalendarLight,
   PiChatCircleLight,
@@ -135,10 +141,12 @@ export default function ProfilePage() {
   const { user: currentUser } = useUser();
   const {
     userId,
+    isSignedIn,
     authLoaded,
     isAuthenticated,
     convexAuthLoading,
     userProfile: currentUserProfile,
+    activeLegacyPlan,
     effectivePlan,
     convexSubscriptionPlan,
     hasAuthoritativeSnapshot,
@@ -146,6 +154,7 @@ export default function ProfilePage() {
     remainingBonusLinkSlots,
     effectiveFreeLinkLimit,
     isPlanLoaded,
+    isLegacyPlanChecked,
     hasUnlimitedLinks,
   } = useEffectivePlan();
   const [editingLink, setEditingLink] = useState<Id<"links"> | null>(null);
@@ -189,11 +198,47 @@ export default function ProfilePage() {
     userByHandle && authLoaded && !isPotentialOwner && !ownerQueryActive ? { handle } : "skip",
   );
 
-  const effectiveUnlimitedLinks = hasUnlimitedLinks || isPlanGateBypassed();
+  const bypassGates = isPlanGateBypassed();
+  const effectiveUnlimitedLinks = hasUnlimitedLinks || bypassGates;
+  const resolvedLinkCount = links?.length ?? 0;
+
+  const atLinkLimitState = resolveLinkLimitUpsellState({
+    linkCount: resolvedLinkCount,
+    threshold: effectiveFreeLinkLimit,
+    hasUnlimitedLinks: effectiveUnlimitedLinks,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates,
+  });
+  const approachingLinkState = resolveLinkLimitUpsellState({
+    linkCount: resolvedLinkCount,
+    threshold: effectiveFreeLinkLimit - 1,
+    maxExclusive: effectiveFreeLinkLimit,
+    hasUnlimitedLinks: effectiveUnlimitedLinks,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates,
+  });
+
+  const approachingLinksRef = useUpsellImpression<HTMLDivElement>(
+    Boolean(
+      isOwner &&
+        !isWaitingForOwnerAuth &&
+        links !== undefined &&
+        shouldTrackUpsellImpression(approachingLinkState),
+    ),
+    LIMIT_UPSELL_SOURCES.profileLinksApproaching,
+    "pro",
+    effectivePlan,
+    isSignedIn,
+  );
 
   // Manage keyboard focus cleanly when crossing `effectiveFreeLinkLimit` in either direction
   useEffect(() => {
-    if (!isOwner || !isPlanLoaded || effectiveUnlimitedLinks || !links) return;
+    if (!isOwner || !isPlanLoaded || !isLegacyPlanChecked || effectiveUnlimitedLinks || !links)
+      return;
     const isNowAtLimit = links.length >= effectiveFreeLinkLimit;
     const wasAtLimit = prevAtFreeLinkLimitRef.current;
     const prevLimit = prevEffectiveFreeLinkLimitRef.current;
@@ -218,7 +263,14 @@ export default function ProfilePage() {
         addLinkContainerRef.current?.focus();
       }
     }
-  }, [isOwner, isPlanLoaded, effectiveUnlimitedLinks, links, effectiveFreeLinkLimit]);
+  }, [
+    isOwner,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    effectiveUnlimitedLinks,
+    links,
+    effectiveFreeLinkLimit,
+  ]);
 
   // Track page view (only once, only for confirmed non-owners)
   useEffect(() => {
@@ -377,9 +429,7 @@ export default function ProfilePage() {
   };
 
   const atFreeLinkLimit =
-    isPlanLoaded && !effectiveUnlimitedLinks && links.length >= effectiveFreeLinkLimit;
-  const approachingFreeLinkLimit =
-    isPlanLoaded && !effectiveUnlimitedLinks && links.length === effectiveFreeLinkLimit - 1;
+    atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
 
   return (
     <div className="flex min-h-screen flex-col w-full" style={brandingStyle}>
@@ -450,6 +500,8 @@ export default function ProfilePage() {
                 headingLevel="h2"
                 effectivePlan={effectivePlan}
                 isPlanLoaded={isPlanLoaded}
+                activeLegacyPlan={activeLegacyPlan}
+                isLegacyPlanChecked={isLegacyPlanChecked}
               >
                 <SocialProofWidget />
               </FeatureGate>
@@ -459,13 +511,21 @@ export default function ProfilePage() {
               <BrandSettings />
               <CustomDomainCard
                 handle={handle}
-                source="profile_custom_domain"
+                source={LIMIT_UPSELL_SOURCES.profileCustomDomain}
                 compact
                 headingLevel="h2"
                 effectivePlan={effectivePlan}
                 isPlanLoaded={isPlanLoaded}
+                activeLegacyPlan={activeLegacyPlan}
+                isLegacyPlanChecked={isLegacyPlanChecked}
               />
-              <PlanInfo handle={handle} effectivePlan={effectivePlan} isPlanLoaded={isPlanLoaded} />
+              <PlanInfo
+                handle={handle}
+                effectivePlan={effectivePlan}
+                isPlanLoaded={isPlanLoaded}
+                activeLegacyPlan={activeLegacyPlan}
+                isLegacyPlanChecked={isLegacyPlanChecked}
+              />
             </div>
           ) : (
             <div className="lg:col-span-3 space-y-6">
@@ -488,45 +548,50 @@ export default function ProfilePage() {
                     {limitUnlockAnnouncement}
                   </span>
                   {/* Add Link Form */}
-                  {!atFreeLinkLimit && <AddLinkForm />}
+                  {!atFreeLinkLimit && (
+                    <AddLinkForm
+                      isPlanLoaded={isPlanLoaded}
+                      activeLegacyPlan={activeLegacyPlan}
+                      isLegacyPlanChecked={isLegacyPlanChecked}
+                    />
+                  )}
 
                   {/* Approaching Limit Nudge (N-1 of N free links used) */}
-                  {approachingFreeLinkLimit && (
+                  {(approachingLinkState.kind === "upsell" ||
+                    approachingLinkState.kind === "legacy_plan") && (
                     <div
+                      ref={approachingLinksRef}
                       role="region"
-                      aria-label="Free link limit notice"
+                      aria-label={
+                        approachingLinkState.kind === "legacy_plan"
+                          ? "Link limit notice"
+                          : "Free link limit notice"
+                      }
                       className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-card px-4 py-3 text-sm"
                     >
                       <p className="text-foreground">
                         <strong>
-                          {links.length} of {effectiveFreeLinkLimit} free links used.
+                          {links.length} of {effectiveFreeLinkLimit}{" "}
+                          {approachingLinkState.kind === "legacy_plan" ? "links" : "free links"}{" "}
+                          used.
                         </strong>{" "}
                         <span className="text-muted-foreground">
-                          Unlimited links start on Premium ({PLAN_CATALOG.premium.price.annual}), or
-                          go Pro ({PLAN_CATALOG.pro.price.annual} annual) for bookings &amp;
-                          analytics.
+                          {approachingLinkState.kind === "legacy_plan"
+                            ? "Your account has an active legacy subscription — contact billing support before changing plans."
+                            : `Unlimited links start on Premium (${PLAN_CATALOG.premium.price.annual}), or go Pro (${PLAN_CATALOG.pro.price.annual} annual) for bookings & analytics.`}
                         </span>
                       </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <TrackedCheckoutButton
-                          planKey="pro"
-                          planPeriod="annual"
-                          source="profile_links_approaching"
-                          currentPlan={effectivePlan}
-                          size="sm"
-                          aria-label={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) for unlimited links`}
-                        >
-                          Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
-                        </TrackedCheckoutButton>
-                        <Button asChild variant="outline" size="sm">
-                          <Link
-                            href="/pricing?source=profile_links_approaching"
-                            aria-label="Compare Plans for unlimited links"
-                          >
-                            Compare Plans
-                          </Link>
-                        </Button>
-                      </div>
+                      <UpgradeActionGroup
+                        state={approachingLinkState}
+                        planKey="pro"
+                        source={LIMIT_UPSELL_SOURCES.profileLinksApproaching}
+                        currentPlan={effectivePlan}
+                        size="sm"
+                        containerClassName="flex flex-wrap items-center gap-2"
+                        upgradeLabel={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual})`}
+                        upgradeAriaLabel={`Upgrade to Pro (${PLAN_CATALOG.pro.price.annual}) for unlimited links`}
+                        compareAriaLabel="Compare Plans for unlimited links"
+                      />
                     </div>
                   )}
 
@@ -541,6 +606,8 @@ export default function ProfilePage() {
                       handle={userByHandle.handle ?? handle}
                       currentPlan={effectivePlan}
                       isPlanLoaded={isPlanLoaded}
+                      activeLegacyPlan={activeLegacyPlan}
+                      isLegacyPlanChecked={isLegacyPlanChecked}
                       bannerRef={limitBannerRef}
                     />
                   )}
@@ -635,6 +702,8 @@ export default function ProfilePage() {
                   headingLevel="h2"
                   effectivePlan={effectivePlan}
                   isPlanLoaded={isPlanLoaded}
+                  activeLegacyPlan={activeLegacyPlan}
+                  isLegacyPlanChecked={isLegacyPlanChecked}
                 >
                   <AddPostForm />
                 </FeatureGate>
@@ -664,17 +733,21 @@ export default function ProfilePage() {
           <div id="bookings" tabIndex={-1} className="py-4 scroll-mt-24">
             <FeatureGate
               requiredPlan="pro"
-              source="profile_booking"
+              source={LIMIT_UPSELL_SOURCES.profileBooking}
               title="Booking Form"
               description="Let visitors book time with you seamlessly"
               icon={PiCalendarLight}
               headingLevel="h2"
               effectivePlan={effectivePlan}
               isPlanLoaded={isPlanLoaded}
+              activeLegacyPlan={activeLegacyPlan}
+              isLegacyPlanChecked={isLegacyPlanChecked}
             >
               <BookingSection
                 effectivePlan={effectivePlan}
                 isPlanLoaded={isPlanLoaded}
+                activeLegacyPlan={activeLegacyPlan}
+                isLegacyPlanChecked={isLegacyPlanChecked}
                 convexSubscriptionPlan={convexSubscriptionPlan}
                 hasAuthoritativeSnapshot={hasAuthoritativeSnapshot}
               />
@@ -692,6 +765,8 @@ export default function ProfilePage() {
               headingLevel="h2"
               effectivePlan={effectivePlan}
               isPlanLoaded={isPlanLoaded}
+              activeLegacyPlan={activeLegacyPlan}
+              isLegacyPlanChecked={isLegacyPlanChecked}
             >
               <ReferralsTables />
             </FeatureGate>
@@ -708,6 +783,8 @@ export default function ProfilePage() {
               headingLevel="h2"
               effectivePlan={effectivePlan}
               isPlanLoaded={isPlanLoaded}
+              activeLegacyPlan={activeLegacyPlan}
+              isLegacyPlanChecked={isLegacyPlanChecked}
             >
               <MessageThreads />
             </FeatureGate>
@@ -715,12 +792,22 @@ export default function ProfilePage() {
 
           {/* Pro Features Section (inner Analytics & Notifications gates are directly reachable) */}
           <div className="py-4">
-            <ProFeatures effectivePlan={effectivePlan} isPlanLoaded={isPlanLoaded} />
+            <ProFeatures
+              effectivePlan={effectivePlan}
+              isPlanLoaded={isPlanLoaded}
+              activeLegacyPlan={activeLegacyPlan}
+              isLegacyPlanChecked={isLegacyPlanChecked}
+            />
           </div>
 
           {/* ProMax Features Section (inner Payments, Commissions & Badges gates are directly reachable) */}
           <div className="py-4">
-            <ProMaxFeatures effectivePlan={effectivePlan} isPlanLoaded={isPlanLoaded} />
+            <ProMaxFeatures
+              effectivePlan={effectivePlan}
+              isPlanLoaded={isPlanLoaded}
+              activeLegacyPlan={activeLegacyPlan}
+              isLegacyPlanChecked={isLegacyPlanChecked}
+            />
           </div>
         </Container>
       )}

@@ -1,6 +1,8 @@
-# PostHog SEO Conversion Funnel Dashboard
+# PostHog Conversion Funnel Dashboard (SEO + Free-to-Pro Limit Upsells)
 
-This document and its companion machine-readable definition ([seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json)) define the PostHog dashboard for measuring conversion across all 17 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`).
+This document and its companion machine-readable definition ([seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json)) define the PostHog dashboard for measuring conversion across:
+- All 17 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`)
+- All 9 in-app Free-to-Pro limit upsells across links, analytics, custom domain, and booking
 
 ## 1. Tracked Funnel Events
 
@@ -8,9 +10,9 @@ All four funnel events are emitted via `lib/analytics.ts` to PostHog (`NEXT_PUBL
 
 | Step | Event | Emitted By | Attribution Properties |
 | --- | --- | --- | --- |
-| 1 | `upsell_viewed` | `SeoConversionCta` (`variant="full"`, via `useUpsellImpression`) | `source` **and** `surface` (same sanitized slug), `required_plan`, `current_plan`, `is_signed_in` |
+| 1 | `upsell_viewed` | `SeoConversionCta` (`variant="full"`), `LimitBanner`, `FeatureGate`, `CustomDomainCard`, `app/[handle]/page.tsx` (`profile_links_approaching`), `app/[handle]/dashboard/page.tsx` (via `useUpsellImpression`, suppressed for legacy Stripe payers) | `source` **and** `surface` (same sanitized slug), `required_plan`, `current_plan`, `is_signed_in` |
 | 2 | `pricing_viewed` | `PricingViewTracker` on `/pricing` | `source` (from `?source=`), `current_plan`, `is_signed_in` |
-| 3 | `checkout_started` | `PricingTableSection`, `PricingBottomCta`, `SeoConversionCta` (`TrackedCheckoutButton`) | `source`, `plan`, `plan_id`, `plan_period`, `price`, `currency`, `current_plan`, `attempt_id` |
+| 3 | `checkout_started` | `PricingTableSection`, `PricingBottomCta`, `SeoConversionCta`, `UpgradeActionGroup` (`TrackedCheckoutButton`) | `source`, `plan`, `plan_id`, `plan_period`, `price`, `currency`, `current_plan`, `attempt_id` |
 | 4 | `subscribed` | `TrackedCheckoutButton` & `/upgraded` (deduplicated per user/attempt/item) | `source`, `plan`, `plan_id`, `plan_period`, `price`, `currency`, `previous_plan`, `attempt_id` |
 
 ### Why Step 1 uses `coalesce(nullIf(properties.source, ''), properties.surface, '')`
@@ -35,6 +37,30 @@ Notice the optional `s?` so both plural hub sources (`use_cases_hub`, `templates
 - **Compare silo (6):** `compare_hub`, `compare_linktree`, `compare_beacons`, `compare_stan_store`, `compare_carrd`, `compare_bio_link`
 - **Use-case silo (6):** `use_cases_hub`, `use_case_consultants`, `use_case_coaches`, `use_case_freelancers`, `use_case_creators`, `use_case_local_businesses`
 - **Template silo (5):** `templates_hub`, `template_consultant_booking`, `template_creator_media_kit`, `template_freelancer_portfolio`, `template_musician_epk`
+
+## 2b. Canonical Free-to-Pro Limit Upsell Sources (9 Surfaces Across 4 Limits)
+
+The companion limit-upsell tiles in [seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json) filter Step 1 and weekly `subscribed` trends with the anchored RE2 pattern `limitUpsellSourcePattern`:
+
+```re2
+^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$
+```
+
+- **Links (3):** `limit_banner_links` (profile hard limit banner), `profile_links_approaching` (profile N-1 approaching limit nudge), `dashboard_link_limit` (dashboard link-limit alert and link-limit quick action)
+- **Analytics (2):** `dashboard_analytics` (dashboard 30-day trends & daily activity gate), `profile_analytics` (profile Pro Features analytics gate)
+- **Custom Domain (2):** `dashboard_custom_domain` (dashboard custom domain card), `profile_custom_domain` (profile sidebar custom domain card)
+- **Booking (2):** `dashboard_booking` (dashboard Enable Bookings gate), `profile_booking` (profile Booking Form gate)
+
+### Why limit-upsell funnels use `breakdownAttributionType: "all_events"`
+
+Unlike signed-out SEO visitors (who may lose `?source=` across `/register`), signed-in owners on `/[handle]` and `/[handle]/dashboard` scroll past multiple limit cards in a single session, and every in-app limit CTA preserves the exact `source` across `upsell_viewed`, `pricing_viewed`, `checkout_started`, and `subscribed`. Using `all_events` attribution prevents top-of-page banners (`dashboard_link_limit` / `dashboard_booking`) from stealing credit for conversions initiated on lower-page cards (`dashboard_custom_domain` / `dashboard_analytics`) or unrelated CTAs (`dashboard_footer_cta`, `profile_plan_info`).
+
+### Reading the 4-step vs 3-step limit-upsell tiles
+
+- **`limit-upsell-funnel-by-source-4-step`** (`upsell_viewed -> pricing_viewed -> checkout_started -> subscribed`) isolates conversions where the user clicked **Compare Plans** to review `/pricing?source=...` first.
+- **`limit-upsell-direct-checkout-funnel-by-source`** (`upsell_viewed -> checkout_started -> subscribed`) is the **all-path** 3-step funnel capturing both direct in-context Clerk Billing checkout (`TrackedCheckoutButton`) and via-`/pricing` conversions. Because the 4-step tile is a subset of the 3-step ordered funnel, do **not** add their totals together.
+- **`limit-upsell-funnel-by-limit-type`** aggregates the 9 sources into `links`, `analytics`, `custom_domain`, and `booking` via exact HogQL tuple membership (`in (...)`).
+- **`limit-upsell-subscribed-trend-by-source`** tracks weekly `subscribed` conversions across all 9 limit sources.
 
 ## 3. Creating the Dashboard in PostHog
 
