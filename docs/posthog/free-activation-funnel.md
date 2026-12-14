@@ -119,3 +119,15 @@ Both events are emitted via `lib/analytics.ts` (`trackFirstViewMilestoneViewed` 
 | --- | --- | --- |
 | `first_view_milestone_viewed` | Fired via `useViewportImpression` (threshold 0.25) and deduplicated once per `userId` (`localStorage` -> `sessionStorage` -> memory `Set`) | `current_plan` (`"free"`), `is_signed_in` (`true`), `surface` (`"dashboard_first_view_milestone"`), `page_views`, `link_clicks`, `has_link_clicks`, `link_count`, plus optional `seconds_since_onboarding` and `was_referred` |
 | `first_view_milestone_clicked` | Fired on click of **Preview Bookings** or **Preview 30-Day Analytics** (validates `target` before ensuring `first_view_milestone_viewed` is recorded first for ordered funnels) | All `first_view_milestone_viewed` properties plus `target` (`"bookings"` \| `"analytics"`) and `target_upsell_source` (`"dashboard_booking"` \| `"dashboard_analytics"`) |
+
+## 6. Owner Profile Traction Prompt (`profile_traction_prompt_viewed`, `profile_traction_prompt_clicked`, `profile_traction_prompt_dismissed`)
+
+When a signed-in Free owner views their own `/[handle]` page with at least 1 live link (`linkCount >= 1`) and 30-day traffic meeting `pageViews >= 5` or `linkClicks >= 1` (strictly excluding visitors, non-owners, pending owner auth, Pro, ProMax, Premium, `unlimited_links`, active legacy Stripe accounts, `bypassGates`, dismissed users, and an active `PostActivationShareNudge`), GetAt.Me displays a compact, dismissible `ProfileTractionPrompt` inside `#add-link` pointing to the on-page Pro Bookings (`#bookings`, `profile_booking`) and 30-Day Analytics (`#analytics`, `profile_analytics`) gates.
+
+All three events are emitted via `lib/analytics.ts` (`trackProfileTractionPromptViewed`, `trackProfileTractionPromptClicked`, `trackProfileTractionPromptDismissed`) with strictly zero PII (no handle, URL, email, name, or `user_id` property) and omit `source` so they never collide with SEO or limit-upsell `source` attribution:
+
+| Event | Trigger & Deduplication | Properties |
+| --- | --- | --- |
+| `profile_traction_prompt_viewed` | Fired via `useViewportImpression` (threshold 0.25) and deduplicated once per `userId` (`localStorage` -> `sessionStorage` -> memory `Set`) | `current_plan` (`"free"`), `is_signed_in` (`true`), `surface` (`"profile_owner_traction_prompt"`), `trigger_reason` (`"page_views"` \| `"link_clicks"` \| `"views_and_clicks"`), `page_views`, `link_clicks`, `has_link_clicks`, `link_count`, plus optional `seconds_since_onboarding` and `was_referred` |
+| `profile_traction_prompt_clicked` | Fired on click of **Preview Bookings** or **Preview 30-Day Analytics** (validates closed `target` before ensuring `profile_traction_prompt_viewed` is recorded first for ordered funnels) | All `profile_traction_prompt_viewed` properties plus `target` (`"bookings"` \| `"analytics"`) and `target_upsell_source` (`"profile_booking"` \| `"profile_analytics"`) |
+| `profile_traction_prompt_dismissed` | Fired once per `userId` on dismiss (`localStorage` -> `sessionStorage` -> memory `Set`), ensuring `profile_traction_prompt_viewed` precedes dismissal | All `profile_traction_prompt_viewed` properties |

@@ -26,12 +26,14 @@ import {
 } from "@/lib/plans";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { usePostActivationShareNudge } from "@/hooks/use-post-activation-share-nudge";
+import { useProfileTractionPrompt } from "@/hooks/use-profile-traction-prompt";
 import {
   OwnerBasicAnalyticsLoader,
   type BasicTrafficMetrics,
 } from "@/components/activation/owner-basic-analytics-loader";
 import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
 import { ProfileActivationNudge } from "@/components/activation/profile-activation-nudge";
+import { ProfileTractionPrompt } from "@/components/activation/profile-traction-prompt";
 import {
   AddLinkForm,
   type AddLinkPrefillRequest,
@@ -283,6 +285,14 @@ export default function ProfilePage() {
     proGateState,
     bypassGates,
   });
+  const normalizedOwnerUserId = userId?.trim() ?? null;
+  const scopedOwnerAnalytics =
+    ownerQueryActive &&
+    normalizedOwnerUserId &&
+    ownerBasicAnalytics?.userId === normalizedOwnerUserId
+      ? ownerBasicAnalytics
+      : undefined;
+
   const shareNudge = usePostActivationShareNudge({
     surface: "profile",
     isOwner,
@@ -296,17 +306,38 @@ export default function ProfilePage() {
     bypassGates,
     handle: canonicalHandle,
     linkCount: resolvedLinkCount,
-    pageViews: ownerBasicAnalytics?.pageViews ?? null,
-    linkClicks: ownerBasicAnalytics?.linkClicks ?? null,
+    pageViews: scopedOwnerAnalytics?.pageViews ?? null,
+    linkClicks: scopedOwnerAnalytics?.linkClicks ?? null,
     triggeredByThirdLink,
     proGateState,
   });
   const { normalizedUserId, state: shareNudgeState, resetSessionShare } = shareNudge;
+  const profileTractionPrompt = useProfileTractionPrompt({
+    isOwner,
+    isWaitingForOwnerAuth,
+    isSignedIn,
+    userId,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    hasUnlimitedLinks,
+    bypassGates,
+    proGateState,
+    shareNudgeActive: shareNudgeState.kind === "active",
+    isShareNudgeStorageHydrated: shareNudge.isStorageHydrated,
+    pageViews: scopedOwnerAnalytics?.pageViews ?? null,
+    linkClicks: scopedOwnerAnalytics?.linkClicks ?? null,
+    linkCount: resolvedLinkCount,
+  });
   const shouldLoadOwnerBasicAnalytics = Boolean(
     ownerQueryActive &&
       normalizedUserId &&
       proGateState.kind === "upsell" &&
-      resolvedLinkCount >= ACTIVATION_TARGET_LINK_COUNT,
+      (resolvedLinkCount >= ACTIVATION_TARGET_LINK_COUNT ||
+        (resolvedLinkCount >= 1 &&
+          profileTractionPrompt.isStorageHydrated &&
+          !profileTractionPrompt.isDismissed)),
   );
   const atFreeLinkLimit =
     atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
@@ -376,6 +407,14 @@ export default function ProfilePage() {
         : addLinkContainerRef.current,
     );
   }, [atFreeLinkLimit, shareNudge]);
+
+  const handleDismissProfileTractionPrompt = useCallback(() => {
+    profileTractionPrompt.dismiss(() =>
+      atFreeLinkLimit && limitBannerRef.current
+        ? limitBannerRef.current
+        : addLinkContainerRef.current,
+    );
+  }, [atFreeLinkLimit, profileTractionPrompt]);
 
   const handleJumpToAddLink = useCallback((e?: React.MouseEvent<HTMLAnchorElement>) => {
     const target = addLinkContainerRef.current;
@@ -488,8 +527,8 @@ export default function ProfilePage() {
           bypassGates,
           handle: canonicalHandle,
           linkCount: resolvedLinkCount,
-          pageViews: ownerBasicAnalytics?.pageViews ?? null,
-          linkClicks: ownerBasicAnalytics?.linkClicks ?? null,
+          pageViews: scopedOwnerAnalytics?.pageViews ?? null,
+          linkClicks: scopedOwnerAnalytics?.linkClicks ?? null,
           triggeredByThirdLink: true,
           isStorageHydrated: shareNudge.isStorageHydrated,
           isDismissed: shareNudge.isDismissed,
@@ -716,8 +755,12 @@ export default function ProfilePage() {
   };
 
   const upsellBasicAnalytics =
-    proGateState.kind === "upsell" && resolvedLinkCount >= ACTIVATION_TARGET_LINK_COUNT
-      ? ownerBasicAnalytics
+    proGateState.kind === "upsell" &&
+    scopedOwnerAnalytics &&
+    (resolvedLinkCount >= ACTIVATION_TARGET_LINK_COUNT ||
+      scopedOwnerAnalytics.pageViews > 0 ||
+      scopedOwnerAnalytics.linkClicks > 0)
+      ? scopedOwnerAnalytics
       : undefined;
 
   return (
@@ -859,6 +902,8 @@ export default function ProfilePage() {
                 <div
                   id="add-link"
                   ref={addLinkContainerRef}
+                  role="region"
+                  aria-label="Manage links"
                   tabIndex={-1}
                   className="scroll-mt-24 space-y-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
                 >
@@ -907,6 +952,24 @@ export default function ProfilePage() {
                       state={activationNudgeState}
                       existingLinks={links}
                       onSelectStarterTemplate={handleSelectStarterTemplate}
+                      hideProFeatureLinks={profileTractionPrompt.state.kind === "active"}
+                    />
+                  )}
+
+                  {/* Owner-only contextual traction prompt (Free owners with >=5 views or >=1 click) */}
+                  {profileTractionPrompt.state.kind === "active" && (
+                    <ProfileTractionPrompt
+                      state={profileTractionPrompt.state}
+                      userId={normalizedUserId}
+                      isSignedIn={isSignedIn}
+                      effectivePlan={effectivePlan}
+                      isPlanLoaded={isPlanLoaded}
+                      isLegacyPlanChecked={isLegacyPlanChecked}
+                      activeLegacyPlan={activeLegacyPlan}
+                      hasUnlimitedLinks={hasUnlimitedLinks}
+                      bookingsTargetId="bookings"
+                      analyticsTargetId="analytics"
+                      onDismiss={handleDismissProfileTractionPrompt}
                     />
                   )}
 
@@ -1246,8 +1309,8 @@ export default function ProfilePage() {
         isLegacyPlanChecked={isLegacyPlanChecked}
         activeLegacyPlan={activeLegacyPlan}
         linkCount={resolvedLinkCount}
-        pageViews={isOwner ? ownerBasicAnalytics?.pageViews : undefined}
-        linkClicks={isOwner ? ownerBasicAnalytics?.linkClicks : undefined}
+        pageViews={isOwner ? scopedOwnerAnalytics?.pageViews : undefined}
+        linkClicks={isOwner ? scopedOwnerAnalytics?.linkClicks : undefined}
         onOwnerShared={shareNudge.markOwnerModalShared}
       />
     </div>

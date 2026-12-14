@@ -36,6 +36,15 @@ import {
   type FirstViewMilestoneTarget,
 } from "./first-view-milestone";
 import {
+  PROFILE_TRACTION_PROMPT_EVENTS,
+  PROFILE_TRACTION_PROMPT_SURFACE,
+  PROFILE_TRACTION_PROMPT_TARGETS,
+  PROFILE_TRACTION_PROMPT_UPSELL_SOURCE_BY_TARGET,
+  resolveProfileTractionTriggerReason,
+  type ProfileTractionPromptTarget,
+  type ProfileTractionTriggerReason,
+} from "./profile-traction-prompt";
+import {
   PROFILE_SHARE_CHANNELS,
   PROFILE_SHARED_EVENT,
   type ProfileShareChannel,
@@ -78,6 +87,9 @@ const REFERRAL_LANDING_DEDUPE_PREFIX = "getatme_ref_landing_v1:";
 const ACTIVATION_DEDUPE_PREFIX = "getatme_activation_v1:";
 const ACTIVATION_CONTEXT_PREFIX = "getatme_activation_ctx_v1:";
 const FIRST_VIEW_MILESTONE_VIEWED_DEDUPE_PREFIX = "getatme_first_view_milestone_viewed_v1:";
+const PROFILE_TRACTION_PROMPT_VIEWED_DEDUPE_PREFIX = "getatme_profile_traction_prompt_viewed_v1:";
+const PROFILE_TRACTION_PROMPT_DISMISSED_DEDUPE_PREFIX =
+  "getatme_profile_traction_prompt_dismissed_v1:";
 const PENDING_CHECKOUT_TTL_MS = 30 * 60 * 1000;
 const RECENT_SUBSCRIPTION_WINDOW_MS = 10 * 60 * 1000;
 const ACTIVATION_FUTURE_SKEW_TOLERANCE_MS = 60 * 1000;
@@ -87,6 +99,7 @@ const ALLOWED_INVITE_SHARE_METHODS = new Set<string>(INVITE_SHARE_METHODS);
 const ALLOWED_ACTIVATION_ENTRY_METHODS = new Set<string>(ACTIVATION_ENTRY_METHODS);
 const ALLOWED_PROFILE_SHARE_CHANNELS = new Set<string>(PROFILE_SHARE_CHANNELS);
 const ALLOWED_FIRST_VIEW_MILESTONE_TARGETS = new Set<string>(FIRST_VIEW_MILESTONE_TARGETS);
+const ALLOWED_PROFILE_TRACTION_PROMPT_TARGETS = new Set<string>(PROFILE_TRACTION_PROMPT_TARGETS);
 
 interface ActivationContextRecord {
   userId: string;
@@ -100,6 +113,8 @@ const memoryDedupeSet = new Set<string>();
 const memoryReferralLandingDedupeSet = new Set<string>();
 const memoryActivationDedupeSet = new Set<string>();
 const memoryFirstViewMilestoneViewedSet = new Set<string>();
+const memoryProfileTractionPromptViewedSet = new Set<string>();
+const memoryProfileTractionPromptDismissedSet = new Set<string>();
 const memoryActivationContextMap = new Map<string, ActivationContextRecord>();
 
 export function setAnalyticsClientForTesting(client: AnalyticsClient | null): void {
@@ -113,6 +128,8 @@ export function resetAnalyticsStateForTesting(): void {
   memoryReferralLandingDedupeSet.clear();
   memoryActivationDedupeSet.clear();
   memoryFirstViewMilestoneViewedSet.clear();
+  memoryProfileTractionPromptViewedSet.clear();
+  memoryProfileTractionPromptDismissedSet.clear();
   memoryActivationContextMap.clear();
 }
 
@@ -1329,6 +1346,202 @@ export function trackFirstViewMilestoneClicked(
     target,
     target_upsell_source: FIRST_VIEW_MILESTONE_UPSELL_SOURCE_BY_TARGET[target],
   });
+
+  return true;
+}
+
+interface ProfileTractionPromptTelemetryBaseParams {
+  isOwner: boolean;
+  userId?: string | null;
+  isSignedIn: boolean;
+  effectivePlan: PlanTier;
+  isPlanLoaded: boolean;
+  isLegacyPlanChecked: boolean;
+  activeLegacyPlan?: string | null;
+  hasUnlimitedLinks?: boolean;
+  pageViews: number;
+  linkClicks: number;
+  linkCount: number;
+  surface?: string;
+  now?: number;
+  storage?: StorageLike | null;
+  fallbackStorage?: StorageLike | null;
+}
+
+interface ValidatedProfileTractionPayload {
+  userId: string;
+  pageViews: number;
+  linkClicks: number;
+  linkCount: number;
+  triggerReason: ProfileTractionTriggerReason;
+}
+
+function isValidNonNegativeInt(value: number): boolean {
+  return Number.isInteger(value) && value >= 0;
+}
+
+function validateProfileTractionPromptPayload(
+  params: ProfileTractionPromptTelemetryBaseParams,
+): ValidatedProfileTractionPayload | null {
+  if (!params.isOwner || !isFreeActivationEligible(params)) return null;
+  if (
+    !isValidNonNegativeInt(params.pageViews) ||
+    !isValidNonNegativeInt(params.linkClicks) ||
+    !isValidNonNegativeInt(params.linkCount) ||
+    params.linkCount < 1
+  ) {
+    return null;
+  }
+
+  const triggerReason = resolveProfileTractionTriggerReason(params.pageViews, params.linkClicks);
+  if (!triggerReason) return null;
+
+  return {
+    userId: params.userId!.trim(),
+    pageViews: params.pageViews,
+    linkClicks: params.linkClicks,
+    linkCount: params.linkCount,
+    triggerReason,
+  };
+}
+
+function buildProfileTractionPromptProperties(
+  validated: ValidatedProfileTractionPayload,
+  storages: readonly StorageLike[],
+  params: ProfileTractionPromptTelemetryBaseParams,
+): Record<string, unknown> {
+  const activationContext = readActivationContext(
+    validated.userId,
+    params.now ?? Date.now(),
+    storages,
+  );
+
+  return {
+    current_plan: "free" as const,
+    is_signed_in: true as const,
+    surface: sanitizeAnalyticsSource(
+      params.surface ?? PROFILE_TRACTION_PROMPT_SURFACE,
+      PROFILE_TRACTION_PROMPT_SURFACE,
+    ),
+    trigger_reason: validated.triggerReason,
+    page_views: validated.pageViews,
+    link_clicks: validated.linkClicks,
+    has_link_clicks: validated.linkClicks > 0,
+    link_count: validated.linkCount,
+    ...(activationContext?.secondsSinceOnboarding !== undefined
+      ? { seconds_since_onboarding: activationContext.secondsSinceOnboarding }
+      : {}),
+    ...(activationContext !== null ? { was_referred: activationContext.wasReferred } : {}),
+  };
+}
+
+/**
+ * Emits `profile_traction_prompt_viewed` once per signed-in Free owner (`localStorage` ->
+ * `sessionStorage` -> memory `Set` dedupe) when live 30-day traffic meets
+ * `pageViews >= 5 || linkClicks >= 1` and `linkCount >= 1`.
+ * Strictly zero PII (no handle, URL, email, name, or `user_id` property) and omits `source`.
+ */
+export function trackProfileTractionPromptViewed(
+  params: ProfileTractionPromptTelemetryBaseParams,
+): boolean {
+  const validated = validateProfileTractionPromptPayload(params);
+  if (!validated) return false;
+
+  const storages = resolveCascadeStorages(params.storage, params.fallbackStorage);
+  if (
+    hasCascadeDedupeKey(
+      memoryProfileTractionPromptViewedSet,
+      PROFILE_TRACTION_PROMPT_VIEWED_DEDUPE_PREFIX,
+      validated.userId,
+      storages,
+    )
+  ) {
+    return false;
+  }
+
+  writeCascadeDedupeKey(
+    memoryProfileTractionPromptViewedSet,
+    PROFILE_TRACTION_PROMPT_VIEWED_DEDUPE_PREFIX,
+    validated.userId,
+    storages,
+  );
+
+  safeCaptureForUser(
+    PROFILE_TRACTION_PROMPT_EVENTS.viewed,
+    validated.userId,
+    buildProfileTractionPromptProperties(validated, storages, params),
+  );
+
+  return true;
+}
+
+/**
+ * Emits `profile_traction_prompt_clicked` when a signed-in Free owner clicks **Preview Bookings**
+ * or **Preview 30-Day Analytics** inside the `/[handle]` traction prompt. Validates the closed
+ * `target` enum BEFORE ensuring `profile_traction_prompt_viewed` has been emitted first.
+ */
+export function trackProfileTractionPromptClicked(
+  params: ProfileTractionPromptTelemetryBaseParams & {
+    target: ProfileTractionPromptTarget | string;
+  },
+): boolean {
+  const normalizedTarget =
+    typeof params.target === "string" ? params.target.trim().toLowerCase() : "";
+  if (!ALLOWED_PROFILE_TRACTION_PROMPT_TARGETS.has(normalizedTarget)) {
+    return false;
+  }
+  const validated = validateProfileTractionPromptPayload(params);
+  if (!validated) return false;
+
+  const target = normalizedTarget as ProfileTractionPromptTarget;
+  trackProfileTractionPromptViewed(params);
+
+  const storages = resolveCascadeStorages(params.storage, params.fallbackStorage);
+  safeCaptureForUser(PROFILE_TRACTION_PROMPT_EVENTS.clicked, validated.userId, {
+    ...buildProfileTractionPromptProperties(validated, storages, params),
+    target,
+    target_upsell_source: PROFILE_TRACTION_PROMPT_UPSELL_SOURCE_BY_TARGET[target],
+  });
+
+  return true;
+}
+
+/**
+ * Emits `profile_traction_prompt_dismissed` once per signed-in Free owner when they dismiss the
+ * `/[handle]` traction prompt, ensuring `profile_traction_prompt_viewed` precedes dismissal for
+ * ordered funnel integrity and deduplicating rapid double-clicks via the 3-tier storage cascade.
+ */
+export function trackProfileTractionPromptDismissed(
+  params: ProfileTractionPromptTelemetryBaseParams,
+): boolean {
+  const validated = validateProfileTractionPromptPayload(params);
+  if (!validated) return false;
+
+  const storages = resolveCascadeStorages(params.storage, params.fallbackStorage);
+  if (
+    hasCascadeDedupeKey(
+      memoryProfileTractionPromptDismissedSet,
+      PROFILE_TRACTION_PROMPT_DISMISSED_DEDUPE_PREFIX,
+      validated.userId,
+      storages,
+    )
+  ) {
+    return false;
+  }
+
+  trackProfileTractionPromptViewed(params);
+  writeCascadeDedupeKey(
+    memoryProfileTractionPromptDismissedSet,
+    PROFILE_TRACTION_PROMPT_DISMISSED_DEDUPE_PREFIX,
+    validated.userId,
+    storages,
+  );
+
+  safeCaptureForUser(
+    PROFILE_TRACTION_PROMPT_EVENTS.dismissed,
+    validated.userId,
+    buildProfileTractionPromptProperties(validated, storages, params),
+  );
 
   return true;
 }

@@ -211,20 +211,11 @@ export function formatPlanDisplayName(plan: PlanTier): string {
   return PLAN_CATALOG[plan].name;
 }
 
-export function resolvePricingCardSelection(input: {
-  classNames: Iterable<string>;
-  titleText?: string | null;
-  periodText?: string | null;
-  disabled?: boolean;
-}): { planKey: PaidPlanKey; planPeriod: PlanPeriod } | null {
-  if (input.disabled) return null;
-
-  const classes = Array.from(input.classNames, (c) => c.toLowerCase());
+function resolvePaidPlanKeyFromCard(
+  classes: readonly string[],
+  normalizedTitle: string,
+): PaidPlanKey | null {
   const joinedClasses = classes.join(" ");
-  const normalizedTitle = (input.titleText ?? "").trim().toLowerCase();
-
-  let planKey: PaidPlanKey | null = null;
-
   if (
     joinedClasses.includes("pricingtablecard__free_user") ||
     joinedClasses.includes("pricingtablecard__free") ||
@@ -239,28 +230,53 @@ export function resolvePricingCardSelection(input: {
     normalizedTitle === "promax" ||
     normalizedTitle.includes("promax")
   ) {
-    planKey = "promax";
-  } else if (
+    return "promax";
+  }
+  if (
     classes.some((c) => c.endsWith(`__${plans.premium.slug}`) || c.endsWith("__premium")) ||
     normalizedTitle === "premium" ||
     normalizedTitle === plans.premium.slug
   ) {
-    planKey = "premium";
-  } else if (classes.some((c) => c.endsWith("__pro")) || normalizedTitle === "pro") {
-    planKey = "pro";
+    return "premium";
   }
+  if (classes.some((c) => c.endsWith("__pro")) || normalizedTitle === "pro") {
+    return "pro";
+  }
+  return null;
+}
 
+function resolvePlanPeriodFromCard(
+  annualSwitchChecked?: boolean | null,
+  periodText?: string | null,
+): PlanPeriod {
+  if (typeof annualSwitchChecked === "boolean") {
+    return annualSwitchChecked ? "annual" : "month";
+  }
+  const periodLower = (periodText ?? "").toLowerCase();
+  if (periodLower.includes("annual") || periodLower.includes("year")) {
+    return "annual";
+  }
+  return periodLower.includes("month") ? "month" : "annual";
+}
+
+export function resolvePricingCardSelection(input: {
+  classNames: Iterable<string>;
+  titleText?: string | null;
+  periodText?: string | null;
+  annualSwitchChecked?: boolean | null;
+  disabled?: boolean;
+}): { planKey: PaidPlanKey; planPeriod: PlanPeriod } | null {
+  if (input.disabled) return null;
+
+  const classes = Array.from(input.classNames, (c) => c.toLowerCase());
+  const normalizedTitle = (input.titleText ?? "").trim().toLowerCase();
+  const planKey = resolvePaidPlanKeyFromCard(classes, normalizedTitle);
   if (!planKey) return null;
 
-  const periodLower = (input.periodText ?? "").toLowerCase();
-  const planPeriod: PlanPeriod =
-    periodLower.includes("annual") || periodLower.includes("year")
-      ? "annual"
-      : periodLower.includes("month")
-        ? "month"
-        : "annual";
-
-  return { planKey, planPeriod };
+  return {
+    planKey,
+    planPeriod: resolvePlanPeriodFromCard(input.annualSwitchChecked, input.periodText),
+  };
 }
 
 const DOMAIN_HOSTNAME_REGEX =

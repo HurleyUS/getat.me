@@ -17,12 +17,14 @@ interface ProfileActivationNudgeProps {
   state: Exclude<ProfileActivationNudgeState, { readonly kind: "hidden" }>;
   existingLinks: ReadonlyArray<{ anchor: string; href: string; icon?: string }>;
   onSelectStarterTemplate: (template: LinkTemplate) => void;
+  hideProFeatureLinks?: boolean;
 }
 
 export function ProfileActivationNudge({
   state,
   existingLinks,
   onSelectStarterTemplate,
+  hideProFeatureLinks = false,
 }: ProfileActivationNudgeProps) {
   const headingId = useId();
   const starterTemplates = selectStarterTemplates(existingLinks);
@@ -138,7 +140,7 @@ export function ProfileActivationNudge({
         </div>
       )}
 
-      {state.showProFeatureLinks && (
+      {state.showProFeatureLinks && !hideProFeatureLinks && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
           <span>Ready to grow?</span>
           <a

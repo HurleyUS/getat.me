@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PiArrowRightLight, PiCheckCircleLight, PiTagLight } from "react-icons/pi";
+import { PiArrowRightLight, PiCheckCircleLight } from "react-icons/pi";
 import {
   Accordion,
   AccordionContent,
@@ -11,12 +11,15 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   PricingBottomCta,
+  PricingHeroSourceHeader,
+  PricingHeroSourceHeaderFallback,
   PricingTableSection,
   PricingTableSkeleton,
   PricingViewTracker,
 } from "@/components/pricing/pricing-page-client";
 import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
 import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
+import { resolveClerkFrontendOrigin } from "@/lib/pricing-cta";
 import {
   DEFAULT_OG_IMAGE,
   DEFAULT_TWITTER_IMAGE,
@@ -138,44 +141,54 @@ const pricingFaqs = [
 
 export default function PricingPage() {
   const jsonLd = serializeJsonLd(buildSoftwareApplicationJsonLd());
+  const clerkOrigin = resolveClerkFrontendOrigin(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   return (
     <div className="w-full">
+      {clerkOrigin && (
+        <>
+          <link rel="preconnect" href={clerkOrigin} crossOrigin="anonymous" />
+          <link rel="preconnect" href={clerkOrigin} />
+          <link rel="dns-prefetch" href={clerkOrigin} />
+        </>
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <Suspense fallback={null}>
         <PricingViewTracker />
       </Suspense>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-border/40 py-28 pt-36">
+      <section className="relative overflow-hidden border-b border-border/40 pt-6 pb-6 sm:pt-16 sm:pb-12 md:py-20 md:pt-24">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
         <div className="absolute -top-24 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-radial-[at_50%_0%] from-primary/15 via-transparent to-transparent blur-3xl" />
         <div className="absolute bottom-0 right-0 h-48 w-48 bg-radial-[at_100%_100%] from-secondary/10 to-transparent blur-3xl" />
 
-        <div className="relative mx-auto max-w-3xl px-4 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary animate-fade-in">
-            <PiTagLight className="h-4 w-4" aria-hidden="true" />
-            <span>Simple, Transparent Pricing</span>
-          </div>
-          <h1 className="text-5xl md:text-6xl font-bold tracking-tight animate-fade-in-up">
+        <div className="relative mx-auto max-w-3xl px-4 text-center space-y-3 sm:space-y-5 md:space-y-6">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight motion-safe:animate-fade-in-up">
             Plans that grow
             <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
               {" "}
               with you
             </span>
           </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto animate-fade-in-up-delay-1">
+          <p className="text-sm sm:text-lg text-muted-foreground max-w-2xl mx-auto motion-safe:animate-fade-in-up-delay-1">
             Start free forever with {FREE_LINK_LIMIT} base links (plus up to{" "}
             {MAX_REFERRAL_BONUS_LINKS} bonus links via friend invites), or upgrade when you are
             ready. Paid plans start at {PLAN_CATALOG.premium.price.annual} billed annually (
             {PLAN_CATALOG.pro.price.annual} for Pro, {PLAN_CATALOG.promax.price.annual} for ProMax).
           </p>
+          <Suspense fallback={<PricingHeroSourceHeaderFallback />}>
+            <PricingHeroSourceHeader />
+          </Suspense>
         </div>
       </section>
 
       {/* Clerk Live Pricing Table */}
-      <section className="py-8" aria-label="Subscription plans">
+      <section className="py-4 md:py-8" aria-labelledby="subscription-plans-heading">
         <div className="container mx-auto px-4">
+          <h2 id="subscription-plans-heading" className="sr-only">
+            Subscription plans
+          </h2>
           <div className="flex justify-center">
             <div className="w-full max-w-6xl">
               <Suspense fallback={<PricingTableSkeleton />}>
@@ -190,7 +203,11 @@ export default function PricingPage() {
       <section className="py-12 border-t border-border/40">
         <div className="container mx-auto max-w-6xl px-4 space-y-6">
           <div className="text-center space-y-2">
-            <h2 id="compare-plans-heading" className="text-3xl font-bold tracking-tight">
+            <h2
+              id="compare-plans-heading"
+              tabIndex={-1}
+              className="scroll-mt-[84px] text-3xl font-bold tracking-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+            >
               Compare All Plans
             </h2>
             <p className="text-muted-foreground">

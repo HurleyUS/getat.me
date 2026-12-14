@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import { InviteErrorBoundary } from "@/components/invites/invite-error-boundary";
 
 export interface BasicTrafficMetrics {
+  readonly userId: string;
   readonly pageViews: number;
   readonly linkClicks: number;
 }
@@ -17,22 +18,27 @@ interface OwnerBasicAnalyticsLoaderProps {
 
 function OwnerBasicAnalyticsLoaderInner({ userId, onChange }: OwnerBasicAnalyticsLoaderProps) {
   const analytics = useQuery(api.analytics.getBasicAnalytics, { userId, days: 30 });
-  const lastReportedRef = useRef<{ pageViews: number; linkClicks: number } | null>(null);
+  const lastReportedRef = useRef<BasicTrafficMetrics | null>(null);
 
   useEffect(() => {
     if (analytics === undefined) return;
     const prev = lastReportedRef.current;
     if (
       prev &&
+      prev.userId === userId &&
       prev.pageViews === analytics.pageViews &&
       prev.linkClicks === analytics.linkClicks
     ) {
       return;
     }
-    const next = { pageViews: analytics.pageViews, linkClicks: analytics.linkClicks };
+    const next: BasicTrafficMetrics = {
+      userId,
+      pageViews: analytics.pageViews,
+      linkClicks: analytics.linkClicks,
+    };
     lastReportedRef.current = next;
     onChange(next);
-  }, [analytics, onChange]);
+  }, [analytics, onChange, userId]);
 
   useEffect(() => {
     return () => {
