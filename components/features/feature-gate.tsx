@@ -28,6 +28,7 @@ interface FeatureGateProps {
   isPlanLoaded?: boolean;
   activeLegacyPlan?: string | null;
   isLegacyPlanChecked?: boolean;
+  contextSlot?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -43,6 +44,7 @@ export function FeatureGate({
   isPlanLoaded: providedLoaded,
   activeLegacyPlan: providedActiveLegacyPlan,
   isLegacyPlanChecked: providedLegacyChecked,
+  contextSlot,
   children,
 }: FeatureGateProps) {
   const { effectivePlan, isPlanLoaded, isLegacyPlanChecked, activeLegacyPlan, isSignedIn } =
@@ -114,6 +116,7 @@ export function FeatureGate({
         </CardHeader>
         <CardContent className={contentClass}>
           <div className="space-y-3">
+            {contextSlot}
             <p className="text-sm text-muted-foreground">
               Available on the <strong>{upgradePlan.name}</strong> plan
               {gateState.kind === "legacy_plan"

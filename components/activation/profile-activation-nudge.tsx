@@ -9,6 +9,7 @@ import {
   PiSparkleLight,
 } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
+import { scrollAndFocusById } from "@/hooks/use-share-ui-helpers";
 import { selectStarterTemplates, type ProfileActivationNudgeState } from "@/lib/activation";
 import type { LinkTemplate } from "@/lib/link-templates";
 
@@ -16,18 +17,6 @@ interface ProfileActivationNudgeProps {
   state: Exclude<ProfileActivationNudgeState, { readonly kind: "hidden" }>;
   existingLinks: ReadonlyArray<{ anchor: string; href: string; icon?: string }>;
   onSelectStarterTemplate: (template: LinkTemplate) => void;
-}
-
-function smoothJumpToSection(e: React.MouseEvent<HTMLAnchorElement>, targetId: string) {
-  const target = document.getElementById(targetId);
-  if (!target) return;
-  e.preventDefault();
-  const reducedMotion =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-  target.focus({ preventScroll: true });
 }
 
 export function ProfileActivationNudge({
@@ -154,7 +143,7 @@ export function ProfileActivationNudge({
           <span>Ready to grow?</span>
           <a
             href="#bookings"
-            onClick={(e) => smoothJumpToSection(e, "bookings")}
+            onClick={(e) => scrollAndFocusById(e, "bookings")}
             className="inline-flex min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
           >
             <PiCalendarLight className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />
@@ -163,7 +152,7 @@ export function ProfileActivationNudge({
           </a>
           <a
             href="#analytics"
-            onClick={(e) => smoothJumpToSection(e, "analytics")}
+            onClick={(e) => scrollAndFocusById(e, "analytics")}
             className="inline-flex min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
           >
             <PiChartBarLight className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />

@@ -88,3 +88,23 @@ done
 ```
 
 Each tile's `query` object also maps 1:1 to `posthog_insight.query_json` in the official `posthog/posthog` Terraform provider.
+
+## 4. Post-Activation Share Nudge & `profile_shared` Event
+
+After a Free user crosses 3 links on `/[handle]` (or visits `/[handle]/dashboard` with 3+ links and `0` live profile views), GetAt.Me surfaces one dismissible post-activation share prompt (`PostActivationShareNudge`) showing their canonical live URL (`https://getat.me/<handle>`), Copy Page Link + mobile Web Share Sheet actions (strictly user-initiated — zero automated posting or sending), live 30-day Page Views and Link Clicks, and contextual jump links to the existing `aa86d0f` Pro Analytics (`#analytics` / `#dashboard-analytics-upsell`) and Bookings (`#bookings` / `#dashboard-booking-upsell`) upsells guarded by `activeLegacyPlan`.
+
+`trackProfileShared` in `lib/analytics.ts` emits `profile_shared` across both the post-activation share nudge and `ShareProfile` modals with zero PII (no handle, URL, email, or `user_id` property) and omits `source` so it never collides with SEO or limit-upsell `source` attribution:
+
+| Property | Type | Values / Semantics |
+| --- | --- | --- |
+| `channel` | `string` | Closed enum: `"copy_link"`, `"native_share"`, `"qr_download"`, `"x"`, `"facebook"`, `"linkedin"`, `"whatsapp"`, `"telegram"` (invalid values sanitize to `"copy_link"`) |
+| `surface` | `string` | Sanitized slug (`"profile_share_nudge"`, `"dashboard_share_nudge"`, `"profile_share_modal"`, `"dashboard_share_modal"`) |
+| `is_signed_in` | `boolean` | Whether the sharing actor is authenticated |
+| `is_owner` | `boolean` | `true` only when the signed-in actor owns the shared profile |
+| `current_plan` | `string` (optional) | Present for signed-in users once plan & legacy checks resolve (`"free"`, `"premium"`, `"pro"`, `"promax"`, or `"legacy"` for active unmapped legacy Stripe accounts) |
+| `link_count` | `number` (optional) | Non-negative integer link count when known |
+| `page_views` | `number` (optional) | Owner-only live 30-day page views when loaded |
+| `link_clicks` | `number` (optional) | Owner-only live 30-day link clicks when loaded |
+| `has_views` | `boolean` (optional) | Owner-only boolean (`page_views > 0`) emitted alongside `page_views` |
+| `seconds_since_onboarding` | `number` (optional) | Owner-only non-negative integer carried from same-browser activation context when available |
+| `was_referred` | `boolean` (optional) | Owner-only boolean carried from same-browser activation context when available |

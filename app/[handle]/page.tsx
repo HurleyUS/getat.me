@@ -9,10 +9,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { Id } from "@/convex/_generated/dataModel";
 import {
+  ACTIVATION_EVENTS,
+  ACTIVATION_TARGET_LINK_COUNT,
+  resolveLinkActivationMilestones,
   resolveProfileActivationNudgeState,
   type ProfileActivationNudgeState,
 } from "@/lib/activation";
 import { trackActivationLinkMilestone, trackPageView } from "@/lib/analytics";
+import { resolvePostActivationShareNudgeState } from "@/lib/share-nudge";
 import {
   PLAN_CATALOG,
   hasPlanAccess,
@@ -21,6 +25,12 @@ import {
   normalizePlanTier,
 } from "@/lib/plans";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
+import { usePostActivationShareNudge } from "@/hooks/use-post-activation-share-nudge";
+import {
+  OwnerBasicAnalyticsLoader,
+  type BasicTrafficMetrics,
+} from "@/components/activation/owner-basic-analytics-loader";
+import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
 import { ProfileActivationNudge } from "@/components/activation/profile-activation-nudge";
 import {
   AddLinkForm,
@@ -42,6 +52,7 @@ import { SectionManager } from "@/components/forms/user/section-manager";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { Button } from "@/components/ui/button";
 import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
+import { LiveTrafficContext } from "@/components/features/live-traffic-context";
 import { ProFeatures } from "@/components/features/pro-features";
 import { ProMaxFeatures } from "@/components/features/promax-features";
 import { CustomDomainCard } from "@/components/features/custom-domain-card";
@@ -175,12 +186,19 @@ export default function ProfilePage() {
   const [editingLink, setEditingLink] = useState<Id<"links"> | null>(null);
   const [limitUnlockAnnouncement, setLimitUnlockAnnouncement] = useState("");
   const [prefillRequest, setPrefillRequest] = useState<AddLinkPrefillRequest | null>(null);
+  const [triggeredByThirdLink, setTriggeredByThirdLink] = useState(false);
+  const [ownerBasicAnalytics, setOwnerBasicAnalytics] = useState<BasicTrafficMetrics | undefined>(
+    undefined,
+  );
   const prefillNonceRef = useRef(0);
   const pendingLinkSubmissionRef = useRef<PendingActivationLinkSubmission | null>(null);
   const hasHandledAddLinkHashRef = useRef(false);
   const hasTrackedPageView = useRef(false);
   const limitBannerRef = useRef<HTMLDivElement | null>(null);
   const addLinkContainerRef = useRef<HTMLDivElement | null>(null);
+  const shareNudgeRef = useRef<HTMLElement | null>(null);
+  const ownerLinkCountRef = useRef<{ scopeKey: string; count: number } | null>(null);
+  const prevShareNudgeActiveRef = useRef(false);
   const prevAtFreeLinkLimitRef = useRef<boolean | null>(null);
   const prevEffectiveFreeLinkLimitRef = useRef<number | null>(null);
 
@@ -220,6 +238,7 @@ export default function ProfilePage() {
   const bypassGates = isPlanGateBypassed();
   const effectiveUnlimitedLinks = hasUnlimitedLinks || bypassGates;
   const resolvedLinkCount = links?.length ?? 0;
+  const canonicalHandle = userByHandle?.handle ?? handle;
 
   const atLinkLimitState = resolveLinkLimitUpsellState({
     linkCount: resolvedLinkCount,
@@ -264,6 +283,65 @@ export default function ProfilePage() {
     proGateState,
     bypassGates,
   });
+  const shareNudge = usePostActivationShareNudge({
+    surface: "profile",
+    isOwner,
+    isSignedIn,
+    userId,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    hasUnlimitedLinks,
+    bypassGates,
+    handle: canonicalHandle,
+    linkCount: resolvedLinkCount,
+    pageViews: ownerBasicAnalytics?.pageViews ?? null,
+    linkClicks: ownerBasicAnalytics?.linkClicks ?? null,
+    triggeredByThirdLink,
+    proGateState,
+  });
+  const { normalizedUserId, state: shareNudgeState, resetSessionShare } = shareNudge;
+  const shouldLoadOwnerBasicAnalytics = Boolean(
+    ownerQueryActive &&
+      normalizedUserId &&
+      proGateState.kind === "upsell" &&
+      resolvedLinkCount >= ACTIVATION_TARGET_LINK_COUNT,
+  );
+  const atFreeLinkLimit =
+    atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
+
+  // Track owner `< 3 -> >= 3` link crossings strictly from `dashboardLinks` (never `publicLinks`)
+  // and reset cleanly across route, user, or ownership switches.
+  useEffect(() => {
+    if (!ownerQueryActive || !normalizedUserId || dashboardLinks === undefined) {
+      if (!ownerQueryActive) {
+        ownerLinkCountRef.current = null;
+        setTriggeredByThirdLink(false);
+        resetSessionShare();
+      }
+      return;
+    }
+
+    const scopeKey = `${normalizedUserId}:${handle}`;
+    const nextCount = dashboardLinks.length;
+    const prev = ownerLinkCountRef.current;
+
+    if (!prev || prev.scopeKey !== scopeKey) {
+      ownerLinkCountRef.current = { scopeKey, count: nextCount };
+      setTriggeredByThirdLink(false);
+      resetSessionShare();
+      return;
+    }
+
+    ownerLinkCountRef.current = { scopeKey, count: nextCount };
+    if (prev.count < ACTIVATION_TARGET_LINK_COUNT && nextCount >= ACTIVATION_TARGET_LINK_COUNT) {
+      setTriggeredByThirdLink(true);
+    } else if (nextCount < ACTIVATION_TARGET_LINK_COUNT) {
+      setTriggeredByThirdLink(false);
+      resetSessionShare();
+    }
+  }, [ownerQueryActive, normalizedUserId, handle, dashboardLinks, resetSessionShare]);
 
   const handleSelectStarterTemplate = useCallback((template: LinkTemplate) => {
     setPrefillRequest({
@@ -277,11 +355,27 @@ export default function ProfilePage() {
     pendingLinkSubmissionRef.current = submission;
   }, []);
 
-  const handleLinkSubmitSettled = useCallback((nonce: number) => {
-    if (pendingLinkSubmissionRef.current?.nonce === nonce) {
-      pendingLinkSubmissionRef.current = null;
+  const handleLinkSubmitSettled = useCallback((nonce: number, succeeded: boolean) => {
+    const pending = pendingLinkSubmissionRef.current;
+    if (pending?.nonce !== nonce) return;
+    const crossedThirdLink =
+      succeeded &&
+      pending.previousLinkCount < ACTIVATION_TARGET_LINK_COUNT &&
+      pending.previousLinkCount + 1 >= ACTIVATION_TARGET_LINK_COUNT;
+    if (crossedThirdLink) {
+      setTriggeredByThirdLink(true);
     }
+    pendingLinkSubmissionRef.current = null;
   }, []);
+
+  const handleDismissShareNudge = useCallback(() => {
+    setTriggeredByThirdLink(false);
+    shareNudge.dismiss(() =>
+      atFreeLinkLimit && limitBannerRef.current
+        ? limitBannerRef.current
+        : addLinkContainerRef.current,
+    );
+  }, [atFreeLinkLimit, shareNudge]);
 
   const handleJumpToAddLink = useCallback((e?: React.MouseEvent<HTMLAnchorElement>) => {
     const target = addLinkContainerRef.current;
@@ -301,6 +395,14 @@ export default function ProfilePage() {
     const pending = pendingLinkSubmissionRef.current;
     if (!pending || !isOwner || links === undefined) return;
     if (links.length <= pending.previousLinkCount) return;
+
+    const crossedMilestones = resolveLinkActivationMilestones({
+      previousLinkCount: pending.previousLinkCount,
+      nextLinkCount: links.length,
+    });
+    if (crossedMilestones.includes(ACTIVATION_EVENTS.threeLinksAdded)) {
+      setTriggeredByThirdLink(true);
+    }
 
     pendingLinkSubmissionRef.current = null;
     trackActivationLinkMilestone({
@@ -369,6 +471,51 @@ export default function ProfilePage() {
     isSignedIn,
   );
 
+  const shareNudgeWillActivate =
+    effectiveFreeLinkLimit === ACTIVATION_TARGET_LINK_COUNT &&
+    (shareNudgeState.kind === "active" ||
+      (resolvedLinkCount >= ACTIVATION_TARGET_LINK_COUNT &&
+        resolvePostActivationShareNudgeState({
+          surface: "profile",
+          isOwner,
+          isSignedIn,
+          userId: normalizedUserId,
+          effectivePlan,
+          isPlanLoaded,
+          isLegacyPlanChecked,
+          activeLegacyPlan,
+          hasUnlimitedLinks,
+          bypassGates,
+          handle: canonicalHandle,
+          linkCount: resolvedLinkCount,
+          pageViews: ownerBasicAnalytics?.pageViews ?? null,
+          linkClicks: ownerBasicAnalytics?.linkClicks ?? null,
+          triggeredByThirdLink: true,
+          isStorageHydrated: shareNudge.isStorageHydrated,
+          isDismissed: shareNudge.isDismissed,
+          hasSharedPrior: shareNudge.hasSharedPrior,
+          sharedInSession: shareNudge.sharedInSession,
+          proGateState,
+        }).kind === "active"));
+
+  // Move keyboard focus smoothly to the post-activation share nudge when a live 3rd-link crossing opens it
+  useEffect(() => {
+    const isNowActive = shareNudgeState.kind === "active";
+    const wasActive = prevShareNudgeActiveRef.current;
+    prevShareNudgeActiveRef.current = isNowActive;
+    if (!wasActive && isNowActive && triggeredByThirdLink && shareNudgeRef.current) {
+      const reducedMotion =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      shareNudgeRef.current.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      shareNudgeRef.current.focus({ preventScroll: true });
+    }
+  }, [shareNudgeState.kind, triggeredByThirdLink]);
+
   // Manage keyboard focus cleanly when crossing `effectiveFreeLinkLimit` in either direction
   useEffect(() => {
     if (!isOwner || !isPlanLoaded || !isLegacyPlanChecked || effectiveUnlimitedLinks || !links)
@@ -380,8 +527,13 @@ export default function ProfilePage() {
     prevEffectiveFreeLinkLimitRef.current = effectiveFreeLinkLimit;
 
     if (wasAtLimit === false && isNowAtLimit) {
-      limitBannerRef.current?.focus();
-    } else if (wasAtLimit === true && !isNowAtLimit) {
+      if (!shareNudgeWillActivate) {
+        limitBannerRef.current?.focus();
+      }
+      return;
+    }
+
+    if (wasAtLimit === true && !isNowAtLimit) {
       const unlockedViaBonus = prevLimit !== null && effectiveFreeLinkLimit > prevLimit;
       const announcement = unlockedViaBonus
         ? `Bonus link slot unlocked. You can now add up to ${effectiveFreeLinkLimit} links.`
@@ -404,6 +556,7 @@ export default function ProfilePage() {
     effectiveUnlimitedLinks,
     links,
     effectiveFreeLinkLimit,
+    shareNudgeWillActivate,
   ]);
 
   // Track page view (only once, only for confirmed non-owners)
@@ -562,11 +715,16 @@ export default function ProfilePage() {
     return { backgroundColor: branding.brandColor, color: "#fff" };
   };
 
-  const atFreeLinkLimit =
-    atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
+  const upsellBasicAnalytics =
+    proGateState.kind === "upsell" && resolvedLinkCount >= ACTIVATION_TARGET_LINK_COUNT
+      ? ownerBasicAnalytics
+      : undefined;
 
   return (
     <div className="flex min-h-screen flex-col w-full" style={brandingStyle}>
+      {shouldLoadOwnerBasicAnalytics && normalizedUserId && (
+        <OwnerBasicAnalyticsLoader userId={normalizedUserId} onChange={setOwnerBasicAnalytics} />
+      )}
       <div className="w-full h-64 bg-muted relative overflow-hidden">
         {userByHandle.coverUrl ? (
           <Image
@@ -707,6 +865,25 @@ export default function ProfilePage() {
                   <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
                     {limitUnlockAnnouncement}
                   </span>
+                  {/* Post-Activation Share Nudge (shown once after 3rd link is added) */}
+                  {shareNudgeState.kind === "active" && (
+                    <PostActivationShareNudge
+                      state={shareNudgeState}
+                      userId={normalizedUserId}
+                      currentPlan={effectivePlan}
+                      isSignedIn={isSignedIn}
+                      isPlanLoaded={isPlanLoaded}
+                      isLegacyPlanChecked={isLegacyPlanChecked}
+                      activeLegacyPlan={activeLegacyPlan}
+                      analyticsTargetId="analytics"
+                      bookingsTargetId="bookings"
+                      dashboardHref={`/${shareNudgeState.handle}/dashboard`}
+                      sharedInSession={shareNudge.sharedInSession}
+                      onDismiss={handleDismissShareNudge}
+                      onShared={shareNudge.markSharedInSession}
+                      containerRef={shareNudgeRef}
+                    />
+                  )}
                   {/* Add Link Form */}
                   {!atFreeLinkLimit && (
                     <AddLinkForm
@@ -931,6 +1108,15 @@ export default function ProfilePage() {
               isPlanLoaded={isPlanLoaded}
               activeLegacyPlan={activeLegacyPlan}
               isLegacyPlanChecked={isLegacyPlanChecked}
+              contextSlot={
+                upsellBasicAnalytics ? (
+                  <LiveTrafficContext
+                    pageViews={upsellBasicAnalytics.pageViews}
+                    linkClicks={upsellBasicAnalytics.linkClicks}
+                    compact
+                  />
+                ) : undefined
+              }
             >
               <BookingSection
                 effectivePlan={effectivePlan}
@@ -986,6 +1172,7 @@ export default function ProfilePage() {
               isPlanLoaded={isPlanLoaded}
               activeLegacyPlan={activeLegacyPlan}
               isLegacyPlanChecked={isLegacyPlanChecked}
+              basicAnalytics={upsellBasicAnalytics}
             />
           </div>
 
@@ -1047,9 +1234,21 @@ export default function ProfilePage() {
 
       {/* Share Button - Floating (offset to bottom-left for visitors so it never overlaps LiveChatWidget) */}
       <ShareButton
-        handle={handle}
+        handle={canonicalHandle}
         brandColor={userByHandle.brandColor}
         position={isOwner ? "bottom-right" : "bottom-left"}
+        surface="profile_share_modal"
+        currentPlan={effectivePlan}
+        isSignedIn={isSignedIn}
+        isOwner={isOwner}
+        userId={isSignedIn ? normalizedUserId : null}
+        isPlanLoaded={isPlanLoaded}
+        isLegacyPlanChecked={isLegacyPlanChecked}
+        activeLegacyPlan={activeLegacyPlan}
+        linkCount={resolvedLinkCount}
+        pageViews={isOwner ? ownerBasicAnalytics?.pageViews : undefined}
+        linkClicks={isOwner ? ownerBasicAnalytics?.linkClicks : undefined}
+        onOwnerShared={shareNudge.markOwnerModalShared}
       />
     </div>
   );

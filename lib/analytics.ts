@@ -20,6 +20,7 @@ import {
   PLAN_CATALOG,
   PLAN_RANK,
   getPlanNumericPrice,
+  hasActiveLegacySubscription,
   hasPlanAccess,
   normalizePlanTier,
   parsePaidPlanKey,
@@ -27,6 +28,11 @@ import {
   type PlanPeriod,
   type PlanTier,
 } from "./plans";
+import {
+  PROFILE_SHARE_CHANNELS,
+  PROFILE_SHARED_EVENT,
+  type ProfileShareChannel,
+} from "./share-nudge";
 
 interface AnalyticsClient {
   capture: (eventName: string, properties?: Record<string, unknown>) => void;
@@ -71,6 +77,7 @@ const ACTIVATION_MAX_SECONDS_SINCE_ONBOARDING = 365 * 24 * 60 * 60;
 
 const ALLOWED_INVITE_SHARE_METHODS = new Set<string>(INVITE_SHARE_METHODS);
 const ALLOWED_ACTIVATION_ENTRY_METHODS = new Set<string>(ACTIVATION_ENTRY_METHODS);
+const ALLOWED_PROFILE_SHARE_CHANNELS = new Set<string>(PROFILE_SHARE_CHANNELS);
 
 interface ActivationContextRecord {
   userId: string;
@@ -1057,6 +1064,127 @@ export function trackActivationLinkMilestone(params: {
   }
 
   return emitted;
+}
+
+function sanitizeProfileShareChannel(raw?: string | null): ProfileShareChannel {
+  const normalized = raw?.trim().toLowerCase() ?? "";
+  return ALLOWED_PROFILE_SHARE_CHANNELS.has(normalized)
+    ? (normalized as ProfileShareChannel)
+    : "copy_link";
+}
+
+function toOptionalNonNegativeInt(raw?: number | null): number | undefined {
+  if (typeof raw !== "number" || !Number.isFinite(raw) || raw < 0) return undefined;
+  return Math.floor(raw);
+}
+
+function resolveProfileSharePlanProperty(params: {
+  isSignedIn: boolean;
+  isPlanLoaded?: boolean;
+  isLegacyPlanChecked?: boolean;
+  currentPlan?: PlanTier | string | null;
+  activeLegacyPlan?: string | null;
+}): PlanTier | "legacy" | undefined {
+  if (!params.isSignedIn || params.isPlanLoaded === false || params.isLegacyPlanChecked === false) {
+    return undefined;
+  }
+  const normalizedPlan = normalizePlanTier(params.currentPlan);
+  if (normalizedPlan === "free" && hasActiveLegacySubscription(params.activeLegacyPlan)) {
+    return "legacy";
+  }
+  return normalizedPlan;
+}
+
+function buildProfileSharedProperties(params: {
+  channel: ProfileShareChannel;
+  surface: string;
+  isSignedIn: boolean;
+  isOwner: boolean;
+  planProperty?: PlanTier | "legacy";
+  linkCount?: number;
+  pageViews?: number;
+  linkClicks?: number;
+  activationContext: { wasReferred: boolean; secondsSinceOnboarding?: number } | null;
+}): Record<string, unknown> {
+  const properties: Record<string, unknown> = {
+    channel: params.channel,
+    surface: params.surface,
+    is_signed_in: params.isSignedIn,
+    is_owner: params.isOwner,
+  };
+  if (params.planProperty !== undefined) properties.current_plan = params.planProperty;
+  if (params.linkCount !== undefined) properties.link_count = params.linkCount;
+  if (params.pageViews !== undefined) {
+    properties.page_views = params.pageViews;
+    properties.has_views = params.pageViews > 0;
+  }
+  if (params.linkClicks !== undefined) properties.link_clicks = params.linkClicks;
+  if (params.activationContext?.secondsSinceOnboarding !== undefined) {
+    properties.seconds_since_onboarding = params.activationContext.secondsSinceOnboarding;
+  }
+  if (params.activationContext !== null) {
+    properties.was_referred = params.activationContext.wasReferred;
+  }
+  return properties;
+}
+
+/**
+ * Tracks a user-initiated profile share (`profile_shared`) with a closed-enum `channel` property.
+ * - Zero PII: omits handle, URL, email, and userId from event properties.
+ * - Omits `source` so it never collides with SEO or limit-upsell `source` breakdowns.
+ * - Only identifies via `safeCaptureForUser` when signed in with the actor's own `userId`.
+ * - Only attaches same-browser activation context and traffic counts for confirmed signed-in owners.
+ * - Guards `current_plan` so unloaded or active legacy Stripe accounts never pollute `"free"` cohorts.
+ */
+export function trackProfileShared(params: {
+  channel: ProfileShareChannel | string;
+  surface: string;
+  currentPlan?: PlanTier | string | null;
+  isSignedIn: boolean;
+  isOwner: boolean;
+  userId?: string | null;
+  isPlanLoaded?: boolean;
+  isLegacyPlanChecked?: boolean;
+  activeLegacyPlan?: string | null;
+  linkCount?: number | null;
+  pageViews?: number | null;
+  linkClicks?: number | null;
+  now?: number;
+  storage?: StorageLike | null;
+  fallbackStorage?: StorageLike | null;
+}): boolean {
+  const isSignedIn = Boolean(params.isSignedIn);
+  const isOwner = Boolean(isSignedIn && params.isOwner);
+  const trimmedUserId = isSignedIn ? params.userId?.trim() || null : null;
+
+  const activationContext =
+    isOwner && trimmedUserId
+      ? readActivationContext(
+          trimmedUserId,
+          params.now ?? Date.now(),
+          resolveCascadeStorages(params.storage, params.fallbackStorage),
+        )
+      : null;
+
+  const properties = buildProfileSharedProperties({
+    channel: sanitizeProfileShareChannel(params.channel),
+    surface: sanitizeAnalyticsSource(params.surface, "profile_share_nudge"),
+    isSignedIn,
+    isOwner,
+    planProperty: resolveProfileSharePlanProperty({ ...params, isSignedIn }),
+    linkCount: toOptionalNonNegativeInt(params.linkCount),
+    pageViews: isOwner ? toOptionalNonNegativeInt(params.pageViews) : undefined,
+    linkClicks: isOwner ? toOptionalNonNegativeInt(params.linkClicks) : undefined,
+    activationContext,
+  });
+
+  if (trimmedUserId) {
+    safeCaptureForUser(PROFILE_SHARED_EVENT, trimmedUserId, properties);
+  } else {
+    safeCapture(PROFILE_SHARED_EVENT, properties);
+  }
+
+  return true;
 }
 
 // ── Existing Analytics Helpers (preserved for backwards compatibility) ───────

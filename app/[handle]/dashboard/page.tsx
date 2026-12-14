@@ -4,19 +4,26 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
 import { useParams, useRouter } from "next/navigation";
-import { useMemo, useEffect, useState, useCallback } from "react";
+import { useMemo, useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
+import { LiveTrafficContext } from "@/components/features/live-traffic-context";
 import { ShareProfile } from "@/components/features/share-profile";
 import { CustomDomainCard } from "@/components/features/custom-domain-card";
 import { InviteFriendsCard } from "@/components/features/invite-friends-card";
 import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
+import { usePostActivationShareNudge } from "@/hooks/use-post-activation-share-nudge";
+import { scrollAndFocusById } from "@/hooks/use-share-ui-helpers";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
-import { resolveDashboardActivationNudgeState } from "@/lib/activation";
+import {
+  ACTIVATION_TARGET_LINK_COUNT,
+  resolveDashboardActivationNudgeState,
+} from "@/lib/activation";
 import { trackReferralLinkCopied } from "@/lib/analytics";
 import { copyTextPreservingFocus } from "@/lib/clipboard";
 import {
@@ -278,6 +285,8 @@ export default function DashboardPage() {
   const [showShare, setShowShare] = useState(false);
   const [copiedLimitInvite, setCopiedLimitInvite] = useState(false);
   const [limitInviteStatus, setLimitInviteStatus] = useState("");
+  const linkLimitContainerRef = useRef<HTMLDivElement | null>(null);
+  const performanceOverviewHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   const userByHandle = useQuery(api.users.getUserByHandle, { handle });
 
@@ -330,6 +339,7 @@ export default function DashboardPage() {
     (!isPlanLoaded || !isLegacyPlanChecked || analytics === undefined || links === undefined);
 
   const linkCount = links?.length ?? 0;
+  const canonicalHandle = userByHandle?.handle ?? handle;
   const proGateState = resolveUpsellGateState({
     requiredPlan: "pro",
     effectivePlan,
@@ -377,20 +387,36 @@ export default function DashboardPage() {
     proGateState,
     bypassGates,
   });
+  const shareNudge = usePostActivationShareNudge({
+    surface: "dashboard",
+    isOwner,
+    isSignedIn,
+    userId,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    hasUnlimitedLinks,
+    bypassGates,
+    handle: canonicalHandle,
+    linkCount,
+    pageViews: analytics?.pageViews ?? null,
+    linkClicks: analytics?.linkClicks ?? null,
+    proGateState,
+  });
+  const { normalizedUserId, state: shareNudgeState } = shareNudge;
   const isLegacyPlan = legacyActionState.kind === "legacy_plan";
   const atLinkLimit = atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
 
+  const handleDismissShareNudge = useCallback(() => {
+    shareNudge.dismiss(
+      () => linkLimitContainerRef.current ?? performanceOverviewHeadingRef.current,
+    );
+  }, [shareNudge]);
+
   const handleJumpToSection = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-      const target = document.getElementById(targetId);
-      if (!target) return;
-      e.preventDefault();
-      const reducedMotion =
-        typeof window !== "undefined" &&
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-      target.focus({ preventScroll: true });
+      scrollAndFocusById(e, targetId);
     },
     [],
   );
@@ -437,6 +463,13 @@ export default function DashboardPage() {
     "pro",
     effectivePlan,
     isSignedIn,
+  );
+  const setLinkLimitRefs = useCallback(
+    (el: HTMLDivElement | null) => {
+      linkLimitRef(el);
+      linkLimitContainerRef.current = el;
+    },
+    [linkLimitRef],
   );
   const analyticsUpsellRef = useUpsellImpression(
     Boolean(isOwner && !isWaitingForOwnerData && shouldTrackUpsellImpression(proGateState)),
@@ -651,9 +684,33 @@ export default function DashboardPage() {
           </section>
         )}
 
+        {/* Post-Activation Share Nudge (3+ links & zero profile views, mutually exclusive with 0-2 nudge) */}
+        {shareNudgeState.kind === "active" && (
+          <PostActivationShareNudge
+            state={shareNudgeState}
+            userId={normalizedUserId}
+            currentPlan={effectivePlan}
+            isSignedIn={isSignedIn}
+            isPlanLoaded={isPlanLoaded}
+            isLegacyPlanChecked={isLegacyPlanChecked}
+            activeLegacyPlan={activeLegacyPlan}
+            analyticsTargetId="dashboard-analytics-upsell"
+            bookingsTargetId="dashboard-booking-upsell"
+            sharedInSession={shareNudge.sharedInSession}
+            onDismiss={handleDismissShareNudge}
+            onShared={shareNudge.markSharedInSession}
+          />
+        )}
+
         {/* Link Limit Alert */}
         {(linkLimitState.kind === "upsell" || linkLimitState.kind === "legacy_plan") && (
-          <div ref={linkLimitRef} role="region" aria-labelledby="dashboard-link-limit-heading">
+          <div
+            ref={setLinkLimitRefs}
+            role="region"
+            aria-labelledby="dashboard-link-limit-heading"
+            tabIndex={-1}
+            className="scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
             <Card className="border-amber-500/50 overflow-hidden">
               <CardContent className="pt-6 bg-amber-500/10">
                 <div className="flex flex-col md:flex-row md:items-center gap-4">
@@ -745,7 +802,9 @@ export default function DashboardPage() {
         <section aria-labelledby="performance-overview-heading">
           <h2
             id="performance-overview-heading"
-            className="text-lg font-semibold mb-4 flex items-center gap-2"
+            ref={performanceOverviewHeadingRef}
+            tabIndex={-1}
+            className="scroll-mt-24 text-lg font-semibold mb-4 flex items-center gap-2 rounded-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <PiChartLineUpLight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             Performance Overview
@@ -975,6 +1034,10 @@ export default function DashboardPage() {
                       </div>
                       <Badge variant="outline">Pro</Badge>
                     </div>
+                    {proGateState.kind === "upsell" &&
+                      linkCount >= ACTIVATION_TARGET_LINK_COUNT && (
+                        <LiveTrafficContext pageViews={pageViews} linkClicks={linkClicks} compact />
+                      )}
                     <UpgradeActionGroup
                       state={proGateState}
                       planKey="pro"
@@ -1058,6 +1121,9 @@ export default function DashboardPage() {
                       Pro
                     </Badge>
                   </div>
+                  {proGateState.kind === "upsell" && linkCount >= ACTIVATION_TARGET_LINK_COUNT && (
+                    <LiveTrafficContext pageViews={pageViews} linkClicks={linkClicks} compact />
+                  )}
                   <UpgradeActionGroup
                     state={proGateState}
                     planKey="pro"
@@ -1147,9 +1213,21 @@ export default function DashboardPage() {
         {/* Share Modal */}
         {showShare && (
           <ShareProfile
-            handle={handle}
+            handle={canonicalHandle}
             brandColor={userByHandle.brandColor}
             onClose={() => setShowShare(false)}
+            surface="dashboard_share_modal"
+            currentPlan={effectivePlan}
+            isSignedIn={isSignedIn}
+            isOwner={isOwner}
+            userId={normalizedUserId}
+            isPlanLoaded={isPlanLoaded}
+            isLegacyPlanChecked={isLegacyPlanChecked}
+            activeLegacyPlan={activeLegacyPlan}
+            linkCount={linkCount}
+            pageViews={pageViews}
+            linkClicks={linkClicks}
+            onOwnerShared={shareNudge.markOwnerModalShared}
           />
         )}
 

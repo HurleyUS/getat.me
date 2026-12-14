@@ -2,6 +2,7 @@
 
 import { FeatureGate } from "./feature-gate";
 import { AnalyticsDashboard } from "./analytics-dashboard";
+import { LiveTrafficContext } from "./live-traffic-context";
 import { NotificationsWidget } from "./notifications-widget";
 import { PiChartBarLight, PiBellLight } from "react-icons/pi";
 import { LIMIT_UPSELL_SOURCES } from "@/lib/limit-upsell";
@@ -12,6 +13,7 @@ interface ProFeaturesProps {
   isPlanLoaded?: boolean;
   activeLegacyPlan?: string | null;
   isLegacyPlanChecked?: boolean;
+  basicAnalytics?: { pageViews: number; linkClicks: number };
 }
 
 export function ProFeatures({
@@ -19,6 +21,7 @@ export function ProFeatures({
   isPlanLoaded,
   activeLegacyPlan,
   isLegacyPlanChecked,
+  basicAnalytics,
 }: ProFeaturesProps) {
   return (
     <div className="space-y-6">
@@ -45,6 +48,14 @@ export function ProFeatures({
             isPlanLoaded={isPlanLoaded}
             activeLegacyPlan={activeLegacyPlan}
             isLegacyPlanChecked={isLegacyPlanChecked}
+            contextSlot={
+              basicAnalytics ? (
+                <LiveTrafficContext
+                  pageViews={basicAnalytics.pageViews}
+                  linkClicks={basicAnalytics.linkClicks}
+                />
+              ) : undefined
+            }
           >
             <AnalyticsDashboard />
           </FeatureGate>
