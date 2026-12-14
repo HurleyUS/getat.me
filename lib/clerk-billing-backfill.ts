@@ -1,3 +1,4 @@
+import { parseArgs } from "node:util";
 import { z } from "zod";
 import {
   clerkBillingItemSchema,
@@ -14,6 +15,200 @@ import { hasFeatureAccess, normalizePlanTier, type PlanTier } from "./plans";
  * subscription strictly outranks baseline free snapshots (`updatedAt: 1`).
  */
 export const MIN_CLERK_EPOCH_MS = 1_000_000_000_000;
+
+/**
+ * 5-minute clock-skew margin enforced by `--free-only` so slight local-vs-Convex
+ * clock drift cannot misclassify a paid subscription near its `periodEnd`.
+ */
+export const FREE_ONLY_CLOCK_SKEW_BUFFER_MS = 300_000;
+
+const DEPLOYMENT_PATTERN = /^prod:[a-z0-9-]+$/;
+const CLERK_APP_PATTERN = /^app_[A-Za-z0-9]+$/;
+const STALE_BLOCKED_DEPLOYMENT = "prod:third-oyster-960";
+
+const CLERK_SECRET_ENV_KEYS = new Set([
+  "CLERK_SECRET_KEY",
+  "CLERK_API_KEY",
+  "CLERK_PLATFORM_TOKEN",
+  "CLERK_WEBHOOK_SECRET",
+  "CLERK_CONVEX_WEBHOOK_SECRET",
+]);
+
+const CONVEX_SECRET_ENV_KEYS = new Set([
+  "CONVEX_DEPLOY_KEY",
+  "CONVEX_DEPLOYMENT",
+  "CONVEX_ADMIN_KEY",
+  "CONVEX_SELF_HOSTED_ADMIN_KEY",
+]);
+
+const PAID_GUARD_STATUSES = new Set(["active", "canceled", "past_due", "incomplete", "upcoming"]);
+
+export interface BackfillCliConfig {
+  mode: "dry-run" | "apply";
+  deployment: string;
+  deploymentSlug: string;
+  clerkApp: string;
+  instance: "prod";
+  freeOnly: boolean;
+  rollbackOut?: string;
+}
+
+type ParseBackfillCliResult = { kind: "help" } | { kind: "run"; config: BackfillCliConfig };
+
+function parseRollbackOutArg(rawPath: string | undefined): string | undefined {
+  if (rawPath === undefined) return undefined;
+  if (rawPath.includes("\0")) {
+    throw new Error("Invalid --rollback-out path: NUL bytes are not permitted");
+  }
+  const trimmed = rawPath.trim();
+  if (!trimmed) {
+    throw new Error("Invalid --rollback-out path: must be a non-empty file path");
+  }
+  return trimmed;
+}
+
+function parseRequiredPatternArg(
+  raw: string | undefined,
+  pattern: RegExp,
+  label: string,
+  expectedFormat: string,
+): string {
+  const value = (raw ?? "").trim();
+  if (!pattern.test(value)) {
+    throw new Error(
+      `Invalid or missing ${label}. Expected ${expectedFormat}, got "${value || "(empty)"}"`,
+    );
+  }
+  return value;
+}
+
+export function parseBackfillCliArgs(argv: string[]): ParseBackfillCliResult {
+  const { values } = parseArgs({
+    args: argv,
+    strict: true,
+    allowPositionals: false,
+    options: {
+      "dry-run": { type: "boolean" },
+      apply: { type: "boolean" },
+      "free-only": { type: "boolean" },
+      "rollback-out": { type: "string" },
+      deployment: { type: "string" },
+      "clerk-app": { type: "string" },
+      instance: { type: "string" },
+      help: { type: "boolean", short: "h" },
+    },
+  });
+
+  if (values.help) {
+    return { kind: "help" };
+  }
+
+  if (values["dry-run"] && values.apply) {
+    throw new Error("Cannot combine --dry-run and --apply");
+  }
+
+  const deployment = parseRequiredPatternArg(
+    values.deployment,
+    DEPLOYMENT_PATTERN,
+    "--deployment",
+    "prod:<slug>",
+  );
+  if (deployment === STALE_BLOCKED_DEPLOYMENT) {
+    throw new Error(`Refusing to target stale deployment ${STALE_BLOCKED_DEPLOYMENT}`);
+  }
+
+  const instance = (values.instance ?? "prod").trim();
+  if (instance !== "prod") {
+    throw new Error(
+      `Only --instance prod is supported for production backfill (got "${instance}")`,
+    );
+  }
+
+  const clerkApp = parseRequiredPatternArg(
+    values["clerk-app"],
+    CLERK_APP_PATTERN,
+    "--clerk-app",
+    "app_<id>",
+  );
+
+  return {
+    kind: "run",
+    config: {
+      mode: values.apply ? "apply" : "dry-run",
+      deployment,
+      deploymentSlug: deployment.slice("prod:".length),
+      clerkApp,
+      instance: "prod",
+      freeOnly: values["free-only"] === true,
+      rollbackOut: parseRollbackOutArg(values["rollback-out"]),
+    },
+  };
+}
+
+export function buildConvexChildEnv(
+  baseEnv: Record<string, string | undefined>,
+  deployment: string,
+): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [k, v] of Object.entries(baseEnv)) {
+    if (typeof v === "string" && !CLERK_SECRET_ENV_KEYS.has(k)) {
+      env[k] = v;
+    }
+  }
+
+  const inheritedKey = env.CONVEX_DEPLOY_KEY?.trim() ?? "";
+  if (inheritedKey) {
+    const pipeIndex = inheritedKey.indexOf("|");
+    const keyPrefix = pipeIndex > 0 ? inheritedKey.slice(0, pipeIndex) : "";
+    const keySecret = pipeIndex > 0 ? inheritedKey.slice(pipeIndex + 1).trim() : "";
+    if (pipeIndex <= 0 || keyPrefix !== deployment || keySecret.length === 0) {
+      throw new Error(
+        `Inherited CONVEX_DEPLOY_KEY target does not match --deployment (${deployment})`,
+      );
+    }
+    env.CONVEX_DEPLOY_KEY = inheritedKey;
+  } else {
+    // Empty string (not undefined) blocks convex CLI dotenv fallback from loading stale .env keys.
+    env.CONVEX_DEPLOY_KEY = "";
+  }
+
+  env.CONVEX_DEPLOYMENT = deployment;
+  return env;
+}
+
+export function buildClerkChildEnv(
+  baseEnv: Record<string, string | undefined>,
+): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [k, v] of Object.entries(baseEnv)) {
+    if (typeof v === "string" && !CONVEX_SECRET_ENV_KEYS.has(k)) {
+      env[k] = v;
+    }
+  }
+  env.CLERK_NO_UPDATE_CHECK = "1";
+  return env;
+}
+
+export function isPausedConvexDeploymentError(output: string): boolean {
+  return /deployment is paused/i.test(stripAnsiCodes(output));
+}
+
+export function isSystemicConvexCliError(output: string): boolean {
+  const cleaned = stripAnsiCodes(output);
+  return /Could not find (?:public |internal )?function|Unauthenticated|Failed to authenticate|Not logged in|deployment is paused/i.test(
+    cleaned,
+  );
+}
+
+export function isFatalConvexCliError(output: string): boolean {
+  const cleaned = stripAnsiCodes(output);
+  return (
+    isSystemicConvexCliError(cleaned) ||
+    /ArgumentValidationError|explicit plan mapping|Legacy subscription reconciliation requires review|Cannot specify|not unique|\.unique\(\)/i.test(
+      cleaned,
+    )
+  );
+}
 
 const ANSI_CSI_PATTERN = new RegExp(`${String.fromCharCode(0x1b)}\\[[0-9;]*[A-Za-z]`, "g");
 
@@ -152,8 +347,12 @@ export function extractHttpStatusFromCliText(
 /** Sanitize and truncate CLI stderr for safe, non-PII operator diagnostics. */
 export function sanitizeCliStderrExcerpt(stderr: string, maxLength = 200): string {
   const cleaned = stripAnsiCodes(stderr)
-    .replace(/\b(?:prod|dev):[a-z0-9-]+\|[^\s"']+/gi, "[REDACTED_CONVEX_KEY]")
+    .replace(
+      /\b(?:prod|dev|preview|project|team):[a-z0-9-]+(?::[a-z0-9-]+)*\|[^\s"']+/gi,
+      "[REDACTED_CONVEX_KEY]",
+    )
     .replace(/\b(?:sk|pk|whsec)_(?:live|test)?_?[A-Za-z0-9_-]{8,}/g, "[REDACTED_KEY]")
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[REDACTED_JWT]")
     .replace(/\bBearer\s+\S+/gi, "Bearer [REDACTED]")
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[REDACTED_EMAIL]")
     .replace(/\s+/g, " ")
@@ -318,6 +517,8 @@ export interface BackfillConvexUser {
 export interface BackfillExistingSnapshot {
   userId: string;
   updatedAt: number;
+  subscriptionId?: string;
+  items?: ClerkBillingSnapshotItem[];
 }
 
 type BackfillActionKind =
@@ -541,4 +742,483 @@ export function planBackfillActions(input: PlanBackfillInput): BackfillPlanResul
   }
 
   return { actions, counts };
+}
+
+function snapshotItemsEqual(
+  leftItems: readonly ClerkBillingSnapshotItem[],
+  rightItems: readonly ClerkBillingSnapshotItem[],
+): boolean {
+  if (leftItems.length !== rightItems.length) return false;
+  for (let i = 0; i < leftItems.length; i++) {
+    const left = leftItems[i];
+    const right = rightItems[i];
+    if (
+      left.id !== right.id ||
+      left.planId !== right.planId ||
+      left.status !== right.status ||
+      left.periodEnd !== right.periodEnd
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isGuardedPaidItem(item: ClerkBillingSnapshotItem): boolean {
+  return planFromId(item.planId) !== undefined && PAID_GUARD_STATUSES.has(item.status);
+}
+
+function isExpiredMetadataOnlyPaidSync(
+  snapshot: ClerkBillingSnapshotArgs,
+  existing: BackfillExistingSnapshot | undefined,
+  cutoffNow: number,
+): boolean {
+  if (
+    existing === undefined ||
+    existing.items === undefined ||
+    existing.subscriptionId !== snapshot.subscriptionId ||
+    !snapshotItemsEqual(existing.items, snapshot.items)
+  ) {
+    return false;
+  }
+  return snapshot.items
+    .filter(isGuardedPaidItem)
+    .every(
+      (item) =>
+        (item.status === "active" || item.status === "canceled") &&
+        item.periodEnd !== null &&
+        item.periodEnd <= cutoffNow,
+    );
+}
+
+function assertExistingSnapshotSafeForFreeOnly(
+  userId: string,
+  existing: BackfillExistingSnapshot,
+  now: number,
+  skewCutoff: number,
+): void {
+  if (existing.items === undefined) {
+    throw new Error(
+      `Aborting --free-only: existing snapshot for userId=${userId} is missing items for verification`,
+    );
+  }
+  if (
+    highestClerkPlan(existing.items, now) !== "free" ||
+    highestClerkPlan(existing.items, skewCutoff) !== "free"
+  ) {
+    throw new Error(
+      `Aborting --free-only: existing snapshot for userId=${userId} currently grants a paid plan`,
+    );
+  }
+}
+
+function assertFreeOnlySnapshotItems(
+  userId: string,
+  snapshot: ClerkBillingSnapshotArgs,
+  existing: BackfillExistingSnapshot | undefined,
+  now: number,
+): void {
+  const skewCutoff = now - FREE_ONLY_CLOCK_SKEW_BUFFER_MS;
+  if (
+    highestClerkPlan(snapshot.items, now) !== "free" ||
+    highestClerkPlan(snapshot.items, skewCutoff) !== "free"
+  ) {
+    throw new Error(
+      `Aborting --free-only: userId=${userId} snapshot evaluates to a paid plan within the clock-skew safety margin`,
+    );
+  }
+
+  if (snapshot.items.some((item) => item.periodEnd !== null && item.periodEnd > skewCutoff)) {
+    throw new Error(
+      `Aborting --free-only: userId=${userId} snapshot has a periodEnd within/after the clock-skew margin that could schedule expireClerkPlan`,
+    );
+  }
+
+  if (existing !== undefined) {
+    assertExistingSnapshotSafeForFreeOnly(userId, existing, now, skewCutoff);
+  }
+
+  const hasIncomingPaidItem = snapshot.items.some(isGuardedPaidItem);
+  const hasExistingPaidItem = existing?.items?.some(isGuardedPaidItem) ?? false;
+  if (!hasIncomingPaidItem && !hasExistingPaidItem) return;
+
+  if (!isExpiredMetadataOnlyPaidSync(snapshot, existing, skewCutoff)) {
+    throw new Error(
+      `Aborting --free-only: userId=${userId} snapshot contains a mapped paid-plan item that is not an updatedAt-only metadata sync on an existing expired snapshot`,
+    );
+  }
+}
+
+function assertFreeOnlyAction(
+  action: BackfillAction,
+  convexUsersById: ReadonlyMap<string, BackfillConvexUser>,
+  existingSnapshotsById: ReadonlyMap<string, BackfillExistingSnapshot>,
+  legacySubscriptionUserIds: ReadonlySet<string>,
+  now: number,
+): void {
+  if (action.derivedPlan !== "free") {
+    throw new Error(
+      `Aborting --free-only: planned write for userId=${action.userId} has non-free derivedPlan=${action.derivedPlan}`,
+    );
+  }
+
+  if (action.willAutoInitBookingAvailability === true) {
+    throw new Error(
+      `Aborting --free-only: planned write for userId=${action.userId} would auto-initialize bookingAvailability`,
+    );
+  }
+
+  if (!action.snapshot || action.snapshot.userId !== action.userId) {
+    throw new Error(
+      `Aborting --free-only: planned write for userId=${action.userId} has missing or mismatched snapshot payload`,
+    );
+  }
+
+  const convexUser = convexUsersById.get(action.userId);
+  if (!convexUser) {
+    throw new Error(
+      `Aborting --free-only: planned write for userId=${action.userId} has no existing Convex users row`,
+    );
+  }
+
+  if (
+    convexUser.subscriptionPlan !== undefined &&
+    convexUser.subscriptionPlan.trim().toLowerCase() !== "free"
+  ) {
+    throw new Error(
+      `Aborting --free-only: userId=${action.userId} has non-free raw users.subscriptionPlan="${convexUser.subscriptionPlan}"`,
+    );
+  }
+
+  if (legacySubscriptionUserIds.has(action.userId)) {
+    throw new Error(
+      `Aborting --free-only: userId=${action.userId} has a legacy Stripe subscriptions row`,
+    );
+  }
+
+  assertFreeOnlySnapshotItems(
+    action.userId,
+    action.snapshot,
+    existingSnapshotsById.get(action.userId),
+    now,
+  );
+}
+
+/**
+ * Fail-closed guard for `--free-only` reconciliation runs.
+ * Rejects any planned write that could grant, revoke, or mutate a paid subscription,
+ * touch a legacy Stripe user, insert a ghost `users` row, schedule an `expireClerkPlan`
+ * job, or overwrite a non-free raw `users.subscriptionPlan` string.
+ */
+export function assertFreeOnlyPlan(input: {
+  plan: BackfillPlanResult;
+  convexUsers: readonly BackfillConvexUser[];
+  existingSnapshots: readonly BackfillExistingSnapshot[];
+  legacySubscriptionUserIds: ReadonlySet<string>;
+  now: number;
+}): void {
+  if (!Number.isFinite(input.now)) {
+    throw new Error("Aborting --free-only: valid finite timestamp `now` is required");
+  }
+
+  const convexUsersById = new Map(input.convexUsers.map((user) => [user.userId, user]));
+  const existingSnapshotsById = new Map(
+    input.existingSnapshots.map((snapshot) => [snapshot.userId, snapshot]),
+  );
+
+  for (const action of input.plan.actions) {
+    if (action.kind !== "apply_subscription" && action.kind !== "apply_baseline_free") {
+      continue;
+    }
+    assertFreeOnlyAction(
+      action,
+      convexUsersById,
+      existingSnapshotsById,
+      input.legacySubscriptionUserIds,
+      input.now,
+    );
+  }
+}
+
+interface RollbackUserRecord {
+  _id: string;
+  _creationTime: number | null;
+  userId: string;
+  hadSubscriptionPlanField: boolean;
+  previousSubscriptionPlan: string | null;
+}
+
+interface RollbackSnapshotRecord {
+  _id: string;
+  _creationTime: number | null;
+  userId: string;
+  subscriptionId: string;
+  updatedAt: number;
+  items: ClerkBillingSnapshotItem[];
+}
+
+interface RollbackLegacySubscriptionRecord {
+  _id: string;
+  _creationTime: number | null;
+  userId: string;
+  subscriptionId: string;
+  priceId: string;
+  expires: number;
+}
+
+interface RollbackBookingAvailabilityRecord {
+  _id: string;
+  _creationTime: number | null;
+  userId: string;
+  enabled: boolean;
+}
+
+interface RollbackPlannedActionRecord {
+  userId: string;
+  kind: "apply_subscription" | "apply_baseline_free";
+  derivedPlan: PlanTier;
+  reason: string;
+  plannedSnapshot: ClerkBillingSnapshotArgs;
+}
+
+export interface BackfillRollbackSnapshot {
+  schemaVersion: 1;
+  capturedAtMs: number;
+  capturedAtIso: string;
+  mode: "dry-run" | "apply";
+  deployment: string;
+  clerkApp: string;
+  instance: "prod";
+  counts: Record<BackfillActionKind, number>;
+  affectedUserIds: string[];
+  rollbackRunbook: string[];
+  affectedUsers: RollbackUserRecord[];
+  existingSnapshots: RollbackSnapshotRecord[];
+  existingSubscriptions: RollbackLegacySubscriptionRecord[];
+  existingBookingAvailability: RollbackBookingAvailabilityRecord[];
+  plannedActions: RollbackPlannedActionRecord[];
+}
+
+export function projectExistingSnapshotRow(row: Record<string, unknown>): BackfillExistingSnapshot {
+  if (
+    typeof row.userId !== "string" ||
+    typeof row.updatedAt !== "number" ||
+    typeof row.subscriptionId !== "string" ||
+    !Array.isArray(row.items)
+  ) {
+    throw new Error(
+      "Convex clerkBillingSnapshots row missing userId/subscriptionId/updatedAt/items",
+    );
+  }
+  return {
+    userId: row.userId,
+    updatedAt: row.updatedAt,
+    subscriptionId: row.subscriptionId,
+    items: projectSnapshotItems(row.items),
+  };
+}
+
+function projectSnapshotItems(rawItems: unknown): ClerkBillingSnapshotItem[] {
+  if (!Array.isArray(rawItems)) {
+    throw new Error("Convex clerkBillingSnapshots row missing items array");
+  }
+  return rawItems.map((entry) => {
+    if (!entry || typeof entry !== "object") {
+      throw new Error("Convex clerkBillingSnapshots item is not an object");
+    }
+    const item = entry as Record<string, unknown>;
+    const statusResult = clerkBillingItemSchema.shape.status.safeParse(item.status);
+    if (
+      typeof item.id !== "string" ||
+      typeof item.planId !== "string" ||
+      !statusResult.success ||
+      (item.periodEnd !== null && typeof item.periodEnd !== "number")
+    ) {
+      throw new Error("Convex clerkBillingSnapshots item has invalid billing fields");
+    }
+    return {
+      id: item.id,
+      planId: item.planId,
+      status: statusResult.data,
+      periodEnd: item.periodEnd,
+    };
+  });
+}
+
+function toRollbackUserRecord(row: Record<string, unknown>, userId: string): RollbackUserRecord {
+  if (typeof row._id !== "string" || !row._id) {
+    throw new Error(`Convex users row missing _id for userId=${userId}`);
+  }
+  const hasField =
+    Object.prototype.hasOwnProperty.call(row, "subscriptionPlan") &&
+    row.subscriptionPlan !== undefined;
+  return {
+    _id: row._id,
+    _creationTime: typeof row._creationTime === "number" ? row._creationTime : null,
+    userId,
+    hadSubscriptionPlanField: hasField,
+    previousSubscriptionPlan:
+      hasField && typeof row.subscriptionPlan === "string" ? row.subscriptionPlan : null,
+  };
+}
+
+function projectRollbackUsers(
+  rawUsers: readonly Record<string, unknown>[],
+  affectedSet: ReadonlySet<string>,
+): RollbackUserRecord[] {
+  const result: RollbackUserRecord[] = [];
+  for (const row of rawUsers) {
+    if (typeof row.userId !== "string" || !affectedSet.has(row.userId)) continue;
+    result.push(toRollbackUserRecord(row, row.userId));
+  }
+  return result.sort((a, b) => a.userId.localeCompare(b.userId));
+}
+
+function projectRollbackSnapshots(
+  rawSnapshots: readonly Record<string, unknown>[],
+  affectedSet: ReadonlySet<string>,
+): RollbackSnapshotRecord[] {
+  const result: RollbackSnapshotRecord[] = [];
+  for (const row of rawSnapshots) {
+    const userId = typeof row.userId === "string" ? row.userId : "";
+    if (!affectedSet.has(userId)) continue;
+    if (
+      typeof row._id !== "string" ||
+      typeof row.subscriptionId !== "string" ||
+      typeof row.updatedAt !== "number"
+    ) {
+      throw new Error(
+        `Convex clerkBillingSnapshots row missing required fields for userId=${userId}`,
+      );
+    }
+    result.push({
+      _id: row._id,
+      _creationTime: typeof row._creationTime === "number" ? row._creationTime : null,
+      userId,
+      subscriptionId: row.subscriptionId,
+      updatedAt: row.updatedAt,
+      items: projectSnapshotItems(row.items),
+    });
+  }
+  return result.sort((a, b) => a.userId.localeCompare(b.userId));
+}
+
+function projectRollbackSubscriptions(
+  rawSubscriptions: readonly Record<string, unknown>[],
+  affectedSet: ReadonlySet<string>,
+): RollbackLegacySubscriptionRecord[] {
+  const result: RollbackLegacySubscriptionRecord[] = [];
+  for (const row of rawSubscriptions) {
+    const userId = typeof row.userId === "string" ? row.userId : "";
+    if (!affectedSet.has(userId)) continue;
+    if (
+      typeof row._id !== "string" ||
+      typeof row.subscriptionId !== "string" ||
+      typeof row.priceId !== "string" ||
+      typeof row.expires !== "number"
+    ) {
+      throw new Error(`Convex subscriptions row missing required fields for userId=${userId}`);
+    }
+    result.push({
+      _id: row._id,
+      _creationTime: typeof row._creationTime === "number" ? row._creationTime : null,
+      userId,
+      subscriptionId: row.subscriptionId,
+      priceId: row.priceId,
+      expires: row.expires,
+    });
+  }
+  return result.sort((a, b) => a.userId.localeCompare(b.userId) || a._id.localeCompare(b._id));
+}
+
+function projectRollbackBookingAvailability(
+  rawBookingAvailability: readonly Record<string, unknown>[],
+  affectedSet: ReadonlySet<string>,
+): RollbackBookingAvailabilityRecord[] {
+  const result: RollbackBookingAvailabilityRecord[] = [];
+  for (const row of rawBookingAvailability) {
+    const userId = typeof row.userId === "string" ? row.userId : "";
+    if (!affectedSet.has(userId)) continue;
+    if (typeof row._id !== "string" || typeof row.enabled !== "boolean") {
+      throw new Error(
+        `Convex bookingAvailability row missing required fields for userId=${userId}`,
+      );
+    }
+    result.push({
+      _id: row._id,
+      _creationTime: typeof row._creationTime === "number" ? row._creationTime : null,
+      userId,
+      enabled: row.enabled,
+    });
+  }
+  return result.sort((a, b) => a.userId.localeCompare(b.userId) || a._id.localeCompare(b._id));
+}
+
+/**
+ * Strictly allowlist-projected, non-PII pre-apply rollback snapshot scoped ONLY
+ * to users scheduled for mutation in `plan`.
+ */
+export function buildRollbackSnapshot(input: {
+  capturedAtMs: number;
+  mode: "dry-run" | "apply";
+  deployment: string;
+  clerkApp: string;
+  instance: "prod";
+  plan: BackfillPlanResult;
+  rawUsers: readonly Record<string, unknown>[];
+  rawSnapshots: readonly Record<string, unknown>[];
+  rawSubscriptions: readonly Record<string, unknown>[];
+  rawBookingAvailability: readonly Record<string, unknown>[];
+}): BackfillRollbackSnapshot {
+  const plannedWriteActions = input.plan.actions.filter(
+    (
+      action,
+    ): action is BackfillAction & {
+      kind: "apply_subscription" | "apply_baseline_free";
+      snapshot: ClerkBillingSnapshotArgs;
+    } =>
+      (action.kind === "apply_subscription" || action.kind === "apply_baseline_free") &&
+      action.snapshot !== undefined,
+  );
+
+  const affectedUserIds = plannedWriteActions
+    .map((action) => action.userId)
+    .sort((a, b) => a.localeCompare(b));
+  const affectedSet = new Set(affectedUserIds);
+
+  const plannedActions: RollbackPlannedActionRecord[] = plannedWriteActions
+    .map((action) => ({
+      userId: action.userId,
+      kind: action.kind,
+      derivedPlan: action.derivedPlan,
+      reason: action.reason,
+      plannedSnapshot: action.snapshot,
+    }))
+    .sort((a, b) => a.userId.localeCompare(b.userId));
+
+  return {
+    schemaVersion: 1,
+    capturedAtMs: input.capturedAtMs,
+    capturedAtIso: new Date(input.capturedAtMs).toISOString(),
+    mode: input.mode,
+    deployment: input.deployment,
+    clerkApp: input.clerkApp,
+    instance: input.instance,
+    counts: { ...input.plan.counts },
+    affectedUserIds,
+    rollbackRunbook: [
+      "1. applyClerkSnapshot is strictly monotonic (previous.updatedAt >= args.updatedAt no-ops) and cannot lower updatedAt or delete snapshots.",
+      "2. NEVER run `convex import --replace` on the `users` table; this rollback file intentionally omits PII/profile fields.",
+      "3. Live-webhook guard: before reverting any userId, verify the live clerkBillingSnapshots row still matches plannedActions[i].plannedSnapshot.subscriptionId and plannedSnapshot.updatedAt so a post-backfill real Clerk upgrade is never overwritten.",
+      "4. Restore via Convex Dashboard Data UI or a targeted one-off internalMutation: delete clerkBillingSnapshots rows that were absent in existingSnapshots, restore subscriptionId/updatedAt/items on rows present in existingSnapshots by _id, and patch users by _id with { subscriptionPlan: undefined } when hadSubscriptionPlanField is false (or previousSubscriptionPlan when true).",
+    ],
+    affectedUsers: projectRollbackUsers(input.rawUsers, affectedSet),
+    existingSnapshots: projectRollbackSnapshots(input.rawSnapshots, affectedSet),
+    existingSubscriptions: projectRollbackSubscriptions(input.rawSubscriptions, affectedSet),
+    existingBookingAvailability: projectRollbackBookingAvailability(
+      input.rawBookingAvailability,
+      affectedSet,
+    ),
+    plannedActions,
+  };
 }

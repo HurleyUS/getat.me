@@ -4,43 +4,74 @@
  *
  * Security & safety guarantees:
  * - Strictly targets an explicit `prod:<slug>` Convex deployment (rejects stale
- *   `prod:third-oyster-960` and clears ambient `CONVEX_DEPLOY_KEY` unless verified).
+ *   `prod:third-oyster-960`, clears ambient `CONVEX_DEPLOY_KEY` unless verified,
+ *   and scrubs cross-tool secrets between Clerk and Convex subprocesses).
  * - Two-phase read+plan-all before ANY mutation; `--dry-run` is the default.
- * - Uses `Bun.spawn([...argv])` only (zero shell interpolation, no secrets on argv).
- * - Projects Convex & Clerk user records down to `{ userId, subscriptionPlan }`
+ * - Optional `--free-only` fail-closed guard blocks any paid-tier mutation,
+ *   legacy Stripe row, ghost `users` insert, or future `periodEnd` schedule.
+ * - Optional `--rollback-out <path>` writes a non-PII, owner-only (`0o600`),
+ *   exclusive no-clobber (`O_EXCL | O_NOFOLLOW`), gitignored pre-apply snapshot
+ *   and `fsync`s it strictly before Phase 2 mutates any Convex row.
+ * - Uses `Bun.spawn([...argv])` only with `stdin: "ignore"` and timeouts
+ *   (zero shell interpolation, no secrets on argv).
+ * - Projects Convex & Clerk user records down to non-PII billing fields
  *   immediately; never prints emails, names, phones, raw error bodies, or secrets.
  */
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseArgs } from "node:util";
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fchmodSync,
+  fsyncSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  realpathSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { ClerkBillingSnapshotArgs } from "../lib/clerk-billing";
 import {
+  assertFreeOnlyPlan,
+  buildClerkChildEnv,
+  buildConvexChildEnv,
+  buildRollbackSnapshot,
   extractFirstJsonValue,
   extractHttpStatusFromCliText,
+  isFatalConvexCliError,
+  isPausedConvexDeploymentError,
   isPayeeNotActiveError,
+  isSystemicConvexCliError,
   normalizeClerkApiSubscription,
+  parseBackfillCliArgs,
   planBackfillActions,
+  projectExistingSnapshotRow,
   sanitizeCliStderrExcerpt,
   stripAnsiCodes,
+  type BackfillCliConfig,
   type BackfillConvexUser,
   type BackfillExistingSnapshot,
+  type BackfillRollbackSnapshot,
 } from "../lib/clerk-billing-backfill";
 
-const DEPLOYMENT_PATTERN = /^prod:[a-z0-9-]+$/;
-const CLERK_APP_PATTERN = /^app_[A-Za-z0-9]+$/;
 const CLERK_USER_ID_PATTERN = /^user_[A-Za-z0-9]+$/;
-const STALE_BLOCKED_DEPLOYMENT = "prod:third-oyster-960";
 const CONVEX_DATA_LIMIT = 1000;
 const CLERK_PAGE_LIMIT = 100;
 const MAX_CLERK_PAGES = 100;
 const MAX_RETRIES = 4;
+const SUBPROCESS_TIMEOUT_MS = 45_000;
 
-interface CliConfig {
-  mode: "dry-run" | "apply";
-  deployment: string;
-  deploymentSlug: string;
-  clerkApp: string;
-  instance: "prod";
+class ConvexApplyError extends Error {
+  readonly isPaused: boolean;
+  readonly isSystemicFatal: boolean;
+
+  constructor(message: string, options: { isPaused: boolean; isSystemicFatal: boolean }) {
+    super(message);
+    this.name = "ConvexApplyError";
+    this.isPaused = options.isPaused;
+    this.isSystemicFatal = options.isSystemicFatal;
+  }
 }
 
 function printHelp(): void {
@@ -52,104 +83,18 @@ Options:
   --instance <prod>         Clerk instance (only "prod" is permitted; default: prod)
   --dry-run                 Read and print planned backfill actions without writing (default)
   --apply                   Execute planned applyClerkSnapshot writes on Convex
+  --free-only               Fail closed before any write if any planned mutation touches a paid/legacy/non-free row
+  --rollback-out <path>     Write a non-PII pre-apply rollback snapshot exclusively (0o600, no-clobber, gitignored)
   -h, --help                Show this help message
 `);
 }
 
-function parseCliArgs(argv: string[]): CliConfig {
-  const { values } = parseArgs({
-    args: argv,
-    strict: true,
-    allowPositionals: false,
-    options: {
-      "dry-run": { type: "boolean" },
-      apply: { type: "boolean" },
-      deployment: { type: "string" },
-      "clerk-app": { type: "string" },
-      instance: { type: "string" },
-      help: { type: "boolean", short: "h" },
-    },
-  });
-
-  if (values.help) {
-    printHelp();
-    process.exit(0);
-  }
-
-  if (values["dry-run"] && values.apply) {
-    throw new Error("Cannot combine --dry-run and --apply");
-  }
-
-  const deployment = (values.deployment ?? "").trim();
-  if (!DEPLOYMENT_PATTERN.test(deployment)) {
-    throw new Error(
-      `Invalid or missing --deployment. Expected prod:<slug>, got "${deployment || "(empty)"}"`,
-    );
-  }
-  if (deployment === STALE_BLOCKED_DEPLOYMENT) {
-    throw new Error(`Refusing to target stale deployment ${STALE_BLOCKED_DEPLOYMENT}`);
-  }
-
-  const instance = (values.instance ?? "prod").trim();
-  if (instance !== "prod") {
-    throw new Error(
-      `Only --instance prod is supported for production backfill (got "${instance}")`,
-    );
-  }
-
-  const clerkApp = (values["clerk-app"] ?? "").trim();
-  if (!CLERK_APP_PATTERN.test(clerkApp)) {
-    throw new Error(
-      `Invalid or missing --clerk-app. Expected app_<id>, got "${clerkApp || "(empty)"}"`,
-    );
-  }
-
-  return {
-    mode: values.apply ? "apply" : "dry-run",
-    deployment,
-    deploymentSlug: deployment.slice("prod:".length),
-    clerkApp,
-    instance: "prod",
-  };
-}
-
 function getConvexBin(): string {
-  const localBin = resolve(process.cwd(), "node_modules/.bin/convex");
-  if (existsSync(localBin)) return localBin;
+  const cwdBin = resolve(process.cwd(), "node_modules/.bin/convex");
+  if (existsSync(cwdBin)) return cwdBin;
+  const repoBin = resolve(import.meta.dir, "..", "node_modules/.bin/convex");
+  if (existsSync(repoBin)) return repoBin;
   return "convex";
-}
-
-function buildConvexChildEnv(config: CliConfig): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) {
-    if (typeof v === "string") env[k] = v;
-  }
-
-  const inheritedKey = env.CONVEX_DEPLOY_KEY?.trim() ?? "";
-  if (inheritedKey) {
-    const keyPrefix = inheritedKey.split("|")[0];
-    if (keyPrefix !== config.deployment) {
-      throw new Error(
-        `Inherited CONVEX_DEPLOY_KEY target does not match --deployment (${config.deployment})`,
-      );
-    }
-    env.CONVEX_DEPLOY_KEY = inheritedKey;
-  } else {
-    // Empty string (not undefined) blocks convex CLI dotenv fallback from loading stale .env keys.
-    env.CONVEX_DEPLOY_KEY = "";
-  }
-
-  env.CONVEX_DEPLOYMENT = config.deployment;
-  return env;
-}
-
-function buildClerkChildEnv(): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) {
-    if (typeof v === "string") env[k] = v;
-  }
-  env.CLERK_NO_UPDATE_CHECK = "1";
-  return env;
 }
 
 async function sleep(ms: number): Promise<void> {
@@ -160,19 +105,50 @@ async function spawnCapture(
   cmd: string,
   args: string[],
   env: Record<string, string>,
+  timeoutMs = SUBPROCESS_TIMEOUT_MS,
 ): Promise<{ exitCode: number; stdout: string; stderr: string }> {
   const proc = Bun.spawn([cmd, ...args], {
     cwd: process.cwd(),
     env,
+    stdin: "ignore",
     stdout: "pipe",
     stderr: "pipe",
   });
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { exitCode, stdout, stderr };
+
+  let timedOut = false;
+  let forceKillTimer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutTimer = setTimeout(() => {
+    timedOut = true;
+    try {
+      proc.kill("SIGTERM");
+    } catch {
+      // Child already exited
+    }
+    forceKillTimer = setTimeout(() => {
+      try {
+        proc.kill("SIGKILL");
+      } catch {
+        // Child already exited
+      }
+    }, 2_000);
+  }, timeoutMs);
+
+  try {
+    const [stdout, stderr, exitCode] = await Promise.all([
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+      proc.exited,
+    ]);
+    if (timedOut) {
+      throw new Error(`Command "${cmd}" timed out after ${timeoutMs}ms`);
+    }
+    return { exitCode, stdout, stderr };
+  } finally {
+    clearTimeout(timeoutTimer);
+    if (forceKillTimer !== undefined) {
+      clearTimeout(forceKillTimer);
+    }
+  }
 }
 
 function extractClerkErrorCodes(payload: unknown): string[] {
@@ -196,18 +172,211 @@ function parseRetryAfterMs(text: string): number | null {
   return Math.min(30_000, Math.ceil(seconds * 1000));
 }
 
-function isFatalConvexCliError(stderr: string): boolean {
-  const cleaned = stripAnsiCodes(stderr);
-  return /ArgumentValidationError|Could not find (?:public |internal )?function|Unauthenticated|explicit plan mapping|not unique|\.unique\(\)|deployment is paused/i.test(
-    cleaned,
+function findNearestExistingAncestor(absPath: string): {
+  existingAncestor: string;
+  missingSegments: string[];
+} {
+  let cursor = absPath;
+  const missingSegments: string[] = [];
+
+  while (!existsSync(cursor)) {
+    const parent = dirname(cursor);
+    if (parent === cursor) {
+      throw new Error(`Rollback target has no existing ancestor directory: ${absPath}`);
+    }
+    missingSegments.unshift(cursor.slice(parent.length).replace(/^\/+/, ""));
+    cursor = parent;
+  }
+
+  return { existingAncestor: cursor, missingSegments };
+}
+
+const GIT_ENV_SCRUB_KEYS = new Set([
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_COMMON_DIR",
+  "CLERK_SECRET_KEY",
+  "CLERK_API_KEY",
+  "CLERK_PLATFORM_TOKEN",
+  "CLERK_WEBHOOK_SECRET",
+  "CLERK_CONVEX_WEBHOOK_SECRET",
+  "CONVEX_DEPLOY_KEY",
+  "CONVEX_DEPLOYMENT",
+  "CONVEX_ADMIN_KEY",
+  "CONVEX_SELF_HOSTED_ADMIN_KEY",
+]);
+
+function buildScrubbedGitEnv(): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    if (typeof v === "string" && !GIT_ENV_SCRUB_KEYS.has(k)) {
+      env[k] = v;
+    }
+  }
+  return env;
+}
+
+function isAllowedSystemRootSymlink(pathValue: string): boolean {
+  return process.platform === "darwin" && (pathValue === "/tmp" || pathValue === "/var");
+}
+
+function resolveCanonicalRollbackPaths(resolvedTargetPath: string): {
+  realAncestor: string;
+  missingSegments: string[];
+  canonicalParent: string;
+  canonicalTarget: string;
+} {
+  const parentDir = dirname(resolvedTargetPath);
+  const { existingAncestor, missingSegments } = findNearestExistingAncestor(parentDir);
+  const ancestorLstat = lstatSync(existingAncestor);
+  if (ancestorLstat.isSymbolicLink() && !isAllowedSystemRootSymlink(existingAncestor)) {
+    throw new Error(`Refusing --rollback-out: ancestor "${existingAncestor}" is a symbolic link`);
+  }
+  const realAncestor = realpathSync(existingAncestor);
+  if (!lstatSync(realAncestor).isDirectory()) {
+    throw new Error(`Rollback parent path is not a directory: ${parentDir}`);
+  }
+  const canonicalParent =
+    missingSegments.length > 0 ? join(realAncestor, ...missingSegments) : realAncestor;
+  const canonicalTarget = join(canonicalParent, basename(resolvedTargetPath));
+  return { realAncestor, missingSegments, canonicalParent, canonicalTarget };
+}
+
+async function assertPathGitIgnoredIfInRepo(
+  realAncestor: string,
+  canonicalTarget: string,
+): Promise<void> {
+  const gitEnv = buildScrubbedGitEnv();
+
+  const insideGitDirRes = await spawnCapture(
+    "git",
+    ["-C", realAncestor, "rev-parse", "--is-inside-git-dir"],
+    gitEnv,
+    10_000,
+  );
+  if (insideGitDirRes.exitCode === 0 && insideGitDirRes.stdout.trim() === "true") {
+    throw new Error("Refusing --rollback-out inside a .git directory");
+  }
+
+  const topLevelRes = await spawnCapture(
+    "git",
+    ["-C", realAncestor, "rev-parse", "--show-toplevel"],
+    gitEnv,
+    10_000,
+  );
+  if (topLevelRes.exitCode !== 0) {
+    if (/not a git repository/i.test(topLevelRes.stderr)) {
+      return;
+    }
+    throw new Error(
+      `Unable to verify gitignore status for rollback path: ${sanitizeCliStderrExcerpt(topLevelRes.stderr)}`,
+    );
+  }
+
+  const repoRoot = realpathSync(topLevelRes.stdout.trim());
+  const relFromRoot = relative(repoRoot, canonicalTarget);
+  if (
+    !relFromRoot ||
+    relFromRoot === ".." ||
+    relFromRoot.startsWith(`..${sep}`) ||
+    isAbsolute(relFromRoot)
+  ) {
+    return;
+  }
+
+  const ignoreRes = await spawnCapture(
+    "git",
+    ["-C", repoRoot, "check-ignore", "-q", "--", relFromRoot],
+    gitEnv,
+    10_000,
+  );
+  if (ignoreRes.exitCode !== 0) {
+    throw new Error(
+      `Refusing --rollback-out inside git repository: "${relFromRoot}" is not gitignored (use .billing-snapshots/ or *billing-rollback*.json)`,
+    );
+  }
+}
+
+function assertTargetDoesNotExist(resolvedPath: string): void {
+  try {
+    lstatSync(resolvedPath);
+  } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === "ENOENT") return;
+    throw err;
+  }
+  throw new Error(
+    `Refusing to overwrite existing path or symlink "${resolvedPath}". Choose a fresh path so prior pre-apply snapshots are never clobbered.`,
   );
 }
 
+function createMissingDirsSafely(realAncestor: string, missingSegments: readonly string[]): void {
+  let cursor = realAncestor;
+  for (const segment of missingSegments) {
+    cursor = join(cursor, segment);
+    if (!existsSync(cursor)) {
+      mkdirSync(cursor, { mode: 0o700 });
+    }
+    const stat = lstatSync(cursor);
+    if (stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw new Error(
+        `Refusing --rollback-out: parent "${cursor}" is a symlink or not a directory`,
+      );
+    }
+  }
+}
+
+export async function writeRollbackSnapshotExclusive(
+  targetPath: string,
+  payload: BackfillRollbackSnapshot,
+): Promise<string> {
+  if (targetPath.includes("\0") || !targetPath.trim()) {
+    throw new Error("Invalid --rollback-out path");
+  }
+
+  const resolved = resolve(process.cwd(), targetPath.trim());
+  assertTargetDoesNotExist(resolved);
+  const { realAncestor, missingSegments, canonicalTarget } =
+    resolveCanonicalRollbackPaths(resolved);
+  assertTargetDoesNotExist(canonicalTarget);
+  await assertPathGitIgnoredIfInRepo(realAncestor, canonicalTarget);
+  createMissingDirsSafely(realAncestor, missingSegments);
+
+  const serialized = `${JSON.stringify(payload, null, 2)}\n`;
+  let fd: number | undefined;
+  let createdByUs = false;
+  try {
+    fd = openSync(
+      canonicalTarget,
+      constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
+      0o600,
+    );
+    createdByUs = true;
+    fchmodSync(fd, 0o600);
+    writeFileSync(fd, serialized, "utf8");
+    fsyncSync(fd);
+    return canonicalTarget;
+  } catch (err) {
+    if (createdByUs) {
+      try {
+        unlinkSync(canonicalTarget);
+      } catch {
+        // Best-effort cleanup of partially written file we created
+      }
+    }
+    throw err;
+  } finally {
+    if (fd !== undefined) {
+      closeSync(fd);
+    }
+  }
+}
+
 async function fetchClerkJson(
-  config: CliConfig,
+  config: BackfillCliConfig,
   apiPath: string,
 ): Promise<{ ok: true; data: unknown } | { ok: false; status?: number; errorBody: unknown }> {
-  const env = buildClerkChildEnv();
+  const env = buildClerkChildEnv(process.env);
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     const res = await spawnCapture(
@@ -262,7 +431,7 @@ async function fetchClerkJson(
   throw new Error(`Clerk API retries exhausted for ${apiPath}`);
 }
 
-async function fetchAllClerkUserIds(config: CliConfig): Promise<Set<string>> {
+async function fetchAllClerkUserIds(config: BackfillCliConfig): Promise<Set<string>> {
   const userIds = new Set<string>();
   let offset = 0;
 
@@ -302,7 +471,7 @@ async function fetchAllClerkUserIds(config: CliConfig): Promise<Set<string>> {
   throw new Error(`Clerk /users pagination exceeded ${MAX_CLERK_PAGES} pages`);
 }
 
-async function fetchClerkSubscriptionItemUserIds(config: CliConfig): Promise<Set<string>> {
+async function fetchClerkSubscriptionItemUserIds(config: BackfillCliConfig): Promise<Set<string>> {
   const userIds = new Set<string>();
   let offset = 0;
   let totalRead = 0;
@@ -357,11 +526,11 @@ async function fetchClerkSubscriptionItemUserIds(config: CliConfig): Promise<Set
 }
 
 async function fetchConvexTable(
-  config: CliConfig,
+  config: BackfillCliConfig,
   table: string,
 ): Promise<Array<Record<string, unknown>>> {
   const convexBin = getConvexBin();
-  const env = buildConvexChildEnv(config);
+  const env = buildConvexChildEnv(process.env, config.deployment);
   const res = await spawnCapture(
     convexBin,
     [
@@ -378,6 +547,7 @@ async function fetchConvexTable(
   );
 
   if (res.exitCode !== 0) {
+    // Never include res.stdout here: `convex data users` streams raw JSONL PII rows on stdout.
     throw new Error(
       `Failed to read Convex table "${table}" on ${config.deployment} (exit=${res.exitCode}): ${sanitizeCliStderrExcerpt(res.stderr)}`,
     );
@@ -408,11 +578,11 @@ async function fetchConvexTable(
 }
 
 async function applySnapshotOnConvex(
-  config: CliConfig,
+  config: BackfillCliConfig,
   snapshot: ClerkBillingSnapshotArgs,
 ): Promise<void> {
   const convexBin = getConvexBin();
-  const env = buildConvexChildEnv(config);
+  const env = buildConvexChildEnv(process.env, config.deployment);
 
   for (let attempt = 0; attempt <= 2; attempt++) {
     const res = await spawnCapture(
@@ -429,10 +599,15 @@ async function applySnapshotOnConvex(
 
     if (res.exitCode === 0) return;
 
-    const stderrExcerpt = sanitizeCliStderrExcerpt(res.stderr);
-    if (isFatalConvexCliError(res.stderr)) {
-      throw new Error(
+    const combinedOutput = [res.stderr, res.stdout].filter(Boolean).join("\n");
+    const stderrExcerpt = sanitizeCliStderrExcerpt(combinedOutput);
+    const isPaused = isPausedConvexDeploymentError(combinedOutput);
+    const isSystemicFatal = isSystemicConvexCliError(combinedOutput);
+
+    if (isFatalConvexCliError(combinedOutput)) {
+      throw new ConvexApplyError(
         `applyClerkSnapshot fatal error for userId=${snapshot.userId} (exit=${res.exitCode}): ${stderrExcerpt}`,
+        { isPaused, isSystemicFatal },
       );
     }
 
@@ -441,16 +616,114 @@ async function applySnapshotOnConvex(
       continue;
     }
 
-    throw new Error(
+    throw new ConvexApplyError(
       `applyClerkSnapshot failed for userId=${snapshot.userId} (exit=${res.exitCode}): ${stderrExcerpt}`,
+      { isPaused, isSystemicFatal },
     );
   }
 }
 
-async function main(): Promise<void> {
-  const config = parseCliArgs(process.argv.slice(2));
+function rethrowIfFatalApplyError(deployment: string, err: unknown, message: string): void {
+  if (!(err instanceof ConvexApplyError)) return;
+  if (err.isPaused) {
+    throw new Error(
+      `Aborting backfill: Convex deployment ${deployment} is paused. Resume it in Convex Dashboard Settings, then re-run --apply.`,
+    );
+  }
+  if (err.isSystemicFatal) {
+    throw new Error(`Aborting backfill on systemic Convex error: ${message}`);
+  }
+}
+
+async function executeBackfillWrites(
+  config: BackfillCliConfig,
+  plan: ReturnType<typeof planBackfillActions>,
+): Promise<void> {
+  const writeActions = plan.actions.filter(
+    (action) =>
+      (action.kind === "apply_subscription" || action.kind === "apply_baseline_free") &&
+      action.snapshot !== undefined,
+  );
+  const failedUserIds: string[] = [];
+  let appliedCount = 0;
+
+  for (const action of writeActions) {
+    const snapshot = action.snapshot!;
+    try {
+      await applySnapshotOnConvex(config, snapshot);
+      appliedCount++;
+      console.log(
+        `[backfill] APPLIED userId=${action.userId} kind=${action.kind} plan=${action.derivedPlan} updatedAt=${snapshot.updatedAt}`,
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "unknown error";
+      failedUserIds.push(action.userId);
+      console.error(`[backfill] ERROR userId=${action.userId}: ${message}`);
+      rethrowIfFatalApplyError(config.deployment, err, message);
+    }
+  }
+
   console.log(
-    `[backfill] mode=${config.mode} deployment=${config.deployment} clerkApp=${config.clerkApp} instance=${config.instance}`,
+    `[backfill] APPLY summary: applied=${appliedCount} skipped_up_to_date=${plan.counts.skip_up_to_date} failed=${failedUserIds.length}`,
+  );
+
+  if (failedUserIds.length > 0) {
+    throw new Error(
+      `Backfill failed for ${failedUserIds.length} user(s): ${failedUserIds.join(", ")}`,
+    );
+  }
+}
+
+async function fetchClerkBillingStates(
+  config: BackfillCliConfig,
+  userIdsToQuery: ReadonlySet<string>,
+): Promise<{
+  clerkSubscriptionsByUserId: Map<string, ClerkBillingSnapshotArgs>;
+  payeeNotActiveUserIds: Set<string>;
+  orgScopedUserIds: Set<string>;
+}> {
+  const clerkSubscriptionsByUserId = new Map<string, ClerkBillingSnapshotArgs>();
+  const payeeNotActiveUserIds = new Set<string>();
+  const orgScopedUserIds = new Set<string>();
+
+  for (const userId of Array.from(userIdsToQuery).sort()) {
+    const encoded = encodeURIComponent(userId);
+    const result = await fetchClerkJson(config, `/users/${encoded}/billing/subscription`);
+
+    if (result.ok) {
+      const normalized = normalizeClerkApiSubscription(userId, result.data);
+      if (normalized) {
+        clerkSubscriptionsByUserId.set(userId, normalized);
+      } else {
+        orgScopedUserIds.add(userId);
+      }
+      continue;
+    }
+
+    if (isPayeeNotActiveError(result.errorBody, result.status)) {
+      payeeNotActiveUserIds.add(userId);
+      continue;
+    }
+
+    const codes = extractClerkErrorCodes(result.errorBody);
+    throw new Error(
+      `Clerk billing lookup failed for userId=${userId} (status=${result.status ?? "unknown"}, codes=${codes.join(",") || "none"})`,
+    );
+  }
+
+  return { clerkSubscriptionsByUserId, payeeNotActiveUserIds, orgScopedUserIds };
+}
+
+async function main(): Promise<void> {
+  const parsedArgs = parseBackfillCliArgs(process.argv.slice(2));
+  if (parsedArgs.kind === "help") {
+    printHelp();
+    process.exit(0);
+  }
+  const config = parsedArgs.config;
+
+  console.log(
+    `[backfill] mode=${config.mode} deployment=${config.deployment} clerkApp=${config.clerkApp} instance=${config.instance} freeOnly=${config.freeOnly}`,
   );
 
   // Phase 1: Read ALL Convex & Clerk state before mutating anything
@@ -472,12 +745,9 @@ async function main(): Promise<void> {
     };
   });
 
-  const existingSnapshots: BackfillExistingSnapshot[] = rawSnapshots.map((row) => {
-    if (typeof row.userId !== "string" || typeof row.updatedAt !== "number") {
-      throw new Error("Convex clerkBillingSnapshots row missing userId/updatedAt");
-    }
-    return { userId: row.userId, updatedAt: row.updatedAt };
-  });
+  const existingSnapshots: BackfillExistingSnapshot[] = rawSnapshots.map(
+    projectExistingSnapshotRow,
+  );
 
   const legacySubscriptionUserIds = new Set<string>();
   for (const row of rawSubscriptions) {
@@ -511,35 +781,10 @@ async function main(): Promise<void> {
     }
   }
 
-  const clerkSubscriptionsByUserId = new Map<string, ClerkBillingSnapshotArgs>();
-  const payeeNotActiveUserIds = new Set<string>();
-  const orgScopedUserIds = new Set<string>();
+  const { clerkSubscriptionsByUserId, payeeNotActiveUserIds, orgScopedUserIds } =
+    await fetchClerkBillingStates(config, userIdsToQuery);
 
-  for (const userId of Array.from(userIdsToQuery).sort()) {
-    const encoded = encodeURIComponent(userId);
-    const result = await fetchClerkJson(config, `/users/${encoded}/billing/subscription`);
-
-    if (result.ok) {
-      const normalized = normalizeClerkApiSubscription(userId, result.data);
-      if (normalized) {
-        clerkSubscriptionsByUserId.set(userId, normalized);
-      } else {
-        orgScopedUserIds.add(userId);
-      }
-      continue;
-    }
-
-    if (isPayeeNotActiveError(result.errorBody, result.status)) {
-      payeeNotActiveUserIds.add(userId);
-      continue;
-    }
-
-    const codes = extractClerkErrorCodes(result.errorBody);
-    throw new Error(
-      `Clerk billing lookup failed for userId=${userId} (status=${result.status ?? "unknown"}, codes=${codes.join(",") || "none"})`,
-    );
-  }
-
+  const planNow = Date.now();
   const plan = planBackfillActions({
     clerkUserIds,
     clerkSubscriptionsByUserId,
@@ -549,6 +794,7 @@ async function main(): Promise<void> {
     existingSnapshots,
     legacySubscriptionUserIds,
     existingBookingAvailabilityUserIds,
+    now: planNow,
   });
 
   console.log("[backfill] planned counts:", JSON.stringify(plan.counts));
@@ -569,49 +815,45 @@ async function main(): Promise<void> {
     );
   }
 
+  if (config.freeOnly) {
+    assertFreeOnlyPlan({
+      plan,
+      convexUsers,
+      existingSnapshots,
+      legacySubscriptionUserIds,
+      now: planNow,
+    });
+  }
+
+  if (config.rollbackOut) {
+    const rollbackPayload = buildRollbackSnapshot({
+      capturedAtMs: planNow,
+      mode: config.mode,
+      deployment: config.deployment,
+      clerkApp: config.clerkApp,
+      instance: config.instance,
+      plan,
+      rawUsers,
+      rawSnapshots,
+      rawSubscriptions,
+      rawBookingAvailability,
+    });
+    const writtenPath = await writeRollbackSnapshotExclusive(config.rollbackOut, rollbackPayload);
+    console.log(
+      `[backfill] wrote rollback snapshot (${rollbackPayload.affectedUserIds.length} affected user(s)) to ${writtenPath}`,
+    );
+  }
+
   if (config.mode === "dry-run") {
     const toWrite = plan.counts.apply_subscription + plan.counts.apply_baseline_free;
     console.log(`[backfill] DRY RUN complete. Would write ${toWrite} snapshot(s).`);
     return;
   }
 
-  // Phase 2: Execute writes only after full plan passed validation
-  const failedUserIds: string[] = [];
-  let appliedCount = 0;
-
-  for (const action of plan.actions) {
-    if (
-      (action.kind === "apply_subscription" || action.kind === "apply_baseline_free") &&
-      action.snapshot
-    ) {
-      try {
-        await applySnapshotOnConvex(config, action.snapshot);
-        appliedCount++;
-        console.log(
-          `[backfill] APPLIED userId=${action.userId} kind=${action.kind} plan=${action.derivedPlan} updatedAt=${action.snapshot.updatedAt}`,
-        );
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "unknown error";
-        failedUserIds.push(action.userId);
-        console.error(`[backfill] ERROR userId=${action.userId}: ${message}`);
-        if (/deployment is paused/i.test(message)) {
-          throw new Error(
-            `Aborting backfill: Convex deployment ${config.deployment} is paused. Resume it in Convex Dashboard Settings, then re-run --apply.`,
-          );
-        }
-      }
-    }
-  }
-
-  console.log(
-    `[backfill] APPLY summary: applied=${appliedCount} skipped_up_to_date=${plan.counts.skip_up_to_date} failed=${failedUserIds.length}`,
-  );
-
-  if (failedUserIds.length > 0) {
-    throw new Error(
-      `Backfill failed for ${failedUserIds.length} user(s): ${failedUserIds.join(", ")}`,
-    );
-  }
+  // Phase 2: Execute writes only after full plan passed validation and rollback snapshot was fsynced
+  await executeBackfillWrites(config, plan);
 }
 
-await main();
+if (import.meta.main) {
+  await main();
+}

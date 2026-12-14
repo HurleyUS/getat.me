@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { convexTest } from "convex-test";
 import { Webhook } from "svix";
 import plans from "../.config/plans";
@@ -9,18 +12,30 @@ import {
   highestClerkPlan,
   parseClerkSubscription,
   planFromId,
+  type ClerkBillingSnapshotArgs,
 } from "../lib/clerk-billing";
 import {
+  FREE_ONLY_CLOCK_SKEW_BUFFER_MS,
   MIN_CLERK_EPOCH_MS,
+  assertFreeOnlyPlan,
   buildBaselineFreeSnapshot,
+  buildClerkChildEnv,
+  buildConvexChildEnv,
+  buildRollbackSnapshot,
   extractFirstJsonValue,
   extractHttpStatusFromCliText,
+  isFatalConvexCliError,
+  isPausedConvexDeploymentError,
   isPayeeNotActiveError,
+  isSystemicConvexCliError,
   normalizeClerkApiSubscription,
+  parseBackfillCliArgs,
   planBackfillActions,
+  projectExistingSnapshotRow,
   sanitizeCliStderrExcerpt,
   stripAnsiCodes,
 } from "../lib/clerk-billing-backfill";
+import { writeRollbackSnapshotExclusive } from "../scripts/backfill-clerk-billing";
 import {
   FREE_LINK_LIMIT,
   formatPlanDisplayName,
@@ -1441,5 +1456,952 @@ describe("Clerk Billing backfill parser, decision planner, and idempotency", () 
     expect(proAnalytics.bookingRequests).toBe(1);
     expect(proAnalytics.messages).toBe(1);
     expect(proAnalytics.eventsByDay.length).toBeGreaterThan(0);
+  });
+
+  test("parseBackfillCliArgs, child env isolation, and Convex CLI error classifiers enforce safety guards", () => {
+    expect(parseBackfillCliArgs(["--help"])).toEqual({ kind: "help" });
+
+    // Defaults to dry-run and freeOnly=false
+    expect(
+      parseBackfillCliArgs([
+        "--deployment",
+        "prod:synthetic-test-123",
+        "--clerk-app",
+        "app_syntheticTest123",
+      ]),
+    ).toEqual({
+      kind: "run",
+      config: {
+        mode: "dry-run",
+        deployment: "prod:synthetic-test-123",
+        deploymentSlug: "synthetic-test-123",
+        clerkApp: "app_syntheticTest123",
+        instance: "prod",
+        freeOnly: false,
+        rollbackOut: undefined,
+      },
+    });
+
+    const parsed = parseBackfillCliArgs([
+      "--deployment",
+      "prod:synthetic-test-123",
+      "--clerk-app",
+      "app_syntheticTest123",
+      "--apply",
+      "--free-only",
+      "--rollback-out",
+      ".billing-snapshots/test.billing-rollback.json",
+    ]);
+    expect(parsed).toEqual({
+      kind: "run",
+      config: {
+        mode: "apply",
+        deployment: "prod:synthetic-test-123",
+        deploymentSlug: "synthetic-test-123",
+        clerkApp: "app_syntheticTest123",
+        instance: "prod",
+        freeOnly: true,
+        rollbackOut: ".billing-snapshots/test.billing-rollback.json",
+      },
+    });
+
+    expect(() =>
+      parseBackfillCliArgs([
+        "--deployment",
+        "prod:synthetic-test-123",
+        "--clerk-app",
+        "app_syntheticTest123",
+        "--dry-run",
+        "--apply",
+      ]),
+    ).toThrow("Cannot combine --dry-run and --apply");
+
+    expect(() =>
+      parseBackfillCliArgs([
+        "--deployment",
+        "prod:third-oyster-960",
+        "--clerk-app",
+        "app_syntheticTest123",
+      ]),
+    ).toThrow("stale deployment");
+
+    expect(() =>
+      parseBackfillCliArgs([
+        "--deployment",
+        "prod:synthetic-test-123",
+        "--clerk-app",
+        "app_syntheticTest123",
+        "--rollback-out",
+        "   ",
+      ]),
+    ).toThrow("non-empty file path");
+
+    expect(() =>
+      parseBackfillCliArgs([
+        "--deployment",
+        "dev:synthetic-dev-123",
+        "--clerk-app",
+        "app_syntheticTest123",
+      ]),
+    ).toThrow("Invalid or missing --deployment");
+
+    expect(() =>
+      parseBackfillCliArgs([
+        "--deployment",
+        "prod:synthetic-test-123",
+        "--clerk-app",
+        "app_syntheticTest123",
+        "--instance",
+        "dev",
+      ]),
+    ).toThrow("Only --instance prod");
+
+    expect(() =>
+      parseBackfillCliArgs(["--deployment", "prod:synthetic-test-123", "--clerk-app", "invalid"]),
+    ).toThrow("Invalid or missing --clerk-app");
+
+    expect(() =>
+      parseBackfillCliArgs([
+        "--deployment",
+        "prod:synthetic-test-123",
+        "--clerk-app",
+        "app_syntheticTest123",
+        "--rollback-out",
+        "bad\0path.json",
+      ]),
+    ).toThrow("NUL bytes");
+
+    // Cross-tool env isolation: every scrubbed secret is explicitly populated so assertions are non-vacuous
+    const baseEnv: Record<string, string> = {
+      PATH: "/usr/bin",
+      CLERK_SECRET_KEY: "synthetic_clerk_secret",
+      CLERK_API_KEY: "synthetic_clerk_api",
+      CLERK_PLATFORM_TOKEN: "synthetic_platform_tok",
+      CLERK_WEBHOOK_SECRET: "synthetic_clerk_whsec",
+      CLERK_CONVEX_WEBHOOK_SECRET: "synthetic_whsec",
+      CONVEX_DEPLOY_KEY: "prod:synthetic-test-123|synthetic_secret_payload",
+      CONVEX_DEPLOYMENT: "prod:synthetic-test-123",
+      CONVEX_ADMIN_KEY: "synthetic_admin",
+      CONVEX_SELF_HOSTED_ADMIN_KEY: "synthetic_self_hosted_admin",
+    };
+
+    const convexEnv = buildConvexChildEnv(baseEnv, "prod:synthetic-test-123");
+    expect(convexEnv.CONVEX_DEPLOYMENT).toBe("prod:synthetic-test-123");
+    expect(convexEnv.CONVEX_DEPLOY_KEY).toBe("prod:synthetic-test-123|synthetic_secret_payload");
+    expect(convexEnv.CLERK_SECRET_KEY).toBeUndefined();
+    expect(convexEnv.CLERK_API_KEY).toBeUndefined();
+    expect(convexEnv.CLERK_PLATFORM_TOKEN).toBeUndefined();
+    expect(convexEnv.CLERK_WEBHOOK_SECRET).toBeUndefined();
+    expect(convexEnv.CLERK_CONVEX_WEBHOOK_SECRET).toBeUndefined();
+
+    // Missing `|`, empty secret after `|`, or wrong deployment target all fail closed
+    expect(() =>
+      buildConvexChildEnv(
+        { CONVEX_DEPLOY_KEY: "prod:synthetic-test-123" },
+        "prod:synthetic-test-123",
+      ),
+    ).toThrow("does not match");
+    expect(() =>
+      buildConvexChildEnv(
+        { CONVEX_DEPLOY_KEY: "prod:synthetic-test-123|   " },
+        "prod:synthetic-test-123",
+      ),
+    ).toThrow("does not match");
+    expect(() =>
+      buildConvexChildEnv(
+        { CONVEX_DEPLOY_KEY: "prod:other-deployment-999|synthetic_secret" },
+        "prod:synthetic-test-123",
+      ),
+    ).toThrow("does not match");
+
+    // Absent key sets empty string to block convex CLI dotenv fallback
+    expect(
+      buildConvexChildEnv({ PATH: "/usr/bin" }, "prod:synthetic-test-123").CONVEX_DEPLOY_KEY,
+    ).toBe("");
+
+    const clerkEnv = buildClerkChildEnv(baseEnv);
+    expect(clerkEnv.CLERK_NO_UPDATE_CHECK).toBe("1");
+    expect(clerkEnv.CONVEX_DEPLOY_KEY).toBeUndefined();
+    expect(clerkEnv.CONVEX_DEPLOYMENT).toBeUndefined();
+    expect(clerkEnv.CONVEX_ADMIN_KEY).toBeUndefined();
+    expect(clerkEnv.CONVEX_SELF_HOSTED_ADMIN_KEY).toBeUndefined();
+
+    // Error classifiers + multi-segment Convex deploy keys (preview/project/team) & JWT redaction
+    expect(isPausedConvexDeploymentError("Error: deployment is paused")).toBe(true);
+    expect(isSystemicConvexCliError("Failed to authenticate with Convex")).toBe(true);
+    expect(isSystemicConvexCliError("Not logged in")).toBe(true);
+    expect(isFatalConvexCliError("Legacy subscription reconciliation requires review")).toBe(true);
+    expect(isFatalConvexCliError("Cannot specify both --prod and --deployment-name")).toBe(true);
+    expect(isFatalConvexCliError("transient network timeout")).toBe(false);
+
+    const syntheticJwt = [
+      "eyJhbGciOiJIUzI1NiJ9",
+      "eyJzdWIiOiJ1c2VyXzEifQ",
+      "syntheticSigValue123",
+    ].join(".");
+    const redacted = sanitizeCliStderrExcerpt(
+      `preview:team-a:proj-1|topsecret1 project:team-a:proj-2|topsecret2 team:team-a|topsecret3 ${syntheticJwt}`,
+    );
+    expect(redacted).not.toContain("topsecret1");
+    expect(redacted).not.toContain("topsecret2");
+    expect(redacted).not.toContain("topsecret3");
+    expect(redacted).not.toContain(syntheticJwt);
+    expect(redacted).toContain("[REDACTED_CONVEX_KEY]");
+    expect(redacted).toContain("[REDACTED_JWT]");
+  });
+
+  test("assertFreeOnlyPlan permits safe free + updatedAt-only expired sync and fails closed on paid/legacy/raw-plan/skew risks", () => {
+    const expiredPeriodEnd = realUpdatedAt - 86_400_000;
+    const planNow = realUpdatedAt + 86_400_000;
+
+    const expiredPaidItem = {
+      id: "csub_item_expired_trial",
+      planId: plans.promax.id,
+      status: "active" as const,
+      periodEnd: expiredPeriodEnd,
+    };
+
+    const updatedAtOnlySub = {
+      userId: "user_expired_meta",
+      subscriptionId: "csub_expired_trial",
+      updatedAt: realUpdatedAt,
+      items: [expiredPaidItem],
+    };
+
+    const freeSub = {
+      userId: "user_free_sub",
+      subscriptionId: "csub_free_plan",
+      updatedAt: realUpdatedAt,
+      items: [
+        {
+          id: "csub_item_free",
+          planId: freePlanId,
+          status: "active" as const,
+          periodEnd: null,
+        },
+      ],
+    };
+
+    const existingSnapshots = [
+      projectExistingSnapshotRow({
+        userId: "user_expired_meta",
+        subscriptionId: "csub_expired_trial",
+        updatedAt: realUpdatedAt - 10_000,
+        items: [expiredPaidItem],
+      }),
+    ];
+
+    const convexUsers = [
+      { userId: "user_expired_meta", subscriptionPlan: "free" },
+      { userId: "user_free_sub" },
+      { userId: "user_baseline_free" },
+    ];
+
+    const safePlan = planBackfillActions({
+      clerkUserIds: new Set(["user_expired_meta", "user_free_sub", "user_baseline_free"]),
+      clerkSubscriptionsByUserId: new Map<string, ClerkBillingSnapshotArgs>([
+        ["user_expired_meta", updatedAtOnlySub],
+        ["user_free_sub", freeSub],
+      ]),
+      payeeNotActiveUserIds: new Set(["user_baseline_free"]),
+      convexUsers,
+      existingSnapshots,
+      legacySubscriptionUserIds: new Set(),
+      existingBookingAvailabilityUserIds: new Set(),
+      now: planNow,
+    });
+
+    // Safe set passes --free-only
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots,
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).not.toThrow();
+
+    // Rejects unknown non-free raw users.subscriptionPlan strings that normalizePlanTier() treats as "free"
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers: [
+          { userId: "user_expired_meta", subscriptionPlan: "free" },
+          { userId: "user_free_sub", subscriptionPlan: "legacy" },
+          { userId: "user_baseline_free" },
+        ],
+        existingSnapshots,
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow('non-free raw users.subscriptionPlan="legacy"');
+
+    // Rejects user with legacy Stripe subscription row even on apply_subscription branch
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots,
+        legacySubscriptionUserIds: new Set(["user_free_sub"]),
+        now: planNow,
+      }),
+    ).toThrow("legacy Stripe subscriptions row");
+
+    // Rejects paid item when existingSnapshot is absent, has mismatched subscriptionId, or has modified items
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots: [],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("mapped paid-plan item");
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots: [
+          {
+            userId: "user_expired_meta",
+            subscriptionId: "csub_different_id",
+            updatedAt: realUpdatedAt - 10_000,
+            items: [expiredPaidItem],
+          },
+        ],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("mapped paid-plan item");
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots: [
+          {
+            userId: "user_expired_meta",
+            subscriptionId: "csub_expired_trial",
+            updatedAt: realUpdatedAt - 10_000,
+            items: [{ ...expiredPaidItem, planId: plans.pro.id }],
+          },
+        ],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("mapped paid-plan item");
+
+    // Rejects incoming free snapshot attempting to overwrite an existing active OR past_due paid snapshot
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots: [
+          ...existingSnapshots,
+          {
+            userId: "user_free_sub",
+            subscriptionId: "csub_existing_paid",
+            updatedAt: realUpdatedAt - 10_000,
+            items: [
+              {
+                id: "item_existing_active_pro",
+                planId: plans.pro.id,
+                status: "active",
+                periodEnd: planNow + 86_400_000,
+              },
+            ],
+          },
+        ],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("currently grants a paid plan");
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots: [
+          ...existingSnapshots,
+          {
+            userId: "user_free_sub",
+            subscriptionId: "csub_existing_pd",
+            updatedAt: realUpdatedAt - 10_000,
+            items: [
+              {
+                id: "item_existing_pd_pro",
+                planId: plans.pro.id,
+                status: "past_due",
+                periodEnd: expiredPeriodEnd,
+              },
+            ],
+          },
+        ],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("mapped paid-plan item");
+
+    // Rejects past_due paid item EVEN WHEN existingSnapshot has identical subscriptionId & items
+    const pastDueItem = {
+      id: "item_pd",
+      planId: plans.pro.id,
+      status: "past_due" as const,
+      periodEnd: expiredPeriodEnd,
+    };
+    const pastDuePlan = planBackfillActions({
+      clerkUserIds: new Set(["user_past_due"]),
+      clerkSubscriptionsByUserId: new Map([
+        [
+          "user_past_due",
+          {
+            userId: "user_past_due",
+            subscriptionId: "csub_past_due",
+            updatedAt: realUpdatedAt,
+            items: [pastDueItem],
+          },
+        ],
+      ]),
+      payeeNotActiveUserIds: new Set(),
+      convexUsers: [{ userId: "user_past_due", subscriptionPlan: "free" }],
+      existingSnapshots: [
+        {
+          userId: "user_past_due",
+          subscriptionId: "csub_past_due",
+          updatedAt: realUpdatedAt - 10_000,
+          items: [pastDueItem],
+        },
+      ],
+      legacySubscriptionUserIds: new Set(),
+      existingBookingAvailabilityUserIds: new Set(),
+      now: planNow,
+    });
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: pastDuePlan,
+        convexUsers: [{ userId: "user_past_due", subscriptionPlan: "free" }],
+        existingSnapshots: [
+          {
+            userId: "user_past_due",
+            subscriptionId: "csub_past_due",
+            updatedAt: realUpdatedAt - 10_000,
+            items: [pastDueItem],
+          },
+        ],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("mapped paid-plan item");
+
+    // Permits up-to-date paid user (skip_up_to_date), rejects active paid write and non-finite now
+    const activePaidPlan = planBackfillActions({
+      clerkUserIds: new Set(["user_active_pro", "user_skipped_pro"]),
+      clerkSubscriptionsByUserId: new Map([
+        [
+          "user_active_pro",
+          {
+            userId: "user_active_pro",
+            subscriptionId: "csub_active_pro",
+            updatedAt: realUpdatedAt,
+            items: [
+              {
+                id: "item_act",
+                planId: plans.pro.id,
+                status: "active",
+                periodEnd: planNow + 86_400_000,
+              },
+            ],
+          },
+        ],
+        [
+          "user_skipped_pro",
+          {
+            userId: "user_skipped_pro",
+            subscriptionId: "csub_skipped_pro",
+            updatedAt: realUpdatedAt,
+            items: [
+              {
+                id: "item_skip",
+                planId: plans.pro.id,
+                status: "active",
+                periodEnd: planNow + 86_400_000,
+              },
+            ],
+          },
+        ],
+      ]),
+      payeeNotActiveUserIds: new Set(),
+      convexUsers: [
+        { userId: "user_active_pro", subscriptionPlan: "pro" },
+        { userId: "user_skipped_pro", subscriptionPlan: "pro" },
+      ],
+      existingSnapshots: [
+        {
+          userId: "user_skipped_pro",
+          subscriptionId: "csub_skipped_pro",
+          updatedAt: realUpdatedAt,
+          items: [
+            {
+              id: "item_skip",
+              planId: plans.pro.id,
+              status: "active",
+              periodEnd: planNow + 86_400_000,
+            },
+          ],
+        },
+      ],
+      legacySubscriptionUserIds: new Set(),
+      existingBookingAvailabilityUserIds: new Set(),
+      now: planNow,
+    });
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: activePaidPlan,
+        convexUsers: [
+          { userId: "user_active_pro", subscriptionPlan: "pro" },
+          { userId: "user_skipped_pro", subscriptionPlan: "pro" },
+        ],
+        existingSnapshots: [],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("non-free derivedPlan=pro");
+
+    // Skipped up-to-date paid user alone passes --free-only
+    const skippedOnlyPaidPlan = planBackfillActions({
+      clerkUserIds: new Set(["user_skipped_pro"]),
+      clerkSubscriptionsByUserId: new Map([
+        [
+          "user_skipped_pro",
+          {
+            userId: "user_skipped_pro",
+            subscriptionId: "csub_skipped_pro",
+            updatedAt: realUpdatedAt,
+            items: [
+              {
+                id: "item_skip",
+                planId: plans.pro.id,
+                status: "active",
+                periodEnd: planNow + 86_400_000,
+              },
+            ],
+          },
+        ],
+      ]),
+      payeeNotActiveUserIds: new Set(),
+      convexUsers: [{ userId: "user_skipped_pro", subscriptionPlan: "pro" }],
+      existingSnapshots: [
+        {
+          userId: "user_skipped_pro",
+          subscriptionId: "csub_skipped_pro",
+          updatedAt: realUpdatedAt,
+          items: [
+            {
+              id: "item_skip",
+              planId: plans.pro.id,
+              status: "active",
+              periodEnd: planNow + 86_400_000,
+            },
+          ],
+        },
+      ],
+      legacySubscriptionUserIds: new Set(),
+      existingBookingAvailabilityUserIds: new Set(),
+      now: planNow,
+    });
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: skippedOnlyPaidPlan,
+        convexUsers: [{ userId: "user_skipped_pro", subscriptionPlan: "pro" }],
+        existingSnapshots: [],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: safePlan,
+        convexUsers,
+        existingSnapshots,
+        legacySubscriptionUserIds: new Set(),
+        now: Number.NaN,
+      }),
+    ).toThrow("valid finite timestamp");
+
+    // Rejects paid item within the 5-minute clock-skew margin
+    const skewEnd = planNow - Math.floor(FREE_ONLY_CLOCK_SKEW_BUFFER_MS / 2);
+    const skewItem = {
+      id: "item_skew",
+      planId: plans.pro.id,
+      status: "active" as const,
+      periodEnd: skewEnd,
+    };
+    const skewPlan = planBackfillActions({
+      clerkUserIds: new Set(["user_skew"]),
+      clerkSubscriptionsByUserId: new Map([
+        [
+          "user_skew",
+          {
+            userId: "user_skew",
+            subscriptionId: "csub_skew",
+            updatedAt: realUpdatedAt,
+            items: [skewItem],
+          },
+        ],
+      ]),
+      payeeNotActiveUserIds: new Set(),
+      convexUsers: [{ userId: "user_skew", subscriptionPlan: "free" }],
+      existingSnapshots: [
+        {
+          userId: "user_skew",
+          subscriptionId: "csub_skew",
+          updatedAt: realUpdatedAt - 1000,
+          items: [skewItem],
+        },
+      ],
+      legacySubscriptionUserIds: new Set(),
+      existingBookingAvailabilityUserIds: new Set(),
+      now: planNow,
+    });
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: skewPlan,
+        convexUsers: [{ userId: "user_skew", subscriptionPlan: "free" }],
+        existingSnapshots: [
+          {
+            userId: "user_skew",
+            subscriptionId: "csub_skew",
+            updatedAt: realUpdatedAt - 1000,
+            items: [skewItem],
+          },
+        ],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("clock-skew safety margin");
+
+    // Rejects periodEnd within/after clock-skew margin even on free_user item (guarantees zero expireClerkPlan jobs)
+    const futureFreePlan = planBackfillActions({
+      clerkUserIds: new Set(["user_future_free"]),
+      clerkSubscriptionsByUserId: new Map([
+        [
+          "user_future_free",
+          {
+            userId: "user_future_free",
+            subscriptionId: "csub_future_free",
+            updatedAt: realUpdatedAt,
+            items: [
+              {
+                id: "item_ff",
+                planId: freePlanId,
+                status: "active",
+                periodEnd: planNow - Math.floor(FREE_ONLY_CLOCK_SKEW_BUFFER_MS / 2),
+              },
+            ],
+          },
+        ],
+      ]),
+      payeeNotActiveUserIds: new Set(),
+      convexUsers: [{ userId: "user_future_free" }],
+      existingSnapshots: [],
+      legacySubscriptionUserIds: new Set(),
+      existingBookingAvailabilityUserIds: new Set(),
+      now: planNow,
+    });
+    expect(() =>
+      assertFreeOnlyPlan({
+        plan: futureFreePlan,
+        convexUsers: [{ userId: "user_future_free" }],
+        existingSnapshots: [],
+        legacySubscriptionUserIds: new Set(),
+        now: planNow,
+      }),
+    ).toThrow("schedule expireClerkPlan");
+  });
+
+  test("buildRollbackSnapshot strips PII, scopes strictly to affected users, and writeRollbackSnapshotExclusive enforces 0o600 no-clobber & gitignore", async () => {
+    const planNow = realUpdatedAt + 10_000;
+    const plan = planBackfillActions({
+      clerkUserIds: new Set([
+        "user_affected_free",
+        "user_affected_existing",
+        "user_unaffected_paid",
+      ]),
+      clerkSubscriptionsByUserId: new Map([
+        [
+          "user_affected_existing",
+          {
+            userId: "user_affected_existing",
+            subscriptionId: "csub_affected_existing",
+            updatedAt: realUpdatedAt,
+            items: [
+              {
+                id: "item_free_existing",
+                planId: freePlanId,
+                status: "active",
+                periodEnd: null,
+              },
+            ],
+          },
+        ],
+        [
+          "user_unaffected_paid",
+          {
+            userId: "user_unaffected_paid",
+            subscriptionId: "csub_unaffected",
+            updatedAt: realUpdatedAt,
+            items: [
+              {
+                id: "item_paid",
+                planId: plans.pro.id,
+                status: "active",
+                periodEnd: realPeriodEnd,
+              },
+            ],
+          },
+        ],
+      ]),
+      payeeNotActiveUserIds: new Set(["user_affected_free"]),
+      convexUsers: [
+        { userId: "user_affected_free" },
+        { userId: "user_affected_existing", subscriptionPlan: "free" },
+        { userId: "user_unaffected_paid", subscriptionPlan: "pro" },
+      ],
+      existingSnapshots: [
+        {
+          userId: "user_affected_existing",
+          subscriptionId: "csub_affected_existing",
+          updatedAt: realUpdatedAt - 5000,
+          items: [
+            {
+              id: "item_free_existing",
+              planId: freePlanId,
+              status: "active",
+              periodEnd: null,
+            },
+          ],
+        },
+        {
+          userId: "user_unaffected_paid",
+          subscriptionId: "csub_unaffected",
+          updatedAt: realUpdatedAt,
+          items: [
+            {
+              id: "item_paid",
+              planId: plans.pro.id,
+              status: "active",
+              periodEnd: realPeriodEnd,
+            },
+          ],
+        },
+      ],
+      legacySubscriptionUserIds: new Set(),
+      existingBookingAvailabilityUserIds: new Set(["user_affected_existing"]),
+      now: planNow,
+    });
+
+    const rollback = buildRollbackSnapshot({
+      capturedAtMs: planNow,
+      mode: "dry-run",
+      deployment: "prod:synthetic-test-123",
+      clerkApp: "app_syntheticTest123",
+      instance: "prod",
+      plan,
+      rawUsers: [
+        {
+          _id: "doc_affected_user",
+          _creationTime: realUpdatedAt - 5000,
+          userId: "user_affected_free",
+          email: "private-pii@example.test",
+          phone: "+15550100001",
+          first: "SecretFirst",
+          last: "SecretLast",
+          handle: "secret_handle",
+          bio: "Secret bio text",
+        },
+        {
+          _id: "doc_affected_existing",
+          _creationTime: realUpdatedAt - 5000,
+          userId: "user_affected_existing",
+          subscriptionPlan: "free",
+          email: "existing-pii@example.test",
+        },
+        {
+          _id: "doc_unaffected_user",
+          _creationTime: realUpdatedAt - 5000,
+          userId: "user_unaffected_paid",
+          subscriptionPlan: "pro",
+          email: "paid-pii@example.test",
+        },
+      ],
+      rawSnapshots: [
+        {
+          _id: "doc_affected_snap",
+          _creationTime: realUpdatedAt - 5000,
+          userId: "user_affected_existing",
+          subscriptionId: "csub_affected_existing",
+          updatedAt: realUpdatedAt - 5000,
+          items: [
+            {
+              id: "item_free_existing",
+              planId: freePlanId,
+              status: "active",
+              periodEnd: null,
+            },
+          ],
+        },
+        {
+          _id: "doc_unaffected_snap",
+          _creationTime: realUpdatedAt,
+          userId: "user_unaffected_paid",
+          subscriptionId: "csub_unaffected",
+          updatedAt: realUpdatedAt,
+          items: [
+            {
+              id: "item_paid",
+              planId: plans.pro.id,
+              status: "active",
+              periodEnd: realPeriodEnd,
+            },
+          ],
+        },
+      ],
+      rawSubscriptions: [
+        {
+          _id: "doc_legacy_sub_affected",
+          _creationTime: realUpdatedAt - 5000,
+          userId: "user_affected_existing",
+          subscriptionId: "sub_legacy_1",
+          priceId: LEGACY_PLAN_IDS.pro,
+          expires: realUpdatedAt - 10_000,
+        },
+      ],
+      rawBookingAvailability: [
+        {
+          _id: "doc_booking_affected",
+          _creationTime: realUpdatedAt - 5000,
+          userId: "user_affected_existing",
+          enabled: true,
+        },
+      ],
+    });
+
+    expect(rollback.affectedUserIds).toEqual(["user_affected_existing", "user_affected_free"]);
+    expect(rollback.affectedUsers).toEqual([
+      {
+        _id: "doc_affected_existing",
+        _creationTime: realUpdatedAt - 5000,
+        userId: "user_affected_existing",
+        hadSubscriptionPlanField: true,
+        previousSubscriptionPlan: "free",
+      },
+      {
+        _id: "doc_affected_user",
+        _creationTime: realUpdatedAt - 5000,
+        userId: "user_affected_free",
+        hadSubscriptionPlanField: false,
+        previousSubscriptionPlan: null,
+      },
+    ]);
+    // Only affected user's existing snapshot, legacy sub, and bookingAvailability are included
+    expect(rollback.existingSnapshots).toHaveLength(1);
+    expect(rollback.existingSnapshots[0]?._id).toBe("doc_affected_snap");
+    expect(rollback.existingSubscriptions).toHaveLength(1);
+    expect(rollback.existingSubscriptions[0]?._id).toBe("doc_legacy_sub_affected");
+    expect(rollback.existingBookingAvailability).toEqual([
+      {
+        _id: "doc_booking_affected",
+        _creationTime: realUpdatedAt - 5000,
+        userId: "user_affected_existing",
+        enabled: true,
+      },
+    ]);
+    expect(rollback.plannedActions).toHaveLength(2);
+    expect(rollback.rollbackRunbook.length).toBeGreaterThanOrEqual(4);
+
+    // Malformed snapshot rows (including invalid item status) fail loud
+    expect(() =>
+      projectExistingSnapshotRow({
+        userId: "user_bad",
+        subscriptionId: "csub_bad",
+        updatedAt: 1,
+        items: [{ id: "i1", planId: freePlanId, status: "bogus_status", periodEnd: null }],
+      }),
+    ).toThrow("invalid billing fields");
+
+    // Zero PII leaks into serialized rollback JSON
+    const serialized = JSON.stringify(rollback);
+    for (const forbidden of [
+      "private-pii@example.test",
+      "existing-pii@example.test",
+      "paid-pii@example.test",
+      "+15550100001",
+      "SecretFirst",
+      "SecretLast",
+      "secret_handle",
+      "Secret bio text",
+      "user_unaffected_paid",
+      "doc_unaffected_snap",
+    ]) {
+      expect(serialized).not.toContain(forbidden);
+    }
+
+    // Exclusive 0o600 write outside git repo, no-clobber on retry, rejects symlinks, ..-prefixed names, & .git
+    const realTmp = realpathSync(mkdtempSync(join(tmpdir(), "getatme-rollback-test-")));
+    const gitignoredInRepoPath = `.billing-snapshots/unit-test-${Date.now()}-${Math.random().toString(16).slice(2)}.billing-rollback.json`;
+    try {
+      const outPath = join(realTmp, "snapshot.billing-rollback.json");
+      const written = await writeRollbackSnapshotExclusive(outPath, rollback);
+      expect(written).toBe(outPath);
+      expect(statSync(outPath).mode & 0o777).toBe(0o600);
+      expect(JSON.parse(readFileSync(outPath, "utf8")).affectedUserIds).toEqual([
+        "user_affected_existing",
+        "user_affected_free",
+      ]);
+
+      // Second write to same path MUST fail without clobbering or deleting the file
+      await expect(writeRollbackSnapshotExclusive(outPath, rollback)).rejects.toThrow(
+        "Refusing to overwrite",
+      );
+      expect(JSON.parse(readFileSync(outPath, "utf8")).affectedUserIds).toEqual([
+        "user_affected_existing",
+        "user_affected_free",
+      ]);
+
+      // Dangling symlink and symlinked parent directory MUST be rejected
+      const danglingLink = join(realTmp, "dangling.billing-rollback.json");
+      symlinkSync(join(realTmp, "nonexistent-target.json"), danglingLink);
+      await expect(writeRollbackSnapshotExclusive(danglingLink, rollback)).rejects.toThrow(
+        "Refusing to overwrite existing path or symlink",
+      );
+
+      const symlinkDir = join(realTmp, "symlink-parent");
+      symlinkSync(realTmp, symlinkDir);
+      await expect(
+        writeRollbackSnapshotExclusive(join(symlinkDir, "sub", "out.json"), rollback),
+      ).rejects.toThrow("symbolic link");
+
+      // Unignored paths (including `..`-prefixed repo-root filenames) and real `.git/` directories MUST fail closed
+      await expect(
+        writeRollbackSnapshotExclusive("not-gitignored-rollback-test.json", rollback),
+      ).rejects.toThrow("is not gitignored");
+      await expect(
+        writeRollbackSnapshotExclusive("..rollback-test.json", rollback),
+      ).rejects.toThrow("is not gitignored");
+
+      const tempGitRepo = join(realTmp, "temp-git-repo");
+      const initProc = Bun.spawnSync(["git", "init", "-q", tempGitRepo]);
+      expect(initProc.exitCode).toBe(0);
+      await expect(
+        writeRollbackSnapshotExclusive(join(tempGitRepo, ".git", "rollback-test.json"), rollback),
+      ).rejects.toThrow("inside a .git directory");
+
+      // Positive gitignored in-repo write succeeds with 0o600
+      const writtenInRepo = await writeRollbackSnapshotExclusive(gitignoredInRepoPath, rollback);
+      expect(statSync(writtenInRepo).mode & 0o777).toBe(0o600);
+    } finally {
+      rmSync(realTmp, { recursive: true, force: true });
+      rmSync(gitignoredInRepoPath, { force: true });
+    }
   });
 });
