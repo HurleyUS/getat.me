@@ -108,3 +108,14 @@ After a Free user crosses 3 links on `/[handle]` (or visits `/[handle]/dashboard
 | `has_views` | `boolean` (optional) | Owner-only boolean (`page_views > 0`) emitted alongside `page_views` |
 | `seconds_since_onboarding` | `number` (optional) | Owner-only non-negative integer carried from same-browser activation context when available |
 | `was_referred` | `boolean` (optional) | Owner-only boolean carried from same-browser activation context when available |
+
+## 5. Dashboard First-View Milestone (`first_view_milestone_viewed` & `first_view_milestone_clicked`)
+
+When a signed-in Free owner's 30-day `pageViews` crosses `>= 1` on `/[handle]/dashboard` (strictly excluding Pro, ProMax, Premium, `unlimited_links`, active legacy Stripe accounts, `bypassGates`, and dismissed users, and mutually exclusive with an active `PostActivationShareNudge`), GetAt.Me displays a compact, dismissible `FirstViewMilestoneCallout` directly below Performance Overview and above the Pro Bookings (`#dashboard-booking-upsell`) and 30-Day Analytics (`#dashboard-analytics-upsell`) upsells.
+
+Both events are emitted via `lib/analytics.ts` (`trackFirstViewMilestoneViewed` / `trackFirstViewMilestoneClicked`) with zero PII (no handle, URL, email, name, or `user_id` property) and omit `source` so they never collide with SEO or limit-upsell `source` attribution:
+
+| Event | Trigger & Deduplication | Properties |
+| --- | --- | --- |
+| `first_view_milestone_viewed` | Fired via `useViewportImpression` (threshold 0.25) and deduplicated once per `userId` (`localStorage` -> `sessionStorage` -> memory `Set`) | `current_plan` (`"free"`), `is_signed_in` (`true`), `surface` (`"dashboard_first_view_milestone"`), `page_views`, `link_clicks`, `has_link_clicks`, `link_count`, plus optional `seconds_since_onboarding` and `was_referred` |
+| `first_view_milestone_clicked` | Fired on click of **Preview Bookings** or **Preview 30-Day Analytics** (validates `target` before ensuring `first_view_milestone_viewed` is recorded first for ordered funnels) | All `first_view_milestone_viewed` properties plus `target` (`"bookings"` \| `"analytics"`) and `target_upsell_source` (`"dashboard_booking"` \| `"dashboard_analytics"`) |

@@ -42,6 +42,16 @@ const profileFields = {
 
 const profileValidator = v.object(profileFields);
 
+const publicProfileMetadataValidator = v.object({
+  handle: v.string(),
+  bio: v.optional(v.string()),
+  theme: v.optional(v.string()),
+  brandColor: v.optional(v.string()),
+  avatarUrl: v.optional(v.string()),
+});
+
+const MAX_PUBLIC_METADATA_BIO_CHARS = 500;
+
 const currentUserProfileValidator = v.object({
   ...profileFields,
   activeLegacyPlan: v.optional(v.string()),
@@ -137,6 +147,43 @@ export const getUserByHandle = query({
       subscriptionPlan: entitlement.hasBillingRecords ? entitlement.plan : profile.subscriptionPlan,
       avatarUrl: avatarUrl ?? undefined,
       coverUrl: coverUrl ?? undefined,
+    };
+  },
+});
+
+export const getPublicProfileMetadata = query({
+  args: {
+    handle: v.string(),
+  },
+  returns: v.union(publicProfileMetadataValidator, v.null()),
+  handler: async (ctx, args) => {
+    const normalized = args.handle.trim().toLowerCase();
+    // Require exact canonical lowercase match so metadata, OG cards, sitemap, and ProfilePage agree.
+    if (args.handle !== normalized || getHandleError(normalized) !== null) {
+      return null;
+    }
+
+    const profile = await ctx.db
+      .query("users")
+      .withIndex("by_handle", (q) => q.eq("handle", normalized))
+      .first();
+
+    if (!profile) {
+      return null;
+    }
+
+    const avatarUrl = profile.avatar ? await ctx.storage.getUrl(profile.avatar) : null;
+    const boundedBio =
+      typeof profile.bio === "string" && profile.bio.length > 0
+        ? Array.from(profile.bio).slice(0, MAX_PUBLIC_METADATA_BIO_CHARS).join("")
+        : undefined;
+
+    return {
+      handle: normalized,
+      ...(boundedBio !== undefined ? { bio: boundedBio } : {}),
+      ...(profile.theme !== undefined ? { theme: profile.theme } : {}),
+      ...(profile.brandColor !== undefined ? { brandColor: profile.brandColor } : {}),
+      ...(avatarUrl ? { avatarUrl } : {}),
     };
   },
 });

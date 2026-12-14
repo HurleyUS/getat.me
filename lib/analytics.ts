@@ -29,6 +29,13 @@ import {
   type PlanTier,
 } from "./plans";
 import {
+  FIRST_VIEW_MILESTONE_EVENTS,
+  FIRST_VIEW_MILESTONE_SURFACE,
+  FIRST_VIEW_MILESTONE_TARGETS,
+  FIRST_VIEW_MILESTONE_UPSELL_SOURCE_BY_TARGET,
+  type FirstViewMilestoneTarget,
+} from "./first-view-milestone";
+import {
   PROFILE_SHARE_CHANNELS,
   PROFILE_SHARED_EVENT,
   type ProfileShareChannel,
@@ -70,6 +77,7 @@ const SUBSCRIBED_DEDUPE_PREFIX = "getatme_subscribed_v1:";
 const REFERRAL_LANDING_DEDUPE_PREFIX = "getatme_ref_landing_v1:";
 const ACTIVATION_DEDUPE_PREFIX = "getatme_activation_v1:";
 const ACTIVATION_CONTEXT_PREFIX = "getatme_activation_ctx_v1:";
+const FIRST_VIEW_MILESTONE_VIEWED_DEDUPE_PREFIX = "getatme_first_view_milestone_viewed_v1:";
 const PENDING_CHECKOUT_TTL_MS = 30 * 60 * 1000;
 const RECENT_SUBSCRIPTION_WINDOW_MS = 10 * 60 * 1000;
 const ACTIVATION_FUTURE_SKEW_TOLERANCE_MS = 60 * 1000;
@@ -78,6 +86,7 @@ const ACTIVATION_MAX_SECONDS_SINCE_ONBOARDING = 365 * 24 * 60 * 60;
 const ALLOWED_INVITE_SHARE_METHODS = new Set<string>(INVITE_SHARE_METHODS);
 const ALLOWED_ACTIVATION_ENTRY_METHODS = new Set<string>(ACTIVATION_ENTRY_METHODS);
 const ALLOWED_PROFILE_SHARE_CHANNELS = new Set<string>(PROFILE_SHARE_CHANNELS);
+const ALLOWED_FIRST_VIEW_MILESTONE_TARGETS = new Set<string>(FIRST_VIEW_MILESTONE_TARGETS);
 
 interface ActivationContextRecord {
   userId: string;
@@ -90,6 +99,7 @@ const memoryStorage = new Map<string, string>();
 const memoryDedupeSet = new Set<string>();
 const memoryReferralLandingDedupeSet = new Set<string>();
 const memoryActivationDedupeSet = new Set<string>();
+const memoryFirstViewMilestoneViewedSet = new Set<string>();
 const memoryActivationContextMap = new Map<string, ActivationContextRecord>();
 
 export function setAnalyticsClientForTesting(client: AnalyticsClient | null): void {
@@ -102,6 +112,7 @@ export function resetAnalyticsStateForTesting(): void {
   memoryDedupeSet.clear();
   memoryReferralLandingDedupeSet.clear();
   memoryActivationDedupeSet.clear();
+  memoryFirstViewMilestoneViewedSet.clear();
   memoryActivationContextMap.clear();
 }
 
@@ -1183,6 +1194,141 @@ export function trackProfileShared(params: {
   } else {
     safeCapture(PROFILE_SHARED_EVENT, properties);
   }
+
+  return true;
+}
+
+interface FirstViewMilestoneTelemetryBaseParams {
+  isOwner: boolean;
+  userId?: string | null;
+  isSignedIn: boolean;
+  effectivePlan: PlanTier;
+  isPlanLoaded: boolean;
+  isLegacyPlanChecked: boolean;
+  activeLegacyPlan?: string | null;
+  hasUnlimitedLinks?: boolean;
+  pageViews: number;
+  linkClicks?: number | null;
+  linkCount?: number | null;
+  surface?: string;
+  now?: number;
+  storage?: StorageLike | null;
+  fallbackStorage?: StorageLike | null;
+}
+
+function normalizeMilestoneMetric(raw?: number | null): number {
+  return typeof raw === "number" && Number.isInteger(raw) && raw >= 0 ? raw : 0;
+}
+
+function buildFirstViewMilestoneProperties(
+  userId: string,
+  storages: readonly StorageLike[],
+  params: FirstViewMilestoneTelemetryBaseParams,
+): Record<string, unknown> {
+  const linkClicks = normalizeMilestoneMetric(params.linkClicks);
+  const linkCount = normalizeMilestoneMetric(params.linkCount);
+  const activationContext = readActivationContext(userId, params.now ?? Date.now(), storages);
+
+  return {
+    current_plan: "free" as const,
+    is_signed_in: true as const,
+    surface: sanitizeAnalyticsSource(
+      params.surface ?? FIRST_VIEW_MILESTONE_SURFACE,
+      FIRST_VIEW_MILESTONE_SURFACE,
+    ),
+    page_views: params.pageViews,
+    link_clicks: linkClicks,
+    has_link_clicks: linkClicks > 0,
+    link_count: linkCount,
+    ...(activationContext?.secondsSinceOnboarding !== undefined
+      ? { seconds_since_onboarding: activationContext.secondsSinceOnboarding }
+      : {}),
+    ...(activationContext !== null ? { was_referred: activationContext.wasReferred } : {}),
+  };
+}
+
+function isEligibleFirstViewMilestonePayload(
+  params: FirstViewMilestoneTelemetryBaseParams,
+): boolean {
+  return Boolean(
+    params.isOwner &&
+      isFreeActivationEligible(params) &&
+      Number.isInteger(params.pageViews) &&
+      params.pageViews >= 1,
+  );
+}
+
+/**
+ * Emits `first_view_milestone_viewed` once per signed-in Free owner (`localStorage` ->
+ * `sessionStorage` -> memory `Set` dedupe) when live 30-day `pageViews >= 1`.
+ * Strictly zero PII (no handle, URL, email, name, or `user_id` property) and omits `source`.
+ */
+export function trackFirstViewMilestoneViewed(
+  params: FirstViewMilestoneTelemetryBaseParams,
+): boolean {
+  if (!isEligibleFirstViewMilestonePayload(params)) {
+    return false;
+  }
+
+  const userId = params.userId!.trim();
+  const storages = resolveCascadeStorages(params.storage, params.fallbackStorage);
+  if (
+    hasCascadeDedupeKey(
+      memoryFirstViewMilestoneViewedSet,
+      FIRST_VIEW_MILESTONE_VIEWED_DEDUPE_PREFIX,
+      userId,
+      storages,
+    )
+  ) {
+    return false;
+  }
+
+  writeCascadeDedupeKey(
+    memoryFirstViewMilestoneViewedSet,
+    FIRST_VIEW_MILESTONE_VIEWED_DEDUPE_PREFIX,
+    userId,
+    storages,
+  );
+
+  safeCaptureForUser(
+    FIRST_VIEW_MILESTONE_EVENTS.viewed,
+    userId,
+    buildFirstViewMilestoneProperties(userId, storages, params),
+  );
+
+  return true;
+}
+
+/**
+ * Emits `first_view_milestone_clicked` when a signed-in Free owner clicks one of the milestone
+ * jump CTAs (`"bookings"` or `"analytics"`). Validates target BEFORE ensuring the idempotent
+ * `first_view_milestone_viewed` event has been recorded so ordered funnels remain intact.
+ */
+export function trackFirstViewMilestoneClicked(
+  params: FirstViewMilestoneTelemetryBaseParams & {
+    target: FirstViewMilestoneTarget | string;
+  },
+): boolean {
+  const normalizedTarget =
+    typeof params.target === "string" ? params.target.trim().toLowerCase() : "";
+  if (!ALLOWED_FIRST_VIEW_MILESTONE_TARGETS.has(normalizedTarget)) {
+    return false;
+  }
+  if (!isEligibleFirstViewMilestonePayload(params)) {
+    return false;
+  }
+
+  const target = normalizedTarget as FirstViewMilestoneTarget;
+  trackFirstViewMilestoneViewed(params);
+
+  const userId = params.userId!.trim();
+  const storages = resolveCascadeStorages(params.storage, params.fallbackStorage);
+
+  safeCaptureForUser(FIRST_VIEW_MILESTONE_EVENTS.clicked, userId, {
+    ...buildFirstViewMilestoneProperties(userId, storages, params),
+    target,
+    target_upsell_source: FIRST_VIEW_MILESTONE_UPSELL_SOURCE_BY_TARGET[target],
+  });
 
   return true;
 }

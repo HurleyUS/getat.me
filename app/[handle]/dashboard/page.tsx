@@ -10,6 +10,7 @@ import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { FirstViewMilestoneCallout } from "@/components/activation/first-view-milestone-callout";
 import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
 import { LiveTrafficContext } from "@/components/features/live-traffic-context";
 import { ShareProfile } from "@/components/features/share-profile";
@@ -17,6 +18,7 @@ import { CustomDomainCard } from "@/components/features/custom-domain-card";
 import { InviteFriendsCard } from "@/components/features/invite-friends-card";
 import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
+import { useFirstViewMilestone } from "@/hooks/use-first-view-milestone";
 import { usePostActivationShareNudge } from "@/hooks/use-post-activation-share-nudge";
 import { scrollAndFocusById } from "@/hooks/use-share-ui-helpers";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
@@ -287,6 +289,7 @@ export default function DashboardPage() {
   const [limitInviteStatus, setLimitInviteStatus] = useState("");
   const linkLimitContainerRef = useRef<HTMLDivElement | null>(null);
   const performanceOverviewHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const quickStatsSectionRef = useRef<HTMLElement | null>(null);
 
   const userByHandle = useQuery(api.users.getUserByHandle, { handle });
 
@@ -405,6 +408,22 @@ export default function DashboardPage() {
     proGateState,
   });
   const { normalizedUserId, state: shareNudgeState } = shareNudge;
+  const firstViewMilestone = useFirstViewMilestone({
+    isOwner,
+    isSignedIn,
+    userId,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    hasUnlimitedLinks,
+    bypassGates,
+    proGateState,
+    shareNudgeActive: shareNudgeState.kind === "active",
+    pageViews: analytics?.pageViews ?? null,
+    linkClicks: analytics?.linkClicks ?? null,
+    linkCount,
+  });
   const isLegacyPlan = legacyActionState.kind === "legacy_plan";
   const atLinkLimit = atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
 
@@ -413,6 +432,12 @@ export default function DashboardPage() {
       () => linkLimitContainerRef.current ?? performanceOverviewHeadingRef.current,
     );
   }, [shareNudge]);
+
+  const handleDismissFirstViewMilestone = useCallback(() => {
+    firstViewMilestone.dismiss(
+      () => quickStatsSectionRef.current ?? performanceOverviewHeadingRef.current,
+    );
+  }, [firstViewMilestone]);
 
   const handleJumpToSection = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
@@ -869,73 +894,100 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {/* First-View Milestone Callout (Free owners once 30-day pageViews >= 1, directly below Performance Overview and above Pro upsells) */}
+        {firstViewMilestone.state.kind === "active" && (
+          <FirstViewMilestoneCallout
+            state={firstViewMilestone.state}
+            userId={normalizedUserId}
+            isSignedIn={isSignedIn}
+            effectivePlan={effectivePlan}
+            isPlanLoaded={isPlanLoaded}
+            isLegacyPlanChecked={isLegacyPlanChecked}
+            activeLegacyPlan={activeLegacyPlan}
+            hasUnlimitedLinks={hasUnlimitedLinks}
+            bookingsTargetId="dashboard-booking-upsell"
+            analyticsTargetId="dashboard-analytics-upsell"
+            onDismiss={handleDismissFirstViewMilestone}
+          />
+        )}
+
         {/* Quick Stats Row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-bold">{linkCount}</div>
-                  <div className="text-sm text-muted-foreground">Active Links</div>
-                </div>
-                <div className="text-muted-foreground">
-                  {!effectiveUnlimitedLinks && <span className="text-xs">/ {linkLimit} max</span>}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-2xl font-bold">
-                    {legacyActionState.kind === "legacy_plan"
-                      ? formatLegacyPlanLabel(legacyActionState.legacyPlan, true)
-                      : formatPlanDisplayName(effectivePlan)}
+        <section
+          ref={quickStatsSectionRef}
+          aria-labelledby="quick-stats-heading"
+          tabIndex={-1}
+          className="scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <h2 id="quick-stats-heading" className="sr-only">
+            Quick stats
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-2xl font-bold">{linkCount}</div>
+                    <div className="text-sm text-muted-foreground">Active Links</div>
                   </div>
-                  <div className="text-sm text-muted-foreground">Current Plan</div>
-                </div>
-                {!effectiveIsPro && legacyActionState.kind === "upsell" && (
-                  <Button size="sm" variant="outline" asChild>
-                    <Link href="/pricing?source=dashboard_plan_card">Upgrade</Link>
-                  </Button>
-                )}
-                {!effectiveIsPro && legacyActionState.kind === "legacy_plan" && (
-                  <Button size="sm" variant="outline" asChild>
-                    <Link
-                      href="/contact"
-                      aria-label="Contact billing support to manage your legacy plan"
-                    >
-                      Billing Support
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-bold capitalize">
-                    {userByHandle.theme || "Default"}
+                  <div className="text-muted-foreground">
+                    {!effectiveUnlimitedLinks && <span className="text-xs">/ {linkLimit} max</span>}
                   </div>
-                  <div className="text-sm text-muted-foreground">Theme</div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-bold">{totalEvents}</div>
-                  <div className="text-sm text-muted-foreground">Total Events</div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-2xl font-bold">
+                      {legacyActionState.kind === "legacy_plan"
+                        ? formatLegacyPlanLabel(legacyActionState.legacyPlan, true)
+                        : formatPlanDisplayName(effectivePlan)}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Current Plan</div>
+                  </div>
+                  {!effectiveIsPro && legacyActionState.kind === "upsell" && (
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href="/pricing?source=dashboard_plan_card">Upgrade</Link>
+                    </Button>
+                  )}
+                  {!effectiveIsPro && legacyActionState.kind === "legacy_plan" && (
+                    <Button size="sm" variant="outline" asChild>
+                      <Link
+                        href="/contact"
+                        aria-label="Contact billing support to manage your legacy plan"
+                      >
+                        Billing Support
+                      </Link>
+                    </Button>
+                  )}
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-2xl font-bold capitalize">
+                      {userByHandle.theme || "Default"}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Theme</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-2xl font-bold">{totalEvents}</div>
+                    <div className="text-sm text-muted-foreground">Total Events</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
 
         {/* Quick Actions */}
         <section aria-labelledby="quick-actions-heading">
