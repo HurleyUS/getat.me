@@ -3,18 +3,20 @@ import { FREE_LINK_LIMIT, PAID_PLAN_ORDER, PLAN_CATALOG } from "./plans";
 
 export const SITE_URL = "https://getat.me";
 export const TWITTER_CREATOR = "@MichaelH_rley";
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
 
 export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image",
-  width: 1200,
-  height: 630,
+  width: OG_IMAGE_WIDTH,
+  height: OG_IMAGE_HEIGHT,
   alt: "GetAt.Me — The Relationship-First Link-In-Bio",
 };
 
 export const DEFAULT_TWITTER_IMAGE = {
   url: "/twitter-image",
-  width: 1200,
-  height: 630,
+  width: OG_IMAGE_WIDTH,
+  height: OG_IMAGE_HEIGHT,
   alt: "GetAt.Me — The Relationship-First Link-In-Bio",
 };
 
@@ -50,6 +52,24 @@ export function toCanonicalUrl(path: string): string {
   }
   const normalizedPath = parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, "") : "";
   return `${SITE_URL}${normalizedPath}`;
+}
+
+/**
+ * Builds route-specific OpenGraph / Twitter image metadata pointing to the segment's
+ * static `opengraph-image.tsx` route (`/pricing/opengraph-image`, `/compare/linktree/opengraph-image`,
+ * or `/opengraph-image` for `/`), enforcing canonical same-origin path safety.
+ */
+export function buildRouteOgImage(path: string, alt: string) {
+  const canonicalUrl = toCanonicalUrl(path);
+  const relativePath = canonicalUrl.slice(SITE_URL.length);
+  const url = relativePath ? `${relativePath}/opengraph-image` : "/opengraph-image";
+  return {
+    url,
+    width: OG_IMAGE_WIDTH,
+    height: OG_IMAGE_HEIGHT,
+    type: "image/png" as const,
+    alt,
+  };
 }
 
 export function serializeJsonLd(data: unknown): string {

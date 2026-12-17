@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
-  SITE_URL,
-  TWITTER_CREATOR,
-} from "@/lib/structured-data";
+import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
+
+const blogOgImage = buildRouteOgImage("/blog", "GetAt.Me Blog — Guides for Creators & Consultants");
 
 export const metadata: Metadata = {
   title: {
@@ -24,7 +21,7 @@ export const metadata: Metadata = {
     title: "Blog | GetAt.Me",
     description:
       "Tips, guides, and insights on personal branding, link-in-bio tools, pricing comparisons, and growing your creator business.",
-    images: [DEFAULT_OG_IMAGE],
+    images: [blogOgImage],
   },
   twitter: {
     card: "summary_large_image",
@@ -32,7 +29,7 @@ export const metadata: Metadata = {
     description:
       "Tips, guides, and insights on personal branding, link-in-bio tools, pricing comparisons, and growing your creator business.",
     creator: TWITTER_CREATOR,
-    images: [DEFAULT_TWITTER_IMAGE],
+    images: [blogOgImage],
   },
 };
 

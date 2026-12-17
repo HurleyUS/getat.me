@@ -70,7 +70,7 @@ describe("pricing and tier consistency across config, JSON-LD, marketing, and co
     expect(alternatives).not.toContain("$15/mo Business");
     expect(alternatives).not.toContain("5. Koji");
     expect(alternatives).not.toContain("direct Stripe appointment payments");
-    expect(alternatives).toContain("DEFAULT_OG_IMAGE");
+    expect(alternatives).toContain("buildRouteOgImage");
     expect(alternatives).toContain("/pricing?source=blog_alternatives_2026");
 
     const linktree = await Bun.file(`${rootDir}/app/blog/linktree-vs-getat-me/page.tsx`).text();
@@ -79,7 +79,7 @@ describe("pricing and tier consistency across config, JSON-LD, marketing, and co
     expect(linktree).not.toContain("All plans");
     expect(linktree).not.toContain("locks behind their $24/mo Premium plan — bookings");
     expect(linktree).not.toContain("direct Stripe appointment payments");
-    expect(linktree).toContain("DEFAULT_OG_IMAGE");
+    expect(linktree).toContain("buildRouteOgImage");
     expect(linktree).toContain("/pricing?source=blog_linktree_vs_getatme");
 
     const consultants = await Bun.file(
@@ -89,7 +89,7 @@ describe("pricing and tier consistency across config, JSON-LD, marketing, and co
     expect(consultants).toContain("plans.pro.price.annual");
     expect(consultants).toContain("plans.promax.price.annual");
     expect(consultants).not.toContain("Connect Stripe to charge for appointments");
-    expect(consultants).toContain("DEFAULT_OG_IMAGE");
+    expect(consultants).toContain("buildRouteOgImage");
     expect(consultants).toContain("/pricing?source=blog_consultants");
   });
 
@@ -102,7 +102,7 @@ describe("pricing and tier consistency across config, JSON-LD, marketing, and co
     const pricing = await Bun.file(`${rootDir}/app/pricing/page.tsx`).text();
     expect(pricing).toContain("buildSoftwareApplicationJsonLd");
     expect(pricing).toContain("PLAN_CATALOG");
-    expect(pricing).toContain("DEFAULT_OG_IMAGE");
+    expect(pricing).toContain("buildRouteOgImage");
     expect(pricing).toContain("Compare All Plans");
     expect(pricing).not.toContain("@clerk/nextjs");
     expect(pricing).not.toMatch(/price\.month\}\s+mo\b/);

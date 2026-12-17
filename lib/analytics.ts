@@ -49,6 +49,7 @@ import {
   PROFILE_SHARED_EVENT,
   type ProfileShareChannel,
 } from "./share-nudge";
+import { HANDLE_CLAIM_STATUSES, type HandleClaimStatus } from "./pending-handle";
 
 interface AnalyticsClient {
   capture: (eventName: string, properties?: Record<string, unknown>) => void;
@@ -100,6 +101,7 @@ const ALLOWED_ACTIVATION_ENTRY_METHODS = new Set<string>(ACTIVATION_ENTRY_METHOD
 const ALLOWED_PROFILE_SHARE_CHANNELS = new Set<string>(PROFILE_SHARE_CHANNELS);
 const ALLOWED_FIRST_VIEW_MILESTONE_TARGETS = new Set<string>(FIRST_VIEW_MILESTONE_TARGETS);
 const ALLOWED_PROFILE_TRACTION_PROMPT_TARGETS = new Set<string>(PROFILE_TRACTION_PROMPT_TARGETS);
+const ALLOWED_HANDLE_CLAIM_STATUSES = new Set<string>(HANDLE_CLAIM_STATUSES);
 
 interface ActivationContextRecord {
   userId: string;
@@ -1543,6 +1545,71 @@ export function trackProfileTractionPromptDismissed(
     buildProfileTractionPromptProperties(validated, storages, params),
   );
 
+  return true;
+}
+
+// ── Handle-Claim Acquisition Widget & Onboarding Prefill Events ──────────────
+
+function resolveHandleClaimStatus(raw: HandleClaimStatus | string): HandleClaimStatus | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_HANDLE_CLAIM_STATUSES.has(normalized) ? (normalized as HandleClaimStatus) : null;
+}
+
+/**
+ * Emits `handle_claim_widget_checked` on settled availability/validation outcomes.
+ * Strictly zero PII: never includes typed handle text, length, email, or error strings.
+ */
+export function trackHandleClaimWidgetChecked(params: {
+  surface: string;
+  status: HandleClaimStatus | string;
+  hasRef: boolean;
+}): boolean {
+  const status = resolveHandleClaimStatus(params.status);
+  if (!status) return false;
+  safeCapture("handle_claim_widget_checked", {
+    surface: sanitizeAnalyticsSource(params.surface, "home"),
+    status,
+    has_ref: Boolean(params.hasRef),
+  });
+  return true;
+}
+
+/**
+ * Emits `handle_claim_widget_submitted` when a visitor submits a handle in the claim widget.
+ * Strictly zero PII: never includes typed handle text, email, or arbitrary text.
+ */
+export function trackHandleClaimWidgetSubmitted(params: {
+  surface: string;
+  status: HandleClaimStatus | string;
+  hasRef: boolean;
+}): boolean {
+  const status = resolveHandleClaimStatus(params.status);
+  if (!status) return false;
+  safeCapture("handle_claim_widget_submitted", {
+    surface: sanitizeAnalyticsSource(params.surface, "home"),
+    status,
+    has_ref: Boolean(params.hasRef),
+  });
+  return true;
+}
+
+/**
+ * Emits `onboarding_handle_prefilled` once an unclaimed signed-in user's prefilled handle
+ * settles on `/onboarding` (`available` | `taken` | `invalid`). Strictly zero PII.
+ */
+export function trackOnboardingHandlePrefilled(params: {
+  surface?: string | null;
+  status: HandleClaimStatus | string;
+  hasRef: boolean;
+}): boolean {
+  const status = resolveHandleClaimStatus(params.status);
+  if (!status) return false;
+  safeCapture("onboarding_handle_prefilled", {
+    surface: sanitizeAnalyticsSource(params.surface, "onboarding"),
+    status,
+    has_ref: Boolean(params.hasRef),
+  });
   return true;
 }
 

@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   trackFormSubmit,
   trackOnboardingCompleted,
+  trackOnboardingHandlePrefilled,
   trackProfileCreated,
   trackReferralAttributed,
 } from "@/lib/analytics";
@@ -30,6 +31,11 @@ import { getHandleError } from "@/lib/handles";
 import { clampBonusLinkSlots, normalizeReferralHandle } from "@/lib/invite-referrals";
 import { clearStoredReferralHandle, readStoredReferralHandle } from "@/lib/invite-referral-storage";
 import { resolveValidatedReferrer } from "@/lib/invite-validation-cache";
+import {
+  clearPendingHandle,
+  normalizePendingHandle,
+  readPendingHandle,
+} from "@/lib/pending-handle";
 import { FREE_LINK_LIMIT, hasUnlimitedLinksEntitlement, resolveEffectivePlan } from "@/lib/plans";
 
 // Debounce hook for handle availability checking
@@ -91,19 +97,30 @@ function OnboardingContent() {
     isLegacyPlanChecked,
     hasUnlimitedLinks,
   } = useEffectivePlan();
-  const [handle, setHandle] = useState("");
+  const rawUrlHandle = searchParams.get("handle");
+  const trimmedUrlHandle = rawUrlHandle?.trim() ?? "";
+  const validUrlHandle = normalizePendingHandle(trimmedUrlHandle);
+
+  const [handle, setHandle] = useState(() => validUrlHandle ?? "");
+  const [prefilledHandle, setPrefilledHandle] = useState<string | null>(() => validUrlHandle);
+  const [hasInvalidUrlHandle, setHasInvalidUrlHandle] = useState(() =>
+    Boolean(trimmedUrlHandle && !validUrlHandle),
+  );
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [candidateRef, setCandidateRef] = useState<string | null>(null);
   const [verifiedReferrer, setVerifiedReferrer] = useState<string | null>(null);
   const claimedInSessionRef = useRef(false);
+  const hasUserEditedRef = useRef(false);
+  const hasHydratedPendingRef = useRef(Boolean(validUrlHandle));
+  const hasTrackedPrefillRef = useRef(false);
 
   // Debounce handle for availability check
   const debouncedHandle = useDebounce(handle, 300);
 
-  // Check handle availability
+  // Boolean-only availability check via `isHandleUnique` (O(1) by_handle index, zero PII)
   const handleAvailability = useQuery(
-    api.users.getUserByHandle,
+    api.users.isHandleUnique,
     !getHandleError(debouncedHandle) ? { handle: debouncedHandle } : "skip",
   );
 
@@ -141,17 +158,91 @@ function OnboardingContent() {
     };
   }, [convex, urlRefParam]);
 
-  // Derive availability state
+  // Derive availability state (`isHandleUnique` returns `true` when available, `false` when taken)
   const handleError = getHandleError(handle);
   const isHandleValid = !handleError;
   const isCheckingAvailability =
     isHandleValid && (debouncedHandle !== handle || handleAvailability === undefined);
-  const isAvailable = handleAvailability === null && !isCheckingAvailability && isHandleValid;
-  const isTaken =
-    isHandleValid &&
-    handleAvailability !== null &&
-    handleAvailability !== undefined &&
-    !isCheckingAvailability;
+  const isAvailable = handleAvailability === true && !isCheckingAvailability && isHandleValid;
+  const isTaken = handleAvailability === false && !isCheckingAvailability && isHandleValid;
+
+  // One-time client `sessionStorage` pending-handle recovery (survives OAuth redirects that drop `?handle=`)
+  useEffect(() => {
+    if (hasUserEditedRef.current || hasHydratedPendingRef.current) return;
+    const storedHandle = readPendingHandle();
+    hasHydratedPendingRef.current = true;
+    if (storedHandle) {
+      setHandle(storedHandle);
+      setPrefilledHandle(storedHandle);
+      setHasInvalidUrlHandle(false);
+    }
+  }, []);
+
+  // Privacy-safe prefill telemetry gated strictly on loaded, authenticated, unclaimed users
+  useEffect(() => {
+    if (
+      hasTrackedPrefillRef.current ||
+      !userLoaded ||
+      !user?.id ||
+      !isAuthenticated ||
+      !isPlanLoaded ||
+      !isLegacyPlanChecked ||
+      userProfile === undefined ||
+      Boolean(userProfile?.handle)
+    ) {
+      return;
+    }
+
+    const hasRef = Boolean(verifiedReferrer ?? candidateRef);
+
+    if (hasInvalidUrlHandle && !prefilledHandle && !hasUserEditedRef.current) {
+      hasTrackedPrefillRef.current = true;
+      trackOnboardingHandlePrefilled({
+        surface: "onboarding",
+        status: "invalid",
+        hasRef,
+      });
+      return;
+    }
+
+    if (
+      prefilledHandle &&
+      !hasUserEditedRef.current &&
+      handle === prefilledHandle &&
+      debouncedHandle === prefilledHandle
+    ) {
+      if (isAvailable) {
+        hasTrackedPrefillRef.current = true;
+        trackOnboardingHandlePrefilled({
+          surface: "onboarding",
+          status: "available",
+          hasRef,
+        });
+      } else if (isTaken) {
+        hasTrackedPrefillRef.current = true;
+        trackOnboardingHandlePrefilled({
+          surface: "onboarding",
+          status: "taken",
+          hasRef,
+        });
+      }
+    }
+  }, [
+    userLoaded,
+    user?.id,
+    isAuthenticated,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    userProfile,
+    hasInvalidUrlHandle,
+    prefilledHandle,
+    handle,
+    debouncedHandle,
+    isAvailable,
+    isTaken,
+    verifiedReferrer,
+    candidateRef,
+  ]);
 
   // Redirect if user already has a handle (guarded so reactive Convex updates never race submit)
   useEffect(() => {
@@ -162,6 +253,7 @@ function OnboardingContent() {
       !isSubmitting &&
       !claimedInSessionRef.current
     ) {
+      clearPendingHandle();
       router.replace(`/${userProfile.handle}`);
     }
   }, [userLoaded, user?.id, userProfile?.handle, isSubmitting, router]);
@@ -222,6 +314,7 @@ function OnboardingContent() {
       }
 
       clearStoredReferralHandle();
+      clearPendingHandle();
 
       // Always track form + profile creation using authoritative server attribution result
       trackFormSubmit("onboarding");
@@ -353,7 +446,7 @@ function OnboardingContent() {
                 <PiLinkLight className="h-3 w-3" aria-hidden="true" focusable="false" />
                 Your profile URL
               </div>
-              <div className="font-mono text-lg">
+              <div className="font-mono text-lg break-all">
                 getat.me/
                 <span className={handle ? "text-primary font-bold" : "text-muted-foreground"}>
                   {handle || "yourhandle"}
@@ -366,19 +459,28 @@ function OnboardingContent() {
                 Handle
               </Label>
               <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                >
                   @
                 </div>
                 <Input
                   id="handle"
                   value={handle}
                   onChange={(e) => {
+                    hasUserEditedRef.current = true;
                     setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""));
                     setError("");
                   }}
                   placeholder="yourhandle"
                   disabled={isSubmitting}
-                  className="pl-8 pr-10 font-mono text-lg h-12"
+                  className="pl-8 pr-10 font-mono text-lg h-12 border-border focus-visible:ring-primary"
+                  aria-describedby="onboarding-handle-status"
+                  aria-invalid={
+                    Boolean(error || isTaken || (handle.length > 0 && handleError)) || undefined
+                  }
+                  aria-busy={isCheckingAvailability || isSubmitting || undefined}
                   autoFocus
                   autoComplete="off"
                   maxLength={32}
@@ -395,14 +497,14 @@ function OnboardingContent() {
                       )}
                       {isAvailable && (
                         <PiCheckCircleLight
-                          className="h-5 w-5 text-green-500"
+                          className="h-5 w-5 text-emerald-400"
                           aria-hidden="true"
                           focusable="false"
                         />
                       )}
                       {isTaken && (
                         <PiXCircleLight
-                          className="h-5 w-5 text-red-500"
+                          className="h-5 w-5 text-destructive"
                           aria-hidden="true"
                           focusable="false"
                         />
@@ -412,26 +514,42 @@ function OnboardingContent() {
                 </div>
               </div>
 
-              {/* Status messages */}
-              {handle.length > 0 && handleError && (
-                <p className="text-sm text-muted-foreground">{handleError}</p>
-              )}
-              {isAvailable && (
-                <p className="text-sm text-green-600 flex items-center gap-1">
-                  <PiCheckCircleLight className="h-4 w-4" aria-hidden="true" focusable="false" />
-                  This handle is available!
-                </p>
-              )}
-              {isTaken && (
-                <p className="text-sm text-red-500 flex items-center gap-1">
-                  <PiXCircleLight className="h-4 w-4" aria-hidden="true" focusable="false" />
-                  This handle is already taken
-                </p>
-              )}
-              {error && <p className="text-sm text-destructive">{error}</p>}
-              <p className="text-xs text-muted-foreground">
-                Lowercase letters, numbers, underscores, and hyphens only
-              </p>
+              {/* Always-mounted fixed-height live status region for 0 CLS & accessible announcements */}
+              <div
+                id="onboarding-handle-status"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                className="min-h-10 sm:min-h-6 flex flex-col justify-center gap-1"
+              >
+                {error ? (
+                  <p className="mb-0 text-sm text-destructive">{error}</p>
+                ) : handle.length > 0 && handleError ? (
+                  <p className="mb-0 text-sm text-muted-foreground">{handleError}</p>
+                ) : isAvailable ? (
+                  <p className="mb-0 text-sm text-emerald-400 flex items-center gap-1">
+                    <PiCheckCircleLight
+                      className="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                      focusable="false"
+                    />
+                    <span>This handle is available!</span>
+                  </p>
+                ) : isTaken ? (
+                  <p className="mb-0 text-sm text-destructive flex items-center gap-1">
+                    <PiXCircleLight
+                      className="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                      focusable="false"
+                    />
+                    <span>This handle is already taken — try another name</span>
+                  </p>
+                ) : (
+                  <p className="mb-0 text-xs text-muted-foreground">
+                    Lowercase letters, numbers, underscores, and hyphens only
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Always-mounted polite live region below input so #handle autoFocus never shifts */}
@@ -469,11 +587,11 @@ function OnboardingContent() {
               ) : (
                 <>
                   <PiRocketLaunchLight
-                    className="h-5 w-5 mr-2"
+                    className="h-5 w-5 shrink-0"
                     aria-hidden="true"
                     focusable="false"
                   />
-                  Claim @{handle || "yourhandle"}
+                  <span className="min-w-0 truncate">Claim @{handle || "yourhandle"}</span>
                 </>
               )}
             </Button>

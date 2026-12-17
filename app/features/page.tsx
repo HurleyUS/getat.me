@@ -6,12 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
 import { FREE_LINK_LIMIT } from "@/lib/plans";
 import { cn } from "@/lib/utils";
-import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
-  SITE_URL,
-  TWITTER_CREATOR,
-} from "@/lib/structured-data";
+import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
 import {
   PiBellLight,
   PiCalendarLight,
@@ -33,6 +28,11 @@ import {
   PiDiamondLight,
 } from "react-icons/pi";
 
+const featuresOgImage = buildRouteOgImage(
+  "/features",
+  "GetAt.Me Features — Links, Bookings, Reviews & Live Messaging",
+);
+
 export const metadata: Metadata = {
   title: "Features",
   description:
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     title: "Features | GetAt.Me",
     description:
       "Explore GetAt.Me features across Free, Premium, Pro, and ProMax: custom links, booking forms, 30-day analytics, custom domains, payments, referrals, and live chat.",
-    images: [DEFAULT_OG_IMAGE],
+    images: [featuresOgImage],
   },
   twitter: {
     card: "summary_large_image",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     description:
       "Explore GetAt.Me features across Free, Premium, Pro, and ProMax: custom links, booking forms, 30-day analytics, custom domains, payments, referrals, and live chat.",
     creator: TWITTER_CREATOR,
-    images: [DEFAULT_TWITTER_IMAGE],
+    images: [featuresOgImage],
   },
 };
 

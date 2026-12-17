@@ -1,10 +1,5 @@
 import type { Metadata } from "next";
-import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
-  TWITTER_CREATOR,
-  toCanonicalUrl,
-} from "@/lib/structured-data";
+import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "@/lib/structured-data";
 
 export function buildSeoPageMetadata(params: {
   path: string;
@@ -15,6 +10,7 @@ export function buildSeoPageMetadata(params: {
   const canonicalUrl = toCanonicalUrl(params.path);
   const hasBrand = params.title.includes("GetAt.Me");
   const fullTitle = hasBrand ? params.title : `${params.title} | GetAt.Me`;
+  const routeOgImage = buildRouteOgImage(params.path, fullTitle);
 
   return {
     title: hasBrand ? { absolute: fullTitle } : params.title,
@@ -30,24 +26,14 @@ export function buildSeoPageMetadata(params: {
       url: canonicalUrl,
       title: fullTitle,
       description: params.description,
-      images: [
-        {
-          ...DEFAULT_OG_IMAGE,
-          alt: fullTitle,
-        },
-      ],
+      images: [routeOgImage],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: params.description,
       creator: TWITTER_CREATOR,
-      images: [
-        {
-          ...DEFAULT_TWITTER_IMAGE,
-          alt: fullTitle,
-        },
-      ],
+      images: [routeOgImage],
     },
     robots: {
       index: true,

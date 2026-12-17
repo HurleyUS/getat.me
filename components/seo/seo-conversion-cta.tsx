@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useClerk } from "@clerk/nextjs";
 import { ArrowRight, Check } from "lucide-react";
+import { HandleClaimWidget } from "@/components/acquisition/handle-claim-widget";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
@@ -559,6 +560,37 @@ export function SeoConversionCta({
   });
 
   if (variant === "hero") {
+    if (ctaState === "signed_out") {
+      return (
+        <div className="space-y-3">
+          <HandleClaimWidget surface={safeSource} variant="compact" />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="min-h-11 border-border px-5 text-sm hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <SeoTrackedLink
+                href={pricingHref}
+                linkName="seo_compare_plans_cta"
+                source={safeSource}
+                pageType={pageType}
+                slug={slug}
+                plan="pro"
+                className="font-semibold no-underline"
+              >
+                Compare Plans &amp; Pricing
+              </SeoTrackedLink>
+            </Button>
+          </div>
+          <p className="mb-0 text-xs text-muted-foreground">
+            {getHeroMicrocopy(ctaState, hasActiveLegacyPlan)}
+          </p>
+        </div>
+      );
+    }
+
     return (
       <div className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">{actionButtons}</div>

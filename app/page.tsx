@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { HandleClaimWidget } from "@/components/acquisition/handle-claim-widget";
 import { InviteSignUpButton } from "@/components/invites/invite-signup-button";
 import { InviteWelcomeBanner } from "@/components/invites/invite-welcome-banner";
 import { Button } from "@/components/ui/button";
@@ -79,16 +80,16 @@ export default async function HomePage({
       <SignedOut>
         <div className="flex flex-col min-h-dvh min-w-dvw">
           {/* Hero Section */}
-          <section className="relative flex-1 flex items-center justify-center px-4 py-32 md:py-40 overflow-hidden">
+          <section className="relative flex-1 flex items-center justify-center px-4 pt-10 pb-14 sm:py-24 md:py-36 overflow-hidden">
             <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
             <div className="absolute -top-40 left-1/2 h-[700px] w-[1000px] -translate-x-1/2 rounded-full bg-radial-[at_50%_0%] from-primary/20 via-transparent to-transparent blur-3xl animate-pulse-soft" />
             <div className="absolute bottom-0 left-0 h-72 w-72 bg-radial-[at_0%_100%] from-secondary/15 to-transparent blur-3xl" />
             <div className="absolute top-1/3 right-0 h-48 w-48 bg-radial-[at_100%_50%] from-primary/10 to-transparent blur-3xl" />
 
-            <div className="relative max-w-5xl mx-auto text-center space-y-8">
+            <div className="relative w-full max-w-5xl mx-auto text-center space-y-5 sm:space-y-8">
               <InviteWelcomeBanner initialRef={initialRef} variant="hero-pill" />
 
-              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1] animate-fade-in-up">
+              <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1]">
                 Turn your audience into
                 <br />
                 <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
@@ -96,20 +97,27 @@ export default async function HomePage({
                 </span>
               </h1>
 
-              <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed animate-fade-in-up-delay-1">
+              <p className="text-base sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
                 Get At Me gives you a beautiful, high-converting link page with bookings, payments,
                 referrals, and live messaging -- everything you need to grow your brand from a
                 single link.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up-delay-2">
-                <InviteSignUpButton initialRef={initialRef} label="Create Your Free Page" />
-                <Button asChild variant="outline" size="lg" className="text-base px-8 h-12">
-                  <Link href="/pricing">See Plans & Pricing</Link>
-                </Button>
+              <div className="space-y-3 pt-1">
+                <HandleClaimWidget surface="home" initialRef={initialRef} variant="hero" />
+                <div className="flex justify-center">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="min-h-11 border-border text-sm px-6 hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Link href="/pricing">See Plans &amp; Pricing</Link>
+                  </Button>
+                </div>
               </div>
 
-              <p className="text-xs text-muted-foreground animate-fade-in-up-delay-3">
+              <p className="text-xs text-muted-foreground">
                 No credit card required. Free forever ($0/mo) · Paid plans from{" "}
                 {PLAN_CATALOG.premium.price.annual} billed annually up to{" "}
                 {PLAN_CATALOG.promax.price.month} monthly.

@@ -3,12 +3,7 @@ import Link from "next/link";
 import plans from "@/config/plans";
 import { BlogJsonLd } from "@/components/blog-jsonld";
 import { FREE_LINK_LIMIT } from "@/lib/plans";
-import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
-  SITE_URL,
-  TWITTER_CREATOR,
-} from "@/lib/structured-data";
+import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
 
 const PUBLISHED_TIME = "2026-03-09T12:00:00Z";
 const MODIFIED_TIME = "2026-12-12T12:00:00Z";
@@ -16,6 +11,8 @@ const SLUG = "linktree-vs-getat-me";
 const TITLE = "Why Creators & Consultants Outgrow Linktree";
 const DESCRIPTION =
   "An editorial perspective on Linktree vs GetAt.Me: when a classic link list is enough, and when native bookings, reviews, and custom domains matter.";
+
+const OG_IMAGE = buildRouteOgImage(`/blog/${SLUG}`, TITLE);
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -37,14 +34,14 @@ export const metadata: Metadata = {
     publishedTime: PUBLISHED_TIME,
     modifiedTime: MODIFIED_TIME,
     authors: ["GetAt.Me"],
-    images: [DEFAULT_OG_IMAGE],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
     creator: TWITTER_CREATOR,
-    images: [DEFAULT_TWITTER_IMAGE],
+    images: [OG_IMAGE],
   },
   alternates: {
     canonical: `${SITE_URL}/blog/${SLUG}`,

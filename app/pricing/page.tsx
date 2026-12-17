@@ -21,13 +21,17 @@ import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
 import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
 import { resolveClerkFrontendOrigin } from "@/lib/pricing-cta";
 import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
   SITE_URL,
   TWITTER_CREATOR,
+  buildRouteOgImage,
   buildSoftwareApplicationJsonLd,
   serializeJsonLd,
 } from "@/lib/structured-data";
+
+const pricingOgImage = buildRouteOgImage(
+  "/pricing",
+  "GetAt.Me Pricing — Free, Premium, Pro & ProMax Plans",
+);
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -42,14 +46,14 @@ export const metadata: Metadata = {
     siteName: "GetAt.Me",
     title: "Pricing | GetAt.Me",
     description: `Start free forever, or upgrade to Premium (${PLAN_CATALOG.premium.price.annual}), Pro (${PLAN_CATALOG.pro.price.annual}), or ProMax (${PLAN_CATALOG.promax.price.annual}) billed annually.`,
-    images: [DEFAULT_OG_IMAGE],
+    images: [pricingOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Pricing | GetAt.Me",
     description: `Start free forever, or upgrade to Premium (${PLAN_CATALOG.premium.price.annual}), Pro (${PLAN_CATALOG.pro.price.annual}), or ProMax (${PLAN_CATALOG.promax.price.annual}) billed annually.`,
     creator: TWITTER_CREATOR,
-    images: [DEFAULT_TWITTER_IMAGE],
+    images: [pricingOgImage],
   },
 };
 

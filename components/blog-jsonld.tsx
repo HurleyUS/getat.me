@@ -1,4 +1,4 @@
-import { SITE_URL, serializeJsonLd } from "@/lib/structured-data";
+import { SITE_URL, serializeJsonLd, toCanonicalUrl } from "@/lib/structured-data";
 
 interface BlogJsonLdProps {
   title: string;
@@ -20,7 +20,7 @@ export function BlogJsonLd({
     "@type": "BlogPosting",
     headline: title,
     description,
-    image: `${SITE_URL}/opengraph-image`,
+    image: toCanonicalUrl(`/blog/${slug}/opengraph-image`),
     url: `${SITE_URL}/blog/${slug}`,
     datePublished: publishedTime,
     dateModified: modifiedTime ?? publishedTime,

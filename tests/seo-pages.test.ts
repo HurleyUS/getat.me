@@ -88,6 +88,9 @@ mock.module("@clerk/nextjs/experimental", () => ({
 }));
 
 mock.module("convex/react", () => ({
+  useConvex: () => ({
+    query: async () => true,
+  }),
   useConvexAuth: () => ({
     isAuthenticated: mockConvexState.isAuthenticated,
     isLoading: mockConvexState.isLoading,
@@ -98,6 +101,12 @@ mock.module("convex/react", () => ({
 
 mock.module("next/navigation", () => ({
   ...realNextNavigation,
+  usePathname: () => "/compare",
+  useRouter: () => ({
+    push: () => {},
+    replace: () => {},
+    prefetch: () => {},
+  }),
   useSearchParams: () => new URLSearchParams(mockSearchParamsString),
 }));
 
@@ -173,10 +182,9 @@ import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
 import type { SeoBasePageData } from "../lib/seo/types";
 import { USE_CASE_PAGES, getUseCaseBySlug } from "../lib/seo/use-cases";
 import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
   SITE_URL,
   TWITTER_CREATOR,
+  buildRouteOgImage,
   buildSeoPageGraphJsonLd,
   serializeJsonLd,
   toCanonicalUrl,
@@ -291,18 +299,31 @@ describe("SEO registries, route metadata, prototype pollution, and link graph", 
       expect(canonical).toBe(toCanonicalUrl(path));
       expect(sitemapUrls.has(String(canonical))).toBe(true);
 
+      const expectedOgImage = buildRouteOgImage(path, renderedTitle);
       const og = metadata.openGraph as
-        | { url?: string; siteName?: string; images?: Array<{ url?: string }> }
+        | {
+            url?: string;
+            siteName?: string;
+            images?: Array<{ url?: string; width?: number; height?: number; type?: string }>;
+          }
         | undefined;
       expect(og?.url).toBe(String(canonical));
       expect(og?.siteName).toBe("GetAt.Me");
-      expect(og?.images?.[0]?.url).toBe(DEFAULT_OG_IMAGE.url);
+      expect(og?.images?.[0]?.url).toBe(expectedOgImage.url);
+      expect(og?.images?.[0]?.width).toBe(1200);
+      expect(og?.images?.[0]?.height).toBe(630);
+      expect(og?.images?.[0]?.type).toBe("image/png");
 
       const twitter = metadata.twitter as
-        | { creator?: string; images?: Array<{ url?: string }> }
+        | {
+            creator?: string;
+            images?: Array<{ url?: string; width?: number; height?: number; type?: string }>;
+          }
         | undefined;
       expect(twitter?.creator).toBe(TWITTER_CREATOR);
-      expect(twitter?.images?.[0]?.url).toBe(DEFAULT_TWITTER_IMAGE.url);
+      expect(twitter?.images?.[0]?.url).toBe(expectedOgImage.url);
+      expect(twitter?.images?.[0]?.width).toBe(1200);
+      expect(twitter?.images?.[0]?.height).toBe(630);
 
       const robotsMeta = metadata.robots as { index?: boolean; follow?: boolean } | undefined;
       expect(robotsMeta?.index).toBe(true);
@@ -458,6 +479,15 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
           cwd: `${rootDir}/app`,
         }),
       ).map((f) => `app/${f}`),
+      ...Array.from(new Bun.Glob("**/*.{ts,tsx}").scanSync({ cwd: `${rootDir}/lib/og` })).map(
+        (f) => `lib/og/${f}`,
+      ),
+      ...Array.from(
+        new Bun.Glob("{pricing,features,blog}/**/opengraph-image.tsx").scanSync({
+          cwd: `${rootDir}/app`,
+        }),
+      ).map((f) => `app/${f}`),
+      "components/acquisition/handle-claim-widget.tsx",
       "lib/structured-data.ts",
     ];
 
