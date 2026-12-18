@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import plans from "@/config/plans";
+import { HandleClaimCtaBox } from "@/components/acquisition/handle-claim-cta-box";
 import { BlogJsonLd } from "@/components/blog-jsonld";
 import { FREE_LINK_LIMIT } from "@/lib/plans";
 import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
@@ -349,22 +350,19 @@ export default function BestLinkInBioAlternatives2026() {
           </li>
         </ul>
 
-        <div className="mt-12 rounded-xl border border-border bg-card/50 p-8 text-center not-prose space-y-4">
+        <div className="mt-12 rounded-xl border border-border bg-card/50 p-5 sm:p-8 text-center not-prose space-y-4">
           <p className="text-lg font-semibold">Ready to try a relationship-first bio page?</p>
           <p className="text-sm text-muted-foreground">
             Start free with up to {FREE_LINK_LIMIT} links, or unlock bookings, analytics, and custom
             domains with Pro ({plans.pro.price.annual} annual / {plans.pro.price.month} monthly).
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-            <Link
-              href="/register"
-              className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground no-underline transition hover:bg-primary/90"
-            >
-              Create Your Free Page →
-            </Link>
+          <div className="pt-1">
+            <HandleClaimCtaBox surface="blog_alternatives_2026" variant="hero" />
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-1">
             <Link
               href="/pricing?source=blog_alternatives_2026"
-              className="inline-flex items-center justify-center rounded-lg border border-border px-6 py-3 font-semibold text-foreground no-underline transition hover:bg-accent"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-6 py-2.5 text-sm font-semibold text-foreground no-underline transition hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Compare Plans &amp; Pricing
             </Link>

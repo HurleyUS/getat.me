@@ -21,6 +21,8 @@ import CompareSlugOg, {
   dynamic as compareSlugOgDynamic,
   generateStaticParams as compareSlugOgParams,
 } from "../app/compare/[slug]/opengraph-image";
+import FaqOg, { dynamic as faqOgDynamic } from "../app/faq/opengraph-image";
+import { metadata as faqMetadata } from "../app/faq/page";
 import FeaturesOg, { dynamic as featuresOgDynamic } from "../app/features/opengraph-image";
 import { metadata as featuresMetadata } from "../app/features/page";
 import PricingOg, { dynamic as pricingOgDynamic } from "../app/pricing/opengraph-image";
@@ -417,10 +419,11 @@ describe("Route-specific force-static 1200x630 OpenGraph/Twitter PNG cards & met
     }
   });
 
-  test("all 12 static OG route modules export force-static, match static params, and render valid 1200x630 PNGs with clean headers", async () => {
+  test("all 13 static OG route modules export force-static, match static params, and render valid 1200x630 PNGs with clean headers", async () => {
     for (const dyn of [
       pricingOgDynamic,
       featuresOgDynamic,
+      faqOgDynamic,
       compareHubOgDynamic,
       compareSlugOgDynamic,
       useCasesHubOgDynamic,
@@ -441,6 +444,7 @@ describe("Route-specific force-static 1200x630 OpenGraph/Twitter PNG cards & met
 
     await assertValidStaticOgPngResponse(await PricingOg(), "/pricing");
     await assertValidStaticOgPngResponse(await FeaturesOg(), "/features");
+    await assertValidStaticOgPngResponse(await FaqOg(), "/faq");
     await assertValidStaticOgPngResponse(await CompareHubOg(), "/compare");
     await assertValidStaticOgPngResponse(await UseCasesHubOg(), "/use-cases");
     await assertValidStaticOgPngResponse(await TemplatesHubOg(), "/templates");
@@ -489,10 +493,11 @@ describe("Route-specific force-static 1200x630 OpenGraph/Twitter PNG cards & met
     }
   });
 
-  test("pricing, features, blog index, blog posts, and BlogJsonLd wire route-specific OG and Twitter images", () => {
+  test("pricing, features, faq, blog index, blog posts, and BlogJsonLd wire route-specific OG and Twitter images", () => {
     const routeMetaPairs = [
       ["/pricing", pricingMetadata],
       ["/features", featuresMetadata],
+      ["/faq", faqMetadata],
       ["/blog", blogIndexMetadata],
       ["/blog/best-link-in-bio-alternatives-2026", blogAlternativesMetadata],
       ["/blog/linktree-vs-getat-me", blogLinktreeMetadata],

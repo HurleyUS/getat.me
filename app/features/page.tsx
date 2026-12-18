@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HandleClaimCtaBox } from "@/components/acquisition/handle-claim-cta-box";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -289,41 +290,56 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <div className="flex min-h-dvh min-w-dvw w-full flex-col">
+    <div className="flex min-h-dvh w-full overflow-x-clip flex-col">
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-border/40 py-28 pt-36">
+      <section className="relative overflow-hidden border-b border-border/40 pt-10 pb-14 sm:pt-20 sm:pb-20 md:py-28 md:pt-32">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
-        <div className="absolute -top-40 left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-radial-[at_50%_0%] from-primary/20 via-transparent to-transparent blur-3xl animate-pulse-soft" />
+        <div className="absolute -top-40 left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-radial-[at_50%_0%] from-primary/20 via-transparent to-transparent blur-3xl motion-safe:animate-pulse-soft" />
         <div className="absolute bottom-0 left-0 h-64 w-64 bg-radial-[at_0%_100%] from-secondary/15 to-transparent blur-3xl" />
         <div className="absolute top-1/4 right-0 h-48 w-48 bg-radial-[at_100%_50%] from-primary/10 to-transparent blur-3xl" />
 
         <div className="container relative mx-auto px-4">
-          <div className="mx-auto max-w-4xl text-center space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary animate-fade-in">
+          <div className="mx-auto max-w-4xl text-center space-y-5 sm:space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs sm:text-sm font-semibold text-primary motion-safe:animate-fade-in">
               <PiShootingStarLight className="h-4 w-4" aria-hidden="true" />
               <span>Everything You Need</span>
             </div>
-            <h1 className="text-5xl font-bold tracking-tight md:text-7xl animate-fade-in-up">
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight md:text-7xl motion-safe:animate-fade-in-up">
               Powerful features for
               <br />
               <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
                 your link page
               </span>
             </h1>
-            <p className="mx-auto max-w-2xl text-xl text-muted-foreground leading-relaxed animate-fade-in-up-delay-1">
+            <p className="mx-auto max-w-2xl text-base sm:text-xl text-muted-foreground leading-relaxed motion-safe:animate-fade-in-up-delay-1">
               Create a truly engaging link page that connects you with your audience. From simple
-              links to bookings, payments, and more.
+              links to bookings, appointment payment settings, and more.
             </p>
-            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row animate-fade-in-up-delay-2">
-              <Button asChild size="lg" className="text-base px-8 h-12">
-                <Link href="/register">
-                  Get Started Free
-                  <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="text-base px-8 h-12">
-                <Link href="/pricing">View Pricing</Link>
-              </Button>
+            <div className="space-y-3 pt-1 motion-safe:animate-fade-in-up-delay-2">
+              <HandleClaimCtaBox surface="features" variant="hero" />
+              <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="min-h-11 w-full sm:w-auto text-sm sm:text-base px-6 font-semibold"
+                >
+                  <Link href="/pricing#plan-fit-estimator" className="font-semibold">
+                    Estimate Plan Fit &amp; Savings
+                    <PiArrowRightLight className="ml-2 h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="lg"
+                  className="min-h-11 w-full sm:w-auto text-sm sm:text-base px-6 font-semibold"
+                >
+                  <Link href="/pricing?source=features" className="font-semibold">
+                    View Pricing
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -373,25 +389,27 @@ export default function FeaturesPage() {
         <div className="container relative mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center space-y-8">
             <div
-              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 animate-float"
+              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 motion-safe:animate-float"
               aria-hidden="true"
             >
               <PiCheckCircleLight className="h-8 w-8 text-primary" />
             </div>
             <h2 className="text-4xl font-bold tracking-tight md:text-5xl">Ready to Get Started?</h2>
             <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-              Join thousands of creators, professionals, and businesses using Get At Me to connect
-              with their audience.
+              Start free with your personal handle, or estimate which plan fits your links,
+              bookings, and custom domain.
             </p>
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button asChild size="lg" className="text-base px-8 h-12">
-                <Link href="/register">
+              <Button asChild size="lg" className="text-base px-8 min-h-12">
+                <Link href="/register" className="font-semibold">
                   Create Your Page
                   <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="text-base px-8 h-12">
-                <Link href="/pricing">See Plans & Pricing</Link>
+              <Button asChild variant="outline" size="lg" className="text-base px-8 min-h-12">
+                <Link href="/pricing#plan-fit-estimator" className="font-semibold">
+                  Estimate Plan Fit
+                </Link>
               </Button>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">

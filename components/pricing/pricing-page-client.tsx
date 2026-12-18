@@ -17,6 +17,7 @@ import {
   trackPricingViewed,
 } from "@/lib/analytics";
 import {
+  PAID_PLAN_ORDER,
   PLAN_CATALOG,
   formatPlanDisplayName,
   hasActiveLegacySubscription,
@@ -24,6 +25,7 @@ import {
   resolvePricingCardSelection,
   type PaidPlanKey,
 } from "@/lib/plans";
+import { PLAN_ANCHOR_IDS, getClerkCardSelectorsForTier } from "@/lib/plan-fit-estimator";
 import {
   resolvePricingBottomCtaState,
   resolvePricingSourceContext,
@@ -31,7 +33,7 @@ import {
   shouldAutoScrollToProPlan,
 } from "@/lib/pricing-cta";
 
-const PRO_PLAN_ANCHOR_ID = "pro-plan";
+const PRO_PLAN_ANCHOR_ID = PLAN_ANCHOR_IDS.pro;
 const PRO_AUTO_SCROLL_TIMEOUT_MS = 8000;
 const SCROLL_CANCEL_KEYS = new Set([
   "Tab",
@@ -49,7 +51,7 @@ const PRICING_TABLE_APPEARANCE = {
     rootBox: "w-full my-4 sm:my-8 md:my-12",
     pricingTable: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 w-full",
     pricingTableCard:
-      "rounded-lg border border-border bg-card p-4 sm:p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col",
+      "scroll-mt-[84px] rounded-lg border border-border bg-card p-4 sm:p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
     pricingTableCardHeader: "space-y-2.5 sm:space-y-4 mb-3 sm:mb-6",
     pricingTableCardTitleContainer: "space-y-1 sm:space-y-2",
     pricingTableCardTitle: "text-2xl font-bold text-card-foreground",
@@ -101,12 +103,17 @@ const PRICING_TABLE_APPEARANCE = {
   },
 } as const;
 
-const SKELETON_CARD_SPECS = [
+const SKELETON_CARD_SPECS: readonly {
+  readonly key: PaidPlanKey;
+  readonly isPro?: boolean;
+  readonly featureWidths: readonly string[];
+  readonly cardClassName: string;
+}[] = [
   {
     key: "premium",
     featureWidths: ["w-3/4"],
     cardClassName:
-      "rounded-lg border border-border bg-card p-4 sm:p-6 min-h-[340px] sm:min-h-[572px] md:min-h-[724px] flex flex-col justify-between space-y-5",
+      "scroll-mt-[84px] rounded-lg border border-border bg-card p-4 sm:p-6 min-h-[340px] sm:min-h-[572px] md:min-h-[724px] flex flex-col justify-between space-y-5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
   },
   {
     key: "pro",
@@ -119,9 +126,9 @@ const SKELETON_CARD_SPECS = [
     key: "promax",
     featureWidths: ["w-4/5", "w-3/4", "w-2/3", "w-4/5", "w-3/4", "w-2/3", "w-3/4", "w-2/3"],
     cardClassName:
-      "rounded-lg border border-border bg-card p-4 sm:p-6 min-h-[724px] sm:min-h-[572px] md:min-h-[724px] flex flex-col justify-between space-y-5",
+      "scroll-mt-[84px] rounded-lg border border-border bg-card p-4 sm:p-6 min-h-[724px] sm:min-h-[572px] md:min-h-[724px] flex flex-col justify-between space-y-5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
   },
-] as const;
+];
 
 function prefersReducedMotion(): boolean {
   return (
@@ -131,42 +138,66 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-function findVisibleProPricingCard(root: ParentNode | null = document): HTMLElement | null {
+function findVisiblePricingCardForTier(
+  tier: PaidPlanKey,
+  root: ParentNode | null = document,
+): HTMLElement | null {
   if (!root) return null;
-  const candidate = root.querySelector<HTMLElement>(".cl-pricingTableCard__pro");
-  if (!candidate) return null;
-  const rect = candidate.getBoundingClientRect();
-  return rect.height > 0 && rect.width > 0 ? candidate : null;
+  for (const selector of getClerkCardSelectorsForTier(tier)) {
+    const candidates = root.querySelectorAll<HTMLElement>(selector);
+    for (const candidate of candidates) {
+      const rect = candidate.getBoundingClientRect();
+      if (rect.height > 0 && rect.width > 0) {
+        return candidate;
+      }
+    }
+  }
+  return null;
 }
 
-function ensureProCardAnchorAttributes(proCard: HTMLElement): void {
-  if (!proCard.id) proCard.id = PRO_PLAN_ANCHOR_ID;
-  if (!proCard.hasAttribute("tabindex")) proCard.setAttribute("tabindex", "-1");
+function ensureTierCardAnchorAttributes(card: HTMLElement, tier: PaidPlanKey): void {
+  const anchorId = PLAN_ANCHOR_IDS[tier];
+  if (!card.id) card.id = anchorId;
+  if (!card.hasAttribute("tabindex")) card.setAttribute("tabindex", "-1");
 }
 
-function resolveManualProJumpTarget(): HTMLElement | null {
+function resolveManualTierJumpTarget(tier: PaidPlanKey): HTMLElement | null {
+  const visibleClerkCard = findVisiblePricingCardForTier(tier, document);
+  if (visibleClerkCard) {
+    ensureTierCardAnchorAttributes(visibleClerkCard, tier);
+    return visibleClerkCard;
+  }
   return (
-    findVisibleProPricingCard(document) ??
-    document.getElementById(PRO_PLAN_ANCHOR_ID) ??
+    document.querySelector<HTMLElement>(`[data-pricing-skeleton="${tier}"]`) ??
+    document.getElementById(PLAN_ANCHOR_IDS[tier]) ??
     document.getElementById("legacy-plan-notice-heading") ??
     document.getElementById("compare-plans-heading")
   );
 }
 
-function scrollAndFocusManualProTarget(e: React.MouseEvent<HTMLAnchorElement>): void {
-  if (typeof document === "undefined") return;
-  const target = resolveManualProJumpTarget();
-  if (!target) return;
+/**
+ * Smooth-scrolls (respecting `prefers-reduced-motion`) and focuses the requested paid plan card
+ * inside Clerk's live PricingTable, falling back cleanly to the matching skeleton card, the
+ * legacy Stripe notice heading, or `#compare-plans-heading`.
+ */
+export function scrollAndFocusPricingTierCard(tier: PaidPlanKey): boolean {
+  if (typeof document === "undefined") return false;
+  const target = resolveManualTierJumpTarget(tier);
+  if (!target) return false;
 
-  e.preventDefault();
-  if (target.classList.contains("cl-pricingTableCard__pro")) {
-    ensureProCardAnchorAttributes(target);
-  }
   target.scrollIntoView({
     behavior: prefersReducedMotion() ? "auto" : "smooth",
     block: "start",
   });
   target.focus({ preventScroll: true });
+  return true;
+}
+
+function scrollAndFocusManualProTarget(e: React.MouseEvent<HTMLAnchorElement>): void {
+  if (typeof document === "undefined") return;
+  if (scrollAndFocusPricingTierCard("pro")) {
+    e.preventDefault();
+  }
 }
 
 function PricingHeroSourceBar({
@@ -241,8 +272,8 @@ export function PricingTableSkeleton() {
       {SKELETON_CARD_SPECS.map((spec) => (
         <div
           key={spec.key}
-          id={"isPro" in spec && spec.isPro ? PRO_PLAN_ANCHOR_ID : undefined}
-          tabIndex={"isPro" in spec && spec.isPro ? -1 : undefined}
+          id={PLAN_ANCHOR_IDS[spec.key]}
+          tabIndex={-1}
           data-pricing-skeleton={spec.key}
           className={spec.cardClassName}
         >
@@ -519,33 +550,41 @@ export function PricingTableSection() {
       return !active || active === document.body;
     };
 
-    const inspectMountedProCard = () => {
+    const inspectMountedCards = () => {
       frameId = null;
-      const proCard = findVisibleProPricingCard(container);
-      if (!proCard) return false;
+      let annotatedCount = 0;
 
-      ensureProCardAnchorAttributes(proCard);
-      if (canProceedWithAutoScroll()) {
-        // Skip scrolling when the Pro card is already comfortably visible (e.g. tall desktop).
-        if (proCard.getBoundingClientRect().top > window.innerHeight * 0.45) {
-          proCard.scrollIntoView({
-            behavior: prefersReducedMotion() ? "auto" : "smooth",
-            block: "start",
-          });
+      for (const tier of PAID_PLAN_ORDER) {
+        const card = findVisiblePricingCardForTier(tier, container);
+        if (!card) continue;
+        ensureTierCardAnchorAttributes(card, tier);
+        annotatedCount += 1;
+
+        if (tier === "pro" && canProceedWithAutoScroll()) {
+          // Skip scrolling when the Pro card is already comfortably visible (e.g. tall desktop).
+          if (card.getBoundingClientRect().top > window.innerHeight * 0.45) {
+            card.scrollIntoView({
+              behavior: prefersReducedMotion() ? "auto" : "smooth",
+              block: "start",
+            });
+          }
+          scrolledForSourceRef.current = upstreamSource;
         }
-        scrolledForSourceRef.current = upstreamSource;
       }
 
-      cleanup();
-      return true;
+      if (annotatedCount === PAID_PLAN_ORDER.length) {
+        cleanup();
+        return true;
+      }
+      return false;
     };
 
     const scheduleCheck = () => {
       if (frameId !== null) return;
-      frameId = window.requestAnimationFrame(inspectMountedProCard);
+      frameId = window.requestAnimationFrame(inspectMountedCards);
     };
 
-    if (!inspectMountedProCard() && typeof MutationObserver !== "undefined") {
+    if (!inspectMountedCards() && typeof MutationObserver !== "undefined") {
       observer = new MutationObserver(scheduleCheck);
       observer.observe(container, { childList: true, subtree: true });
       timeoutId = window.setTimeout(cleanup, PRO_AUTO_SCROLL_TIMEOUT_MS);

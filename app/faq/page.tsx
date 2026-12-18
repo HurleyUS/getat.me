@@ -8,13 +8,13 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
-import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
-  SITE_URL,
-  TWITTER_CREATOR,
-} from "@/lib/structured-data";
+import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
 import { PiQuestionLight, PiEnvelopeSimpleLight, PiArrowRightLight } from "react-icons/pi";
+
+const faqOgImage = buildRouteOgImage(
+  "/faq",
+  "GetAt.Me FAQ — Plans, Bookings, Payment Settings & Badges",
+);
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -29,16 +29,16 @@ export const metadata: Metadata = {
     siteName: "GetAt.Me",
     title: "FAQ | GetAt.Me",
     description:
-      "Answers to common questions about GetAt.Me plans, bookings, payments, referrals, and Verified & Vetted badges.",
-    images: [DEFAULT_OG_IMAGE],
+      "Answers to common questions about GetAt.Me plans, bookings, appointment payment settings, referrals, and Verified & Vetted badges.",
+    images: [faqOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "FAQ | GetAt.Me",
     description:
-      "Answers to common questions about GetAt.Me plans, bookings, payments, referrals, and Verified & Vetted badges.",
+      "Answers to common questions about GetAt.Me plans, bookings, appointment payment settings, referrals, and Verified & Vetted badges.",
     creator: TWITTER_CREATOR,
-    images: [DEFAULT_TWITTER_IMAGE],
+    images: [faqOgImage],
   },
 };
 

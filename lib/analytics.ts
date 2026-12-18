@@ -50,6 +50,13 @@ import {
   type ProfileShareChannel,
 } from "./share-nudge";
 import { HANDLE_CLAIM_STATUSES, type HandleClaimStatus } from "./pending-handle";
+import { PLAN_FIT_BILLING_INTERVALS, PLAN_FIT_TIERS } from "./plan-fit-estimator";
+import {
+  PROFILE_VIRAL_CLAIM_SURFACES,
+  UNCLAIMED_HANDLE_SURFACES,
+  type ProfileViralClaimSurface,
+  type UnclaimedHandleSurface,
+} from "./profile-claim-cta";
 
 interface AnalyticsClient {
   capture: (eventName: string, properties?: Record<string, unknown>) => void;
@@ -102,6 +109,10 @@ const ALLOWED_PROFILE_SHARE_CHANNELS = new Set<string>(PROFILE_SHARE_CHANNELS);
 const ALLOWED_FIRST_VIEW_MILESTONE_TARGETS = new Set<string>(FIRST_VIEW_MILESTONE_TARGETS);
 const ALLOWED_PROFILE_TRACTION_PROMPT_TARGETS = new Set<string>(PROFILE_TRACTION_PROMPT_TARGETS);
 const ALLOWED_HANDLE_CLAIM_STATUSES = new Set<string>(HANDLE_CLAIM_STATUSES);
+const ALLOWED_ESTIMATOR_TIERS = new Set<string>(PLAN_FIT_TIERS);
+const ALLOWED_ESTIMATOR_INTERVALS = new Set<string>(PLAN_FIT_BILLING_INTERVALS);
+const ALLOWED_UNCLAIMED_HANDLE_SURFACES = new Set<string>(UNCLAIMED_HANDLE_SURFACES);
+const ALLOWED_PROFILE_VIRAL_CLAIM_SURFACES = new Set<string>(PROFILE_VIRAL_CLAIM_SURFACES);
 
 interface ActivationContextRecord {
   userId: string;
@@ -1608,6 +1619,114 @@ export function trackOnboardingHandlePrefilled(params: {
   safeCapture("onboarding_handle_prefilled", {
     surface: sanitizeAnalyticsSource(params.surface, "onboarding"),
     status,
+    has_ref: Boolean(params.hasRef),
+  });
+  return true;
+}
+
+// ── Plan Fit Estimator & Viral Handle-Claim Events ──────────────────────────
+
+function resolveEstimatorTier(raw: PlanTier | string): PlanTier | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_ESTIMATOR_TIERS.has(normalized) ? (normalized as PlanTier) : null;
+}
+
+function resolveEstimatorInterval(raw: PlanPeriod | string): PlanPeriod | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_ESTIMATOR_INTERVALS.has(normalized) ? (normalized as PlanPeriod) : null;
+}
+
+function resolveUnclaimedHandleSurface(
+  raw: UnclaimedHandleSurface | string,
+): UnclaimedHandleSurface | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_UNCLAIMED_HANDLE_SURFACES.has(normalized)
+    ? (normalized as UnclaimedHandleSurface)
+    : null;
+}
+
+function resolveProfileViralClaimSurface(
+  raw: ProfileViralClaimSurface | string,
+): ProfileViralClaimSurface | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_PROFILE_VIRAL_CLAIM_SURFACES.has(normalized)
+    ? (normalized as ProfileViralClaimSurface)
+    : null;
+}
+
+/**
+ * Emits `pricing_estimator_interacted` when a visitor toggles a need or billing cadence
+ * on `/pricing`. Strictly zero PII: closed allowlists on tier and interval plus `has_ref` only.
+ */
+export function trackPricingEstimatorInteracted(params: {
+  recommendedTier: PlanTier | string;
+  billingInterval: PlanPeriod | string;
+  hasRef: boolean;
+}): boolean {
+  const recommendedTier = resolveEstimatorTier(params.recommendedTier);
+  const billingInterval = resolveEstimatorInterval(params.billingInterval);
+  if (!recommendedTier || !billingInterval) return false;
+  safeCapture("pricing_estimator_interacted", {
+    recommended_tier: recommendedTier,
+    billing_interval: billingInterval,
+    has_ref: Boolean(params.hasRef),
+  });
+  return true;
+}
+
+/**
+ * Emits `pricing_estimator_cta_clicked` when a visitor clicks the recommended-tier CTA
+ * inside the `/pricing` Plan Fit Estimator. Strictly zero PII.
+ */
+export function trackPricingEstimatorCtaClicked(params: {
+  recommendedTier: PlanTier | string;
+  billingInterval: PlanPeriod | string;
+  hasRef: boolean;
+}): boolean {
+  const recommendedTier = resolveEstimatorTier(params.recommendedTier);
+  const billingInterval = resolveEstimatorInterval(params.billingInterval);
+  if (!recommendedTier || !billingInterval) return false;
+  safeCapture("pricing_estimator_cta_clicked", {
+    recommended_tier: recommendedTier,
+    billing_interval: billingInterval,
+    has_ref: Boolean(params.hasRef),
+  });
+  return true;
+}
+
+/**
+ * Emits `unclaimed_handle_cta_clicked` when a signed-out visitor clicks to claim an unclaimed
+ * handle from `/[handle]`. Closed surface allowlist + `has_ref` only — zero PII.
+ */
+export function trackUnclaimedHandleCtaClicked(params: {
+  surface: UnclaimedHandleSurface | string;
+  hasRef: boolean;
+}): boolean {
+  const surface = resolveUnclaimedHandleSurface(params.surface);
+  if (!surface) return false;
+  safeCapture("unclaimed_handle_cta_clicked", {
+    surface,
+    has_ref: Boolean(params.hasRef),
+  });
+  return true;
+}
+
+/**
+ * Emits `profile_viral_claim_submitted` when a signed-out visitor submits or clicks through
+ * the public profile viral invite banner. Closed surface allowlist + `has_ref` only — zero PII.
+ */
+export function trackProfileViralClaimSubmitted(params: {
+  surface: ProfileViralClaimSurface | string;
+  hasRef: boolean;
+}): boolean {
+  const surface = resolveProfileViralClaimSurface(params.surface);
+  if (!surface) return false;
+  safeCapture("profile_viral_claim_submitted", {
+    surface,
     has_ref: Boolean(params.hasRef),
   });
   return true;

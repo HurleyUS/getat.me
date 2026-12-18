@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-3xl px-4 py-16">{children}</div>;
+  return <div className="w-full min-w-0 mx-auto max-w-3xl px-4 py-10 sm:py-16">{children}</div>;
 }

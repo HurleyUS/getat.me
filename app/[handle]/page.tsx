@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useUser, SignedOut, SignUpButton } from "@clerk/nextjs";
+import { useUser, SignedOut } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -15,7 +15,16 @@ import {
   resolveProfileActivationNudgeState,
   type ProfileActivationNudgeState,
 } from "@/lib/activation";
-import { trackActivationLinkMilestone, trackPageView } from "@/lib/analytics";
+import {
+  trackActivationLinkMilestone,
+  trackPageView,
+  trackProfileViralClaimSubmitted,
+} from "@/lib/analytics";
+import { persistReferralHandle } from "@/lib/invite-referral-storage";
+import { clearPendingHandle } from "@/lib/pending-handle";
+import { resolveProfileViralBannerConfig, resolveRouteHandleState } from "@/lib/profile-claim-cta";
+import { ProfileViralClaimBannerForm } from "@/components/acquisition/profile-viral-claim-banner";
+import { UnclaimedHandleCard } from "@/components/acquisition/unclaimed-handle-card";
 import { resolvePostActivationShareNudgeState } from "@/lib/share-nudge";
 import {
   PLAN_CATALOG,
@@ -52,7 +61,6 @@ import { LimitBanner } from "@/components/forms/user/limit-banner";
 import { EditLinkForm } from "@/components/forms/user/edit-link";
 import { SectionManager } from "@/components/forms/user/section-manager";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
-import { Button } from "@/components/ui/button";
 import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { LiveTrafficContext } from "@/components/features/live-traffic-context";
 import { ProFeatures } from "@/components/features/pro-features";
@@ -165,7 +173,9 @@ function BrandedLink({
 
 export default function ProfilePage() {
   const params = useParams();
-  const handle = params.handle as string;
+  const routeHandleState = useMemo(() => resolveRouteHandleState(params.handle), [params.handle]);
+  const canonicalRouteHandle =
+    routeHandleState.kind === "canonical" ? routeHandleState.handle : null;
   const { user: currentUser } = useUser();
   const {
     userId,
@@ -204,8 +214,14 @@ export default function ProfilePage() {
   const prevAtFreeLinkLimitRef = useRef<boolean | null>(null);
   const prevEffectiveFreeLinkLimitRef = useRef<number | null>(null);
 
-  const userByHandle = useQuery(api.users.getUserByHandle, { handle });
-  const branding = useQuery(api.branding.getBranding, { handle });
+  const userByHandle = useQuery(
+    api.users.getUserByHandle,
+    canonicalRouteHandle ? { handle: canonicalRouteHandle } : "skip",
+  );
+  const branding = useQuery(
+    api.branding.getBranding,
+    canonicalRouteHandle && userByHandle ? { handle: canonicalRouteHandle } : "skip",
+  );
   const trackEvent = useMutation(api.analytics.trackEvent);
 
   const isOwner = useMemo(() => {
@@ -222,25 +238,30 @@ export default function ProfilePage() {
         (isPotentialOwner && (convexAuthLoading || currentUserProfile === undefined))),
   );
 
-  // Query public links in parallel for visitors, while skipping visitor-only queries for owners.
+  // Query public links in parallel for visitors, while skipping visitor-only queries for owners
+  // and skipping immediately for invalid/non-canonical/unclaimed handles to avoid wasted egress.
   const publicLinks = useQuery(
     api.links.getUserLinksByHandle,
-    isPotentialOwner || ownerQueryActive ? "skip" : { handle },
+    !canonicalRouteHandle || !userByHandle || isPotentialOwner || ownerQueryActive
+      ? "skip"
+      : { handle: canonicalRouteHandle },
   );
   const dashboardLinks = useQuery(
     api.links.getDashboardLinksByHandle,
-    ownerQueryActive ? { handle } : "skip",
+    canonicalRouteHandle && ownerQueryActive ? { handle: canonicalRouteHandle } : "skip",
   );
   const links = ownerQueryActive ? (dashboardLinks ?? publicLinks) : publicLinks;
   const sections = useQuery(
     api.sections.getSectionsByHandle,
-    userByHandle && authLoaded && !isPotentialOwner && !ownerQueryActive ? { handle } : "skip",
+    canonicalRouteHandle && userByHandle && authLoaded && !isPotentialOwner && !ownerQueryActive
+      ? { handle: canonicalRouteHandle }
+      : "skip",
   );
 
   const bypassGates = isPlanGateBypassed();
   const effectiveUnlimitedLinks = hasUnlimitedLinks || bypassGates;
   const resolvedLinkCount = links?.length ?? 0;
-  const canonicalHandle = userByHandle?.handle ?? handle;
+  const canonicalHandle = userByHandle?.handle ?? canonicalRouteHandle ?? "";
 
   const atLinkLimitState = resolveLinkLimitUpsellState({
     linkCount: resolvedLinkCount,
@@ -354,7 +375,7 @@ export default function ProfilePage() {
       return;
     }
 
-    const scopeKey = `${normalizedUserId}:${handle}`;
+    const scopeKey = `${normalizedUserId}:${canonicalRouteHandle ?? ""}`;
     const nextCount = dashboardLinks.length;
     const prev = ownerLinkCountRef.current;
 
@@ -372,7 +393,7 @@ export default function ProfilePage() {
       setTriggeredByThirdLink(false);
       resetSessionShare();
     }
-  }, [ownerQueryActive, normalizedUserId, handle, dashboardLinks, resetSessionShare]);
+  }, [ownerQueryActive, normalizedUserId, canonicalRouteHandle, dashboardLinks, resetSessionShare]);
 
   const handleSelectStarterTemplate = useCallback((template: LinkTemplate) => {
     setPrefillRequest({
@@ -601,6 +622,7 @@ export default function ProfilePage() {
   // Track page view (only once, only for confirmed non-owners)
   useEffect(() => {
     if (
+      canonicalRouteHandle &&
       userByHandle &&
       authLoaded &&
       !isPotentialOwner &&
@@ -617,16 +639,16 @@ export default function ProfilePage() {
           userAgent: typeof window !== "undefined" ? navigator.userAgent : undefined,
         },
       }).catch((err) => console.error("Failed to track page view:", err));
-      trackPageView(`/${handle}`);
+      trackPageView(`/${canonicalRouteHandle}`);
     }
   }, [
+    canonicalRouteHandle,
     userByHandle,
     authLoaded,
     isPotentialOwner,
     isOwner,
     isAuthenticated,
     currentUserProfile,
-    handle,
     trackEvent,
   ]);
 
@@ -664,11 +686,17 @@ export default function ProfilePage() {
     }
   }, [branding?.fontFamily]);
 
+  if (!canonicalRouteHandle) {
+    return <UnclaimedHandleCard routeState={routeHandleState} />;
+  }
+
   if (userByHandle === undefined) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center space-y-4">
-          <h1 className="text-2xl font-black handle-heading">@{handle}</h1>
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="text-center space-y-4 min-w-0 max-w-full">
+          <h1 className="text-2xl font-black handle-heading min-w-0 [overflow-wrap:anywhere]">
+            @{canonicalRouteHandle}
+          </h1>
           <div className="text-muted-foreground">Loading...</div>
         </div>
       </div>
@@ -676,29 +704,16 @@ export default function ProfilePage() {
   }
 
   if (!userByHandle) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center space-y-4">
-          <h1 className="text-2xl font-black handle-heading">@{handle} not found</h1>
-          <p className="text-muted-foreground">The user @{handle} doesn&apos;t exist.</p>
-          <SignedOut>
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold">Claim this handle</h2>
-              <SignUpButton>
-                <Button variant="outline">Claim @{handle} now!</Button>
-              </SignUpButton>
-            </div>
-          </SignedOut>
-        </div>
-      </div>
-    );
+    return <UnclaimedHandleCard routeState={routeHandleState} />;
   }
 
   if (isWaitingForOwnerAuth || links === undefined) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div role="status" aria-live="polite" className="text-center space-y-4">
-          <h1 className="text-2xl font-black handle-heading">@{handle}</h1>
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div role="status" aria-live="polite" className="text-center space-y-4 min-w-0 max-w-full">
+          <h1 className="text-2xl font-black handle-heading min-w-0 [overflow-wrap:anywhere]">
+            @{canonicalRouteHandle}
+          </h1>
           <div className="text-muted-foreground">Loading...</div>
         </div>
       </div>
@@ -710,6 +725,15 @@ export default function ProfilePage() {
     normalizePlanTier(userByHandle.subscriptionPlan),
     "pro",
   );
+
+  const viralBannerConfig = resolveProfileViralBannerConfig({
+    isOwner,
+    authLoaded,
+    isSignedIn,
+    userId: userByHandle.userId,
+    handle: userByHandle.handle,
+    subscriptionPlan: userByHandle.subscriptionPlan,
+  });
 
   // Build branding styles
   const brandingStyle: React.CSSProperties = {};
@@ -808,7 +832,9 @@ export default function ProfilePage() {
             </div>
             {/* Handle and Bio - Positioned to the right, vertically centered */}
             <div className="flex-1 min-w-0 space-y-1">
-              <h1 className="text-2xl font-black handle-heading">@{handle}</h1>
+              <h1 className="text-2xl font-black handle-heading min-w-0 [overflow-wrap:anywhere]">
+                @{canonicalHandle}
+              </h1>
               {isOwner ? (
                 <BioForm />
               ) : (
@@ -871,7 +897,7 @@ export default function ProfilePage() {
               <ThemeSelector />
               <BrandSettings />
               <CustomDomainCard
-                handle={handle}
+                handle={canonicalHandle}
                 source={LIMIT_UPSELL_SOURCES.profileCustomDomain}
                 compact
                 headingLevel="h2"
@@ -881,7 +907,7 @@ export default function ProfilePage() {
                 isLegacyPlanChecked={isLegacyPlanChecked}
               />
               <PlanInfo
-                handle={handle}
+                handle={canonicalHandle}
                 effectivePlan={effectivePlan}
                 isPlanLoaded={isPlanLoaded}
                 activeLegacyPlan={activeLegacyPlan}
@@ -890,8 +916,8 @@ export default function ProfilePage() {
             </div>
           ) : (
             <div className="lg:col-span-3 space-y-6">
-              <RecommendationsWidget userId={userByHandle.userId} handle={handle} />
-              <ReferralsWidget userId={userByHandle.userId} handle={handle} />
+              <RecommendationsWidget userId={userByHandle.userId} handle={canonicalHandle} />
+              <ReferralsWidget userId={userByHandle.userId} handle={canonicalHandle} />
             </div>
           )}
 
@@ -1020,7 +1046,7 @@ export default function ProfilePage() {
                       freeLinkLimit={effectiveFreeLinkLimit}
                       bonusLinkSlots={bonusLinkSlots}
                       remainingBonusLinkSlots={remainingBonusLinkSlots}
-                      handle={userByHandle.handle ?? handle}
+                      handle={canonicalHandle}
                       currentPlan={effectivePlan}
                       isPlanLoaded={isPlanLoaded}
                       activeLegacyPlan={activeLegacyPlan}
@@ -1049,7 +1075,11 @@ export default function ProfilePage() {
                   </div>
                 )
               ) : isOwner ? (
-                <SortableLinks links={links} handle={handle} onEdit={(id) => setEditingLink(id)} />
+                <SortableLinks
+                  links={links}
+                  handle={canonicalHandle}
+                  onEdit={(id) => setEditingLink(id)}
+                />
               ) : (
                 <div className="space-y-4">
                   {/* Render links grouped by section */}
@@ -1069,7 +1099,7 @@ export default function ProfilePage() {
                               <BrandedLink
                                 key={link._id}
                                 link={link}
-                                handle={handle}
+                                handle={canonicalHandle}
                                 brandColor={branding.brandColor}
                                 buttonStyle={branding.buttonStyle}
                                 buttonClasses={getButtonClasses()}
@@ -1079,7 +1109,7 @@ export default function ProfilePage() {
                               <LinkItem
                                 key={link._id}
                                 link={link}
-                                handle={handle}
+                                handle={canonicalHandle}
                                 isOwner={false}
                                 onEdit={() => {}}
                               />
@@ -1097,7 +1127,7 @@ export default function ProfilePage() {
                         <BrandedLink
                           key={link._id}
                           link={link}
-                          handle={handle}
+                          handle={canonicalHandle}
                           brandColor={branding.brandColor}
                           buttonStyle={branding.buttonStyle}
                           buttonClasses={getButtonClasses()}
@@ -1107,7 +1137,7 @@ export default function ProfilePage() {
                         <LinkItem
                           key={link._id}
                           link={link}
-                          handle={handle}
+                          handle={canonicalHandle}
                           isOwner={false}
                           onEdit={() => {}}
                         />
@@ -1252,38 +1282,45 @@ export default function ProfilePage() {
       )}
 
       {/* Public profile viral invite CTA (signed-out visitors on real profiles only) */}
-      {!isOwner && !userByHandle.userId.startsWith("demo_") && userByHandle.handle && (
+      {viralBannerConfig && (
         <SignedOut>
-          <Container size="boxed" className="pb-24 sm:pb-14">
+          <Container size="boxed" className="pb-24 sm:pb-20">
             <aside
               aria-label="Create your own GetAt.Me page"
-              className="rounded-xl border border-border bg-card text-card-foreground px-5 py-4 shadow-sm"
+              className="rounded-xl border border-foreground/30 bg-card text-card-foreground px-4 py-4 sm:px-5 sm:py-5 shadow-sm space-y-4"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <p className="flex items-start sm:items-center gap-2.5 text-sm text-card-foreground">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p className="flex items-start sm:items-center gap-2.5 text-sm text-card-foreground min-w-0">
                   <PiGiftLight
                     className="mt-0.5 sm:mt-0 h-5 w-5 shrink-0 text-card-foreground"
                     aria-hidden="true"
                     focusable="false"
                   />
-                  <span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     Build your own free <strong>GetAt.Me</strong> page via{" "}
-                    <strong>@{userByHandle.handle}</strong>{" "}
-                    {hasPlanAccess(normalizePlanTier(userByHandle.subscriptionPlan), "premium")
-                      ? "and start with "
-                      : "and you both unlock "}
+                    <strong>@{viralBannerConfig.ownerHandle}</strong>{" "}
+                    {viralBannerConfig.rewardLeadText}
                     <strong>+1 bonus link slot</strong>.
                   </span>
                 </p>
                 <Link
-                  href={`/?ref=${encodeURIComponent(userByHandle.handle)}`}
+                  href={viralBannerConfig.exploreHref}
                   rel="nofollow"
                   prefetch={false}
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                  onClick={() => {
+                    clearPendingHandle();
+                    persistReferralHandle(viralBannerConfig.ownerHandle);
+                    trackProfileViralClaimSubmitted({
+                      surface: "profile_viral_banner_direct",
+                      hasRef: true,
+                    });
+                  }}
+                  className="inline-flex min-h-11 w-full sm:w-auto shrink-0 items-center justify-center rounded-md border border-foreground/60 bg-background px-4 py-2 text-sm font-semibold text-foreground no-underline transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                 >
-                  Claim Your Free Page
+                  Explore GetAt.Me
                 </Link>
               </div>
+              <ProfileViralClaimBannerForm ownerHandle={viralBannerConfig.ownerHandle} />
             </aside>
           </Container>
         </SignedOut>
@@ -1293,7 +1330,9 @@ export default function ProfilePage() {
       {linkToEdit && <EditLinkForm link={linkToEdit} onClose={() => setEditingLink(null)} />}
 
       {/* Live Chat Widget - Floating */}
-      {!isOwner && <LiveChatWidget profileUserId={userByHandle.userId} profileHandle={handle} />}
+      {!isOwner && (
+        <LiveChatWidget profileUserId={userByHandle.userId} profileHandle={canonicalHandle} />
+      )}
 
       {/* Share Button - Floating (offset to bottom-left for visitors so it never overlaps LiveChatWidget) */}
       <ShareButton

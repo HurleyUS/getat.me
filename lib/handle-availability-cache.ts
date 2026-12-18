@@ -84,8 +84,8 @@ export async function checkHandleAvailabilityOnce(
     return inflight;
   }
 
-  const promise = convex
-    .query(api.users.isHandleUnique, { handle: normalized })
+  const promise = Promise.resolve()
+    .then(() => convex.query(api.users.isHandleUnique, { handle: normalized }))
     .then((isUnique) => {
       if (typeof isUnique !== "boolean") {
         return null;

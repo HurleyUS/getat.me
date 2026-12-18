@@ -39,6 +39,23 @@ interface HandleClaimWidgetProps {
   readonly variant?: "hero" | "compact";
   readonly placeholder?: string;
   readonly className?: string;
+  readonly referralSyncEnabled?: boolean;
+}
+
+function ActiveReferralSync({
+  initialRef,
+  onRefChange,
+}: {
+  readonly initialRef?: string | null;
+  readonly onRefChange: (ref: string | null) => void;
+}) {
+  const { activeRef } = useActiveReferralRedirect(initialRef);
+
+  useEffect(() => {
+    onRefChange(activeRef);
+  }, [activeRef, onRefChange]);
+
+  return null;
 }
 
 type CheckStatus = "checking" | "available" | "taken" | "unavailable";
@@ -46,6 +63,11 @@ type CheckStatus = "checking" | "available" | "taken" | "unavailable";
 interface CheckState {
   handle: string;
   status: CheckStatus;
+}
+
+function formatShortStatusHandle(handle: string): string {
+  if (handle.length <= 18) return handle;
+  return `${handle.slice(0, 15)}…`;
 }
 
 function getCompactValidationError(handle: string): string | null {
@@ -104,10 +126,11 @@ export function HandleClaimWidget({
   variant = "hero",
   placeholder = "yourname",
   className,
+  referralSyncEnabled = true,
 }: HandleClaimWidgetProps) {
   const router = useRouter();
   const convex = useConvex();
-  const { activeRef } = useActiveReferralRedirect(initialRef);
+  const [activeRef, setActiveRef] = useState<string | null>(null);
 
   const inputId = useId();
   const statusId = useId();
@@ -352,10 +375,10 @@ export function HandleClaimWidget({
     statusText = "Checking availability…";
   } else if (isAvailable) {
     statusToneClass = "text-emerald-400 font-medium";
-    statusText = `getat.me/${draft} is available!`;
+    statusText = `getat.me/${formatShortStatusHandle(draft)} is available!`;
   } else if (isTaken) {
     statusToneClass = "text-destructive font-medium";
-    statusText = `@${draft} is taken — try adding a number or modifier`;
+    statusText = `@${formatShortStatusHandle(draft)} is taken — try a number or modifier`;
   } else if (showInvalidError && validationError) {
     statusToneClass = "text-destructive font-medium";
     statusText = validationError;
@@ -371,6 +394,9 @@ export function HandleClaimWidget({
       onSubmit={handleSubmit}
       className={cn("w-full max-w-xl", variant === "hero" ? "mx-auto" : "", className)}
     >
+      {referralSyncEnabled ? (
+        <ActiveReferralSync initialRef={initialRef} onRefChange={setActiveRef} />
+      ) : null}
       <label htmlFor={inputId} className="sr-only">
         Claim your getat.me/ handle
       </label>
@@ -421,7 +447,7 @@ export function HandleClaimWidget({
           >
             {isChecking || isSubmitting ? (
               <PiSpinnerLight
-                className="h-4 w-4 animate-spin text-muted-foreground"
+                className="h-4 w-4 motion-safe:animate-spin text-muted-foreground"
                 focusable="false"
               />
             ) : isAvailable ? (
@@ -461,7 +487,7 @@ export function HandleClaimWidget({
           statusToneClass,
         )}
       >
-        <span className="min-w-0 break-words">{statusText}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{statusText}</span>
       </div>
     </form>
   );

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PiArrowRightLight, PiCheckCircleLight } from "react-icons/pi";
+import { PiArrowDownLight, PiArrowRightLight, PiCheckCircleLight } from "react-icons/pi";
 import {
   Accordion,
   AccordionContent,
@@ -17,6 +17,7 @@ import {
   PricingTableSkeleton,
   PricingViewTracker,
 } from "@/components/pricing/pricing-page-client";
+import { PlanFitEstimator } from "@/components/pricing/plan-fit-estimator";
 import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
 import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
 import { resolveClerkFrontendOrigin } from "@/lib/pricing-cta";
@@ -200,8 +201,20 @@ export default function PricingPage() {
               </Suspense>
             </div>
           </div>
+          <div className="mt-2 flex justify-center">
+            <a
+              href="#plan-fit-estimator"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border bg-card/70 px-4 py-2 text-xs sm:text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/50 hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span>Not sure which plan? Try the Plan Fit Estimator</span>
+              <PiArrowDownLight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
+
+      {/* Interactive Plan Fit & Annual-Savings Estimator */}
+      <PlanFitEstimator />
 
       {/* Server-rendered Compare All Plans Matrix (indexable & accessible) */}
       <section className="py-12 border-t border-border/40">

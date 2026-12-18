@@ -111,7 +111,7 @@ describe("pricing and tier consistency across config, JSON-LD, marketing, and co
     expect(faq).not.toContain("available on all paid plans");
     expect(faq).not.toContain("sync with your Google Calendar");
     expect(faq).toContain("ProMax plan");
-    expect(faq).toContain("DEFAULT_OG_IMAGE");
+    expect(faq).toContain("buildRouteOgImage");
 
     const bookingWidget = await Bun.file(
       `${rootDir}/components/features/booking-widget.tsx`,

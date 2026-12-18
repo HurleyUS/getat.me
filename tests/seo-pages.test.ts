@@ -483,11 +483,17 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
         (f) => `lib/og/${f}`,
       ),
       ...Array.from(
-        new Bun.Glob("{pricing,features,blog}/**/opengraph-image.tsx").scanSync({
+        new Bun.Glob("{pricing,features,blog,faq}/**/opengraph-image.tsx").scanSync({
           cwd: `${rootDir}/app`,
         }),
       ).map((f) => `app/${f}`),
       "components/acquisition/handle-claim-widget.tsx",
+      "components/acquisition/handle-claim-cta-box.tsx",
+      "components/acquisition/unclaimed-handle-card.tsx",
+      "components/acquisition/profile-viral-claim-banner.tsx",
+      "components/pricing/plan-fit-estimator.tsx",
+      "lib/plan-fit-estimator.ts",
+      "lib/profile-claim-cta.ts",
       "lib/structured-data.ts",
     ];
 
