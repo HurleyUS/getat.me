@@ -7,7 +7,11 @@ import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { useResolvedEffectivePlan } from "@/hooks/use-effective-plan";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
 import { sanitizeAnalyticsSource } from "@/lib/analytics";
-import { resolveUpsellGateState, shouldTrackUpsellImpression } from "@/lib/limit-upsell";
+import {
+  resolveUpsellGateState,
+  shouldTrackUpsellImpression,
+  type UpsellActionRenderState,
+} from "@/lib/limit-upsell";
 import {
   PLAN_CATALOG,
   formatPlanPriceSummary,
@@ -28,7 +32,9 @@ interface FeatureGateProps {
   isPlanLoaded?: boolean;
   activeLegacyPlan?: string | null;
   isLegacyPlanChecked?: boolean;
-  contextSlot?: React.ReactNode;
+  contextSlot?:
+    | React.ReactNode
+    | ((gateState: UpsellActionRenderState, effectivePlan: PlanTier) => React.ReactNode);
   children?: React.ReactNode;
 }
 
@@ -116,7 +122,9 @@ export function FeatureGate({
         </CardHeader>
         <CardContent className={contentClass}>
           <div className="space-y-3">
-            {contextSlot}
+            {typeof contextSlot === "function"
+              ? contextSlot(gateState, effectivePlan)
+              : contextSlot}
             <p className="text-sm text-muted-foreground">
               Available on the <strong>{upgradePlan.name}</strong> plan
               {gateState.kind === "legacy_plan"

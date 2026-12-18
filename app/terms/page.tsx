@@ -1,5 +1,43 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PiFileTextLight } from "react-icons/pi";
+import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "@/lib/structured-data";
+
+const termsUrl = toCanonicalUrl("/terms");
+const termsDescription =
+  "Review the GetAt.Me Terms of Service covering accounts, user content ownership, acceptable use, and cancel-anytime subscriptions.";
+const termsOgImage = buildRouteOgImage(
+  "/terms",
+  "GetAt.Me Terms of Service — Account, Content & Subscription Terms",
+);
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: termsDescription,
+  alternates: {
+    canonical: termsUrl,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: termsUrl,
+    siteName: "GetAt.Me",
+    title: "Terms of Service | GetAt.Me",
+    description: termsDescription,
+    images: [termsOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms of Service | GetAt.Me",
+    description: termsDescription,
+    creator: TWITTER_CREATOR,
+    images: [termsOgImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default function TermsPage() {
   const sections = [
@@ -59,7 +97,7 @@ export default function TermsPage() {
           </nav>
 
           {/* Content */}
-          <div className="space-y-12">
+          <div className="space-y-12 min-w-0">
             <section id="acceptance" className="space-y-4 scroll-mt-24">
               <h2 className="text-2xl font-bold tracking-tight">Acceptance of Terms</h2>
               <p className="text-muted-foreground leading-relaxed">

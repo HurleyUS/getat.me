@@ -12,6 +12,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { FirstViewMilestoneCallout } from "@/components/activation/first-view-milestone-callout";
 import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
+import {
+  AnalyticsProPreview,
+  BookingProPreview,
+} from "@/components/activation/pro-upsell-previews";
 import { LiveTrafficContext } from "@/components/features/live-traffic-context";
 import { ShareProfile } from "@/components/features/share-profile";
 import { CustomDomainCard } from "@/components/features/custom-domain-card";
@@ -1056,16 +1060,16 @@ export default function DashboardPage() {
                 role="region"
                 aria-labelledby="dashboard-booking-upsell-heading"
                 tabIndex={-1}
-                className="md:col-span-2 lg:col-span-2 scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="md:col-span-2 lg:col-span-2 min-w-0 scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <Card className="h-full border-dashed">
                   <CardContent className="pt-6 space-y-3">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2.5 rounded-xl bg-muted" aria-hidden="true">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="p-2.5 rounded-xl bg-muted shrink-0" aria-hidden="true">
                           <PiCalendarCheckLight className="h-5 w-5 text-primary" />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <h3
                             id="dashboard-booking-upsell-heading"
                             className="font-semibold flex items-center gap-2"
@@ -1084,12 +1088,24 @@ export default function DashboardPage() {
                           </p>
                         </div>
                       </div>
-                      <Badge variant="outline">Pro</Badge>
+                      <Badge variant="outline" className="shrink-0">
+                        Pro
+                      </Badge>
                     </div>
                     {proGateState.kind === "upsell" &&
                       linkCount >= ACTIVATION_TARGET_LINK_COUNT && (
                         <LiveTrafficContext pageViews={pageViews} linkClicks={linkClicks} compact />
                       )}
+                    <BookingProPreview
+                      surface="dashboard"
+                      handle={canonicalHandle}
+                      currentPlan={effectivePlan}
+                      isLegacyPlan={proGateState.kind === "legacy_plan"}
+                      legacyPlan={
+                        proGateState.kind === "legacy_plan" ? proGateState.legacyPlan : null
+                      }
+                      trackingEnabled={shouldTrackUpsellImpression(proGateState)}
+                    />
                     <UpgradeActionGroup
                       state={proGateState}
                       planKey="pro"
@@ -1153,14 +1169,20 @@ export default function DashboardPage() {
               <Card className="border-dashed">
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 min-w-0">
                       <h3
                         id="dashboard-analytics-upsell-heading"
                         className="text-lg font-semibold flex items-center gap-2"
                       >
-                        <PiChartLineUpLight className="h-5 w-5 text-primary" aria-hidden="true" />
+                        <PiChartLineUpLight
+                          className="h-5 w-5 text-primary shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>Unlock 30-Day Trends &amp; Daily Breakdown</span>
-                        <PiLock className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                        <PiLock
+                          className="h-4 w-4 text-muted-foreground shrink-0"
+                          aria-hidden="true"
+                        />
                         <span className="sr-only"> (Locked — requires Pro plan)</span>
                       </h3>
                       <p className="text-sm text-muted-foreground">
@@ -1176,6 +1198,15 @@ export default function DashboardPage() {
                   {proGateState.kind === "upsell" && linkCount >= ACTIVATION_TARGET_LINK_COUNT && (
                     <LiveTrafficContext pageViews={pageViews} linkClicks={linkClicks} compact />
                   )}
+                  <AnalyticsProPreview
+                    surface="dashboard"
+                    currentPlan={effectivePlan}
+                    isLegacyPlan={proGateState.kind === "legacy_plan"}
+                    legacyPlan={
+                      proGateState.kind === "legacy_plan" ? proGateState.legacyPlan : null
+                    }
+                    trackingEnabled={shouldTrackUpsellImpression(proGateState)}
+                  />
                   <UpgradeActionGroup
                     state={proGateState}
                     planKey="pro"

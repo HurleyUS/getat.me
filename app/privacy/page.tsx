@@ -1,5 +1,43 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PiShieldCheckLight } from "react-icons/pi";
+import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "@/lib/structured-data";
+
+const privacyUrl = toCanonicalUrl("/privacy");
+const privacyDescription =
+  "Read the GetAt.Me Privacy Policy to learn what information we collect, how we protect your account, and how to export or delete your data.";
+const privacyOgImage = buildRouteOgImage(
+  "/privacy",
+  "GetAt.Me Privacy Policy — Your Data, Your Control",
+);
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: privacyDescription,
+  alternates: {
+    canonical: privacyUrl,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: privacyUrl,
+    siteName: "GetAt.Me",
+    title: "Privacy Policy | GetAt.Me",
+    description: privacyDescription,
+    images: [privacyOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy | GetAt.Me",
+    description: privacyDescription,
+    creator: TWITTER_CREATOR,
+    images: [privacyOgImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default function PrivacyPage() {
   const sections = [
@@ -59,7 +97,7 @@ export default function PrivacyPage() {
           </nav>
 
           {/* Content */}
-          <div className="space-y-12">
+          <div className="space-y-12 min-w-0">
             <section id="info-we-collect" className="space-y-4 scroll-mt-24">
               <h2 className="text-2xl font-bold tracking-tight">Information we collect</h2>
               <p className="text-muted-foreground leading-relaxed">

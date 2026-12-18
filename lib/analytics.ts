@@ -57,6 +57,13 @@ import {
   type ProfileViralClaimSurface,
   type UnclaimedHandleSurface,
 } from "./profile-claim-cta";
+import {
+  PRO_PREVIEW_INTERACTED_EVENT,
+  PRO_PREVIEW_SURFACES,
+  PRO_PREVIEW_TYPES,
+  type ProPreviewSurface,
+  type ProPreviewType,
+} from "./pro-upsell-previews";
 
 interface AnalyticsClient {
   capture: (eventName: string, properties?: Record<string, unknown>) => void;
@@ -113,6 +120,8 @@ const ALLOWED_ESTIMATOR_TIERS = new Set<string>(PLAN_FIT_TIERS);
 const ALLOWED_ESTIMATOR_INTERVALS = new Set<string>(PLAN_FIT_BILLING_INTERVALS);
 const ALLOWED_UNCLAIMED_HANDLE_SURFACES = new Set<string>(UNCLAIMED_HANDLE_SURFACES);
 const ALLOWED_PROFILE_VIRAL_CLAIM_SURFACES = new Set<string>(PROFILE_VIRAL_CLAIM_SURFACES);
+const ALLOWED_PRO_PREVIEW_TYPES = new Set<string>(PRO_PREVIEW_TYPES);
+const ALLOWED_PRO_PREVIEW_SURFACES = new Set<string>(PRO_PREVIEW_SURFACES);
 
 interface ActivationContextRecord {
   userId: string;
@@ -1728,6 +1737,41 @@ export function trackProfileViralClaimSubmitted(params: {
   safeCapture("profile_viral_claim_submitted", {
     surface,
     has_ref: Boolean(params.hasRef),
+  });
+  return true;
+}
+
+// ── Pro Upsell Preview Events ────────────────────────────────────────────────
+
+function resolveProPreviewType(raw: unknown): ProPreviewType | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_PRO_PREVIEW_TYPES.has(normalized) ? (normalized as ProPreviewType) : null;
+}
+
+function resolveProPreviewSurface(raw: unknown): ProPreviewSurface | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_PRO_PREVIEW_SURFACES.has(normalized) ? (normalized as ProPreviewSurface) : null;
+}
+
+/**
+ * Emits `pro_preview_interacted` when a self-serve non-Pro owner interacts with an
+ * illustrative Booking or 30-Day Analytics preview inside a locked Pro upsell gate.
+ * Strictly zero PII: closed allowlists on `preview` and `surface` only (2 keys max;
+ * never includes user IDs, handles, emails, slot titles, or arbitrary strings).
+ */
+export function trackProPreviewInteracted(params: {
+  preview: ProPreviewType | string;
+  surface: ProPreviewSurface | string;
+}): boolean {
+  if (!params || typeof params !== "object") return false;
+  const preview = resolveProPreviewType(params.preview);
+  const surface = resolveProPreviewSurface(params.surface);
+  if (!preview || !surface) return false;
+  safeCapture(PRO_PREVIEW_INTERACTED_EVENT, {
+    preview,
+    surface,
   });
   return true;
 }

@@ -4,8 +4,9 @@ import { FeatureGate } from "./feature-gate";
 import { AnalyticsDashboard } from "./analytics-dashboard";
 import { LiveTrafficContext } from "./live-traffic-context";
 import { NotificationsWidget } from "./notifications-widget";
+import { AnalyticsProPreview } from "@/components/activation/pro-upsell-previews";
 import { PiChartBarLight, PiBellLight } from "react-icons/pi";
-import { LIMIT_UPSELL_SOURCES } from "@/lib/limit-upsell";
+import { LIMIT_UPSELL_SOURCES, shouldTrackUpsellImpression } from "@/lib/limit-upsell";
 import type { PlanTier } from "@/lib/plans";
 
 interface ProFeaturesProps {
@@ -36,7 +37,7 @@ export function ProFeatures({
         <div
           id="analytics"
           tabIndex={-1}
-          className="md:col-span-2 scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="md:col-span-2 min-w-0 scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <FeatureGate
             title="Analytics"
@@ -48,14 +49,23 @@ export function ProFeatures({
             isPlanLoaded={isPlanLoaded}
             activeLegacyPlan={activeLegacyPlan}
             isLegacyPlanChecked={isLegacyPlanChecked}
-            contextSlot={
-              basicAnalytics ? (
-                <LiveTrafficContext
-                  pageViews={basicAnalytics.pageViews}
-                  linkClicks={basicAnalytics.linkClicks}
+            contextSlot={(gateState, resolvedPlan) => (
+              <div className="space-y-3 min-w-0">
+                {basicAnalytics ? (
+                  <LiveTrafficContext
+                    pageViews={basicAnalytics.pageViews}
+                    linkClicks={basicAnalytics.linkClicks}
+                  />
+                ) : null}
+                <AnalyticsProPreview
+                  surface="profile"
+                  currentPlan={resolvedPlan}
+                  isLegacyPlan={gateState.kind === "legacy_plan"}
+                  legacyPlan={gateState.kind === "legacy_plan" ? gateState.legacyPlan : null}
+                  trackingEnabled={shouldTrackUpsellImpression(gateState)}
                 />
-              ) : undefined
-            }
+              </div>
+            )}
           >
             <AnalyticsDashboard />
           </FeatureGate>

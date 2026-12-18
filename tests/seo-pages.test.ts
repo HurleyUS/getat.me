@@ -46,6 +46,11 @@ mock.module("@clerk/nextjs", () => ({
     ...mockClerkAuth,
     getToken: async () => null,
   }),
+  useUser: () => ({
+    isLoaded: mockClerkAuth.isLoaded,
+    isSignedIn: mockClerkAuth.isSignedIn,
+    user: mockClerkAuth.userId ? { id: mockClerkAuth.userId } : null,
+  }),
   useSession: () => ({
     session: { reload: async () => {} },
   }),
@@ -95,6 +100,7 @@ mock.module("convex/react", () => ({
     isAuthenticated: mockConvexState.isAuthenticated,
     isLoading: mockConvexState.isLoading,
   }),
+  useMutation: () => async () => null,
   useQuery: (_queryRef: unknown, args: unknown) =>
     args === "skip" ? undefined : mockConvexState.profile,
 }));
@@ -145,6 +151,10 @@ import UseCaseDetailPage, {
   generateStaticParams as generateUseCaseParams,
 } from "../app/use-cases/[slug]/page";
 import { PricingBottomCta, PricingTableSection } from "../components/pricing/pricing-page-client";
+import { BookingProPreview } from "../components/activation/pro-upsell-previews";
+import { FeatureGate } from "../components/features/feature-gate";
+import { LiveTrafficContext } from "../components/features/live-traffic-context";
+import { ProFeatures } from "../components/features/pro-features";
 import { SeoBreadcrumbs } from "../components/seo/seo-breadcrumbs";
 import { SeoFaqSection } from "../components/seo/seo-faq-section";
 import {
@@ -483,10 +493,20 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
         (f) => `lib/og/${f}`,
       ),
       ...Array.from(
-        new Bun.Glob("{pricing,features,blog,faq}/**/opengraph-image.tsx").scanSync({
+        new Bun.Glob(
+          "{pricing,features,blog,faq,contact,privacy,terms,advertising}/**/opengraph-image.tsx",
+        ).scanSync({
           cwd: `${rootDir}/app`,
         }),
       ).map((f) => `app/${f}`),
+      ...Array.from(
+        new Bun.Glob("{contact,privacy,terms,advertising}/**/*.{ts,tsx}").scanSync({
+          cwd: `${rootDir}/app`,
+        }),
+      ).map((f) => `app/${f}`),
+      "components/contact/contact-page-client.tsx",
+      "components/activation/pro-upsell-previews.tsx",
+      "lib/pro-upsell-previews.ts",
       "components/acquisition/handle-claim-widget.tsx",
       "components/acquisition/handle-claim-cta-box.tsx",
       "components/acquisition/unclaimed-handle-card.tsx",
@@ -1463,18 +1483,128 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       for (const page of ALL_SEO_PAGES) {
         expect(urls).toContain(toCanonicalUrl(page.path));
       }
-      // Untouched legal/contact pages retain their historical lastModified dates
+      // Untouched legal/contact pages retain their historical lastModified dates, and /advertising is included
       const privacyEntry = entries.find((e) => e.url === `${SITE_URL}/privacy`);
       const termsEntry = entries.find((e) => e.url === `${SITE_URL}/terms`);
       const contactEntry = entries.find((e) => e.url === `${SITE_URL}/contact`);
+      const advertisingEntry = entries.find((e) => e.url === `${SITE_URL}/advertising`);
       expect(privacyEntry?.lastModified).toEqual(new Date("2026-05-15T00:00:00Z"));
       expect(termsEntry?.lastModified).toEqual(new Date("2026-05-15T00:00:00Z"));
       expect(contactEntry?.lastModified).toEqual(new Date("2026-12-06T00:00:00Z"));
+      expect(advertisingEntry?.url).toBe(`${SITE_URL}/advertising`);
+      expect(advertisingEntry?.lastModified).toEqual(new Date(`${SEO_LAST_MODIFIED}T00:00:00Z`));
     } finally {
       if (prevConvexUrl !== undefined) {
         process.env.NEXT_PUBLIC_CONVEX_URL = prevConvexUrl;
       }
     }
+  });
+
+  test("FeatureGate and ProFeatures SSR wiring renders previews + LiveTrafficContext on upsell, suppresses prices on legacy_plan, and gates loading/unlocked cleanly", () => {
+    mockClerkAuth = { isLoaded: true, isSignedIn: true, userId: "user_free", has: () => false };
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: { userId: "user_free" },
+    };
+
+    // 1. Free upsell -> AnalyticsProPreview + LiveTrafficContext + CheckoutButton + PLAN_CATALOG price
+    const freeAnalyticsHtml = renderToStaticMarkup(
+      createElement(ProFeatures, {
+        effectivePlan: "free",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+        basicAnalytics: { pageViews: 42, linkClicks: 11 },
+      }),
+    );
+    expect(freeAnalyticsHtml).toContain("Example Pro preview");
+    expect(freeAnalyticsHtml).toContain("42");
+    expect(freeAnalyticsHtml).toContain("11");
+    expect(freeAnalyticsHtml).toContain(PLAN_CATALOG.pro.price.annual);
+    expect(freeAnalyticsHtml).toContain('data-testid="clerk-checkout-button"');
+
+    // 2. Legacy Stripe unmapped plan -> preview rendered with ZERO `$` prices, ZERO CheckoutButton, NEVER labeled Free:
+    const legacyAnalyticsHtml = renderToStaticMarkup(
+      createElement(ProFeatures, {
+        effectivePlan: "free",
+        isPlanLoaded: true,
+        activeLegacyPlan: "legacy",
+        isLegacyPlanChecked: true,
+      }),
+    );
+    expect(legacyAnalyticsHtml).toContain("Example Pro preview");
+    expect(legacyAnalyticsHtml).toContain("Contact Billing Support");
+    expect(legacyAnalyticsHtml).not.toContain("$");
+    expect(legacyAnalyticsHtml).not.toContain("Free:");
+    expect(legacyAnalyticsHtml).not.toContain('data-testid="clerk-checkout-button"');
+
+    // 3. Loading state -> fails closed (renders neither preview nor CheckoutButton)
+    const loadingAnalyticsHtml = renderToStaticMarkup(
+      createElement(ProFeatures, {
+        effectivePlan: "free",
+        isPlanLoaded: false,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: false,
+      }),
+    );
+    expect(loadingAnalyticsHtml).not.toContain("Example Pro preview");
+    expect(loadingAnalyticsHtml).not.toContain('data-testid="clerk-checkout-button"');
+
+    // 4. Unlocked Pro -> renders AnalyticsDashboard child, never preview or CheckoutButton
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: undefined,
+    };
+    const proAnalyticsHtml = renderToStaticMarkup(
+      createElement(ProFeatures, {
+        effectivePlan: "pro",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+      }),
+    );
+    expect(proAnalyticsHtml).toContain("View your page performance metrics");
+    expect(proAnalyticsHtml).not.toContain("Example Pro preview");
+    expect(proAnalyticsHtml).not.toContain('data-testid="clerk-checkout-button"');
+
+    // 5. FeatureGate render-prop contextSlot for #bookings passes authoritative gateState + effectivePlan
+    const bookingLegacyHtml = renderToStaticMarkup(
+      createElement(
+        FeatureGate,
+        {
+          title: "Booking Form",
+          description: "Let visitors book time with you seamlessly",
+          requiredPlan: "pro",
+          source: "profile_booking",
+          effectivePlan: "premium",
+          isPlanLoaded: true,
+          activeLegacyPlan: "premium",
+          isLegacyPlanChecked: true,
+          contextSlot: (gateState, resolvedPlan) =>
+            createElement(
+              "div",
+              null,
+              createElement(LiveTrafficContext, { pageViews: 19, linkClicks: 5, compact: true }),
+              createElement(BookingProPreview, {
+                surface: "profile",
+                handle: "alice_one",
+                currentPlan: resolvedPlan,
+                isLegacyPlan: gateState.kind === "legacy_plan",
+                legacyPlan: gateState.kind === "legacy_plan" ? gateState.legacyPlan : null,
+                trackingEnabled: false,
+              }),
+            ),
+        },
+        createElement("div", null, "Unlocked booking widget"),
+      ),
+    );
+    expect(bookingLegacyHtml).toContain("Example Pro preview");
+    expect(bookingLegacyHtml).toContain("getat.me/alice_one");
+    expect(bookingLegacyHtml).toContain("Premium (Legacy)");
+    expect(bookingLegacyHtml).not.toContain("$");
+    expect(bookingLegacyHtml).not.toContain('data-testid="clerk-checkout-button"');
   });
 
   test("robots.ts allows all 17 SEO paths and new UI components enforce table & link-text accessibility", async () => {
@@ -1492,6 +1622,19 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
         ).toBe(false);
       }
     }
+
+    for (const utilityPath of ["/contact", "/privacy", "/terms", "/advertising"]) {
+      for (const rule of disallows) {
+        const cleanRule = rule.replace(/\$$/, "");
+        expect(
+          utilityPath.startsWith(cleanRule),
+          `${utilityPath} must not match disallow ${rule}`,
+        ).toBe(false);
+      }
+    }
+
+    const footerLinksSrc = await Bun.file(`${rootDir}/components/footer.tsx`).text();
+    expect(footerLinksSrc).toContain('href: "/advertising"');
 
     const tableSrc = await Bun.file(`${rootDir}/components/seo/seo-comparison-table.tsx`).text();
     expect(tableSrc).toContain('role="region"');

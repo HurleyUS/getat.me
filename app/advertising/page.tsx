@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "@/lib/structured-data";
 import {
   PiMegaphoneLight,
   PiTargetLight,
@@ -10,6 +12,42 @@ import {
   PiArrowRightLight,
   PiEnvelopeSimpleLight,
 } from "react-icons/pi";
+
+const advertisingUrl = toCanonicalUrl("/advertising");
+const advertisingDescription =
+  "Partner with GetAt.Me to reach engaged creators, consultants, and service professionals with brand-safe placements and transparent reporting.";
+const advertisingOgImage = buildRouteOgImage(
+  "/advertising",
+  "Advertise on GetAt.Me — Partner With Creators & Service Professionals",
+);
+
+export const metadata: Metadata = {
+  title: "Advertising",
+  description: advertisingDescription,
+  alternates: {
+    canonical: advertisingUrl,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: advertisingUrl,
+    siteName: "GetAt.Me",
+    title: "Advertising | GetAt.Me",
+    description: advertisingDescription,
+    images: [advertisingOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Advertising | GetAt.Me",
+    description: advertisingDescription,
+    creator: TWITTER_CREATOR,
+    images: [advertisingOgImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default function AdvertisingPage() {
   const benefits = [

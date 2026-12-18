@@ -43,6 +43,7 @@ import {
 import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
 import { ProfileActivationNudge } from "@/components/activation/profile-activation-nudge";
 import { ProfileTractionPrompt } from "@/components/activation/profile-traction-prompt";
+import { BookingProPreview } from "@/components/activation/pro-upsell-previews";
 import {
   AddLinkForm,
   type AddLinkPrefillRequest,
@@ -1201,15 +1202,25 @@ export default function ProfilePage() {
               isPlanLoaded={isPlanLoaded}
               activeLegacyPlan={activeLegacyPlan}
               isLegacyPlanChecked={isLegacyPlanChecked}
-              contextSlot={
-                upsellBasicAnalytics ? (
-                  <LiveTrafficContext
-                    pageViews={upsellBasicAnalytics.pageViews}
-                    linkClicks={upsellBasicAnalytics.linkClicks}
-                    compact
+              contextSlot={(gateState, resolvedPlan) => (
+                <div className="space-y-3 min-w-0">
+                  {upsellBasicAnalytics ? (
+                    <LiveTrafficContext
+                      pageViews={upsellBasicAnalytics.pageViews}
+                      linkClicks={upsellBasicAnalytics.linkClicks}
+                      compact
+                    />
+                  ) : null}
+                  <BookingProPreview
+                    surface="profile"
+                    handle={canonicalHandle}
+                    currentPlan={resolvedPlan}
+                    isLegacyPlan={gateState.kind === "legacy_plan"}
+                    legacyPlan={gateState.kind === "legacy_plan" ? gateState.legacyPlan : null}
+                    trackingEnabled={shouldTrackUpsellImpression(gateState)}
                   />
-                ) : undefined
-              }
+                </div>
+              )}
             >
               <BookingSection
                 effectivePlan={effectivePlan}
