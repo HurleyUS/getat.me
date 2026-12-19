@@ -106,7 +106,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: ["linktree", "stan-store", "carrd"],
     relatedUseCaseSlugs: ["consultants", "coaches", "local-businesses"],
-    relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
+    relatedTemplateSlugs: ["coach-discovery-call-bio", "freelancer-portfolio-hub"],
     relatedBlogSlugs: ["link-in-bio-for-consultants"],
   },
   {
@@ -402,6 +402,199 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["linktree", "beacons", "bio-link"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "freelancer-portfolio-hub"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "coach-discovery-call-bio",
+    path: "/templates/coach-discovery-call-bio",
+    source: "template_coach_discovery_call",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Coach Discovery-Call Bio Page Blueprint",
+    description:
+      "Launch a coaching link-in-bio on GetAt.Me using Tomorrow or Macchiato themes, native intro-call booking, client reviews, and live chat.",
+    eyebrow: "Setup Blueprint · Coaches & Advisors",
+    h1: "Coach Discovery-Call & Client-Proof Bio Blueprint",
+    lead: `Turn social followers into booked intro sessions using the Tomorrow or Macchiato theme paired with your coaching offers, native Pro booking form (${PRO_PRICE_LABEL}), client testimonials, and live Q&A messaging.`,
+    shortName: "Coach Discovery-Call Blueprint",
+    shortSummary:
+      "Tomorrow / Macchiato layout recipe pairing coaching offers with native intro-call booking, client reviews, and live Q&A.",
+    bestFor: "Business, career, executive, fitness, and life coaches",
+    primaryTheme: "tomorrow",
+    alternateTheme: "macchiato",
+    mockHandle: "@sam_coaches",
+    mockHeadline: "Sam Patel · Executive Coach",
+    mockBio: "1:1 leadership coaching & career strategy for senior operators.",
+    mockLinks: ["Book a 30-Min Intro Call", "Coaching Programs & FAQ", "Client Stories & Outcomes"],
+    mockHighlightPill: "Intro-Call Booking · Reviews",
+    recommendedLinkTemplateIds: ["calendly", "website", "linkedin", "instagram", "email"],
+    blueprintBlocks: [
+      {
+        title: "Trust-First Coaching Header & Tomorrow / Macchiato Theme",
+        description:
+          "Lead with your portrait, cover photo, clear coaching outcome statement, and personal getat.me URL plus QR code.",
+        tier: "free",
+      },
+      {
+        title: "Core Program & Application Links",
+        description: `Highlight your top ${FREE_LINK_LIMIT} links on Free (expandable to ${FREE_MAX_LINKS} via friend invites) using one-click Business & Social link templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Program, Podcast & Resource Sections",
+        description: `Group 1:1 coaching, group cohorts, podcasts, and free guides in collapsible sections starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+        tier: "premium",
+      },
+      {
+        title: "Native Intro-Call Booking Form & Owner .ics Export",
+        description:
+          "Let warm followers book a 30-minute discovery call directly on your page (default Mon–Fri 9–5) with one-click .ics export.",
+        tier: "pro",
+      },
+      {
+        title: "Client Testimonials, Live Q&A Chat & Custom Domain",
+        description:
+          "Display verified client ratings above your booking CTA, answer pre-call questions in live chat, and connect your domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening/Weekend Availability & Payment Settings",
+        description:
+          "Open custom weekly coaching hours, configure appointment payment settings, publish rich updates, and apply for Verified & Vetted badges on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your coaching handle free and pick Tomorrow or Macchiato",
+        description: `Sign up free with no credit card required and choose Tomorrow (editorial graphite) or Macchiato (calm indigo) from the ${THEME_COUNT} built-in themes.`,
+      },
+      {
+        title: "Add coaching offer, social, and email templates",
+        description: `Select Website, LinkedIn, Instagram, Email, and Booking links from the ${LINK_TEMPLATE_COUNT} templates and order your primary offer first.`,
+      },
+      {
+        title: "Turn on Pro intro-call bookings, reviews, and live chat",
+        description: `Activate Pro (${PRO_PRICE_LABEL}) to capture discovery calls, showcase client testimonials, track 30-day link clicks, and connect your own domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How is the Coach Discovery-Call Blueprint different from the Consultant Blueprint?",
+        answer:
+          "This blueprint pairs Tomorrow and Macchiato themes with social-to-coaching conversion blocks — connecting Instagram, LinkedIn, and program FAQs directly into Pro intro-call bookings, client reviews, and live Q&A messaging.",
+      },
+      {
+        question: "Can coaches add evening or Saturday discovery-call slots?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM booking slots with owner .ics export, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly schedules for evenings and weekends.`,
+      },
+      {
+        question: "Can I start using this coaching layout without paying upfront?",
+        answer: `Yes. Launch free forever with your handle, Tomorrow or Macchiato theme, QR sharing, and ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), then upgrade to Pro when ready.`,
+      },
+    ],
+    relatedComparisonSlugs: ["stan-store", "campsite", "taplink"],
+    relatedUseCaseSlugs: ["coaches", "consultants"],
+    relatedTemplateSlugs: ["consultant-booking-page", "local-service-booking-hub"],
+    relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "local-service-booking-hub",
+    path: "/templates/local-service-booking-hub",
+    source: "template_local_service_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Local Service Booking Bio Page Blueprint",
+    description:
+      "Build a local service link-in-bio on GetAt.Me with Frappe or Tokyo themes, counter QR codes, Maps directions, bookings, and reviews.",
+    eyebrow: "Setup Blueprint · Local & Service Businesses",
+    h1: "Local Service QR & Appointment-Booking Bio Blueprint",
+    lead: `Bridge front-desk QR codes, business cards, and Instagram bios directly into booked appointments using Frappe or Tokyo themes, built-in Location/Phone templates, and Pro native bookings & reviews (${PRO_PRICE_LABEL}).`,
+    shortName: "Local Service Booking Blueprint",
+    shortSummary:
+      "Frappe / Tokyo layout recipe pairing counter QR codes, Maps directions, tap-to-call phone, native bookings, and customer reviews.",
+    bestFor: "Salons, barbers, studios, photographers, trainers & local pros",
+    primaryTheme: "frappe",
+    alternateTheme: "tokyo",
+    mockHandle: "@oakst_studio",
+    mockHeadline: "Oak Street Grooming Studio",
+    mockBio: "Walk-ins welcome · Scan our counter QR to book your next visit.",
+    mockLinks: ["Book Your Appointment", "Directions on Google Maps", "Call the Front Desk"],
+    mockHighlightPill: "Counter QR · Native Bookings",
+    recommendedLinkTemplateIds: ["location", "phone", "website", "instagram", "email"],
+    blueprintBlocks: [
+      {
+        title: "Storefront Branding & Printable Counter QR Code",
+        description:
+          "Pair your shop cover photo, Frappe or Tokyo theme, and built-in QR code ready for checkout counters, flyers, and business cards.",
+        tier: "free",
+      },
+      {
+        title: "One-Click Google Maps, Phone & Email Links",
+        description: `Insert Location, Phone, Website, and Instagram templates immediately within your ${FREE_LINK_LIMIT} Free base links (up to ${FREE_MAX_LINKS} via friend invites).`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Service Menus & Gallery Sections",
+        description: `Organize services, pricing PDFs, galleries, and social channels into collapsible sections starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+        tier: "premium",
+      },
+      {
+        title: "Native Appointment Booking Form & .ics Export",
+        description:
+          "Capture 30-minute appointment requests directly on mobile with owner .ics calendar export and email reschedule/cancel controls on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Local Customer Reviews, Live Chat & Neighborhood Referrals",
+        description:
+          "Display verified customer ratings, answer quick availability questions in live messaging, and cross-refer trusted local partners on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Custom Shop Hours, Payment Settings & Concierge Domain",
+        description:
+          "Connect your shop domain via Pro concierge DNS setup, and unlock custom weekend/evening availability plus appointment payment settings on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your local business handle and pick Frappe or Tokyo",
+        description:
+          "Create your free GetAt.Me account, upload your storefront or logo banner, and apply Frappe or Tokyo in Theme Selector.",
+      },
+      {
+        title: "Drop in Location, Phone, Website, and Instagram templates",
+        description: `Use GetAt.Me's built-in Business and Social templates so walk-in and Instagram visitors get directions or tap-to-call in one click.`,
+      },
+      {
+        title: "Print your QR code and activate Pro bookings & reviews",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to turn on native appointment bookings, local customer testimonials, live chat, and concierge custom domain setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How do local service businesses share this blueprint with walk-in customers?",
+        answer:
+          "Every GetAt.Me profile includes QR code sharing on Free, so you can place your QR code on front desks, receipts, flyers, and business cards to send customers straight to your directions, reviews, and booking form.",
+      },
+      {
+        question: "Which built-in link templates work best for local shops and studios?",
+        answer:
+          "Start with the Location (Google Maps), Phone (tap-to-call), Email, Website, and Instagram templates, plus optional Venmo, Cash App, or PayPal tip/payment links.",
+      },
+      {
+        question: "Can a local shop open Saturday or evening appointment hours on GetAt.Me?",
+        answer: `Yes. Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9–5 booking slots, and ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly booking schedules and appointment payment settings.`,
+      },
+    ],
+    relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: ["coach-discovery-call-bio", "consultant-booking-page"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
 ] as const;

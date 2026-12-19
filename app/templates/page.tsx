@@ -28,6 +28,8 @@ export const metadata = buildSeoPageMetadata({
     "consultant bio page template",
     "creator link in bio template",
     "musician epk link in bio",
+    "coach discovery call bio template",
+    "local service booking link in bio",
   ],
 });
 

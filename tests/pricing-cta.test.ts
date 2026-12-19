@@ -401,7 +401,7 @@ describe("Convex bounded queries, unmapped legacy entitlement safety, and Convex
 });
 
 describe("PostHog SEO conversion funnel dashboard definition", () => {
-  test("dashboard JSON defines valid FunnelsQuery tiles and matches all 17 SEO sources while rejecting non-SEO sources", async () => {
+  test("dashboard JSON defines valid FunnelsQuery tiles and matches all 22 SEO sources while rejecting non-SEO sources", async () => {
     const raw = await Bun.file(
       `${rootDir}/docs/posthog/seo-conversion-funnel.dashboard.json`,
     ).text();
@@ -469,9 +469,14 @@ describe("PostHog SEO conversion funnel dashboard definition", () => {
       "subscribed",
     ]);
 
-    // Compile and verify the actual anchored RE2 sourcePattern against all 17 real SEO page sources
+    // Compile and verify the actual anchored RE2 sourcePattern against all 22 real SEO page sources
     const regex = new RegExp(dashboard.sourcePattern);
     expect(dashboard.sourcePattern.startsWith("^")).toBe(true);
+
+    const EXPECTED_SEO_PAGE_COUNT = 22;
+    expect(COMPARISON_PAGES).toHaveLength(8);
+    expect(USE_CASE_PAGES).toHaveLength(5);
+    expect(TEMPLATE_PAGES).toHaveLength(6);
 
     const allSeoSources = [
       SEO_HUB_PAGES.compare.source,
@@ -481,7 +486,7 @@ describe("PostHog SEO conversion funnel dashboard definition", () => {
       ...USE_CASE_PAGES.map((p) => p.source),
       ...TEMPLATE_PAGES.map((p) => p.source),
     ];
-    expect(allSeoSources).toHaveLength(17);
+    expect(allSeoSources).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
     for (const source of allSeoSources) {
       expect(
         regex.test(source),

@@ -67,10 +67,10 @@ export const SEO_HUB_PAGES: {
     priority: 0.9,
     title: "Compare GetAt.Me vs Top Link-in-Bio Tools (2026)",
     description:
-      "Compare GetAt.Me vs Linktree, Beacons, Stan Store, Carrd, and Bio.link on plans, bookings, custom domains, reviews, and live chat.",
+      "Compare GetAt.Me vs Linktree, Beacons, Stan Store, Carrd, Bio.link, Campsite.bio, Taplink, and discontinued Bento.me on bookings & Pro plans.",
     eyebrow: "2026 Platform Comparisons",
     h1: "Compare GetAt.Me Against Top Link-in-Bio Alternatives",
-    lead: `Honest, side-by-side comparisons against Linktree, Beacons, Stan Store, Carrd, and Bio.link — including Free forever and Pro (${PRO_PRICE_LABEL}) tiers so you can pick the right fit.`,
+    lead: `Honest, side-by-side comparisons against Linktree, Beacons, Stan Store, Carrd, Bio.link, Campsite.bio, and Taplink — plus a migration guide for discontinued Bento.me — with Free forever and Pro (${PRO_PRICE_LABEL}) tiers.`,
     faqs: [
       {
         question: "What makes GetAt.Me different from standard link-in-bio directories?",

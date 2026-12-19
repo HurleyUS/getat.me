@@ -7,6 +7,7 @@ import {
   formatPlanPriceSummary,
   hasActiveLegacySubscription,
   type PaidPlanKey,
+  type PlanPeriod,
   type PlanTier,
 } from "./plans";
 
@@ -23,6 +24,14 @@ export const PRO_PREVIEW_SURFACES = ["dashboard", "profile"] as const;
 export type ProPreviewSurface = (typeof PRO_PREVIEW_SURFACES)[number];
 
 export const PRO_PREVIEW_INTERACTED_EVENT = "pro_preview_interacted" as const;
+
+export const PRO_SUMMARY_BILLING_TOGGLED_EVENT = "pro_summary_billing_toggled" as const;
+
+export const PRO_SUMMARY_BILLING_PLANS = ["free", "premium"] as const;
+export type ProSummaryBillingPlan = (typeof PRO_SUMMARY_BILLING_PLANS)[number];
+
+export const PRO_SUMMARY_BILLING_SURFACES = ["dashboard"] as const;
+export type ProSummaryBillingSurface = (typeof PRO_SUMMARY_BILLING_SURFACES)[number];
 
 export const PRO_PREVIEW_LABEL = "Example Pro preview" as const;
 
@@ -499,6 +508,90 @@ export function resetDashboardProSummaryStateForTesting(): void {
   memoryDismissedSummaryUsers.clear();
 }
 
+export interface ProSummaryBillingView {
+  readonly period: PlanPeriod;
+  readonly toggleLabel: string;
+  readonly priceDisplay: string;
+  readonly detailText: string;
+  readonly srAnnouncement: string;
+}
+
+/**
+ * Builds Monthly and Annual Pro summary readout views strictly from `PLAN_CATALOG.pro`
+ * and `computePlanAnnualSavings("pro")` with zero hardcoded prices.
+ */
+export function buildProSummaryBillingViews(): Readonly<Record<PlanPeriod, ProSummaryBillingView>> {
+  const proName = PLAN_CATALOG.pro.name;
+  const annualPrice = PLAN_CATALOG.pro.price.annual;
+  const monthlyPrice = PLAN_CATALOG.pro.price.month;
+  const proSavings = computePlanAnnualSavings("pro");
+  const hasSavings = proSavings.annualSavingsCents > 0;
+
+  return {
+    annual: {
+      period: "annual",
+      toggleLabel: hasSavings ? `Annual · Save ${proSavings.savingsPercent}%` : "Annual",
+      priceDisplay: annualPrice,
+      detailText: hasSavings
+        ? `billed annually (${proSavings.annualBilledTotalDisplay}/yr) — save ${proSavings.annualSavingsDisplay}/yr (${proSavings.savingsPercent}% off)`
+        : `billed annually (${proSavings.annualBilledTotalDisplay}/yr)`,
+      srAnnouncement: hasSavings
+        ? `${proName} billed annually: ${annualPrice} (${proSavings.annualBilledTotalDisplay} per year). Save ${proSavings.annualSavingsDisplay} per year, ${proSavings.savingsPercent}% off monthly.`
+        : `${proName} billed annually: ${annualPrice} (${proSavings.annualBilledTotalDisplay} per year).`,
+    },
+    month: {
+      period: "month",
+      toggleLabel: "Monthly",
+      priceDisplay: monthlyPrice,
+      detailText: hasSavings
+        ? `billed monthly (${proSavings.monthlyYearTotalDisplay}/yr) — save ${proSavings.annualSavingsDisplay}/yr (${proSavings.savingsPercent}%) on annual`
+        : `billed monthly (${proSavings.monthlyYearTotalDisplay}/yr)`,
+      srAnnouncement: hasSavings
+        ? `${proName} billed monthly: ${monthlyPrice} (${proSavings.monthlyYearTotalDisplay} per year). Switch to annual to save ${proSavings.annualSavingsDisplay} per year, ${proSavings.savingsPercent}% off.`
+        : `${proName} billed monthly: ${monthlyPrice} (${proSavings.monthlyYearTotalDisplay} per year).`,
+    },
+  };
+}
+
+export function resolveProSummaryBillingView(
+  period?: PlanPeriod | string | null,
+): ProSummaryBillingView {
+  const views = buildProSummaryBillingViews();
+  return period === "month" ? views.month : views.annual;
+}
+
+export interface InviteFriendsProNote {
+  readonly leadText: string;
+  readonly linkLabel: string;
+  readonly savingsSuffix: string;
+  readonly href: string;
+}
+
+/**
+ * Resolves the concise non-Pro companion upsell note on `InviteFriendsCard` strictly from
+ * `PLAN_CATALOG.pro` and `computePlanAnnualSavings("pro")`. Never used on `legacy_plan`.
+ */
+export function resolveInviteFriendsProNote(params: {
+  hasUnlimitedLinks: boolean;
+}): InviteFriendsProNote {
+  const proName = PLAN_CATALOG.pro.name;
+  const annualPrice = PLAN_CATALOG.pro.price.annual;
+  const monthlyPrice = PLAN_CATALOG.pro.price.month;
+  const proSavings = computePlanAnnualSavings("pro");
+
+  return {
+    leadText: params.hasUnlimitedLinks
+      ? "Ready for bookings, 30-day analytics & custom domain? "
+      : "Need unlimited links right now plus bookings, 30-day analytics & custom domain? ",
+    linkLabel: `Upgrade to ${proName} (${annualPrice} billed annually)`,
+    savingsSuffix:
+      proSavings.annualSavingsCents > 0
+        ? ` — save ${proSavings.savingsPercent}% (${proSavings.annualSavingsDisplay}/yr) vs ${monthlyPrice} monthly.`
+        : ".",
+    href: "/pricing?source=referral_invite_card",
+  };
+}
+
 export interface DashboardProUnlockSummaryInput {
   isOwner: boolean;
   isSignedIn: boolean;
@@ -524,6 +617,7 @@ export type DashboardProUnlockSummaryState =
       readonly body: string;
       readonly priceSummary: string;
       readonly savingsLabel: string | null;
+      readonly billingViews: Readonly<Record<PlanPeriod, ProSummaryBillingView>>;
       readonly pricingHref: string;
     };
 
@@ -564,6 +658,7 @@ export function resolveDashboardProUnlockSummaryState(
     proSavings.annualSavingsCents > 0
       ? `Save ${proSavings.annualSavingsDisplay}/yr (${proSavings.savingsPercent}% off) billed annually`
       : null;
+  const billingViews = buildProSummaryBillingViews();
   const pricingHref = `/pricing?source=${DASHBOARD_PRO_SUMMARY_SOURCE}`;
 
   if (params.effectivePlan === "premium") {
@@ -575,6 +670,7 @@ export function resolveDashboardProUnlockSummaryState(
       body: `Your ${formatPlanDisplayName("premium")} plan already includes unlimited links. Preview 30-min bookings, concierge custom domain setup, and 14-day analytics below — plus live chat and reviews on your profile.`,
       priceSummary,
       savingsLabel,
+      billingViews,
       pricingHref,
     };
   }
@@ -587,6 +683,7 @@ export function resolveDashboardProUnlockSummaryState(
     body: `Preview interactive examples of 30-min bookings, concierge custom domain setup, and 14-day analytics below — plus unlimited links, live chat, and reviews.`,
     priceSummary,
     savingsLabel,
+    billingViews,
     pricingHref,
   };
 }

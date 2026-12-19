@@ -31,7 +31,8 @@ import {
   type InviteShareMethod,
 } from "@/lib/invite-referrals";
 import { resolveLegacyUpgradeActionState } from "@/lib/limit-upsell";
-import { FREE_LINK_LIMIT, PLAN_CATALOG, type PlanTier } from "@/lib/plans";
+import { FREE_LINK_LIMIT, type PlanTier } from "@/lib/plans";
+import { resolveInviteFriendsProNote } from "@/lib/pro-upsell-previews";
 
 interface InviteFriendsCardProps {
   handle: string;
@@ -198,6 +199,7 @@ function InviteFriendsCardInner({
   const HeadingTag = headingLevel;
   const maxTotalFreeLinks = FREE_LINK_LIMIT + maxBonusLinkSlots;
   const progressPercent = Math.round((bonusLinkSlots / maxBonusLinkSlots) * 100);
+  const proNote = resolveInviteFriendsProNote({ hasUnlimitedLinks });
   const socialLinks: Array<{
     method: "x" | "linkedin" | "whatsapp";
     label: string;
@@ -267,7 +269,7 @@ function InviteFriendsCardInner({
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-5 min-w-0">
           {/* Invite URL + Copy / Web Share */}
           {inviteUrl && (
             <div className="flex flex-col sm:flex-row gap-2">
@@ -422,24 +424,23 @@ function InviteFriendsCardInner({
 
           {/* Companion Pro upgrade note (shown only for non-Pro users after legacy check resolves) */}
           {!effectiveIsPro && upgradeActionState.kind === "upsell" && (
-            <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
-              {hasUnlimitedLinks
-                ? "Ready for bookings, 30-day analytics & custom domain? "
-                : "Need unlimited links right now plus bookings, 30-day analytics & custom domain? "}
+            <p className="mb-0 border-t border-foreground/20 pt-3 text-xs leading-relaxed text-card-foreground/85 min-w-0 tabular-nums">
+              {proNote.leadText}
               <Link
-                href="/pricing?source=referral_invite_card"
-                className="font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+                href={proNote.href}
+                className="font-semibold text-card-foreground underline underline-offset-4 hover:text-card-foreground/85 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card rounded-xs"
               >
-                Upgrade to Pro ({PLAN_CATALOG.pro.price.annual})
+                {proNote.linkLabel}
               </Link>
+              {proNote.savingsSuffix}
             </p>
           )}
           {!effectiveIsPro && upgradeActionState.kind === "legacy_plan" && (
-            <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
+            <p className="mb-0 border-t border-foreground/20 pt-3 text-xs leading-relaxed text-card-foreground/85 min-w-0">
               Want bookings, 30-day analytics &amp; custom domain on your legacy account?{" "}
               <Link
                 href="/contact"
-                className="font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+                className="font-semibold text-card-foreground underline underline-offset-4 hover:text-card-foreground/85 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card rounded-xs"
               >
                 Contact billing support
               </Link>

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { getFunctionName } from "convex/server";
 import * as realNextNavigation from "next/navigation";
 
 // Mutable state for the single consolidated browser-hook mock (reset in `afterEach` so
@@ -16,6 +17,7 @@ interface MockConvexState {
   isAuthenticated: boolean;
   isLoading: boolean;
   profile: Record<string, unknown> | null | undefined;
+  inviteStats?: Record<string, unknown> | null | undefined;
 }
 
 const defaultClerkAuthState = (): MockClerkAuthState => ({
@@ -29,6 +31,7 @@ const defaultConvexState = (): MockConvexState => ({
   isAuthenticated: false,
   isLoading: false,
   profile: undefined,
+  inviteStats: undefined,
 });
 
 let mockClerkAuth: MockClerkAuthState = defaultClerkAuthState();
@@ -101,8 +104,17 @@ mock.module("convex/react", () => ({
     isLoading: mockConvexState.isLoading,
   }),
   useMutation: () => async () => null,
-  useQuery: (_queryRef: unknown, args: unknown) =>
-    args === "skip" ? undefined : mockConvexState.profile,
+  useQuery: (queryRef: unknown, args: unknown) => {
+    if (args === "skip") return undefined;
+    try {
+      if (getFunctionName(queryRef as never) === "inviteReferrals:getMyInviteStats") {
+        return mockConvexState.inviteStats;
+      }
+    } catch {
+      // Fall back to default profile mock for non-FunctionReference stubs
+    }
+    return mockConvexState.profile;
+  },
 }));
 
 mock.module("next/navigation", () => ({
@@ -154,6 +166,7 @@ import { PricingBottomCta, PricingTableSection } from "../components/pricing/pri
 import { BookingProPreview } from "../components/activation/pro-upsell-previews";
 import { CustomDomainCard } from "../components/features/custom-domain-card";
 import { FeatureGate } from "../components/features/feature-gate";
+import { InviteFriendsCard } from "../components/features/invite-friends-card";
 import { LiveTrafficContext } from "../components/features/live-traffic-context";
 import { ProFeatures } from "../components/features/pro-features";
 import { SeoBreadcrumbs } from "../components/seo/seo-breadcrumbs";
@@ -175,6 +188,7 @@ import { RESERVED_HANDLES } from "../lib/handles";
 import { resetReferralStorageForTesting } from "../lib/invite-referral-storage";
 import { resolveReferralLandingSurface } from "../lib/invite-referrals";
 import { LINK_TEMPLATE_BY_ID } from "../lib/link-templates";
+import { computePlanAnnualSavings } from "../lib/plan-fit-estimator";
 import { PAID_PLAN_ORDER, PLAN_CATALOG } from "../lib/plans";
 import {
   COMPARISON_DISCLAIMER,
@@ -205,6 +219,12 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
+const EXPECTED_COMPARISON_COUNT = 8;
+const EXPECTED_USE_CASE_COUNT = 5;
+const EXPECTED_TEMPLATE_COUNT = 6;
+const EXPECTED_SEO_PAGE_COUNT =
+  3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
+
 const ALL_SEO_PAGES: readonly SeoBasePageData[] = [
   SEO_HUB_PAGES.compare,
   SEO_HUB_PAGES.useCases,
@@ -230,8 +250,11 @@ afterEach(() => {
 });
 
 describe("SEO registries, route metadata, prototype pollution, and link graph", () => {
-  test("all 17 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
-    expect(ALL_SEO_PAGES).toHaveLength(17);
+  test("all 22 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
+    expect(COMPARISON_PAGES).toHaveLength(EXPECTED_COMPARISON_COUNT);
+    expect(USE_CASE_PAGES).toHaveLength(EXPECTED_USE_CASE_COUNT);
+    expect(TEMPLATE_PAGES).toHaveLength(EXPECTED_TEMPLATE_COUNT);
+    expect(ALL_SEO_PAGES).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
 
     const paths = new Set<string>();
     const sources = new Set<string>();
@@ -295,7 +318,7 @@ describe("SEO registries, route metadata, prototype pollution, and link graph", 
     ]);
 
     const allResolved = [...hubEntries, ...detailEntries];
-    expect(allResolved).toHaveLength(17);
+    expect(allResolved).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
 
     for (const { path, metadata } of allResolved) {
       const renderedTitle = resolveRenderedTitle(
@@ -509,8 +532,10 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
       "components/activation/pro-upsell-previews.tsx",
       "components/activation/dashboard-pro-unlock-summary.tsx",
       "components/features/custom-domain-card.tsx",
+      "components/features/invite-friends-card.tsx",
       "hooks/use-dashboard-pro-unlock-summary.ts",
       "lib/pro-upsell-previews.ts",
+      "lib/llms-headers.ts",
       "components/acquisition/handle-claim-widget.tsx",
       "components/acquisition/handle-claim-cta-box.tsx",
       "components/acquisition/unclaimed-handle-card.tsx",
@@ -551,8 +576,8 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
   });
 });
 
-describe("SSR rendering of all 17 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
-  test("all 17 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
+describe("SSR rendering of all 22 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
+  test("all 22 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
     const allowedCatalogDollars = new Set(
       PAID_PLAN_ORDER.flatMap((key) => [
         `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
@@ -594,7 +619,14 @@ describe("SSR rendering of all 17 SEO pages, structured JSON-LD, XSS escaping, a
       renderedPages.push({ page: tpl, html: renderToStaticMarkup(element) });
     }
 
-    expect(renderedPages).toHaveLength(17);
+    expect(renderedPages).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
+
+    // Post-shutdown truthfulness check for discontinued Bento.me comparison page
+    const bentoRendered = renderedPages.find((entry) => entry.page.path === "/compare/bento");
+    expect(bentoRendered).toBeDefined();
+    expect(bentoRendered?.html).toContain("February 13, 2026");
+    expect(bentoRendered?.html).toContain("Moving On After Bento.me");
+    expect(bentoRendered?.html).not.toContain("Choose Bento.me when");
 
     for (const { page, html } of renderedPages) {
       const h1Matches = html.match(/<h1\b/g) ?? [];
@@ -1402,7 +1434,7 @@ describe("Server-side Convex-free guard, static SSG invariants, and Convex alias
 describe("Sitemap resilience, robots crawlability, and accessibility structural checks", () => {
   test("buildSitemapEntries handles unset env, placeholder host, errors, 25ms abort timeout, and reserved-handle filtering", async () => {
     const baseStatic = getSeoSitemapEntries();
-    expect(baseStatic).toHaveLength(17);
+    expect(baseStatic).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
 
     let called = false;
     const noEnvResult = await buildSitemapEntries({
@@ -1414,7 +1446,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       },
     });
     expect(called).toBe(false);
-    expect(noEnvResult).toHaveLength(17);
+    expect(noEnvResult).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
 
     const placeholderResult = await buildSitemapEntries({
       staticEntries: baseStatic,
@@ -1425,7 +1457,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       },
     });
     expect(called).toBe(false);
-    expect(placeholderResult).toHaveLength(17);
+    expect(placeholderResult).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
 
     // Timeout cleanly aborts AbortSignal within 25ms
     let observedAborted = false;
@@ -1442,7 +1474,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
         }),
     });
     expect(observedAborted).toBe(true);
-    expect(timedOutResult).toHaveLength(17);
+    expect(timedOutResult).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
 
     // Rejecting fetcher falls back cleanly and invokes onError hook
     const sitemapErrors: unknown[] = [];
@@ -1456,7 +1488,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
         sitemapErrors.push(err);
       },
     });
-    expect(errorResult).toHaveLength(17);
+    expect(errorResult).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
     expect(sitemapErrors).toHaveLength(1);
     expect((sitemapErrors[0] as Error).message).toBe("Convex paused");
 
@@ -1474,7 +1506,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
         { handle: "ALICE_ONE", _creationTime: 1_700_000_000_000 },
       ],
     });
-    expect(merged).toHaveLength(18);
+    expect(merged).toHaveLength(EXPECTED_SEO_PAGE_COUNT + 1);
     expect(merged.some((e) => e.url === `${SITE_URL}/alice_one`)).toBe(true);
 
     // Real app/sitemap.ts default export with NEXT_PUBLIC_CONVEX_URL unset
@@ -1690,9 +1722,115 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(customDomainUnlockedHtml).toContain("Request Concierge DNS Setup");
     expect(customDomainUnlockedHtml).not.toContain("Example Pro preview");
     expect(customDomainUnlockedHtml).not.toContain('data-testid="clerk-checkout-button"');
+
+    // 7. InviteFriendsCard SSR wiring across loading, Free upsell, Premium upsell, legacy_plan, and Pro
+    const proSavings = computePlanAnnualSavings("pro");
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: undefined,
+      inviteStats: undefined,
+    };
+    const inviteLoadingHtml = renderToStaticMarkup(
+      createElement(InviteFriendsCard, {
+        handle: "alice_one",
+        effectivePlan: "free",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+        hasUnlimitedLinks: false,
+        effectiveIsPro: false,
+      }),
+    );
+    expect(inviteLoadingHtml).toContain('aria-busy="true"');
+
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: undefined,
+      inviteStats: {
+        handle: "alice_one",
+        bonusLinkSlots: 1,
+        maxBonusLinkSlots: 3,
+        remainingBonusSlots: 2,
+        effectiveFreeLinkLimit: 4,
+        wasReferred: false,
+        referredByHandle: null,
+        qualifiedReferralsCount: 1,
+        hasMoreReferrals: false,
+        recentInvitees: [],
+      },
+    };
+    const inviteFreeHtml = renderToStaticMarkup(
+      createElement(InviteFriendsCard, {
+        handle: "alice_one",
+        effectivePlan: "free",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+        hasUnlimitedLinks: false,
+        effectiveIsPro: false,
+      }),
+    );
+    expect(inviteFreeHtml).toContain('href="/pricing?source=referral_invite_card"');
+    expect(inviteFreeHtml).toContain(
+      `Upgrade to Pro (${PLAN_CATALOG.pro.price.annual} billed annually)`,
+    );
+    expect(inviteFreeHtml).toContain(`${proSavings.savingsPercent}%`);
+    expect(inviteFreeHtml).toContain(proSavings.annualSavingsDisplay);
+    expect(inviteFreeHtml).toContain(PLAN_CATALOG.pro.price.month);
+    expect(inviteFreeHtml).toContain("text-card-foreground/85");
+    expect(inviteFreeHtml).toContain("focus-visible:ring-foreground");
+
+    const invitePremiumHtml = renderToStaticMarkup(
+      createElement(InviteFriendsCard, {
+        handle: "alice_one",
+        effectivePlan: "premium",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+        hasUnlimitedLinks: true,
+        effectiveIsPro: false,
+      }),
+    );
+    expect(invitePremiumHtml).toContain(
+      "Ready for bookings, 30-day analytics &amp; custom domain?",
+    );
+    expect(invitePremiumHtml).toContain('href="/pricing?source=referral_invite_card"');
+
+    const inviteLegacyHtml = renderToStaticMarkup(
+      createElement(InviteFriendsCard, {
+        handle: "alice_one",
+        effectivePlan: "free",
+        isPlanLoaded: true,
+        activeLegacyPlan: "legacy",
+        isLegacyPlanChecked: true,
+        hasUnlimitedLinks: false,
+        effectiveIsPro: false,
+      }),
+    );
+    expect(inviteLegacyHtml).toContain('href="/contact"');
+    expect(inviteLegacyHtml).toContain("Contact billing support");
+    expect(inviteLegacyHtml).not.toContain('href="/pricing?source=referral_invite_card"');
+    expect(inviteLegacyHtml).not.toContain("$");
+
+    const inviteProHtml = renderToStaticMarkup(
+      createElement(InviteFriendsCard, {
+        handle: "alice_one",
+        effectivePlan: "pro",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+        hasUnlimitedLinks: true,
+        effectiveIsPro: true,
+      }),
+    );
+    expect(inviteProHtml).not.toContain('href="/pricing?source=referral_invite_card"');
+    expect(inviteProHtml).not.toContain("Contact billing support");
+    expect(inviteProHtml).not.toContain("$");
   });
 
-  test("robots.ts allows all 17 SEO paths and new UI components enforce table & link-text accessibility", async () => {
+  test("robots.ts allows all 22 SEO paths and new UI components enforce table & link-text accessibility", async () => {
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
     const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];

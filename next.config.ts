@@ -1,10 +1,14 @@
 import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
+import { getStaticRouteHeaders } from "./lib/llms-headers";
 
 const nextConfig: NextConfig = {
   typescript: {
     // Typechecking is a local pre-push gate; the production Ship workflow sets this flag.
     ignoreBuildErrors: process.env.NEXT_SKIP_BUILD_TYPECHECK === "1",
+  },
+  async headers() {
+    return getStaticRouteHeaders();
   },
   /* config options here */
   images: {

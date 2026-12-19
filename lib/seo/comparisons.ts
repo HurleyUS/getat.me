@@ -248,9 +248,9 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. You can link any external store or checkout URL plus use built-in templates for PayPal, Venmo, Cash App, and Buy Me a Coffee directly on your page.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "stan-store", "carrd"],
+    relatedComparisonSlugs: ["linktree", "campsite", "taplink"],
     relatedUseCaseSlugs: ["creators", "coaches"],
-    relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
+    relatedTemplateSlugs: ["creator-media-kit-bio", "coach-discovery-call-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -483,9 +483,9 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Unlike Carrd's annual-only billing, GetAt.Me lets you pay monthly (${PLAN_CATALOG.pro.price.month} for Pro) or save with annual billing (${PLAN_CATALOG.pro.price.annual} for Pro), and switch or cancel anytime.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "bio-link", "stan-store"],
+    relatedComparisonSlugs: ["linktree", "taplink", "bento"],
     relatedUseCaseSlugs: ["freelancers", "local-businesses"],
-    relatedTemplateSlugs: ["freelancer-portfolio-hub", "consultant-booking-page"],
+    relatedTemplateSlugs: ["freelancer-portfolio-hub", "local-service-booking-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -595,10 +595,349 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Choose GetAt.Me ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), which removes the ${FREE_LINK_LIMIT}-link Free cap without paying for full Pro conversion tools until you need them.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "carrd", "beacons"],
+    relatedComparisonSlugs: ["linktree", "bento", "campsite"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "campsite",
+    path: "/compare/campsite",
+    source: "compare_campsite",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Campsite.bio (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Campsite.bio on native bookings, live chat, reviews, concierge custom domains, and Pro pricing. Start free today.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Campsite.bio: Visual Links vs Client Conversion",
+    lead: `Campsite.bio focuses on visual link cards, carousels, and multi-profile team features. GetAt.Me starts Free forever with ${THEME_COUNT} curated dark themes and brings native 30-minute bookings, client reviews, referrals, live messaging, 30-day analytics, and concierge custom domain setup into Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Campsite.bio",
+    competitorCategory: "Visual Link Hub",
+    shortSummary:
+      "Compare Campsite.bio's visual link hub against GetAt.Me's native bookings, reviews, live chat, and concierge custom domain.",
+    verdictHeadline: "Choose GetAt.Me when you want native bookings, reviews, and live chat",
+    verdictBody: `Campsite.bio is a solid fit for brands managing multiple team profiles, tracking pixels, and visual link carousels. GetAt.Me is built for consultants, coaches, freelancers, creators, and local service pros who want visitors to book calls, read testimonials, message live, and visit a concierge-configured custom domain on Pro (${PRO_PRICE_LABEL}).`,
+    competitorFreeTier: "Free tier available (unlimited links, pre-made themes, Campsite branding)",
+    competitorPaidSummary:
+      "Paid Pro and Pro+ tiers for custom domains, analytics & multi-profile seats (see campsite.bio)",
+    competitorCustomDomain: "Self-serve custom domain mapping on paid Pro and Pro+ tiers",
+    competitorBooking: "No native booking form (requires external scheduling link or embed)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, ${THEME_COUNT} built-in dark themes`,
+        competitor: "Free tier with unlimited links, pre-made themes, and Campsite branding",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor: "Paid Pro and Pro+ plans (check campsite.bio for current pricing)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe: "Included on Pro & ProMax with concierge DNS setup",
+        competitor: "Self-serve custom domain mapping on paid Pro and Pro+ tiers",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in on Pro (default Mon–Fri 9–5 + owner .ics export); custom schedules on ProMax",
+        competitor: "No native booking form (requires external scheduling embed or link)",
+      },
+      {
+        feature: "Ratings & client reviews",
+        getAtMe: "Built-in social proof showcase on Pro & ProMax",
+        competitor: "Not included natively",
+      },
+      {
+        feature: "Live visitor messaging",
+        getAtMe: "Built-in real-time profile chat on Pro & ProMax",
+        competitor: "Not included natively",
+      },
+      {
+        feature: "Client referral network",
+        getAtMe: "Included on Pro; referral commission tracking on ProMax",
+        competitor: "Not included natively",
+      },
+      {
+        feature: "Analytics & link organization",
+        getAtMe: `30-day trends & 14-day daily breakdown on Pro; collapsible sections & ${LINK_TEMPLATE_COUNT} templates`,
+        competitor: "Expanded click history, tracking pixels & link carousels on paid tiers",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You manage multiple brand profiles and team collaborator seats under one Campsite.bio Pro+ account.",
+      "You rely on built-in image link carousels, email opt-in forms, or retargeting pixels inside your bio page.",
+      "You need unlimited free outbound links right away and do not need native booking or live chat.",
+    ],
+    chooseGetAtMePoints: [
+      `You want native appointment booking with owner .ics export, client reviews, referrals, and live visitor chat in one Pro plan (${PRO_PRICE_LABEL}).`,
+      "You prefer concierge custom domain DNS setup instead of configuring DNS records on your own.",
+      `You want a focused, high-contrast hub with ${THEME_COUNT} curated dark themes and ${LINK_TEMPLATE_COUNT} one-click templates that convert visitors into booked conversations.`,
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your getat.me handle and theme free",
+        description: `Create a free GetAt.Me account with no credit card required and choose one of ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: `Rebuild your core links with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Add your highest-impact offers using one-click Social, Music, Business, and Payment templates (start with ${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Activate Pro conversion tools and swap your bio URL",
+        description: `Enable native bookings, client reviews, live messaging, and concierge custom domain setup on Pro (${PRO_PRICE_LABEL}), then update your social bios.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Does Campsite.bio include native appointment booking and live chat like GetAt.Me Pro?",
+        answer: `No. Campsite.bio focuses on visual links, carousels, and click analytics, so booking and live chat require external tools. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking form with owner .ics export, client reviews, referrals, and real-time visitor messaging out of the box.`,
+      },
+      {
+        question: "How does custom domain setup compare between GetAt.Me and Campsite.bio?",
+        answer: `Both platforms support custom domains on paid tiers. GetAt.Me includes guided concierge DNS setup on Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), helping you point your domain cleanly without manual DNS guesswork.`,
+      },
+      {
+        question: "Can I keep using GetAt.Me free while migrating from Campsite.bio?",
+        answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), ${THEME_COUNT} dark themes, cover branding, and QR sharing so you can preview your new hub before changing any social bio.`,
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "taplink", "bio-link"],
+    relatedUseCaseSlugs: ["creators", "coaches"],
+    relatedTemplateSlugs: ["coach-discovery-call-bio", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "taplink",
+    path: "/compare/taplink",
+    source: "compare_taplink",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Taplink (2026): Bookings & Themes",
+    description:
+      "Compare GetAt.Me vs Taplink on 9 dark themes, native bookings, client reviews, live messaging, referrals, and custom domains in 2026.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Taplink: Turnkey Conversion Hub vs Micro-Landing Builder",
+    lead: `Taplink lets you assemble block-by-block mobile micro-landing pages across Basic, Pro, and Business tiers. GetAt.Me skips manual block layout work with ${THEME_COUNT} built-in dark themes, native 30-minute bookings, client reviews, live messaging, referrals, and concierge custom domain setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Taplink",
+    competitorCategory: "Micro-Landing Builder",
+    shortSummary:
+      "Compare Taplink's micro-landing blocks against GetAt.Me's curated dark themes, native bookings, reviews, and live messaging.",
+    verdictHeadline: "Choose GetAt.Me for turnkey dark themes, bookings, and client chat",
+    verdictBody: `Taplink shines if you want a custom block-based micro-site with external CRM hooks or native product catalogs on its Business plan. GetAt.Me is faster and cleaner for consultants, coaches, freelancers, and local service pros who want monthly or annual flexibility, native appointment bookings, client testimonials, live visitor chat, and concierge custom domain setup in Pro (${PRO_PRICE_LABEL}).`,
+    competitorFreeTier: "Basic free tier (unlimited links, text blocks, QR code, Taplink branding)",
+    competitorPaidSummary:
+      "Multi-tier Pro and Business plans with upfront multi-month discounts (see taplink.at)",
+    competitorCustomDomain: "Included on higher-tier Business plan (self-serve setup)",
+    competitorBooking: "Lead forms & third-party scheduling integrations on paid tiers",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, ${THEME_COUNT} built-in dark themes & QR code`,
+        competitor: "Basic free tier with unlimited links, text blocks, and Taplink branding",
+      },
+      {
+        feature: "Paid billing & tiers",
+        getAtMe: `Monthly or annual: ${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor: "Pro and Business tiers (check taplink.at for current multi-month rates)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe: `Included on ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}) via concierge DNS setup`,
+        competitor: "Reserved for higher-tier Business plan",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe: "Included on Pro (Mon–Fri 9–5 + owner .ics export); custom weekly hours on ProMax",
+        competitor: "Lead forms and external scheduling embeds on paid tiers",
+      },
+      {
+        feature: "Ratings & client reviews",
+        getAtMe: "Native review collection & rating display on Pro & ProMax",
+        competitor: "Manual static text/carousel blocks; no native review system",
+      },
+      {
+        feature: "Live visitor messaging",
+        getAtMe: "Built-in real-time chat right on your profile (Pro & ProMax)",
+        competitor: "Outbound messenger app buttons (WhatsApp, Telegram, etc.)",
+      },
+      {
+        feature: "Client referral network",
+        getAtMe: "Included on Pro; referral commission tracking on ProMax",
+        competitor: "Not included natively",
+      },
+      {
+        feature: "Setup speed & visual polish",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections & ${LINK_TEMPLATE_COUNT} templates — zero block tuning`,
+        competitor: "Modular block editor requiring manual spacing and design setup",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want to build a custom multi-block mobile micro-site with HTML blocks, price lists, or embedded product catalogs.",
+      "You rely on Taplink Business's built-in CRM hooks or multi-messenger button bars.",
+      "You prefer upfront multi-month billing on a micro-landing page builder.",
+    ],
+    chooseGetAtMePoints: [
+      `You want concierge custom domain setup, native bookings, client reviews, referrals, and live chat in one transparent Pro plan (${PRO_PRICE_LABEL}) with flexible monthly or annual billing.`,
+      `You want a polished mobile-first page in minutes using ${THEME_COUNT} curated dark themes and ${LINK_TEMPLATE_COUNT} one-click templates instead of configuring layout blocks.`,
+      "You convert local service, consulting, or coaching visitors into booked appointments and direct conversations.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free GetAt.Me handle",
+        description: `Launch free in under 2 minutes and pick from ${THEME_COUNT} dark themes designed for crisp mobile readability.`,
+      },
+      {
+        title: "Add your core offers, contact, and location templates",
+        description: `Drop in Website, Phone, Location, Email, and Payment links from the ${LINK_TEMPLATE_COUNT} one-click templates and organize them into collapsible sections.`,
+      },
+      {
+        title: "Turn on Pro bookings, reviews, and custom domain",
+        description: `Activate Pro (${PRO_PRICE_LABEL}) for native booking requests with owner .ics export, client reviews, live visitor messaging, and concierge DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me Pro compare to Taplink's Pro and Business tiers?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) bundles unlimited links, native 30-minute bookings with owner .ics export, 30-day analytics, client reviews, referrals, live messaging, and concierge custom domain setup into one mid-tier plan, whereas Taplink reserves custom domains and advanced lead tools for its Business tier.`,
+      },
+      {
+        question: "Does GetAt.Me offer flexible monthly billing instead of multi-month lock-in?",
+        answer: `Yes. Every paid GetAt.Me tier supports both monthly billing (${PLAN_CATALOG.pro.price.month} for Pro) and discounted annual billing (${PLAN_CATALOG.pro.price.annual} for Pro), with no long-term lock-in.`,
+      },
+      {
+        question: "Can local businesses and coaches replace Taplink forms with GetAt.Me?",
+        answer: `Yes. Pair GetAt.Me's built-in QR sharing and Location/Phone/Email templates on Free with Pro's native booking form, live visitor chat, and client testimonials to capture inquiries directly on your page.`,
+      },
+    ],
+    relatedComparisonSlugs: ["carrd", "campsite", "linktree"],
+    relatedUseCaseSlugs: ["local-businesses", "coaches"],
+    relatedTemplateSlugs: ["local-service-booking-hub", "coach-discovery-call-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "bento",
+    path: "/compare/bento",
+    source: "compare_bento",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    isDiscontinued: true,
+    title: "Best Bento.me Alternative (2026): Migrate to GetAt.Me",
+    description:
+      "Bento.me shut down on February 13, 2026. Move your bio page to GetAt.Me Free forever with 9 dark themes, native bookings, and reviews.",
+    eyebrow: "Discontinued Platform Migration",
+    h1: "Best Bento.me Alternative After the February 2026 Shutdown",
+    lead: `Following its Linktree acquisition, Bento.me permanently shut down on February 13, 2026 and old bento.me links now redirect to Linktree. Rebuild your bio hub on GetAt.Me Free forever with ${THEME_COUNT} curated dark themes, then unlock native bookings, client reviews, live chat, and concierge custom domains on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Bento.me",
+    competitorCategory: "Discontinued Grid Profile (Shut Down Feb 2026)",
+    shortSummary:
+      "Bento.me shut down Feb 13, 2026 and redirects to Linktree. Rebuild fast on GetAt.Me Free forever or Pro with bookings and custom domains.",
+    verdictHeadline: "Best Bento.me alternative after the February 2026 shutdown",
+    verdictBody: `Because Bento.me permanently sunset on February 13, 2026 and deleted hosted profiles, every former bento.me bio URL needs a permanent home. GetAt.Me gives displaced creators, designers, freelancers, and consultants a clean dark-mode hub that starts Free forever and adds native bookings, client testimonials, live visitor chat, referrals, 30-day analytics, and concierge custom domain setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorFreeTier: "Discontinued February 13, 2026 (bento.me redirects to Linktree)",
+    competitorPaidSummary: "No active plans — Bento.me was permanently sunset on February 13, 2026",
+    competitorCustomDomain: "Discontinued (legacy bento.me links redirect to Linktree)",
+    competitorBooking: "Discontinued (previously relied on external scheduling embeds)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Platform status (2026)",
+        getAtMe: "Active, independently operated platform with Free forever & Clerk Billing plans",
+        competitor:
+          "Permanently shut down February 13, 2026 (profiles deleted; redirects to Linktree)",
+      },
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, ${THEME_COUNT} built-in dark themes & QR sharing`,
+        competitor: "Discontinued — no longer accepting sign-ups or hosting pages",
+      },
+      {
+        feature: "Paid plans",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor: "No active plans (users were prompted to migrate to Linktree before shutdown)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe: "Included on Pro & ProMax with concierge DNS setup so you own your URL",
+        competitor: "Discontinued (old bento.me handles redirect to Linktree's homepage)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on Pro (default Mon–Fri 9–5 + owner .ics export); custom schedules on ProMax",
+        competitor: "Not available — previously required external scheduling embeds",
+      },
+      {
+        feature: "Ratings & client reviews",
+        getAtMe: "Built-in social proof showcase on Pro & ProMax",
+        competitor: "Not available",
+      },
+      {
+        feature: "Live visitor messaging",
+        getAtMe: "Built-in real-time chat right on your profile (Pro & ProMax)",
+        competitor: "Not available",
+      },
+      {
+        feature: "Design & layout maintenance",
+        getAtMe: `${THEME_COUNT} curated dark themes, cover photo, collapsible sections & ${LINK_TEMPLATE_COUNT} templates`,
+        competitor: "Tile grid layout discontinued; requires rebuilding on a new platform",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "Bento.me itself is permanently shut down and cannot host new pages — if your only priority is a visual bento-tile card mosaic, look at dedicated grid-only builders instead.",
+      "If you accepted Linktree's migration offer and only need an unlimited plain button list on linktr.ee without bookings, reviews, or a custom domain.",
+      "If you want to hand-build a freeform static portfolio microsite from scratch on a static site builder like Carrd.",
+    ],
+    chooseGetAtMePoints: [
+      "You want to replace a dead bento.me link in minutes with a fast, curated dark-mode hub that starts Free forever.",
+      `You want to own your branded URL via Pro concierge custom domain setup (${PRO_PRICE_LABEL}) so a future platform shutdown never breaks your social bio links.`,
+      "You want your new bio page to do more than display tiles — capturing 30-minute bookings, client reviews, referrals, 30-day click trends, and live visitor chat natively.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your getat.me handle free",
+        description: `Sign up free in under 2 minutes with no credit card required and choose from ${THEME_COUNT} curated dark themes (including Mocha, One, Tokyo, and Rosepine).`,
+      },
+      {
+        title: `Rebuild your links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Re-add your portfolio, social, music, and contact links with drag-and-drop ordering and collapsible sections (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Replace every old bento.me link and lock in your own domain",
+        description: `Swap outdated bento.me URLs across Instagram, X, LinkedIn, and YouTube — and connect your custom domain on Pro (${PRO_PRICE_LABEL}) via concierge DNS setup so you always control your destination.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "What happened to Bento.me in 2026?",
+        answer:
+          "After acquiring Bento.me, Linktree permanently shut down Bento.me on February 13, 2026. Hosted Bento.me profiles were deleted and legacy bento.me links now redirect to Linktree, so former users need an active replacement.",
+      },
+      {
+        question: "How can I prevent losing my bio link again if another platform shuts down?",
+        answer: `Connect a domain you own. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes concierge custom domain DNS setup so your audience visits your own domain rather than a third-party subdomain you do not control.`,
+      },
+      {
+        question: "Does GetAt.Me use a tile grid like Bento.me or a structured dark-mode hub?",
+        answer: `GetAt.Me uses a structured, mobile-first layout with ${THEME_COUNT} built-in dark themes, cover banners, collapsible sections, and ${LINK_TEMPLATE_COUNT} one-click templates — paired with Pro bookings, client reviews, referrals, live chat, and 30-day analytics.`,
+      },
+      {
+        question: "Can former Bento.me users start on GetAt.Me for free?",
+        answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} dark themes, custom branding, and QR code sharing, with optional upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) or ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}).`,
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "carrd", "bio-link"],
+    relatedUseCaseSlugs: ["freelancers", "creators"],
+    relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

@@ -1,0 +1,68 @@
+# GetAt.Me
+
+> GetAt.Me is a relationship-first link-in-bio platform for creators, consultants, coaches, freelancers, and local service businesses. Start Free forever and scale into native 30-minute bookings, client reviews, referrals, live visitor messaging, 30-day analytics, and concierge custom domain setup.
+
+## Product Overview
+
+GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into a fast, mobile-first conversion hub. Every account starts on a permanent Free tier with 9 built-in dark themes (Mocha, Frappe, Macchiato, Monokai, Tokyo, Tomorrow, One, Rosepine, Dracula), 23 one-click link templates (Social, Music, Business, Payment), drag-and-drop link ordering, collapsible sections, scheduled link publish/unpublish windows, custom avatar and cover photo branding, and QR code sharing.
+
+## Plans & Pricing (Clerk Billing)
+
+- **Free ($0/mo forever)**: Personal handle, 3 base links (+ up to 3 bonus link slots via friend invites, up to 6 links total), all 9 built-in dark themes, all 23 one-click link templates, drag-and-drop link ordering, collapsible sections, scheduled links, custom branding, QR code sharing, and basic view/click totals.
+- **Premium ($4.99/mo monthly, or $3.99/mo billed annually)**: Unlimited links for growing creators.
+- **Pro — Recommended ($9.99/mo monthly, or $7.99/mo billed annually; save $24/yr, 20% off monthly)**: Unlimited links, native 30-minute booking form (default Mon-Fri 9:00 AM-5:00 PM) with owner `.ics` calendar export, 30-day analytics trends and 14-day daily breakdown, concierge custom domain DNS setup, client ratings and reviews, client referral network, live visitor messaging, and notification preferences.
+- **ProMax ($19.99/mo monthly, or $14.99/mo billed annually)**: Everything in Pro plus appointment payment settings, custom weekly booking availability, rich media posts, Verified & Vetted badge applications, and referral commission tracking.
+
+## Core Pages
+
+- [Home](https://getat.me): Platform overview, interactive handle availability check, and core feature showcase.
+- [Features](https://getat.me/features): Complete breakdown of links, themes, native bookings, analytics, messaging, reviews, referrals, and custom domains.
+- [Pricing](https://getat.me/pricing): Transparent Free, Premium, Pro, and ProMax plan comparison with an interactive Plan Fit & Annual-Savings Estimator.
+- [FAQ](https://getat.me/faq): Answers on Free link limits, friend-invite bonuses, Clerk Billing upgrades, custom domain setup, and bookings.
+
+## Platform Comparisons
+
+- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix and head-to-head guides against leading link-in-bio platforms.
+- [GetAt.Me vs Linktree](https://getat.me/compare/linktree): Native bookings, concierge custom domains, reviews, live messaging, and Pro pricing vs Linktree.
+- [GetAt.Me vs Beacons](https://getat.me/compare/beacons): Flat Pro pricing with no platform seller cut vs Beacons' tiered creator suite.
+- [GetAt.Me vs Stan Store](https://getat.me/compare/stan-store): Permanent Free plan and accessible custom domain vs Stan Store's trial-only storefront.
+- [GetAt.Me vs Carrd](https://getat.me/compare/carrd): Turnkey bookings, chat, reviews, and analytics vs Carrd's static one-page builder.
+- [GetAt.Me vs Bio.link](https://getat.me/compare/bio-link): Stepping up from a minimalist link list to native client conversion tools.
+- [GetAt.Me vs Campsite.bio](https://getat.me/compare/campsite): Comparing Campsite.bio's visual link hub against GetAt.Me's native bookings, chat, reviews, and concierge DNS setup.
+- [GetAt.Me vs Taplink](https://getat.me/compare/taplink): Comparing Taplink's block-based micro-landing builder against GetAt.Me's turnkey dark themes and relationship stack.
+- [GetAt.Me vs Bento.me (Discontinued)](https://getat.me/compare/bento): Migration guide for former Bento.me users following Bento.me's February 13, 2026 shutdown.
+
+## Use Cases
+
+- [Use Cases Hub](https://getat.me/use-cases): Relationship-first link-in-bio workflows organized by profession and client goal.
+- [For Consultants](https://getat.me/use-cases/consultants): Book discovery calls, showcase testimonials, track referrals, and connect a custom domain.
+- [For Coaches & Advisors](https://getat.me/use-cases/coaches): Turn social followers into intro-call bookings with social proof and live messaging.
+- [For Freelancers & Creatives](https://getat.me/use-cases/freelancers): Unite portfolio links, client reviews, scoping calls, and live chat on one page.
+- [For Creators & Influencers](https://getat.me/use-cases/creators): Combine social, music, and tip-jar links with scheduled drops, 30-day analytics, and sponsor inquiries.
+- [For Local & Service Businesses](https://getat.me/use-cases/local-businesses): Bridge in-person QR codes and social bios to native appointments, directions, and reviews.
+
+## Templates & Setup Blueprints
+
+- [Templates Hub](https://getat.me/templates): Curated bio page setup blueprints, all 9 built-in dark themes, and all 23 one-click link templates.
+- [Consultant Booking Blueprint](https://getat.me/templates/consultant-booking-page): Mocha / Tokyo layout recipe for discovery-call booking, client reviews, and custom domain.
+- [Creator Bio Hub Blueprint](https://getat.me/templates/creator-media-kit-bio): Dracula / Frappe layout recipe for social channels, tip jars, scheduled drops, and 30-day analytics.
+- [Freelancer Portfolio Blueprint](https://getat.me/templates/freelancer-portfolio-hub): One / Macchiato layout recipe for case studies, reviews, live project chat, and scoping calls.
+- [Musician & Artist EPK Blueprint](https://getat.me/templates/musician-artist-epk): Rosepine / Monokai layout recipe for Spotify, Apple Music, SoundCloud, Bandcamp, and gig bookings.
+- [Coach Discovery-Call Blueprint](https://getat.me/templates/coach-discovery-call-bio): Tomorrow / Macchiato layout recipe for coaching offers, intro-call booking, testimonials, and live Q&A.
+- [Local Service Booking Blueprint](https://getat.me/templates/local-service-booking-hub): Frappe / Tokyo layout recipe for counter QR codes, Google Maps directions, tap-to-call, and native bookings.
+
+## Editorial Blog
+
+- [Blog Index](https://getat.me/blog): Guides and playbooks on link-in-bio strategy, platform comparisons, and client growth.
+- [Best Link-in-Bio Alternatives (2026)](https://getat.me/blog/best-link-in-bio-alternatives-2026): Editorial roundup comparing leading link-in-bio platforms in 2026.
+- [Linktree vs GetAt.Me](https://getat.me/blog/linktree-vs-getat-me): Why creators and consultants outgrow passive link lists.
+- [Link-in-Bio for Consultants](https://getat.me/blog/link-in-bio-for-consultants): Playbook for structuring offers, proof, and call booking on a single bio URL.
+
+## Company, Legal & Discovery
+
+- [Contact](https://getat.me/contact): Support, billing inquiries, and concierge custom domain assistance.
+- [Advertising](https://getat.me/advertising): Sponsorship and partnership inquiries for GetAt.Me.
+- [Privacy Policy](https://getat.me/privacy): Data handling, security, and privacy commitments.
+- [Terms of Service](https://getat.me/terms): Platform terms and acceptable use policies.
+- [XML Sitemap](https://getat.me/sitemap.xml): Machine-readable sitemap of public marketing pages and public creator profiles.
+- [Robots Policy](https://getat.me/robots.txt): Crawler directives for public and disallowed routes.

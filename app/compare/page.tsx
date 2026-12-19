@@ -27,6 +27,9 @@ export const metadata = buildSeoPageMetadata({
     "stan store alternative",
     "carrd link in bio alternative",
     "bio.link alternative",
+    "campsite.bio alternative",
+    "taplink alternative",
+    "bento.me alternative",
     "link in bio comparison 2026",
   ],
 });
@@ -104,8 +107,7 @@ export default function CompareHubPage() {
           >
             <table className="w-full min-w-[740px] text-left text-sm">
               <caption className="sr-only">
-                Side-by-side comparison of GetAt.Me, Linktree, Beacons, Stan Store, Carrd, and
-                Bio.link across free plans, paid pricing, custom domains, and native booking
+                {`Side-by-side comparison of GetAt.Me, ${COMPARISON_PAGES.map((item) => item.competitorName).join(", ")} across free plans, paid pricing, custom domains, and native booking`}
               </caption>
               <thead className="border-b border-border bg-popover">
                 <tr>

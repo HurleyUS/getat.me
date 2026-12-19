@@ -61,8 +61,13 @@ import {
   PRO_PREVIEW_INTERACTED_EVENT,
   PRO_PREVIEW_SURFACES,
   PRO_PREVIEW_TYPES,
+  PRO_SUMMARY_BILLING_PLANS,
+  PRO_SUMMARY_BILLING_SURFACES,
+  PRO_SUMMARY_BILLING_TOGGLED_EVENT,
   type ProPreviewSurface,
   type ProPreviewType,
+  type ProSummaryBillingPlan,
+  type ProSummaryBillingSurface,
 } from "./pro-upsell-previews";
 
 interface AnalyticsClient {
@@ -122,6 +127,8 @@ const ALLOWED_UNCLAIMED_HANDLE_SURFACES = new Set<string>(UNCLAIMED_HANDLE_SURFA
 const ALLOWED_PROFILE_VIRAL_CLAIM_SURFACES = new Set<string>(PROFILE_VIRAL_CLAIM_SURFACES);
 const ALLOWED_PRO_PREVIEW_TYPES = new Set<string>(PRO_PREVIEW_TYPES);
 const ALLOWED_PRO_PREVIEW_SURFACES = new Set<string>(PRO_PREVIEW_SURFACES);
+const ALLOWED_PRO_SUMMARY_BILLING_PLANS = new Set<string>(PRO_SUMMARY_BILLING_PLANS);
+const ALLOWED_PRO_SUMMARY_BILLING_SURFACES = new Set<string>(PRO_SUMMARY_BILLING_SURFACES);
 
 interface ActivationContextRecord {
   userId: string;
@@ -1772,6 +1779,58 @@ export function trackProPreviewInteracted(params: {
   if (!preview || !surface) return false;
   safeCapture(PRO_PREVIEW_INTERACTED_EVENT, {
     preview,
+    surface,
+  });
+  return true;
+}
+
+function resolveProSummaryBillingPlan(raw: unknown): ProSummaryBillingPlan | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_PRO_SUMMARY_BILLING_PLANS.has(normalized)
+    ? (normalized as ProSummaryBillingPlan)
+    : null;
+}
+
+function resolveProSummaryBillingSurface(raw: unknown): ProSummaryBillingSurface | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return ALLOWED_PRO_SUMMARY_BILLING_SURFACES.has(normalized)
+    ? (normalized as ProSummaryBillingSurface)
+    : null;
+}
+
+/**
+ * Emits `pro_summary_billing_toggled` when a confirmed self-serve non-Pro owner switches
+ * between Monthly and Annual pricing inside `DashboardProUnlockSummary`.
+ * Strictly zero PII: closed allowlists on `billing_interval`, `current_plan`, and `surface`
+ * only (3 keys max; rejects non-objects, arrays, prototype-pollution keys, and legacy/Pro plans).
+ */
+export function trackProSummaryBillingToggled(params: {
+  billingInterval: PlanPeriod | string;
+  currentPlan: ProSummaryBillingPlan | string;
+  surface: ProSummaryBillingSurface | string;
+}): boolean {
+  if (!params || typeof params !== "object" || Array.isArray(params)) return false;
+  const rawInterval = Object.hasOwn(params, "billingInterval")
+    ? (params as Record<string, unknown>).billingInterval
+    : undefined;
+  const rawPlan = Object.hasOwn(params, "currentPlan")
+    ? (params as Record<string, unknown>).currentPlan
+    : undefined;
+  const rawSurface = Object.hasOwn(params, "surface")
+    ? (params as Record<string, unknown>).surface
+    : undefined;
+
+  const billingInterval =
+    typeof rawInterval === "string" ? resolveEstimatorInterval(rawInterval) : null;
+  const currentPlan = resolveProSummaryBillingPlan(rawPlan);
+  const surface = resolveProSummaryBillingSurface(rawSurface);
+  if (!billingInterval || !currentPlan || !surface) return false;
+
+  safeCapture(PRO_SUMMARY_BILLING_TOGGLED_EVENT, {
+    billing_interval: billingInterval,
+    current_plan: currentPlan,
     surface,
   });
   return true;

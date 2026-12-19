@@ -46,6 +46,7 @@ import {
   resetAnalyticsStateForTesting,
   setAnalyticsClientForTesting,
   trackProPreviewInteracted,
+  trackProSummaryBillingToggled,
 } from "../lib/analytics";
 import { computePlanAnnualSavings } from "../lib/plan-fit-estimator";
 import { FREE_LINK_LIMIT, PLAN_CATALOG, formatPlanPriceSummary } from "../lib/plans";
@@ -61,8 +62,12 @@ import {
   PRO_PREVIEW_LABEL,
   PRO_PREVIEW_SURFACES,
   PRO_PREVIEW_TYPES,
+  PRO_SUMMARY_BILLING_PLANS,
+  PRO_SUMMARY_BILLING_SURFACES,
+  PRO_SUMMARY_BILLING_TOGGLED_EVENT,
   SOCIAL_PROOF_PREVIEW_VIEWS,
   buildProPreviewValueStrip,
+  buildProSummaryBillingViews,
   formatPreviewProfilePath,
   getAnalyticsPreviewView,
   getBookingPreviewDay,
@@ -73,6 +78,8 @@ import {
   readDashboardProSummaryDismissed,
   resetDashboardProSummaryStateForTesting,
   resolveDashboardProUnlockSummaryState,
+  resolveInviteFriendsProNote,
+  resolveProSummaryBillingView,
 } from "../lib/pro-upsell-previews";
 import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "../lib/structured-data";
 
@@ -370,6 +377,49 @@ describe("lib/pro-upsell-previews.ts pure helpers, PLAN_CATALOG parity, and lega
     expect(readDashboardProSummaryDismissed("user_a", throwingLocal, workingSession)).toBe(true);
     expect(readDashboardProSummaryDismissed("user_b", throwingLocal, workingSession)).toBe(false);
   });
+
+  test("buildProSummaryBillingViews, resolveProSummaryBillingView & resolveInviteFriendsProNote derive exact PLAN_CATALOG prices & annual savings", () => {
+    const proSavings = computePlanAnnualSavings("pro");
+    const views = buildProSummaryBillingViews();
+
+    expect(PRO_SUMMARY_BILLING_TOGGLED_EVENT).toBe("pro_summary_billing_toggled");
+    expect(PRO_SUMMARY_BILLING_PLANS).toEqual(["free", "premium"]);
+    expect(PRO_SUMMARY_BILLING_SURFACES).toEqual(["dashboard"]);
+
+    expect(views.annual.period).toBe("annual");
+    expect(views.annual.toggleLabel).toBe(`Annual · Save ${proSavings.savingsPercent}%`);
+    expect(views.annual.priceDisplay).toBe(PLAN_CATALOG.pro.price.annual);
+    expect(views.annual.detailText).toContain(proSavings.annualBilledTotalDisplay);
+    expect(views.annual.detailText).toContain(proSavings.annualSavingsDisplay);
+    expect(views.annual.detailText).toContain(`${proSavings.savingsPercent}%`);
+
+    expect(views.month.period).toBe("month");
+    expect(views.month.toggleLabel).toBe("Monthly");
+    expect(views.month.priceDisplay).toBe(PLAN_CATALOG.pro.price.month);
+    expect(views.month.detailText).toContain(proSavings.monthlyYearTotalDisplay);
+    expect(views.month.detailText).toContain(proSavings.annualSavingsDisplay);
+    expect(views.month.detailText).toContain(`${proSavings.savingsPercent}%`);
+
+    expect(resolveProSummaryBillingView("annual")).toEqual(views.annual);
+    expect(resolveProSummaryBillingView("month")).toEqual(views.month);
+    expect(resolveProSummaryBillingView(undefined)).toEqual(views.annual);
+    expect(resolveProSummaryBillingView("invalid")).toEqual(views.annual);
+
+    const freeNote = resolveInviteFriendsProNote({ hasUnlimitedLinks: false });
+    expect(freeNote.href).toBe("/pricing?source=referral_invite_card");
+    expect(freeNote.leadText).toContain("Need unlimited links right now");
+    expect(freeNote.linkLabel).toBe(
+      `Upgrade to ${PLAN_CATALOG.pro.name} (${PLAN_CATALOG.pro.price.annual} billed annually)`,
+    );
+    expect(freeNote.savingsSuffix).toContain(`${proSavings.savingsPercent}%`);
+    expect(freeNote.savingsSuffix).toContain(proSavings.annualSavingsDisplay);
+    expect(freeNote.savingsSuffix).toContain(PLAN_CATALOG.pro.price.month);
+
+    const premiumNote = resolveInviteFriendsProNote({ hasUnlimitedLinks: true });
+    expect(premiumNote.href).toBe("/pricing?source=referral_invite_card");
+    expect(premiumNote.leadText).toContain("Ready for bookings, 30-day analytics & custom domain?");
+    expect(premiumNote.linkLabel).toBe(freeNote.linkLabel);
+  });
 });
 
 describe("BookingProPreview & AnalyticsProPreview SSR markup, accessibility, contrast & legacy_plan safety", () => {
@@ -643,12 +693,14 @@ describe("BookingProPreview & AnalyticsProPreview SSR markup, accessibility, con
     });
     expect(freeSummaryState.kind).toBe("active");
     if (freeSummaryState.kind === "active") {
+      const proSavings = computePlanAnnualSavings("pro");
       const summaryHtml = renderToStaticMarkup(
         createElement(DashboardProUnlockSummary, {
           state: freeSummaryState,
           bookingsTargetId: "dashboard-booking-upsell",
           customDomainTargetId: "dashboard-custom-domain",
           analyticsTargetId: "dashboard-analytics-upsell",
+          trackingEnabled: true,
           onDismiss: () => {},
         }),
       );
@@ -656,13 +708,43 @@ describe("BookingProPreview & AnalyticsProPreview SSR markup, accessibility, con
       expect(summaryHtml).toContain('href="#dashboard-custom-domain"');
       expect(summaryHtml).toContain('href="#dashboard-analytics-upsell"');
       expect(summaryHtml).toContain(`href="/pricing?source=${DASHBOARD_PRO_SUMMARY_SOURCE}"`);
+      expect(summaryHtml).toContain('role="group"');
+      expect(summaryHtml).toContain('aria-label="Pro billing cadence"');
+      expect(summaryHtml).toContain('data-active-cadence="annual"');
+      expect(summaryHtml).toContain('aria-pressed="true"');
+      expect(summaryHtml).toContain('aria-pressed="false"');
+      expect(summaryHtml).toContain('aria-hidden="true"');
+      expect(summaryHtml).toContain("col-start-1 row-start-1 min-w-0 mb-0");
+      expect(summaryHtml).toContain(`Annual · Save ${proSavings.savingsPercent}%`);
+      expect(summaryHtml).toContain("Monthly");
       expect(summaryHtml).toContain(PLAN_CATALOG.pro.price.annual);
+      expect(summaryHtml).toContain(PLAN_CATALOG.pro.price.month);
+      expect(summaryHtml).toContain(proSavings.annualSavingsDisplay);
+      expect(summaryHtml).toContain('role="status"');
+      expect(summaryHtml).toContain('aria-live="polite"');
       expect(summaryHtml).toContain("min-h-11");
       expect(summaryHtml).toContain("border-foreground/60");
       expect(summaryHtml).toContain("hover:[filter:none]");
       expect(summaryHtml).toContain("font-medium");
       expect(summaryHtml).not.toContain("text-muted-foreground");
       expect(summaryHtml).not.toContain("bg-primary text-primary-foreground");
+
+      // SSR Monthly initial cadence flips active state cleanly with zero layout-class drift
+      const monthlySummaryHtml = renderToStaticMarkup(
+        createElement(DashboardProUnlockSummary, {
+          state: freeSummaryState,
+          bookingsTargetId: "dashboard-booking-upsell",
+          customDomainTargetId: "dashboard-custom-domain",
+          analyticsTargetId: "dashboard-analytics-upsell",
+          initialBillingPeriod: "month",
+          trackingEnabled: true,
+          onDismiss: () => {},
+        }),
+      );
+      expect(monthlySummaryHtml).toContain('data-active-cadence="month"');
+      expect(monthlySummaryHtml).toContain('aria-pressed="true"');
+      expect(monthlySummaryHtml).toContain('aria-pressed="false"');
+      expect(monthlySummaryHtml).toContain("col-start-1 row-start-1 min-w-0 mb-0");
     }
 
     const premiumSummaryState = resolveDashboardProUnlockSummaryState({
@@ -772,6 +854,100 @@ describe("Closed-allowlist zero-PII PostHog tracking (trackProPreviewInteracted)
       expect(Object.keys(entry.props ?? {}).sort()).toEqual(["preview", "surface"]);
     }
   });
+
+  test("trackProSummaryBillingToggled captures strictly allowlisted 3-key payloads, strips extra PII keys, and rejects invalid/legacy/prototype inputs", () => {
+    const captured: Array<{ event: string; props?: Record<string, unknown> }> = [];
+    setAnalyticsClientForTesting({
+      capture: (event, props) => captured.push({ event, props }),
+    });
+
+    expect(
+      trackProSummaryBillingToggled({
+        billingInterval: "month",
+        currentPlan: "free",
+        surface: "dashboard",
+      }),
+    ).toBe(true);
+    expect(
+      trackProSummaryBillingToggled({
+        billingInterval: "  ANNUAL ",
+        currentPlan: " PREMIUM ",
+        surface: " DASHBOARD ",
+      }),
+    ).toBe(true);
+    // Extra PII properties passed via loose cast must never be forwarded
+    expect(
+      trackProSummaryBillingToggled({
+        billingInterval: "month",
+        currentPlan: "premium",
+        surface: "dashboard",
+        email: "secret@example.com",
+        handle: "alice_one",
+        userId: "user_123",
+      } as Parameters<typeof trackProSummaryBillingToggled>[0]),
+    ).toBe(true);
+
+    const inheritedProtoPayload = Object.create({
+      billingInterval: "annual",
+      currentPlan: "free",
+      surface: "dashboard",
+    });
+
+    const invalidInputs: unknown[] = [
+      null,
+      undefined,
+      "annual",
+      ["annual", "free", "dashboard"],
+      inheritedProtoPayload,
+      { billingInterval: "yearly", currentPlan: "free", surface: "dashboard" },
+      { billingInterval: "annual", currentPlan: "pro", surface: "dashboard" },
+      { billingInterval: "annual", currentPlan: "promax", surface: "dashboard" },
+      { billingInterval: "annual", currentPlan: "legacy", surface: "dashboard" },
+      { billingInterval: "annual", currentPlan: "legacy_plan", surface: "dashboard" },
+      { billingInterval: "annual", currentPlan: "free", surface: "profile" },
+      { billingInterval: "annual", currentPlan: "free", surface: "pricing" },
+      { billingInterval: "__proto__", currentPlan: "free", surface: "dashboard" },
+      { billingInterval: "annual", currentPlan: "constructor", surface: "dashboard" },
+      { billingInterval: "annual", currentPlan: "free", surface: "toString" },
+      { billingInterval: "valueOf", currentPlan: "prototype", surface: "dashboard" },
+      {
+        billingInterval: { toString: () => "annual" },
+        currentPlan: "free",
+        surface: "dashboard",
+      },
+      { billingInterval: 12, currentPlan: "free", surface: "dashboard" },
+    ];
+
+    for (const bad of invalidInputs) {
+      expect(
+        trackProSummaryBillingToggled(bad as Parameters<typeof trackProSummaryBillingToggled>[0]),
+        `Expected rejection for ${String(bad)}`,
+      ).toBe(false);
+    }
+
+    expect(captured).toEqual([
+      {
+        event: PRO_SUMMARY_BILLING_TOGGLED_EVENT,
+        props: { billing_interval: "month", current_plan: "free", surface: "dashboard" },
+      },
+      {
+        event: PRO_SUMMARY_BILLING_TOGGLED_EVENT,
+        props: { billing_interval: "annual", current_plan: "premium", surface: "dashboard" },
+      },
+      {
+        event: PRO_SUMMARY_BILLING_TOGGLED_EVENT,
+        props: { billing_interval: "month", current_plan: "premium", surface: "dashboard" },
+      },
+    ]);
+
+    for (const entry of captured) {
+      expect(Object.keys(entry.props ?? {}).sort()).toEqual([
+        "billing_interval",
+        "current_plan",
+        "surface",
+      ]);
+    }
+  });
 });
 
 describe("Source & wiring contracts for previews and /contact Server Component split", () => {
@@ -839,6 +1015,10 @@ describe("Source & wiring contracts for previews and /contact Server Component s
     expect(summaryUiSrc).not.toContain("@clerk");
     expect(summaryUiSrc).not.toContain("TrackedCheckoutButton");
     expect(summaryUiSrc).not.toMatch(/\$[0-9]/);
+    expect(summaryUiSrc).toContain("trackingEnabled = false");
+    expect(summaryUiSrc).toContain("trackProSummaryBillingToggled");
+    expect(summaryUiSrc).toContain("if (nextPeriod === billingPeriod) return;");
+    expect(dashboardSrc).toContain("trackingEnabled={shouldTrackUpsellImpression(proGateState)}");
 
     const summaryHookSrc = await Bun.file(
       `${rootDir}/hooks/use-dashboard-pro-unlock-summary.ts`,

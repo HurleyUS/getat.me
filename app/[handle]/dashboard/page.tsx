@@ -969,6 +969,7 @@ export default function DashboardPage() {
             bookingsTargetId="dashboard-booking-upsell"
             customDomainTargetId="dashboard-custom-domain"
             analyticsTargetId="dashboard-analytics-upsell"
+            trackingEnabled={shouldTrackUpsellImpression(proGateState)}
             onDismiss={handleDismissProUnlockSummary}
           />
         )}

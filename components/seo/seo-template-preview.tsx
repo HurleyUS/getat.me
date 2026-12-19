@@ -32,10 +32,12 @@ export function SeoTemplatePreview({
       style={{ backgroundColor: theme.previewBg, color: theme.previewText }}
     >
       <div className="mx-auto max-w-xs space-y-4">
-        <div className="flex items-center justify-between text-xs opacity-90">
-          <span className="font-mono">getat.me/{mockHandle.replace(/^@/, "")}</span>
+        <div className="flex items-center justify-between gap-2 min-w-0 text-xs opacity-90">
+          <span className="font-mono truncate min-w-0">
+            getat.me/{mockHandle.replace(/^@/, "")}
+          </span>
           <span
-            className="rounded-full px-2.5 py-0.5 font-semibold"
+            className="shrink-0 rounded-full px-2.5 py-0.5 font-semibold"
             style={{ backgroundColor: theme.previewAccent, color: theme.previewAccentText }}
           >
             {theme.name}

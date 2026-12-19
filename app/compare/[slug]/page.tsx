@@ -83,7 +83,11 @@ export default async function CompetitorComparisonPage({ params }: Props) {
         eyebrow={page.eyebrow}
         h1={page.h1}
         lead={page.lead}
-        updatedLabel={`Updated ${page.lastModified} · Honest head-to-head breakdown`}
+        updatedLabel={
+          page.isDiscontinued
+            ? `Updated ${page.lastModified} · Post-shutdown migration & feature comparison`
+            : `Updated ${page.lastModified} · Honest head-to-head breakdown`
+        }
         actions={
           <SeoConversionCta
             variant="hero"
@@ -133,7 +137,9 @@ export default async function CompetitorComparisonPage({ params }: Props) {
             id="who-should-choose-heading"
             className="text-2xl font-bold tracking-tight sm:text-3xl"
           >
-            When to Choose {page.competitorName} vs GetAt.Me
+            {page.isDiscontinued
+              ? `Moving On After ${page.competitorName}'s Shutdown`
+              : `When to Choose ${page.competitorName} vs GetAt.Me`}
           </h2>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -161,7 +167,11 @@ export default async function CompetitorComparisonPage({ params }: Props) {
             <Card className="border-border/60 bg-card">
               <CardHeader>
                 <CardTitle className="text-lg font-bold text-foreground">
-                  <h3>Choose {page.competitorName} when…</h3>
+                  <h3>
+                    {page.isDiscontinued
+                      ? "Consider a Dedicated Grid Builder Instead When…"
+                      : `Choose ${page.competitorName} when…`}
+                  </h3>
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -184,8 +194,16 @@ export default async function CompetitorComparisonPage({ params }: Props) {
 
       <SeoStepsSection
         headingId="migration-steps-heading"
-        heading={`Switch from ${page.competitorName} to GetAt.Me in 3 Steps`}
-        subtitle="Build your GetAt.Me page free with zero downtime before swapping your bio URL."
+        heading={
+          page.isDiscontinued
+            ? `Replace Your Old ${page.competitorName} Link With GetAt.Me in 3 Steps`
+            : `Switch from ${page.competitorName} to GetAt.Me in 3 Steps`
+        }
+        subtitle={
+          page.isDiscontinued
+            ? `Rebuild your bio hub free in minutes and swap every outdated ${page.competitorName} bio URL.`
+            : "Build your GetAt.Me page free with zero downtime before swapping your bio URL."
+        }
         steps={page.migrationSteps}
       />
 
@@ -194,12 +212,20 @@ export default async function CompetitorComparisonPage({ params }: Props) {
         source={page.source}
         pageType="compare"
         slug={page.slug}
-        heading={`Ready to move from ${page.competitorName} to GetAt.Me?`}
+        heading={
+          page.isDiscontinued
+            ? `Ready to replace your old ${page.competitorName} bio link?`
+            : `Ready to move from ${page.competitorName} to GetAt.Me?`
+        }
       />
 
       <SeoFaqSection
         headingId="comparison-faq-heading"
-        heading={`GetAt.Me vs ${page.competitorName} FAQs`}
+        heading={
+          page.isDiscontinued
+            ? `${page.competitorName} Alternative & Migration FAQs`
+            : `GetAt.Me vs ${page.competitorName} FAQs`
+        }
         faqs={page.faqs}
       />
 

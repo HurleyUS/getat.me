@@ -2,7 +2,15 @@ import type { LinkTemplateId } from "@/lib/link-templates";
 import type { PlanTier } from "@/lib/plans";
 import type { ThemeSlug } from "@/lib/themes";
 
-export type ComparisonSlug = "linktree" | "beacons" | "stan-store" | "carrd" | "bio-link";
+export type ComparisonSlug =
+  | "linktree"
+  | "beacons"
+  | "stan-store"
+  | "carrd"
+  | "bio-link"
+  | "campsite"
+  | "taplink"
+  | "bento";
 
 export type UseCaseSlug =
   | "consultants"
@@ -15,7 +23,9 @@ export type TemplateSlug =
   | "consultant-booking-page"
   | "creator-media-kit-bio"
   | "freelancer-portfolio-hub"
-  | "musician-artist-epk";
+  | "musician-artist-epk"
+  | "coach-discovery-call-bio"
+  | "local-service-booking-hub";
 
 export type BlogSlug =
   | "best-link-in-bio-alternatives-2026"
@@ -51,6 +61,7 @@ export interface CompetitorComparison extends SeoBasePageData {
   readonly slug: ComparisonSlug;
   readonly competitorName: string;
   readonly competitorCategory: string;
+  readonly isDiscontinued?: boolean;
   readonly shortSummary: string;
   readonly verdictHeadline: string;
   readonly verdictBody: string;
