@@ -24,6 +24,7 @@ import {
 import { LIMIT_UPSELL_SOURCES } from "../lib/limit-upsell";
 import { LINK_TEMPLATES, LINK_TEMPLATE_BY_ID } from "../lib/link-templates";
 import { FREE_LINK_LIMIT } from "../lib/plans";
+import { PRO_PREVIEW_INTERACTED_EVENT, PRO_PREVIEW_TYPES } from "../lib/pro-upsell-previews";
 
 const rootDir = `${import.meta.dir}/..`;
 
@@ -877,6 +878,7 @@ describe("PostHog activation dashboard contract and structural wiring invariants
     const dashboard = JSON.parse(cleaned) as {
       schemaVersion: string;
       activationEvents: string[];
+      proPreviewTypes: string[];
       limitUpsellSourcePattern: string;
       dashboard: { name: string };
       insights: Array<{
@@ -915,13 +917,14 @@ describe("PostHog activation dashboard contract and structural wiring invariants
     ];
     expect(dashboard.schemaVersion).toBe("1.0.0");
     expect(dashboard.activationEvents).toEqual(canonicalEvents);
+    expect(dashboard.proPreviewTypes).toEqual([...PRO_PREVIEW_TYPES]);
     expect(dashboard.limitUpsellSourcePattern).toBe(seoDashboard.limitUpsellSourcePattern);
     expect(dashboard.limitUpsellSourcePattern).toBe(
       `^(${Object.values(LIMIT_UPSELL_SOURCES).join("|")})$`,
     );
 
     const bySlug = new Map(dashboard.insights.map((i) => [i.slug, i]));
-    expect(dashboard.insights).toHaveLength(6);
+    expect(dashboard.insights).toHaveLength(7);
 
     const primary = bySlug.get("free-activation-funnel-3-step");
     const timeToLimit = bySlug.get("free-activation-time-to-limit");
@@ -929,6 +932,7 @@ describe("PostHog activation dashboard contract and structural wiring invariants
     const byEntryMethod = bySlug.get("free-activation-funnel-by-first-link-entry-method");
     const bridgeToUpsell = bySlug.get("free-activation-to-limit-upsell-conversion");
     const weeklyTrend = bySlug.get("free-activation-weekly-milestones-trend");
+    const previewToSubscribed = bySlug.get("pro-preview-to-subscribed-conversion");
 
     expect(primary?.query.source.series.map((s) => s.event)).toEqual(canonicalEvents);
     expect(primary?.query.source.funnelsFilter?.funnelVizType).toBe("steps");
@@ -970,7 +974,34 @@ describe("PostHog activation dashboard contract and structural wiring invariants
     expect(weeklyTrend?.query.source.series.map((s) => s.event)).toEqual(canonicalEvents);
     expect(weeklyTrend?.query.source.series.every((s) => s.math === "dau")).toBe(true);
 
-    // Every activation EventsNode across all 6 tiles filters current_plan=["free"] & is_signed_in=["true"]
+    // 3-step Pro Preview conversion funnel (pro_preview_interacted -> checkout_started -> subscribed)
+    expect(previewToSubscribed?.query.kind).toBe("InsightVizNode");
+    expect(previewToSubscribed?.query.source.kind).toBe("FunnelsQuery");
+    expect(previewToSubscribed?.query.source.series.map((s) => s.event)).toEqual([
+      PRO_PREVIEW_INTERACTED_EVENT,
+      "checkout_started",
+      "subscribed",
+    ]);
+    expect(previewToSubscribed?.query.source.series[0]?.properties).toEqual([
+      {
+        type: "event",
+        key: "preview",
+        operator: "exact",
+        value: [...PRO_PREVIEW_TYPES],
+      },
+    ]);
+    expect(previewToSubscribed?.query.source.series[1]?.properties).toBeUndefined();
+    expect(previewToSubscribed?.query.source.series[2]?.properties).toBeUndefined();
+    expect(previewToSubscribed?.query.source.funnelsFilter?.funnelVizType).toBe("steps");
+    expect(previewToSubscribed?.query.source.funnelsFilter?.funnelOrderType).toBe("ordered");
+    expect(previewToSubscribed?.query.source.funnelsFilter?.breakdownAttributionType).toBe("step");
+    expect(previewToSubscribed?.query.source.funnelsFilter?.breakdownAttributionValue).toBe(0);
+    expect(previewToSubscribed?.query.source.breakdownFilter).toEqual({
+      breakdown_type: "event",
+      breakdown: "preview",
+    });
+
+    // Every activation EventsNode across all tiles filters current_plan=["free"] & is_signed_in=["true"]
     for (const insight of dashboard.insights) {
       expect(insight.query.kind).toBe("InsightVizNode");
       for (const node of insight.query.source.series) {
@@ -986,6 +1017,10 @@ describe("PostHog activation dashboard contract and structural wiring invariants
     for (const token of [
       ...canonicalEvents,
       ...ACTIVATION_ENTRY_METHODS,
+      ...PRO_PREVIEW_TYPES,
+      PRO_PREVIEW_INTERACTED_EVENT,
+      "pro-preview-to-subscribed-conversion",
+      "printf '%s\\n'",
       "time_to_convert",
       "was_referred",
       "at_free_limit",

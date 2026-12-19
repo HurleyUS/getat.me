@@ -41,7 +41,7 @@ Activation events omit `source` (using `surface` only) so they never collide wit
 
 ## 2. Dashboard Insights & How to Read Them
 
-All 6 tiles in [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json) filter every activation `EventsNode` with canonical PostHog `EventPropertyFilter` exact array-strings (`current_plan = ["free"]`, `is_signed_in = ["true"]`):
+Tiles 1–6 in [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json) filter every activation `EventsNode` with canonical PostHog `EventPropertyFilter` exact array-strings (`current_plan = ["free"]`, `is_signed_in = ["true"]`), while Tile 7 tracks interactive Example Pro preview conversions across all confirmed self-serve non-Pro owners (Free and Clerk Premium, excluding active legacy Stripe accounts):
 
 1. **`free-activation-funnel-3-step`** (`FunnelsQuery`, `funnelVizType: "steps"`): Primary 3-step ordered funnel (`onboarding_completed -> first_link_added -> three_links_added`, 14-day conversion window, last 30 days).
 2. **`free-activation-time-to-limit`** (`FunnelsQuery`, `funnelVizType: "time_to_convert"`, `funnelFromStep: 0`, `funnelToStep: 2`): Native PostHog cross-device time-to-convert distribution and median duration from onboarding completion to the **3-link base Free threshold** (enabling apples-to-apples comparisons across referral cohorts, while `at_free_limit` distinguishes standard 3/3 users from referred 4–6-slot users).
@@ -49,6 +49,7 @@ All 6 tiles in [free-activation-funnel.dashboard.json](./free-activation-funnel.
 4. **`free-activation-funnel-by-first-link-entry-method`** (`FunnelsQuery`, 2-step `first_link_added -> three_links_added`, breakdown `entry_method`, `breakdownAttributionType: "step"`, `breakdownAttributionValue: 0`): Evaluates whether starter-nudge chips and template-modal selections convert users from Link #1 to Link #3 at a higher rate than manual entry, with zero `(none)` bucket.
 5. **`free-activation-to-limit-upsell-conversion`** (`FunnelsQuery`, 5-step ordered bridge): Connects `onboarding_completed -> first_link_added -> three_links_added -> upsell_viewed` (matching all 9 canonical `aa86d0f` limit upsell sources via `limitUpsellSourcePattern`) `-> subscribed`. Only `upsell_viewed` impressions occurring *after* `three_links_added` count toward Step 4.
 6. **`free-activation-weekly-milestones-trend`** (`TrendsQuery`, weekly `dau`): Tracks weekly unique Free users reaching each milestone so cross-device link delete/re-add never inflates totals.
+7. **`pro-preview-to-subscribed-conversion`** (`FunnelsQuery`, `funnelVizType: "steps"`, 3-step ordered funnel `pro_preview_interacted -> checkout_started -> subscribed`, breakdown `preview`, `breakdownAttributionType: "step"`, `breakdownAttributionValue: 0`): Measures conversion from interactive `"Example Pro preview"` engagement (`bookings`, `analytics`, `custom_domain`, `messaging`, `social_proof`) through Clerk Billing checkout to confirmed subscription without `(none)` breakdown loss (since `checkout_started` and `subscribed` do not carry `preview`).
 
 ## 3. Creating the Dashboard in PostHog
 
@@ -63,7 +64,7 @@ Only `NEXT_PUBLIC_POSTHOG_API_KEY` is stored in Vercel / `.env*`; no `POSTHOG_PE
      2. `first_link_added` (`current_plan = free`, `is_signed_in = true`)
      3. `three_links_added` (`current_plan = free`, `is_signed_in = true`)
 3. Duplicate the funnel and switch **Graph type** to **Time to convert** (from Step 1 `onboarding_completed` to Step 3 `three_links_added`).
-4. Add the companion tiles from [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json) (Referral Cohort, First-Link Entry Method 2-step, 5-step Limit Upsell Bridge, and Weekly Unique Milestones Trend).
+4. Add the companion tiles from [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json) (Referral Cohort, First-Link Entry Method 2-step, 5-step Limit Upsell Bridge, Weekly Unique Milestones Trend, and the 3-step Pro Preview to Subscribed Conversion funnel).
 
 ### Option B — PostHog REST API or Terraform IaC
 
@@ -82,7 +83,7 @@ jq -c '.insights[]' docs/posthog/free-activation-funnel.dashboard.json | while r
   curl -sS -X POST "https://us.posthog.com/api/projects/${POSTHOG_PROJECT_ID}/insights/" \
     -H "Authorization: Bearer ${POSTHOG_PERSONAL_API_KEY}" \
     -H "Content-Type: application/json" \
-    -d "$(echo "$insight" | jq --argjson dashId "$DASHBOARD_ID" '{name, description, dashboards: [$dashId], query}')" \
+    -d "$(printf '%s\n' "$insight" | jq --argjson dashId "$DASHBOARD_ID" '{name, description, dashboards: [$dashId], query}')" \
     | jq -r '.short_id'
 done
 ```
@@ -131,3 +132,16 @@ All three events are emitted via `lib/analytics.ts` (`trackProfileTractionPrompt
 | `profile_traction_prompt_viewed` | Fired via `useViewportImpression` (threshold 0.25) and deduplicated once per `userId` (`localStorage` -> `sessionStorage` -> memory `Set`) | `current_plan` (`"free"`), `is_signed_in` (`true`), `surface` (`"profile_owner_traction_prompt"`), `trigger_reason` (`"page_views"` \| `"link_clicks"` \| `"views_and_clicks"`), `page_views`, `link_clicks`, `has_link_clicks`, `link_count`, plus optional `seconds_since_onboarding` and `was_referred` |
 | `profile_traction_prompt_clicked` | Fired on click of **Preview Bookings** or **Preview 30-Day Analytics** (validates closed `target` before ensuring `profile_traction_prompt_viewed` is recorded first for ordered funnels) | All `profile_traction_prompt_viewed` properties plus `target` (`"bookings"` \| `"analytics"`) and `target_upsell_source` (`"profile_booking"` \| `"profile_analytics"`) |
 | `profile_traction_prompt_dismissed` | Fired once per `userId` on dismiss (`localStorage` -> `sessionStorage` -> memory `Set`), ensuring `profile_traction_prompt_viewed` precedes dismissal | All `profile_traction_prompt_viewed` properties |
+
+## 7. Interactive Pro Preview Engagement (`pro_preview_interacted`)
+
+When a confirmed self-serve non-Pro owner (`shouldTrackUpsellImpression(gateState) === true` — excluding `loading`, `unlocked`, and active legacy Stripe `legacy_plan` accounts) interacts with an illustrative `"Example Pro preview"` widget on `/[handle]/dashboard` or owner-only `/[handle]` Pro gates, `trackProPreviewInteracted` in `lib/analytics.ts` emits `pro_preview_interacted` once per preview mount (`hasTrackedRef`).
+
+The payload is strictly closed-allowlist and zero PII (2 keys max; never includes handles, domains, emails, `user_id`, `source`, or arbitrary strings):
+
+| Property | Type | Closed Allowlist Values |
+| --- | --- | --- |
+| `preview` | `string` | `"bookings"`, `"analytics"`, `"custom_domain"`, `"messaging"`, `"social_proof"` |
+| `surface` | `string` | `"dashboard"`, `"profile"` |
+
+Tile 7 (`pro-preview-to-subscribed-conversion`) in [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json) connects `pro_preview_interacted -> checkout_started -> subscribed` across a 14-day ordered conversion window, broken down by Step 0 `preview` type so every engaged preview maps cleanly to downstream Clerk Billing upgrades.

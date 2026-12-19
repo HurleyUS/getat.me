@@ -10,6 +10,7 @@ import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { DashboardProUnlockSummary } from "@/components/activation/dashboard-pro-unlock-summary";
 import { FirstViewMilestoneCallout } from "@/components/activation/first-view-milestone-callout";
 import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
 import {
@@ -21,6 +22,7 @@ import { ShareProfile } from "@/components/features/share-profile";
 import { CustomDomainCard } from "@/components/features/custom-domain-card";
 import { InviteFriendsCard } from "@/components/features/invite-friends-card";
 import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
+import { useDashboardProUnlockSummary } from "@/hooks/use-dashboard-pro-unlock-summary";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { useFirstViewMilestone } from "@/hooks/use-first-view-milestone";
 import { usePostActivationShareNudge } from "@/hooks/use-post-activation-share-nudge";
@@ -70,6 +72,7 @@ import {
   PiShareNetworkLight,
   PiLock,
   PiGiftLight,
+  PiGlobeLight,
   PiCopyLight,
   PiCheckLight,
 } from "react-icons/pi";
@@ -340,11 +343,6 @@ export default function DashboardPage() {
     router,
   ]);
 
-  // Loading guard (waits on legacy plan check, analytics AND links so limit banners never shift or flash checkout)
-  const isWaitingForOwnerData =
-    Boolean(isOwner) &&
-    (!isPlanLoaded || !isLegacyPlanChecked || analytics === undefined || links === undefined);
-
   const linkCount = links?.length ?? 0;
   const canonicalHandle = userByHandle?.handle ?? handle;
   const proGateState = resolveUpsellGateState({
@@ -428,6 +426,36 @@ export default function DashboardPage() {
     linkClicks: analytics?.linkClicks ?? null,
     linkCount,
   });
+  const proUnlockSummary = useDashboardProUnlockSummary({
+    isOwner,
+    isSignedIn,
+    userId,
+    effectivePlan,
+    isPlanLoaded,
+    isLegacyPlanChecked,
+    activeLegacyPlan,
+    bypassGates,
+    proGateState,
+    hasActivePrimaryNudge:
+      activationNudgeState.kind === "active" ||
+      shareNudgeState.kind === "active" ||
+      firstViewMilestone.state.kind === "active",
+    dependenciesHydrated: shareNudge.isStorageHydrated && firstViewMilestone.isStorageHydrated,
+  });
+
+  // Loading guard (waits on legacy plan check, analytics, links, and dismissal storage hydration
+  // so limit banners & dismissible summaries never shift or flash checkout on warm Convex cache)
+  const isWaitingForOwnerData =
+    Boolean(isOwner) &&
+    (!isPlanLoaded ||
+      !isLegacyPlanChecked ||
+      analytics === undefined ||
+      links === undefined ||
+      (Boolean(isSignedIn && normalizedUserId) &&
+        (!shareNudge.isStorageHydrated ||
+          !firstViewMilestone.isStorageHydrated ||
+          !proUnlockSummary.isStorageHydrated)));
+
   const isLegacyPlan = legacyActionState.kind === "legacy_plan";
   const atLinkLimit = atLinkLimitState.kind === "upsell" || atLinkLimitState.kind === "legacy_plan";
 
@@ -442,6 +470,12 @@ export default function DashboardPage() {
       () => quickStatsSectionRef.current ?? performanceOverviewHeadingRef.current,
     );
   }, [firstViewMilestone]);
+
+  const handleDismissProUnlockSummary = useCallback(() => {
+    proUnlockSummary.dismiss(
+      () => quickStatsSectionRef.current ?? performanceOverviewHeadingRef.current,
+    );
+  }, [proUnlockSummary]);
 
   const handleJumpToSection = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
@@ -675,7 +709,7 @@ export default function DashboardPage() {
                     <a
                       href="#dashboard-booking-upsell"
                       onClick={(e) => handleJumpToSection(e, "dashboard-booking-upsell")}
-                      className="inline-flex min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                      className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
                     >
                       <PiCalendarCheckLight
                         className="h-3.5 w-3.5"
@@ -690,9 +724,22 @@ export default function DashboardPage() {
                       />
                     </a>
                     <a
+                      href="#dashboard-custom-domain"
+                      onClick={(e) => handleJumpToSection(e, "dashboard-custom-domain")}
+                      className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                    >
+                      <PiGlobeLight className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />
+                      <span>Preview Custom Domain</span>
+                      <PiArrowUpRightLight
+                        className="h-3 w-3"
+                        aria-hidden="true"
+                        focusable="false"
+                      />
+                    </a>
+                    <a
                       href="#dashboard-analytics-upsell"
                       onClick={(e) => handleJumpToSection(e, "dashboard-analytics-upsell")}
-                      className="inline-flex min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                      className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
                     >
                       <PiChartLineUpLight
                         className="h-3.5 w-3.5"
@@ -912,6 +959,17 @@ export default function DashboardPage() {
             bookingsTargetId="dashboard-booking-upsell"
             analyticsTargetId="dashboard-analytics-upsell"
             onDismiss={handleDismissFirstViewMilestone}
+          />
+        )}
+
+        {/* Compact Free/Premium -> Pro Unlock Summary (strictly upsell-only and mutually exclusive with active primary nudges) */}
+        {proUnlockSummary.state.kind === "active" && (
+          <DashboardProUnlockSummary
+            state={proUnlockSummary.state}
+            bookingsTargetId="dashboard-booking-upsell"
+            customDomainTargetId="dashboard-custom-domain"
+            analyticsTargetId="dashboard-analytics-upsell"
+            onDismiss={handleDismissProUnlockSummary}
           />
         )}
 
@@ -1142,15 +1200,22 @@ export default function DashboardPage() {
         />
 
         {/* Custom Domain Section */}
-        <CustomDomainCard
-          handle={handle}
-          source={LIMIT_UPSELL_SOURCES.dashboardCustomDomain}
-          headingLevel="h2"
-          effectivePlan={effectivePlan}
-          isPlanLoaded={isPlanLoaded}
-          activeLegacyPlan={activeLegacyPlan}
-          isLegacyPlanChecked={isLegacyPlanChecked}
-        />
+        <div
+          id="dashboard-custom-domain"
+          tabIndex={-1}
+          className="scroll-mt-24 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <CustomDomainCard
+            handle={canonicalHandle}
+            source={LIMIT_UPSELL_SOURCES.dashboardCustomDomain}
+            surface="dashboard"
+            headingLevel="h2"
+            effectivePlan={effectivePlan}
+            isPlanLoaded={isPlanLoaded}
+            activeLegacyPlan={activeLegacyPlan}
+            isLegacyPlanChecked={isLegacyPlanChecked}
+          />
+        </div>
 
         {/* Daily Breakdown / Pro Analytics Gate */}
         <section aria-labelledby="daily-activity-heading">

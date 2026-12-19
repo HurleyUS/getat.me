@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { CustomDomainProPreview } from "@/components/activation/pro-upsell-previews";
 import { UpgradeActionGroup } from "@/components/billing/upgrade-action-group";
 import { useResolvedEffectivePlan } from "@/hooks/use-effective-plan";
 import { useUpsellImpression } from "@/hooks/use-upsell-impression";
 import { sanitizeAnalyticsSource } from "@/lib/analytics";
 import { resolveUpsellGateState, shouldTrackUpsellImpression } from "@/lib/limit-upsell";
+import type { ProPreviewSurface } from "@/lib/pro-upsell-previews";
 import {
   PLAN_CATALOG,
   buildCustomDomainContactHref,
@@ -25,6 +27,7 @@ import {
 interface CustomDomainCardProps {
   handle: string;
   source: string;
+  surface?: ProPreviewSurface;
   compact?: boolean;
   headingLevel?: "h2" | "h3";
   effectivePlan?: PlanTier;
@@ -36,6 +39,7 @@ interface CustomDomainCardProps {
 export function CustomDomainCard({
   handle,
   source,
+  surface,
   compact = false,
   headingLevel = "h3",
   effectivePlan: providedPlan,
@@ -72,6 +76,8 @@ export function CustomDomainCard({
   const hasProAccess = gateState.kind === "unlocked";
   const isLegacyPlan = gateState.kind === "legacy_plan";
   const safeSource = sanitizeAnalyticsSource(source, "custom_domain");
+  const resolvedSurface: ProPreviewSurface =
+    surface ?? (safeSource.includes("dashboard") ? "dashboard" : "profile");
   const proPlan = PLAN_CATALOG.pro;
 
   const sectionRef = useUpsellImpression<HTMLElement>(
@@ -150,7 +156,18 @@ export function CustomDomainCard({
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className={compact ? "p-4 pt-2" : undefined}>
+        <CardContent className={compact ? "p-4 pt-2 space-y-3" : "space-y-3"}>
+          {!hasProAccess && (
+            <CustomDomainProPreview
+              surface={resolvedSurface}
+              handle={handle}
+              compact={compact}
+              currentPlan={effectivePlan}
+              isLegacyPlan={isLegacyPlan}
+              legacyPlan={gateState.kind === "legacy_plan" ? gateState.legacyPlan : null}
+              trackingEnabled={shouldTrackUpsellImpression(gateState)}
+            />
+          )}
           <form onSubmit={handleSubmit} className="space-y-3" noValidate>
             <div className="space-y-1.5">
               <Label htmlFor={inputId}>Your domain</Label>

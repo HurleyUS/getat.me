@@ -152,6 +152,7 @@ import UseCaseDetailPage, {
 } from "../app/use-cases/[slug]/page";
 import { PricingBottomCta, PricingTableSection } from "../components/pricing/pricing-page-client";
 import { BookingProPreview } from "../components/activation/pro-upsell-previews";
+import { CustomDomainCard } from "../components/features/custom-domain-card";
 import { FeatureGate } from "../components/features/feature-gate";
 import { LiveTrafficContext } from "../components/features/live-traffic-context";
 import { ProFeatures } from "../components/features/pro-features";
@@ -506,6 +507,9 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
       ).map((f) => `app/${f}`),
       "components/contact/contact-page-client.tsx",
       "components/activation/pro-upsell-previews.tsx",
+      "components/activation/dashboard-pro-unlock-summary.tsx",
+      "components/features/custom-domain-card.tsx",
+      "hooks/use-dashboard-pro-unlock-summary.ts",
       "lib/pro-upsell-previews.ts",
       "components/acquisition/handle-claim-widget.tsx",
       "components/acquisition/handle-claim-cta-box.tsx",
@@ -1493,6 +1497,21 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       expect(contactEntry?.lastModified).toEqual(new Date("2026-12-06T00:00:00Z"));
       expect(advertisingEntry?.url).toBe(`${SITE_URL}/advertising`);
       expect(advertisingEntry?.lastModified).toEqual(new Date(`${SEO_LAST_MODIFIED}T00:00:00Z`));
+
+      // Disallowed auth & utility routes must never appear in sitemap
+      for (const disallowedPath of [
+        "/login",
+        "/register",
+        "/thanks",
+        "/account",
+        "/upload",
+        "/onboarding",
+        "/upgraded",
+      ]) {
+        expect(urls, `${disallowedPath} must stay excluded from sitemap`).not.toContain(
+          toCanonicalUrl(disallowedPath),
+        );
+      }
     } finally {
       if (prevConvexUrl !== undefined) {
         process.env.NEXT_PUBLIC_CONVEX_URL = prevConvexUrl;
@@ -1605,6 +1624,72 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(bookingLegacyHtml).toContain("Premium (Legacy)");
     expect(bookingLegacyHtml).not.toContain("$");
     expect(bookingLegacyHtml).not.toContain('data-testid="clerk-checkout-button"');
+
+    // 6. CustomDomainCard SSR wiring across upsell, legacy_plan, loading, unlocked, and compact sidebar
+    const customDomainUpsellHtml = renderToStaticMarkup(
+      createElement(CustomDomainCard, {
+        handle: "alice_one",
+        source: "dashboard_custom_domain",
+        surface: "dashboard",
+        effectivePlan: "free",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+      }),
+    );
+    expect(customDomainUpsellHtml).toContain("Example Pro preview");
+    expect(customDomainUpsellHtml).toContain("studio.example.com");
+    expect(customDomainUpsellHtml).toContain("getat.me/alice_one");
+    expect(customDomainUpsellHtml).toContain(PLAN_CATALOG.pro.price.annual);
+    expect(customDomainUpsellHtml).toContain('data-testid="clerk-checkout-button"');
+    // Preview must be rendered strictly OUTSIDE <form> so preview button toggles never submit checkout
+    expect(customDomainUpsellHtml.indexOf("Example Pro preview")).toBeLessThan(
+      customDomainUpsellHtml.indexOf("<form"),
+    );
+
+    const customDomainLegacyCompactHtml = renderToStaticMarkup(
+      createElement(CustomDomainCard, {
+        handle: "alice_one",
+        source: "profile_custom_domain",
+        surface: "profile",
+        compact: true,
+        effectivePlan: "free",
+        isPlanLoaded: true,
+        activeLegacyPlan: "legacy",
+        isLegacyPlanChecked: true,
+      }),
+    );
+    expect(customDomainLegacyCompactHtml).toContain("Example Pro preview");
+    expect(customDomainLegacyCompactHtml).toContain("Contact Billing Support");
+    expect(customDomainLegacyCompactHtml).not.toContain("$");
+    expect(customDomainLegacyCompactHtml).not.toContain("Free:");
+    expect(customDomainLegacyCompactHtml).not.toContain('data-testid="clerk-checkout-button"');
+
+    const customDomainLoadingHtml = renderToStaticMarkup(
+      createElement(CustomDomainCard, {
+        handle: "alice_one",
+        source: "dashboard_custom_domain",
+        effectivePlan: "free",
+        isPlanLoaded: false,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: false,
+      }),
+    );
+    expect(customDomainLoadingHtml).toBe("");
+
+    const customDomainUnlockedHtml = renderToStaticMarkup(
+      createElement(CustomDomainCard, {
+        handle: "alice_one",
+        source: "dashboard_custom_domain",
+        effectivePlan: "pro",
+        isPlanLoaded: true,
+        activeLegacyPlan: null,
+        isLegacyPlanChecked: true,
+      }),
+    );
+    expect(customDomainUnlockedHtml).toContain("Request Concierge DNS Setup");
+    expect(customDomainUnlockedHtml).not.toContain("Example Pro preview");
+    expect(customDomainUnlockedHtml).not.toContain('data-testid="clerk-checkout-button"');
   });
 
   test("robots.ts allows all 17 SEO paths and new UI components enforce table & link-text accessibility", async () => {

@@ -1,6 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PiCheckCircleLight, PiArrowRightLight, PiShootingStarLight } from "react-icons/pi";
+
+export const metadata: Metadata = {
+  title: "Thank You",
+  description:
+    "Thank you for contacting GetAt.Me. We have received your message and will respond within 24 hours.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function ThanksPage() {
   return (

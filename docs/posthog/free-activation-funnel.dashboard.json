@@ -2,6 +2,7 @@
   "schemaVersion": "1.0.0",
   "posthogHost": "https://us.posthog.com",
   "activationEvents": ["onboarding_completed", "first_link_added", "three_links_added"],
+  "proPreviewTypes": ["bookings", "analytics", "custom_domain", "messaging", "social_proof"],
   "limitUpsellSourcePattern": "^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$",
   "dashboard": {
     "name": "GetAt.Me Free User Activation Funnel",
@@ -490,6 +491,57 @@
               ]
             }
           ]
+        }
+      }
+    },
+    {
+      "slug": "pro-preview-to-subscribed-conversion",
+      "name": "Pro Preview to Subscribed Conversion (pro_preview_interacted -> checkout_started -> subscribed)",
+      "description": "Ordered 3-step funnel measuring self-serve non-Pro owners (Free and Clerk Premium) who interact with an interactive Example Pro preview (bookings, analytics, custom_domain, messaging, social_proof), start Clerk Billing checkout, and complete a subscription, attributed to Step 0 preview type.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "pro_preview_interacted",
+              "name": "Pro Preview Interacted",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "preview",
+                  "operator": "exact",
+                  "value": ["bookings", "analytics", "custom_domain", "messaging", "social_proof"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "preview"
+          }
         }
       }
     }

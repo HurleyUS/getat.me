@@ -1757,9 +1757,10 @@ function resolveProPreviewSurface(raw: unknown): ProPreviewSurface | null {
 
 /**
  * Emits `pro_preview_interacted` when a self-serve non-Pro owner interacts with an
- * illustrative Booking or 30-Day Analytics preview inside a locked Pro upsell gate.
+ * illustrative Pro preview (`bookings`, `analytics`, `custom_domain`, `messaging`, or
+ * `social_proof`) inside a locked Pro upsell gate.
  * Strictly zero PII: closed allowlists on `preview` and `surface` only (2 keys max;
- * never includes user IDs, handles, emails, slot titles, or arbitrary strings).
+ * never includes user IDs, handles, domains, emails, slot titles, or arbitrary strings).
  */
 export function trackProPreviewInteracted(params: {
   preview: ProPreviewType | string;

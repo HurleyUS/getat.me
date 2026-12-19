@@ -70,5 +70,5 @@ export function useFirstViewMilestone(params: UseFirstViewMilestoneParams) {
     [cancelPendingFocus, normalizedUserId],
   );
 
-  return { state, dismiss };
+  return { state, isStorageHydrated, dismiss };
 }

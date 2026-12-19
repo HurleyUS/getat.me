@@ -43,7 +43,11 @@ import {
 import { PostActivationShareNudge } from "@/components/activation/post-activation-share-nudge";
 import { ProfileActivationNudge } from "@/components/activation/profile-activation-nudge";
 import { ProfileTractionPrompt } from "@/components/activation/profile-traction-prompt";
-import { BookingProPreview } from "@/components/activation/pro-upsell-previews";
+import {
+  BookingProPreview,
+  MessagingProPreview,
+  SocialProofProPreview,
+} from "@/components/activation/pro-upsell-previews";
 import {
   AddLinkForm,
   type AddLinkPrefillRequest,
@@ -877,7 +881,7 @@ export default function ProfilePage() {
         <div className="grid lg:grid-cols-12 gap-8 pb-12">
           {/* Left Column - Settings (Owner) or Sidebar (Public) */}
           {isOwner ? (
-            <div className="lg:col-span-3 space-y-6">
+            <div className="lg:col-span-3 min-w-0 space-y-6">
               <FeatureGate
                 title="Social Proof"
                 description="Manage your ratings and reviews."
@@ -890,6 +894,16 @@ export default function ProfilePage() {
                 isPlanLoaded={isPlanLoaded}
                 activeLegacyPlan={activeLegacyPlan}
                 isLegacyPlanChecked={isLegacyPlanChecked}
+                contextSlot={(gateState, resolvedPlan) => (
+                  <SocialProofProPreview
+                    surface="profile"
+                    compact
+                    currentPlan={resolvedPlan}
+                    isLegacyPlan={gateState.kind === "legacy_plan"}
+                    legacyPlan={gateState.kind === "legacy_plan" ? gateState.legacyPlan : null}
+                    trackingEnabled={shouldTrackUpsellImpression(gateState)}
+                  />
+                )}
               >
                 <SocialProofWidget />
               </FeatureGate>
@@ -900,6 +914,7 @@ export default function ProfilePage() {
               <CustomDomainCard
                 handle={canonicalHandle}
                 source={LIMIT_UPSELL_SOURCES.profileCustomDomain}
+                surface="profile"
                 compact
                 headingLevel="h2"
                 effectivePlan={effectivePlan}
@@ -916,14 +931,14 @@ export default function ProfilePage() {
               />
             </div>
           ) : (
-            <div className="lg:col-span-3 space-y-6">
+            <div className="lg:col-span-3 min-w-0 space-y-6">
               <RecommendationsWidget userId={userByHandle.userId} handle={canonicalHandle} />
               <ReferralsWidget userId={userByHandle.userId} handle={canonicalHandle} />
             </div>
           )}
 
           {/* Right Column - Profile Content */}
-          <div className="lg:col-span-9">
+          <div className="lg:col-span-9 min-w-0">
             <div className="space-y-6">
               {isOwner && (
                 <div
@@ -1264,6 +1279,16 @@ export default function ProfilePage() {
               isPlanLoaded={isPlanLoaded}
               activeLegacyPlan={activeLegacyPlan}
               isLegacyPlanChecked={isLegacyPlanChecked}
+              contextSlot={(gateState, resolvedPlan) => (
+                <MessagingProPreview
+                  surface="profile"
+                  handle={canonicalHandle}
+                  currentPlan={resolvedPlan}
+                  isLegacyPlan={gateState.kind === "legacy_plan"}
+                  legacyPlan={gateState.kind === "legacy_plan" ? gateState.legacyPlan : null}
+                  trackingEnabled={shouldTrackUpsellImpression(gateState)}
+                />
+              )}
             >
               <MessageThreads />
             </FeatureGate>

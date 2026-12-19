@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { metadata as accountMetadata } from "../app/account/layout";
 import AdvertisingOg, {
   alt as advertisingOgAlt,
   contentType as advertisingOgContentType,
@@ -15,6 +16,7 @@ import ContactOg, {
   size as contactOgSize,
 } from "../app/contact/opengraph-image";
 import { metadata as contactMetadata } from "../app/contact/page";
+import { metadata as loginMetadata } from "../app/login/layout";
 import PrivacyOg, {
   alt as privacyOgAlt,
   contentType as privacyOgContentType,
@@ -22,6 +24,7 @@ import PrivacyOg, {
   size as privacyOgSize,
 } from "../app/privacy/opengraph-image";
 import { metadata as privacyMetadata } from "../app/privacy/page";
+import robots from "../app/robots";
 import TermsOg, {
   alt as termsOgAlt,
   contentType as termsOgContentType,
@@ -29,9 +32,15 @@ import TermsOg, {
   size as termsOgSize,
 } from "../app/terms/opengraph-image";
 import { metadata as termsMetadata } from "../app/terms/page";
+import { metadata as thanksMetadata } from "../app/thanks/page";
+import { metadata as uploadMetadata } from "../app/upload/layout";
+import { DashboardProUnlockSummary } from "../components/activation/dashboard-pro-unlock-summary";
 import {
   AnalyticsProPreview,
   BookingProPreview,
+  CustomDomainProPreview,
+  MessagingProPreview,
+  SocialProofProPreview,
 } from "../components/activation/pro-upsell-previews";
 import {
   resetAnalyticsStateForTesting,
@@ -44,14 +53,26 @@ import {
   ANALYTICS_PREVIEW_VIEWS,
   BOOKING_PREVIEW_DAYS,
   BOOKING_PREVIEW_FALLBACK_PATH,
+  CUSTOM_DOMAIN_PREVIEW_HOST,
+  CUSTOM_DOMAIN_PREVIEW_STATES,
+  DASHBOARD_PRO_SUMMARY_SOURCE,
+  MESSAGING_PREVIEW_VIEWS,
   PRO_PREVIEW_INTERACTED_EVENT,
   PRO_PREVIEW_LABEL,
   PRO_PREVIEW_SURFACES,
   PRO_PREVIEW_TYPES,
+  SOCIAL_PROOF_PREVIEW_VIEWS,
   buildProPreviewValueStrip,
   formatPreviewProfilePath,
   getAnalyticsPreviewView,
   getBookingPreviewDay,
+  getCustomDomainPreviewState,
+  getMessagingPreviewView,
+  getSocialProofPreviewView,
+  markDashboardProSummaryDismissed,
+  readDashboardProSummaryDismissed,
+  resetDashboardProSummaryStateForTesting,
+  resolveDashboardProUnlockSummaryState,
 } from "../lib/pro-upsell-previews";
 import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "../lib/structured-data";
 
@@ -82,13 +103,20 @@ async function assertValidStaticOgPngResponse(res: Response, label: string) {
 
 afterEach(() => {
   resetAnalyticsStateForTesting();
+  resetDashboardProSummaryStateForTesting();
 });
 
 describe("lib/pro-upsell-previews.ts pure helpers, PLAN_CATALOG parity, and legacy_plan suppression", () => {
-  test("static booking & analytics preview fixtures match shipped Pro features and look up safely", () => {
+  test("static preview fixtures across all 5 Pro preview types match shipped features and look up safely", () => {
     expect(PRO_PREVIEW_LABEL).toBe("Example Pro preview");
     expect(PRO_PREVIEW_INTERACTED_EVENT).toBe("pro_preview_interacted");
-    expect(PRO_PREVIEW_TYPES).toEqual(["bookings", "analytics"]);
+    expect(PRO_PREVIEW_TYPES).toEqual([
+      "bookings",
+      "analytics",
+      "custom_domain",
+      "messaging",
+      "social_proof",
+    ]);
     expect(PRO_PREVIEW_SURFACES).toEqual(["dashboard", "profile"]);
 
     expect(BOOKING_PREVIEW_DAYS).toHaveLength(3);
@@ -108,6 +136,38 @@ describe("lib/pro-upsell-previews.ts pure helpers, PLAN_CATALOG parity, and lega
       expect(JSON.stringify(view).toLowerCase()).not.toContain("top link");
     }
     expect(getAnalyticsPreviewView("nonexistent" as "views")).toEqual(ANALYTICS_PREVIEW_VIEWS[0]!);
+
+    expect(CUSTOM_DOMAIN_PREVIEW_HOST).toBe("studio.example.com");
+    expect(CUSTOM_DOMAIN_PREVIEW_STATES).toHaveLength(2);
+    for (const state of CUSTOM_DOMAIN_PREVIEW_STATES) {
+      expect(state.records).toHaveLength(3);
+      expect(state.disclaimer.toLowerCase()).toContain("illustrative");
+      expect(state.srSummary.length).toBeGreaterThan(40);
+      expect(getCustomDomainPreviewState(state.id)).toEqual(state);
+    }
+    expect(getCustomDomainPreviewState("nonexistent" as "dns")).toEqual(
+      CUSTOM_DOMAIN_PREVIEW_STATES[0]!,
+    );
+
+    expect(MESSAGING_PREVIEW_VIEWS).toHaveLength(2);
+    for (const view of MESSAGING_PREVIEW_VIEWS) {
+      expect(view.disclaimer.toLowerCase()).toContain("sample");
+      expect(view.srSummary.length).toBeGreaterThan(40);
+      expect(getMessagingPreviewView(view.id)).toEqual(view);
+    }
+    expect(getMessagingPreviewView("nonexistent" as "visitor_chat")).toEqual(
+      MESSAGING_PREVIEW_VIEWS[0]!,
+    );
+
+    expect(SOCIAL_PROOF_PREVIEW_VIEWS).toHaveLength(2);
+    for (const view of SOCIAL_PROOF_PREVIEW_VIEWS) {
+      expect(view.disclaimer.toLowerCase()).toContain("sample");
+      expect(view.srSummary.length).toBeGreaterThan(40);
+      expect(getSocialProofPreviewView(view.id)).toEqual(view);
+    }
+    expect(getSocialProofPreviewView("nonexistent" as "summary")).toEqual(
+      SOCIAL_PROOF_PREVIEW_VIEWS[0]!,
+    );
   });
 
   test("formatPreviewProfilePath normalizes valid handles and rejects reserved/unsafe inputs", () => {
@@ -198,6 +258,117 @@ describe("lib/pro-upsell-previews.ts pure helpers, PLAN_CATALOG parity, and lega
     expect(legacyUnmappedStrip.savingsLabel).toBeNull();
     expect(JSON.stringify(legacyUnmappedStrip)).not.toContain("$");
     expect(legacyUnmappedStrip.currentTierLabel).not.toContain("Free");
+
+    // All branches cover all 5 Pro capabilities consistently
+    for (const strip of [
+      freeStrip,
+      premiumStrip,
+      proStrip,
+      legacyPremiumStrip,
+      legacyUnmappedStrip,
+    ]) {
+      expect(strip.proSummary).toContain("bookings");
+      expect(strip.proSummary).toContain("analytics");
+      expect(strip.proSummary).toContain("custom domain");
+      expect(strip.proSummary).toContain("live chat");
+      expect(strip.proSummary).toContain("reviews");
+    }
+    expect(premiumStrip.proSummary).not.toContain("Unlimited links");
+    expect(legacyPremiumStrip.proSummary).not.toContain("Unlimited links");
+  });
+
+  test("resolveDashboardProUnlockSummaryState is strictly upsell-only, handles Free & Clerk Premium accurately, and persists 3-tier dismissal per userId", () => {
+    const proSavings = computePlanAnnualSavings("pro");
+    const base = {
+      isOwner: true,
+      isSignedIn: true,
+      userId: "user_free_1",
+      effectivePlan: "free" as const,
+      isPlanLoaded: true,
+      isLegacyPlanChecked: true,
+      activeLegacyPlan: null,
+      bypassGates: false,
+      proGateState: { kind: "upsell" },
+      hasActivePrimaryNudge: false,
+      isStorageHydrated: true,
+      isDismissed: false,
+    };
+
+    const freeState = resolveDashboardProUnlockSummaryState(base);
+    expect(freeState.kind).toBe("active");
+    if (freeState.kind === "active") {
+      expect(freeState.currentPlan).toBe("free");
+      expect(freeState.badgeLabel).toBe("Free -> Pro");
+      expect(freeState.priceSummary).toBe(formatPlanPriceSummary("pro"));
+      expect(freeState.savingsLabel).toContain(proSavings.annualSavingsDisplay);
+      expect(freeState.pricingHref).toBe(`/pricing?source=${DASHBOARD_PRO_SUMMARY_SOURCE}`);
+    }
+
+    const premiumState = resolveDashboardProUnlockSummaryState({
+      ...base,
+      effectivePlan: "premium",
+    });
+    expect(premiumState.kind).toBe("active");
+    if (premiumState.kind === "active") {
+      expect(premiumState.currentPlan).toBe("premium");
+      expect(premiumState.badgeLabel).toBe("Premium -> Pro");
+      expect(premiumState.heading).not.toContain("Free");
+      expect(premiumState.body).toContain("already includes unlimited links");
+    }
+
+    // Must fail closed on legacy_plan (mapped or unmapped), loading, unlocked, bypassGates, primary nudges, unhydrated, dismissed
+    for (const override of [
+      { isOwner: false },
+      { isSignedIn: false },
+      { userId: "" },
+      { userId: "   " },
+      { bypassGates: true },
+      { isPlanLoaded: false },
+      { isLegacyPlanChecked: false },
+      { activeLegacyPlan: "legacy" },
+      { activeLegacyPlan: "permium" },
+      { activeLegacyPlan: "pro" },
+      { proGateState: { kind: "legacy_plan" } },
+      { proGateState: { kind: "loading" } },
+      { proGateState: { kind: "unlocked" } },
+      { effectivePlan: "pro" as const },
+      { effectivePlan: "promax" as const },
+      { hasActivePrimaryNudge: true },
+      { isStorageHydrated: false },
+      { isDismissed: true },
+    ]) {
+      expect(resolveDashboardProUnlockSummaryState({ ...base, ...override })).toEqual({
+        kind: "hidden",
+      });
+    }
+
+    // 3-tier dismiss persistence (throwing localStorage -> working sessionStorage -> memory) + shared-browser isolation
+    const sessionMap = new Map<string, string>();
+    const throwingLocal = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("quota");
+      },
+    };
+    const workingSession = {
+      getItem: (key: string) => sessionMap.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        sessionMap.set(key, value);
+      },
+    };
+
+    expect(readDashboardProSummaryDismissed("user_a", throwingLocal, workingSession)).toBe(false);
+    markDashboardProSummaryDismissed("user_a", throwingLocal, workingSession);
+    expect(readDashboardProSummaryDismissed("user_a", throwingLocal, workingSession)).toBe(true);
+    expect(readDashboardProSummaryDismissed("user_b", throwingLocal, workingSession)).toBe(false);
+    expect(readDashboardProSummaryDismissed("   ", throwingLocal, workingSession)).toBe(false);
+
+    // Reload simulation (clear memory Set, retain sessionStorage)
+    resetDashboardProSummaryStateForTesting();
+    expect(readDashboardProSummaryDismissed("user_a", throwingLocal, workingSession)).toBe(true);
+    expect(readDashboardProSummaryDismissed("user_b", throwingLocal, workingSession)).toBe(false);
   });
 });
 
@@ -320,10 +491,207 @@ describe("BookingProPreview & AnalyticsProPreview SSR markup, accessibility, con
         legacyPlan: "premium",
         trackingEnabled: false,
       }),
+      createElement(CustomDomainProPreview, {
+        surface: "dashboard",
+        handle: "alice_one",
+        compact: false,
+        currentPlan: "free",
+        isLegacyPlan: true,
+        legacyPlan: null,
+        trackingEnabled: false,
+      }),
+      createElement(CustomDomainProPreview, {
+        surface: "profile",
+        handle: "alice_one",
+        compact: true,
+        currentPlan: "premium",
+        isLegacyPlan: true,
+        legacyPlan: "premium",
+        trackingEnabled: false,
+      }),
+      createElement(MessagingProPreview, {
+        surface: "profile",
+        handle: "alice_one",
+        currentPlan: "free",
+        isLegacyPlan: true,
+        legacyPlan: null,
+        trackingEnabled: false,
+      }),
+      createElement(SocialProofProPreview, {
+        surface: "profile",
+        compact: false,
+        currentPlan: "free",
+        isLegacyPlan: true,
+        legacyPlan: null,
+        trackingEnabled: false,
+      }),
+      createElement(SocialProofProPreview, {
+        surface: "profile",
+        compact: true,
+        currentPlan: "premium",
+        isLegacyPlan: true,
+        legacyPlan: "premium",
+        trackingEnabled: false,
+      }),
     ]) {
       const legacyHtml = renderToStaticMarkup(element);
       expect(legacyHtml).not.toContain("$");
       expect(legacyHtml).not.toContain("Free:");
+    }
+  });
+
+  test("CustomDomainProPreview, MessagingProPreview, SocialProofProPreview & DashboardProUnlockSummary enforce truthful copy, 9-theme WCAG AA contrast, compact density & zero-PII markup", () => {
+    // 1. CustomDomainProPreview (full-width dashboard vs compact profile sidebar)
+    const domainFullHtml = renderToStaticMarkup(
+      createElement(CustomDomainProPreview, {
+        surface: "dashboard",
+        handle: "@Studio_Owner",
+        compact: false,
+        currentPlan: "free",
+        isLegacyPlan: false,
+        trackingEnabled: true,
+      }),
+    );
+    expect(domainFullHtml).toContain(PRO_PREVIEW_LABEL);
+    expect(domainFullHtml).toContain("studio.example.com");
+    expect(domainFullHtml).toContain("getat.me/studio_owner");
+    expect(domainFullHtml).not.toContain('href="https://studio.example.com');
+    expect(domainFullHtml).not.toContain('href="getat.me');
+    expect(domainFullHtml).toContain("not live DNS records");
+    expect(domainFullHtml).toContain("1. CNAME Setup");
+    expect(domainFullHtml).toContain("2. HTTPS Active");
+    expect(domainFullHtml).toContain(PLAN_CATALOG.pro.price.annual);
+    expect(domainFullHtml).toContain("min-h-11");
+    expect(domainFullHtml).toContain("hover:[filter:none]");
+    expect(domainFullHtml).not.toContain("text-muted-foreground");
+    expect(domainFullHtml).not.toContain("text-yellow-400");
+    expect(domainFullHtml).not.toContain("<h2");
+    expect(domainFullHtml).not.toContain("<h3");
+    expect(domainFullHtml).not.toContain("<section");
+
+    const domainCompactHtml = renderToStaticMarkup(
+      createElement(CustomDomainProPreview, {
+        surface: "profile",
+        handle: "alice_one",
+        compact: true,
+        currentPlan: "free",
+        isLegacyPlan: false,
+        trackingEnabled: true,
+      }),
+    );
+    expect(domainCompactHtml).toContain("studio.example.com");
+    expect(domainCompactHtml).toContain("grid-cols-1");
+    // Compact mode omits redundant PreviewValueStrip price block
+    expect(domainCompactHtml).not.toContain("$");
+
+    // 2. MessagingProPreview
+    const messagingHtml = renderToStaticMarkup(
+      createElement(MessagingProPreview, {
+        surface: "profile",
+        handle: "alice_one",
+        currentPlan: "free",
+        isLegacyPlan: false,
+        trackingEnabled: true,
+      }),
+    );
+    expect(messagingHtml).toContain(PRO_PREVIEW_LABEL);
+    expect(messagingHtml).toContain("Sample conversation — not real visitor messages.");
+    expect(messagingHtml).toContain("Visitor Chat Widget");
+    expect(messagingHtml).toContain("Owner Inbox");
+    expect(messagingHtml).toContain("getat.me/alice_one");
+    expect(messagingHtml).toContain(PLAN_CATALOG.pro.price.annual);
+    expect(messagingHtml).not.toContain("text-muted-foreground");
+    expect(messagingHtml).not.toContain("bg-primary text-primary-foreground");
+    expect(messagingHtml).not.toContain("<h2");
+    expect(messagingHtml).not.toContain("<h3");
+
+    // 3. SocialProofProPreview (compact sidebar & full width)
+    const socialProofCompactHtml = renderToStaticMarkup(
+      createElement(SocialProofProPreview, {
+        surface: "profile",
+        compact: true,
+        currentPlan: "free",
+        isLegacyPlan: false,
+        trackingEnabled: true,
+      }),
+    );
+    expect(socialProofCompactHtml).toContain(PRO_PREVIEW_LABEL);
+    expect(socialProofCompactHtml).toContain("Sample data — not real reviews.");
+    expect(socialProofCompactHtml).toContain("Rating Summary");
+    expect(socialProofCompactHtml).toContain("Sample Review");
+    expect(socialProofCompactHtml).toContain("4.9 / 5.0");
+    expect(socialProofCompactHtml).toContain("18 sample reviews");
+    expect(socialProofCompactHtml).not.toContain("text-yellow-400");
+    expect(socialProofCompactHtml).not.toContain("text-muted-foreground");
+    expect(socialProofCompactHtml).not.toContain("$");
+    expect(socialProofCompactHtml).not.toContain("<h2");
+    expect(socialProofCompactHtml).not.toContain("<h3");
+
+    // 4. DashboardProUnlockSummary (Free & Clerk Premium)
+    const freeSummaryState = resolveDashboardProUnlockSummaryState({
+      isOwner: true,
+      isSignedIn: true,
+      userId: "user_free_1",
+      effectivePlan: "free",
+      isPlanLoaded: true,
+      isLegacyPlanChecked: true,
+      activeLegacyPlan: null,
+      proGateState: { kind: "upsell" },
+      hasActivePrimaryNudge: false,
+      isStorageHydrated: true,
+      isDismissed: false,
+    });
+    expect(freeSummaryState.kind).toBe("active");
+    if (freeSummaryState.kind === "active") {
+      const summaryHtml = renderToStaticMarkup(
+        createElement(DashboardProUnlockSummary, {
+          state: freeSummaryState,
+          bookingsTargetId: "dashboard-booking-upsell",
+          customDomainTargetId: "dashboard-custom-domain",
+          analyticsTargetId: "dashboard-analytics-upsell",
+          onDismiss: () => {},
+        }),
+      );
+      expect(summaryHtml).toContain('href="#dashboard-booking-upsell"');
+      expect(summaryHtml).toContain('href="#dashboard-custom-domain"');
+      expect(summaryHtml).toContain('href="#dashboard-analytics-upsell"');
+      expect(summaryHtml).toContain(`href="/pricing?source=${DASHBOARD_PRO_SUMMARY_SOURCE}"`);
+      expect(summaryHtml).toContain(PLAN_CATALOG.pro.price.annual);
+      expect(summaryHtml).toContain("min-h-11");
+      expect(summaryHtml).toContain("border-foreground/60");
+      expect(summaryHtml).toContain("hover:[filter:none]");
+      expect(summaryHtml).toContain("font-medium");
+      expect(summaryHtml).not.toContain("text-muted-foreground");
+      expect(summaryHtml).not.toContain("bg-primary text-primary-foreground");
+    }
+
+    const premiumSummaryState = resolveDashboardProUnlockSummaryState({
+      isOwner: true,
+      isSignedIn: true,
+      userId: "user_premium_1",
+      effectivePlan: "premium",
+      isPlanLoaded: true,
+      isLegacyPlanChecked: true,
+      activeLegacyPlan: null,
+      proGateState: { kind: "upsell" },
+      hasActivePrimaryNudge: false,
+      isStorageHydrated: true,
+      isDismissed: false,
+    });
+    expect(premiumSummaryState.kind).toBe("active");
+    if (premiumSummaryState.kind === "active") {
+      const premiumSummaryHtml = renderToStaticMarkup(
+        createElement(DashboardProUnlockSummary, {
+          state: premiumSummaryState,
+          bookingsTargetId: "dashboard-booking-upsell",
+          customDomainTargetId: "dashboard-custom-domain",
+          analyticsTargetId: "dashboard-analytics-upsell",
+          onDismiss: () => {},
+        }),
+      );
+      expect(premiumSummaryHtml).toContain("Premium -&gt; Pro");
+      expect(premiumSummaryHtml).toContain("already includes unlimited links");
+      expect(premiumSummaryHtml).not.toContain("Free -&gt; Pro");
     }
   });
 });
@@ -339,6 +707,14 @@ describe("Closed-allowlist zero-PII PostHog tracking (trackProPreviewInteracted)
     expect(trackProPreviewInteracted({ preview: "  ANALYTICS ", surface: " PROFILE " })).toBe(true);
     expect(trackProPreviewInteracted({ preview: "bookings", surface: "profile" })).toBe(true);
     expect(trackProPreviewInteracted({ preview: "analytics", surface: "dashboard" })).toBe(true);
+    expect(trackProPreviewInteracted({ preview: "custom_domain", surface: "dashboard" })).toBe(
+      true,
+    );
+    expect(trackProPreviewInteracted({ preview: " CUSTOM_DOMAIN ", surface: " profile " })).toBe(
+      true,
+    );
+    expect(trackProPreviewInteracted({ preview: "messaging", surface: "profile" })).toBe(true);
+    expect(trackProPreviewInteracted({ preview: "social_proof", surface: "profile" })).toBe(true);
 
     const invalidInputs: unknown[] = [
       null,
@@ -346,6 +722,8 @@ describe("Closed-allowlist zero-PII PostHog tracking (trackProPreviewInteracted)
       "bookings",
       { preview: "unknown", surface: "dashboard" },
       { preview: "bookings", surface: "pricing" },
+      { preview: "studio.example.com", surface: "dashboard" },
+      { preview: "https://studio.example.com", surface: "profile" },
       { preview: "__proto__", surface: "dashboard" },
       { preview: "constructor", surface: "profile" },
       { preview: "bookings", surface: "toString" },
@@ -371,6 +749,22 @@ describe("Closed-allowlist zero-PII PostHog tracking (trackProPreviewInteracted)
       {
         event: PRO_PREVIEW_INTERACTED_EVENT,
         props: { preview: "analytics", surface: "dashboard" },
+      },
+      {
+        event: PRO_PREVIEW_INTERACTED_EVENT,
+        props: { preview: "custom_domain", surface: "dashboard" },
+      },
+      {
+        event: PRO_PREVIEW_INTERACTED_EVENT,
+        props: { preview: "custom_domain", surface: "profile" },
+      },
+      {
+        event: PRO_PREVIEW_INTERACTED_EVENT,
+        props: { preview: "messaging", surface: "profile" },
+      },
+      {
+        event: PRO_PREVIEW_INTERACTED_EVENT,
+        props: { preview: "social_proof", surface: "profile" },
       },
     ]);
 
@@ -402,13 +796,57 @@ describe("Source & wiring contracts for previews and /contact Server Component s
     const dashboardSrc = await Bun.file(`${rootDir}/app/[handle]/dashboard/page.tsx`).text();
     expect(dashboardSrc).toContain("BookingProPreview");
     expect(dashboardSrc).toContain("AnalyticsProPreview");
+    expect(dashboardSrc).toContain("DashboardProUnlockSummary");
+    expect(dashboardSrc).toContain("useDashboardProUnlockSummary");
+    expect(dashboardSrc).toContain('id="dashboard-custom-domain"');
+    expect(dashboardSrc).toContain('surface="dashboard"');
+    expect(dashboardSrc).toContain("handle={canonicalHandle}");
+    expect(dashboardSrc).toContain("proUnlockSummary.isStorageHydrated");
     expect(dashboardSrc).toContain("shouldTrackUpsellImpression(proGateState)");
     expect((dashboardSrc.match(/\buseQuery\(/g) ?? []).length).toBe(3);
 
     const profileSrc = await Bun.file(`${rootDir}/app/[handle]/page.tsx`).text();
     expect(profileSrc).toContain("BookingProPreview");
+    expect(profileSrc).toContain("MessagingProPreview");
+    expect(profileSrc).toContain("SocialProofProPreview");
+    expect(profileSrc).toContain('surface="profile"');
+    expect(profileSrc).toContain("lg:col-span-3 min-w-0");
+    expect(profileSrc).toContain("lg:col-span-9 min-w-0");
     expect(profileSrc).toContain("handle={canonicalHandle}");
     expect(profileSrc).toContain("shouldTrackUpsellImpression(gateState)");
+    // Owner-only isolation: visitor-only LiveChatWidget must never import or render owner previews/upsells
+    const liveChatSrc = await Bun.file(
+      `${rootDir}/components/features/live-chat-widget.tsx`,
+    ).text();
+    expect(liveChatSrc).not.toContain("pro-upsell-previews");
+    expect(liveChatSrc).not.toContain("FeatureGate");
+    expect(liveChatSrc).not.toContain("UpgradeActionGroup");
+    expect(liveChatSrc).not.toContain("trackProPreviewInteracted");
+
+    const customDomainSrc = await Bun.file(
+      `${rootDir}/components/features/custom-domain-card.tsx`,
+    ).text();
+    expect(customDomainSrc).toContain("CustomDomainProPreview");
+    expect(customDomainSrc).toContain("shouldTrackUpsellImpression(gateState)");
+    expect(customDomainSrc.indexOf("<CustomDomainProPreview")).toBeLessThan(
+      customDomainSrc.indexOf("<form"),
+    );
+
+    const summaryUiSrc = await Bun.file(
+      `${rootDir}/components/activation/dashboard-pro-unlock-summary.tsx`,
+    ).text();
+    expect(summaryUiSrc).not.toContain("convex");
+    expect(summaryUiSrc).not.toContain("@clerk");
+    expect(summaryUiSrc).not.toContain("TrackedCheckoutButton");
+    expect(summaryUiSrc).not.toMatch(/\$[0-9]/);
+
+    const summaryHookSrc = await Bun.file(
+      `${rootDir}/hooks/use-dashboard-pro-unlock-summary.ts`,
+    ).text();
+    expect(summaryHookSrc).not.toContain("useQuery");
+    expect(summaryHookSrc).not.toContain("useEffectivePlan");
+    expect(summaryHookSrc).toContain("hydrated?.userId === normalizedUserId");
+    expect(summaryHookSrc).toContain("window.cancelAnimationFrame");
 
     const proFeaturesSrc = await Bun.file(`${rootDir}/components/features/pro-features.tsx`).text();
     expect(proFeaturesSrc).toContain("AnalyticsProPreview");
@@ -565,6 +1003,33 @@ describe("Utility routes (/contact, /privacy, /terms, /advertising) force-static
       const robotsMeta = metadata.robots as { index?: boolean; follow?: boolean } | undefined;
       expect(robotsMeta?.index).toBe(true);
       expect(robotsMeta?.follow).toBe(true);
+    }
+  });
+
+  test("disallowed utility routes (/login, /thanks, /account, /upload) export explicit noindex, nofollow metadata matching robots.ts", () => {
+    const disallowedMetadataEntries = [
+      { path: "/login", expectedTitle: "Sign In", metadata: loginMetadata },
+      { path: "/thanks", expectedTitle: "Thank You", metadata: thanksMetadata },
+      { path: "/account", expectedTitle: "Account", metadata: accountMetadata },
+      { path: "/upload", expectedTitle: "Upload Avatar", metadata: uploadMetadata },
+    ] as const;
+
+    const robotsConfig = robots();
+    const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
+    const disallows = rules.flatMap((r) => (Array.isArray(r.disallow) ? r.disallow : []));
+
+    for (const { path, expectedTitle, metadata } of disallowedMetadataEntries) {
+      expect(metadata.title, `${path} title`).toBe(expectedTitle);
+      expect(String(metadata.title), `${path} title no double brand`).not.toContain("GetAt.Me");
+      const robotsMeta = metadata.robots as { index?: boolean; follow?: boolean } | undefined;
+      expect(robotsMeta?.index, `${path} robots.index`).toBe(false);
+      expect(robotsMeta?.follow, `${path} robots.follow`).toBe(false);
+
+      const isDisallowedInRobots = disallows.some((rule) => {
+        const cleanRule = rule.replace(/\$$/, "");
+        return path === cleanRule || path.startsWith(`${cleanRule}/`);
+      });
+      expect(isDisallowedInRobots, `${path} must match app/robots.ts disallow`).toBe(true);
     }
   });
 });
