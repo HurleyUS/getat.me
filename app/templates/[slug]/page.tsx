@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LiveThemePreviewer } from "@/components/seo/live-theme-previewer";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
 import { SeoJsonLd } from "@/components/seo/seo-json-ld";
 import { SeoPageHero } from "@/components/seo/seo-page-hero";
 import { SeoRelatedLinks } from "@/components/seo/seo-related-links";
 import { SeoStepsSection } from "@/components/seo/seo-steps-section";
-import { SeoTemplatePreview } from "@/components/seo/seo-template-preview";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LINK_TEMPLATE_BY_ID } from "@/lib/link-templates";
@@ -15,7 +15,6 @@ import { buildSeoPageMetadata } from "@/lib/seo/metadata";
 import { resolveRelatedLinks } from "@/lib/seo/registry";
 import { TEMPLATE_PAGES, getTemplateBySlug } from "@/lib/seo/templates";
 import { buildSeoPageGraphJsonLd } from "@/lib/structured-data";
-import { BUILT_IN_THEME_BY_SLUG } from "@/lib/themes";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -55,8 +54,6 @@ export default async function TemplateDetailPage({ params }: Props) {
     notFound();
   }
 
-  const primaryTheme = BUILT_IN_THEME_BY_SLUG.get(page.primaryTheme);
-  const alternateTheme = BUILT_IN_THEME_BY_SLUG.get(page.alternateTheme);
   const recommendedTemplates = page.recommendedLinkTemplateIds
     .map((id) => LINK_TEMPLATE_BY_ID.get(id))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -103,66 +100,8 @@ export default async function TemplateDetailPage({ params }: Props) {
         }
       />
 
-      {/* Visual wireframe theme previews */}
-      <section
-        aria-labelledby="theme-preview-heading"
-        className="w-full border-b border-border/50 py-14"
-      >
-        <div className="mx-auto max-w-5xl px-4 space-y-6">
-          <div className="space-y-2">
-            <h2
-              id="theme-preview-heading"
-              className="text-2xl font-bold tracking-tight sm:text-3xl"
-            >
-              Recommended Built-In Theme Pairings
-            </h2>
-            <p className="text-base text-muted-foreground">
-              Preview how this layout looks in {primaryTheme?.name ?? page.primaryTheme} (primary)
-              or {alternateTheme?.name ?? page.alternateTheme} (alternate) — both included free.
-            </p>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="space-y-3">
-              <SeoTemplatePreview
-                themeSlug={page.primaryTheme}
-                mockHandle={page.mockHandle}
-                mockHeadline={page.mockHeadline}
-                mockBio={page.mockBio}
-                mockLinks={page.mockLinks}
-                mockHighlightPill={page.mockHighlightPill}
-              />
-              {primaryTheme && (
-                <div>
-                  <h3 className="text-base font-bold text-foreground">
-                    Primary Theme: {primaryTheme.name}
-                  </h3>
-                  <p className="mb-0 text-sm text-muted-foreground">{primaryTheme.description}</p>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              <SeoTemplatePreview
-                themeSlug={page.alternateTheme}
-                mockHandle={page.mockHandle}
-                mockHeadline={page.mockHeadline}
-                mockBio={page.mockBio}
-                mockLinks={page.mockLinks}
-                mockHighlightPill={page.mockHighlightPill}
-              />
-              {alternateTheme && (
-                <div>
-                  <h3 className="text-base font-bold text-foreground">
-                    Alternate Theme: {alternateTheme.name}
-                  </h3>
-                  <p className="mb-0 text-sm text-muted-foreground">{alternateTheme.description}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Interactive 9-theme live switcher for this blueprint */}
+      <LiveThemePreviewer mode="detail" source={page.source} initialTemplateSlug={page.slug} />
 
       {/* Section-by-section blueprint blocks */}
       <section aria-labelledby="blueprint-blocks-heading" className="w-full py-14 sm:py-16">

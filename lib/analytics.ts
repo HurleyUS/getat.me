@@ -69,6 +69,35 @@ import {
   type ProSummaryBillingPlan,
   type ProSummaryBillingSurface,
 } from "./pro-upsell-previews";
+import {
+  MIGRATION_CHECKLIST_CTA_ACTIONS,
+  MIGRATION_CHECKLIST_CTA_CLICKED_EVENT,
+  MIGRATION_CHECKLIST_INTERACTED_EVENT,
+  MIGRATION_CHECKLIST_INTERACTION_ACTIONS,
+  type MigrationChecklistCtaAction,
+  type MigrationChecklistInteractionAction,
+} from "./seo/migration-checklist";
+import {
+  THEME_PREVIEWER_CTA_ACTIONS,
+  THEME_PREVIEWER_CTA_CLICKED_EVENT,
+  THEME_PREVIEWER_INTERACTED_EVENT,
+  THEME_PREVIEWER_INTERACTION_ACTIONS,
+  THEME_PREVIEWER_MODULES,
+  THEME_PREVIEWER_RECOMMENDED_TIERS,
+  THEME_PREVIEWER_SURFACES,
+  type ThemePreviewerCtaAction,
+  type ThemePreviewerInteractionAction,
+  type ThemePreviewerModule,
+  type ThemePreviewerRecommendedTier,
+  type ThemePreviewerSurface,
+} from "./seo/theme-previewer";
+import {
+  COMPARISON_SLUGS,
+  TEMPLATE_SLUGS,
+  type ComparisonSlug,
+  type TemplateSlug,
+} from "./seo/types";
+import { BUILT_IN_THEMES, type ThemeSlug } from "./themes";
 
 interface AnalyticsClient {
   capture: (eventName: string, properties?: Record<string, unknown>) => void;
@@ -129,6 +158,20 @@ const ALLOWED_PRO_PREVIEW_TYPES = new Set<string>(PRO_PREVIEW_TYPES);
 const ALLOWED_PRO_PREVIEW_SURFACES = new Set<string>(PRO_PREVIEW_SURFACES);
 const ALLOWED_PRO_SUMMARY_BILLING_PLANS = new Set<string>(PRO_SUMMARY_BILLING_PLANS);
 const ALLOWED_PRO_SUMMARY_BILLING_SURFACES = new Set<string>(PRO_SUMMARY_BILLING_SURFACES);
+const ALLOWED_THEME_PREVIEWER_SURFACES = new Set<string>(THEME_PREVIEWER_SURFACES);
+const ALLOWED_THEME_PREVIEWER_INTERACTION_ACTIONS = new Set<string>(
+  THEME_PREVIEWER_INTERACTION_ACTIONS,
+);
+const ALLOWED_THEME_PREVIEWER_CTA_ACTIONS = new Set<string>(THEME_PREVIEWER_CTA_ACTIONS);
+const ALLOWED_THEME_PREVIEWER_MODULES = new Set<string>(THEME_PREVIEWER_MODULES);
+const ALLOWED_THEME_PREVIEWER_TIERS = new Set<string>(THEME_PREVIEWER_RECOMMENDED_TIERS);
+const ALLOWED_TEMPLATE_SLUGS = new Set<string>(TEMPLATE_SLUGS);
+const ALLOWED_THEME_SLUGS = new Set<string>(BUILT_IN_THEMES.map((theme) => theme.slug));
+const ALLOWED_COMPARISON_SLUGS = new Set<string>(COMPARISON_SLUGS);
+const ALLOWED_MIGRATION_CHECKLIST_INTERACTION_ACTIONS = new Set<string>(
+  MIGRATION_CHECKLIST_INTERACTION_ACTIONS,
+);
+const ALLOWED_MIGRATION_CHECKLIST_CTA_ACTIONS = new Set<string>(MIGRATION_CHECKLIST_CTA_ACTIONS);
 
 interface ActivationContextRecord {
   userId: string;
@@ -1832,6 +1875,270 @@ export function trackProSummaryBillingToggled(params: {
     billing_interval: billingInterval,
     current_plan: currentPlan,
     surface,
+  });
+  return true;
+}
+
+// ── Interactive SEO Theme Previewer & Migration Checklist Events ─────────────
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function readOwnValue(record: Record<string, unknown>, key: string): unknown {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
+function resolveAllowlistedString<T extends string>(
+  raw: unknown,
+  allowlist: ReadonlySet<string>,
+): T | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().toLowerCase();
+  return allowlist.has(normalized) ? (normalized as T) : null;
+}
+
+/**
+ * Emits `theme_previewer_interacted` when a visitor selects a blueprint, switches a theme,
+ * or toggles a Pro conversion module inside `#live-theme-previewer`.
+ * Strictly zero PII: closed allowlists on all enum values, strict boolean types, and never
+ * captures typed handle text or free-form strings.
+ */
+export function trackThemePreviewerInteracted(params: {
+  surface: ThemePreviewerSurface | string;
+  templateSlug: TemplateSlug | string;
+  themeSlug: ThemeSlug | string;
+  action: ThemePreviewerInteractionAction | string;
+  module?: ThemePreviewerModule | string;
+  recommendedTier: ThemePreviewerRecommendedTier | string;
+  hasCustomHandle: boolean;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const surface = resolveAllowlistedString<ThemePreviewerSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_THEME_PREVIEWER_SURFACES,
+  );
+  const templateSlug = resolveAllowlistedString<TemplateSlug>(
+    readOwnValue(params, "templateSlug"),
+    ALLOWED_TEMPLATE_SLUGS,
+  );
+  const themeSlug = resolveAllowlistedString<ThemeSlug>(
+    readOwnValue(params, "themeSlug"),
+    ALLOWED_THEME_SLUGS,
+  );
+  const action = resolveAllowlistedString<ThemePreviewerInteractionAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_THEME_PREVIEWER_INTERACTION_ACTIONS,
+  );
+  const recommendedTier = resolveAllowlistedString<ThemePreviewerRecommendedTier>(
+    readOwnValue(params, "recommendedTier"),
+    ALLOWED_THEME_PREVIEWER_TIERS,
+  );
+  const hasCustomHandle = readOwnValue(params, "hasCustomHandle");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !templateSlug ||
+    !themeSlug ||
+    !action ||
+    !recommendedTier ||
+    typeof hasCustomHandle !== "boolean" ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  const rawModule = readOwnValue(params, "module");
+  let resolvedModule: ThemePreviewerModule | undefined;
+  if (action === "module_toggled") {
+    const parsedModule = resolveAllowlistedString<ThemePreviewerModule>(
+      rawModule,
+      ALLOWED_THEME_PREVIEWER_MODULES,
+    );
+    if (!parsedModule) return false;
+    resolvedModule = parsedModule;
+  } else if (rawModule !== undefined) {
+    return false;
+  }
+
+  safeCapture(THEME_PREVIEWER_INTERACTED_EVENT, {
+    surface,
+    template_slug: templateSlug,
+    theme_slug: themeSlug,
+    action,
+    ...(resolvedModule ? { module: resolvedModule } : {}),
+    recommended_tier: recommendedTier,
+    has_custom_handle: hasCustomHandle,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+/**
+ * Emits `theme_previewer_cta_clicked` when a visitor clicks a Register or Pricing CTA
+ * inside `#live-theme-previewer`. Strictly zero PII and closed allowlists only.
+ */
+export function trackThemePreviewerCtaClicked(params: {
+  surface: ThemePreviewerSurface | string;
+  templateSlug: TemplateSlug | string;
+  themeSlug: ThemeSlug | string;
+  action: ThemePreviewerCtaAction | string;
+  recommendedTier: ThemePreviewerRecommendedTier | string;
+  hasCustomHandle: boolean;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+  if (readOwnValue(params, "module") !== undefined) return false;
+
+  const surface = resolveAllowlistedString<ThemePreviewerSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_THEME_PREVIEWER_SURFACES,
+  );
+  const templateSlug = resolveAllowlistedString<TemplateSlug>(
+    readOwnValue(params, "templateSlug"),
+    ALLOWED_TEMPLATE_SLUGS,
+  );
+  const themeSlug = resolveAllowlistedString<ThemeSlug>(
+    readOwnValue(params, "themeSlug"),
+    ALLOWED_THEME_SLUGS,
+  );
+  const action = resolveAllowlistedString<ThemePreviewerCtaAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_THEME_PREVIEWER_CTA_ACTIONS,
+  );
+  const recommendedTier = resolveAllowlistedString<ThemePreviewerRecommendedTier>(
+    readOwnValue(params, "recommendedTier"),
+    ALLOWED_THEME_PREVIEWER_TIERS,
+  );
+  const hasCustomHandle = readOwnValue(params, "hasCustomHandle");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !templateSlug ||
+    !themeSlug ||
+    !action ||
+    !recommendedTier ||
+    typeof hasCustomHandle !== "boolean" ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(THEME_PREVIEWER_CTA_CLICKED_EVENT, {
+    surface,
+    template_slug: templateSlug,
+    theme_slug: themeSlug,
+    action,
+    recommended_tier: recommendedTier,
+    has_custom_handle: hasCustomHandle,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+/**
+ * Emits `migration_checklist_interacted` when a visitor checks a migration step or
+ * toggles a feature capability inside `#migration-checklist` on `/compare/[slug]`.
+ * Strictly zero PII, closed allowlists, finite bounded step count, and strict booleans.
+ */
+export function trackMigrationChecklistInteracted(params: {
+  competitor: ComparisonSlug | string;
+  action: MigrationChecklistInteractionAction | string;
+  recommendedTier: PlanTier | string;
+  stepsCompleted: number;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const competitor = resolveAllowlistedString<ComparisonSlug>(
+    readOwnValue(params, "competitor"),
+    ALLOWED_COMPARISON_SLUGS,
+  );
+  const action = resolveAllowlistedString<MigrationChecklistInteractionAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_MIGRATION_CHECKLIST_INTERACTION_ACTIONS,
+  );
+  const recommendedTier = resolveAllowlistedString<PlanTier>(
+    readOwnValue(params, "recommendedTier"),
+    ALLOWED_ESTIMATOR_TIERS,
+  );
+  const rawStepsCompleted = readOwnValue(params, "stepsCompleted");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !competitor ||
+    !action ||
+    !recommendedTier ||
+    typeof rawStepsCompleted !== "number" ||
+    !Number.isFinite(rawStepsCompleted) ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  const stepsCompleted = Math.min(3, Math.max(0, Math.floor(rawStepsCompleted)));
+
+  safeCapture(MIGRATION_CHECKLIST_INTERACTED_EVENT, {
+    competitor,
+    action,
+    recommended_tier: recommendedTier,
+    steps_completed: stepsCompleted,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+/**
+ * Emits `migration_checklist_cta_clicked` when a visitor clicks a Register or Pricing CTA
+ * inside `#migration-checklist` on `/compare/[slug]`. Strictly zero PII.
+ */
+export function trackMigrationChecklistCtaClicked(params: {
+  competitor: ComparisonSlug | string;
+  action: MigrationChecklistCtaAction | string;
+  recommendedTier: PlanTier | string;
+  stepsCompleted: number;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const competitor = resolveAllowlistedString<ComparisonSlug>(
+    readOwnValue(params, "competitor"),
+    ALLOWED_COMPARISON_SLUGS,
+  );
+  const action = resolveAllowlistedString<MigrationChecklistCtaAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_MIGRATION_CHECKLIST_CTA_ACTIONS,
+  );
+  const recommendedTier = resolveAllowlistedString<PlanTier>(
+    readOwnValue(params, "recommendedTier"),
+    ALLOWED_ESTIMATOR_TIERS,
+  );
+  const rawStepsCompleted = readOwnValue(params, "stepsCompleted");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !competitor ||
+    !action ||
+    !recommendedTier ||
+    typeof rawStepsCompleted !== "number" ||
+    !Number.isFinite(rawStepsCompleted) ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  const stepsCompleted = Math.min(3, Math.max(0, Math.floor(rawStepsCompleted)));
+
+  safeCapture(MIGRATION_CHECKLIST_CTA_CLICKED_EVENT, {
+    competitor,
+    action,
+    recommended_tier: recommendedTier,
+    steps_completed: stepsCompleted,
+    has_ref: hasRef,
   });
   return true;
 }

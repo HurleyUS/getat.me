@@ -25,6 +25,8 @@ export const metadata = buildSeoPageMetadata({
     "link in bio for freelancers",
     "link in bio for creators",
     "link in bio for local businesses",
+    "link in bio for musicians and artists",
+    "link in bio for podcasters and newsletter writers",
   ],
 });
 

@@ -481,7 +481,11 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["beacons", "linktree", "bio-link"],
-    relatedUseCaseSlugs: ["freelancers", "coaches"],
+    relatedUseCaseSlugs: [
+      "musicians-and-artists",
+      "podcasters-and-newsletter-writers",
+      "freelancers",
+    ],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
@@ -605,6 +609,241 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedUseCaseSlugs: ["consultants", "freelancers"],
     relatedTemplateSlugs: ["local-service-booking-hub", "consultant-booking-page"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "musicians-and-artists",
+    path: "/use-cases/musicians-and-artists",
+    source: "use_case_musicians_and_artists",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Musicians & Artists",
+    description:
+      "Unite Spotify, Apple Music, SoundCloud, and Bandcamp links with merch QR codes, gig bookings, analytics, and custom domains on GetAt.Me.",
+    eyebrow: "Use Case · Musicians & Artists",
+    h1: "One Streaming & Booking EPK Hub for Musicians & Artists",
+    lead: `Turn listeners and live crowds into loyal fans and booked shows. Launch Free forever with built-in Spotify, Apple Music, SoundCloud, and Bandcamp link templates, scheduled release drops, and merch-table QR codes — then add Pro (${PRO_PRICE_LABEL}) for gig booking inquiries, 30-day click analytics, and a custom artist domain.`,
+    audienceName: "Musicians & Artists",
+    shortSummary:
+      "Unite Spotify, Apple Music, SoundCloud, and Bandcamp links with release scheduling, merch-table QR codes, and promoter gig bookings.",
+    problemStatement:
+      "Fans bouncing between social profiles, merch tables, and streaming apps miss new releases, while venues and promoters have no simple place to view your EPK links and request a booking.",
+    outcomeHeadline: "Every streaming link, merch QR scan, and booking request on one stage",
+    outcomeBody:
+      "Lead with album artwork and Rosepine or Monokai dark themes, drop in one-click Music and supporter Payment link templates, schedule release-day links ahead of time, and capture promoter booking inquiries on Pro.",
+    featureHighlights: [
+      {
+        title: "Built-in Music & YouTube link templates",
+        description:
+          "Add Spotify, Apple Music, SoundCloud, Bandcamp, YouTube, Instagram, and TikTok links in seconds from the built-in template picker.",
+        tier: "free",
+      },
+      {
+        title: "Release-day link scheduling & merch-table QR code",
+        description:
+          "Set publish and unpublish windows for new singles or ticket drops and share your built-in QR code on vinyl inserts, flyers, and merch tables.",
+        tier: "free",
+      },
+      {
+        title: "Unlimited tour dates, merch & supporter links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited collapsible sections starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), including outbound Venmo, Cash App, PayPal, and Buy Me a Coffee links.`,
+        tier: "premium",
+      },
+      {
+        title: "Promoter booking form & live messaging",
+        description:
+          "Capture venue, festival, and press booking requests directly on your EPK with owner .ics calendar export and live visitor chat on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "30-day release analytics & artist custom domain",
+        description:
+          "See daily profile views and streaming-link clicks over 30 days and serve your EPK on yourband.example via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Rich tour announcements & badge applications",
+        description:
+          "Publish visual tour updates, set custom booking availability and appointment payment settings, and apply for Verified & Vetted badges on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Artist handle, ${THEME_COUNT} themes, cover art, QR sharing, scheduled drops & Music templates`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic totals`,
+      },
+      {
+        capability: "Unlimited streaming, tour ticket, merch & tip-jar links",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details: "Unlimited links with drag-and-drop ordering & collapsible sections",
+      },
+      {
+        capability: "Gig booking form, 30-day click analytics, reviews, live chat & custom domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details: "Recommended for touring artists and active release campaigns",
+      },
+      {
+        capability:
+          "Rich media tour posts, custom schedules, payment settings & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details: "For established acts publishing rich visual updates and custom availability",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your artist handle free and upload release artwork",
+        description:
+          "Create your free account in under 2 minutes, upload album cover art, and apply Rosepine, Monokai, or Dracula from the built-in dark themes.",
+      },
+      {
+        title: "Drop in Spotify, Apple Music, SoundCloud & Bandcamp templates",
+        description:
+          "Use GetAt.Me's built-in Music and Payment link templates, schedule upcoming single links, and download your QR code for live shows.",
+      },
+      {
+        title: "Turn on Pro gig bookings, release analytics, and your artist domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to track 30-day click trends across platforms, capture venue booking requests, and connect your domain via concierge DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How do musicians set up a free streaming hub and QR code on GetAt.Me?",
+        answer: `Claim your handle on the permanent Free plan, pick any of the ${THEME_COUNT} built-in dark themes, add your top streaming links with one-click Spotify, Apple Music, SoundCloud, and Bandcamp templates (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites), and print your built-in QR code for merch tables and flyers.`,
+      },
+      {
+        question: "Does GetAt.Me embed an audio player or take a cut of merch and tip links?",
+        answer:
+          "GetAt.Me keeps pages fast by linking directly to your official Spotify, Apple Music, SoundCloud, Bandcamp, merch store, Venmo, Cash App, PayPal, or Buy Me a Coffee URLs with zero GetAt.Me commission on outbound clicks.",
+      },
+      {
+        question: "What does GetAt.Me Pro add for touring musicians and independent artists?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks unlimited tour and catalog links, 30-day daily click analytics to compare streaming platforms, a native booking request form with owner .ics calendar export, fan/venue reviews, live messaging, and concierge custom domain setup.`,
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "beacons", "bio-link"],
+    relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers"],
+    relatedTemplateSlugs: ["musician-artist-epk", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "podcasters-and-newsletter-writers",
+    path: "/use-cases/podcasters-and-newsletter-writers",
+    source: "use_case_podcasters_and_newsletters",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Podcasters & Newsletters",
+    description:
+      "Unite podcast, newsletter, and YouTube links with scheduled drops, sponsor bookings, reviews, 30-day analytics, and custom domains on GetAt.Me.",
+    eyebrow: "Use Case · Podcasters & Writers",
+    h1: "A Sponsor-Ready Bio Hub for Podcasters & Newsletter Writers",
+    lead: `Send listeners and readers from show notes, guest appearances, and social clips to one focused hub. Start Free forever with scheduled episode and issue links, ${THEME_COUNT} dark themes, and outbound audio/newsletter URLs — then unlock Pro (${PRO_PRICE_LABEL}) for sponsor discovery-call bookings, listener and partner reviews, 30-day click analytics, and a custom domain.`,
+    audienceName: "Podcasters & Newsletter Writers",
+    shortSummary:
+      "Pair scheduled episode and newsletter links with sponsor booking requests, audience reviews, 30-day click analytics, and a custom domain.",
+    problemStatement:
+      "Audience members hearing your show URL or reading an issue snippet drop off when episode links, newsletter sign-up pages, and sponsor inquiry contacts live across scattered tabs.",
+    outcomeHeadline: "One memorable URL for every episode drop, newsletter link, and sponsor pitch",
+    outcomeBody:
+      "Organize listen links, newsletter archives, and supporter tip links with drag-and-drop order and publish windows, prove link performance with 30-day click trends, and capture guest or sponsor calls natively on Pro.",
+    featureHighlights: [
+      {
+        title: "Scheduled links for episode & issue drops",
+        description:
+          "Set publish and unpublish timestamps so new episodes, featured essays, and time-limited sponsor promos go live automatically.",
+        tier: "free",
+      },
+      {
+        title: "Fast outbound audio, newsletter & supporter links",
+        description: `Drop in Spotify, Apple Music, SoundCloud, YouTube, Website, Email, and Buy Me a Coffee / PayPal / Venmo / Cash App templates from GetAt.Me's ${LINK_TEMPLATE_COUNT} built-in link templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited back-catalog & sponsor sections",
+        description: `Move beyond ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited collapsible sections for top episodes, archives, and partner offers on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+        tier: "premium",
+      },
+      {
+        title: "Native guest & sponsor booking form",
+        description:
+          "Let podcast guests and brand sponsors book a 30-minute intro call directly on your hub with owner .ics calendar export and live visitor chat on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Reader/sponsor reviews, 30-day analytics & custom domain",
+        description:
+          "Showcase ratings and testimonials, measure daily profile views and link clicks over 30 days, and run on yourshow.example via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Custom recording hours, payment settings & rich posts",
+        description:
+          "Unlock custom weekly booking availability, appointment payment settings, rich media episode notes, and Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Show handle, ${THEME_COUNT} themes, scheduled drop links, QR code & core links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic totals`,
+      },
+      {
+        capability: "Unlimited episode, archive, newsletter & affiliate links",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details: "Unlimited links with drag-and-drop ordering & collapsible sections",
+      },
+      {
+        capability: "Sponsor/guest bookings, reviews, live chat, 30-day analytics & custom domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details: "Recommended for active shows and publications booking sponsors or guests",
+      },
+      {
+        capability: "Custom booking hours, payment settings, rich media posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details: "For creator media brands running custom schedules and visual announcements",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your show or publication handle free",
+        description:
+          "Pick a clean getat.me URL you can read aloud on air, choose a readable dark theme like Tokyo, Tomorrow, or Dracula, and add your cover art.",
+      },
+      {
+        title: "Add listen, newsletter, and supporter links with drop schedules",
+        description:
+          "Use Website, Spotify, YouTube, Email, and supporter Payment templates to link your podcast feeds and newsletter landing page, scheduling seasonal drops as needed.",
+      },
+      {
+        title: "Activate Pro for sponsor bookings, reviews, and 30-day click data",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture sponsor and guest intro calls, display social proof reviews, track 30-day click trends, and connect your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How do newsletter writers and podcasters link their publication or feed on GetAt.Me?",
+        answer:
+          "Use the built-in Website, Spotify, Apple Music, SoundCloud, YouTube, and Email link templates to point listeners and readers straight to your podcast episodes, newsletter sign-up page, and sponsor media kit — plus optional publish/unpublish link scheduling for timely drops.",
+      },
+      {
+        question:
+          "Can podcast guests and sponsors schedule intro calls directly on my GetAt.Me page?",
+        answer: `Yes. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking request form with owner .ics calendar export (default Mon–Fri 9–5, or custom weekly recording hours on ProMax) alongside live visitor messaging and client/sponsor reviews.`,
+      },
+      {
+        question: "Does GetAt.Me run a built-in email newsletter server or auto-sync RSS episodes?",
+        answer:
+          "No. Keep your existing podcast host and newsletter platform — GetAt.Me acts as your fast, high-converting destination hub with scheduled drop links, 30-day click analytics on Pro, and concierge custom domain setup.",
+      },
+    ],
+    relatedComparisonSlugs: ["beacons", "linktree", "carrd"],
+    relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
+    relatedTemplateSlugs: ["creator-media-kit-bio", "consultant-booking-page"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

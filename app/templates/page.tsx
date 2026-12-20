@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { LiveThemePreviewer } from "@/components/seo/live-theme-previewer";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
 import { SeoJsonLd } from "@/components/seo/seo-json-ld";
@@ -77,6 +78,9 @@ export default function TemplatesHubPage() {
           />
         }
       />
+
+      {/* Interactive Live Theme & Bio Page Previewer */}
+      <LiveThemePreviewer mode="hub" source={hub.source} />
 
       {/* Curated setup blueprints */}
       <section aria-labelledby="blueprints-grid-heading" className="w-full py-14 sm:py-16">

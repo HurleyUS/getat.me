@@ -140,6 +140,7 @@ import CompetitorComparisonPage, {
   generateMetadata as generateCompareMetadata,
   generateStaticParams as generateCompareParams,
 } from "../app/compare/[slug]/page";
+import FeaturesPage from "../app/features/page";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
 import TemplatesHubPage, {
@@ -169,6 +170,8 @@ import { FeatureGate } from "../components/features/feature-gate";
 import { InviteFriendsCard } from "../components/features/invite-friends-card";
 import { LiveTrafficContext } from "../components/features/live-traffic-context";
 import { ProFeatures } from "../components/features/pro-features";
+import { LiveThemePreviewer } from "../components/seo/live-theme-previewer";
+import { MigrationReadinessChecklist } from "../components/seo/migration-readiness-checklist";
 import { SeoBreadcrumbs } from "../components/seo/seo-breadcrumbs";
 import { SeoFaqSection } from "../components/seo/seo-faq-section";
 import {
@@ -220,7 +223,7 @@ import { config as proxyConfig } from "../proxy";
 const rootDir = `${import.meta.dir}/..`;
 
 const EXPECTED_COMPARISON_COUNT = 8;
-const EXPECTED_USE_CASE_COUNT = 5;
+const EXPECTED_USE_CASE_COUNT = 7;
 const EXPECTED_TEMPLATE_COUNT = 6;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
@@ -250,7 +253,7 @@ afterEach(() => {
 });
 
 describe("SEO registries, route metadata, prototype pollution, and link graph", () => {
-  test("all 22 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
+  test("all 24 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
     expect(COMPARISON_PAGES).toHaveLength(EXPECTED_COMPARISON_COUNT);
     expect(USE_CASE_PAGES).toHaveLength(EXPECTED_USE_CASE_COUNT);
     expect(TEMPLATE_PAGES).toHaveLength(EXPECTED_TEMPLATE_COUNT);
@@ -576,8 +579,8 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
   });
 });
 
-describe("SSR rendering of all 22 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
-  test("all 22 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
+describe("SSR rendering of all 24 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
+  test("all 24 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
     const allowedCatalogDollars = new Set(
       PAID_PLAN_ORDER.flatMap((key) => [
         `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
@@ -1830,7 +1833,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(inviteProHtml).not.toContain("$");
   });
 
-  test("robots.ts allows all 22 SEO paths and new UI components enforce table & link-text accessibility", async () => {
+  test("robots.ts allows all 24 SEO paths and new UI components enforce table & link-text accessibility", async () => {
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
     const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
@@ -1880,5 +1883,109 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       const src = await Bun.file(`${rootDir}/${file}`).text();
       expect(src).not.toMatch(/>\s*(Click here|Learn more|Read more|Here)\s*</i);
     }
+  });
+
+  test("SSR renders LiveThemePreviewer (hub & detail), MigrationReadinessChecklist (all 8 + Bento), and /features JSON-LD cleanly", () => {
+    // 1. LiveThemePreviewer hub mode (signed out)
+    const hubPreviewHtml = renderToStaticMarkup(
+      createElement(LiveThemePreviewer, {
+        mode: "hub",
+        source: "templates_hub",
+      }),
+    );
+    expect(hubPreviewHtml).toContain('id="live-theme-previewer"');
+    expect(hubPreviewHtml).toContain('role="tablist"');
+    expect(hubPreviewHtml).toContain('role="tabpanel"');
+    expect(hubPreviewHtml).toContain('href="/register"');
+    expect(hubPreviewHtml).toContain('href="/pricing?source=templates_hub#plan-fit-estimator"');
+    expect(hubPreviewHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    for (const theme of BUILT_IN_THEMES) {
+      expect(hubPreviewHtml).toContain(theme.name);
+    }
+
+    // 2. LiveThemePreviewer detail mode omits tablist/tabpanel and highlights Primary/Alt
+    const detailPreviewHtml = renderToStaticMarkup(
+      createElement(LiveThemePreviewer, {
+        mode: "detail",
+        source: "template_musician_epk",
+        initialTemplateSlug: "musician-artist-epk",
+      }),
+    );
+    expect(detailPreviewHtml).toContain('id="live-theme-previewer"');
+    expect(detailPreviewHtml).not.toContain('role="tablist"');
+    expect(detailPreviewHtml).not.toContain('role="tabpanel"');
+    expect(detailPreviewHtml).toContain("Alt");
+    expect(detailPreviewHtml).toContain(
+      'href="/pricing?source=template_musician_epk#plan-fit-estimator"',
+    );
+
+    // 3. MigrationReadinessChecklist across all 8 competitors (including Bento.me discontinued framing)
+    for (const comp of COMPARISON_PAGES) {
+      const checklistHtml = renderToStaticMarkup(
+        createElement(MigrationReadinessChecklist, {
+          competitorSlug: comp.slug,
+          competitorName: comp.competitorName,
+          source: comp.source,
+          isDiscontinued: comp.isDiscontinued,
+          migrationSteps: comp.migrationSteps,
+        }),
+      );
+      expect(checklistHtml).toContain('id="migration-checklist"');
+      expect(checklistHtml).toContain('role="progressbar"');
+      expect(checklistHtml).toContain("aria-valuetext=");
+      expect(checklistHtml).toContain('href="/register"');
+      expect(checklistHtml).toContain(`href="/pricing?source=${comp.source}#plan-fit-estimator"`);
+      expect(checklistHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+      if (comp.isDiscontinued) {
+        expect(checklistHtml).toContain("Post-Shutdown Rebuild Checklist");
+        expect(checklistHtml).toContain("February 13, 2026");
+      }
+    }
+
+    // 4. Signed-in visitors see pricing + /onboarding (never /register) in both widgets
+    mockClerkAuth = {
+      isLoaded: true,
+      isSignedIn: true,
+      userId: "user_signed_in_test",
+      has: () => false,
+    };
+    const signedInPreviewHtml = renderToStaticMarkup(
+      createElement(LiveThemePreviewer, {
+        mode: "hub",
+        source: "templates_hub",
+      }),
+    );
+    expect(signedInPreviewHtml).not.toContain('href="/register"');
+    expect(signedInPreviewHtml).toContain('href="/onboarding"');
+
+    const signedInChecklistHtml = renderToStaticMarkup(
+      createElement(MigrationReadinessChecklist, {
+        competitorSlug: "linktree",
+        competitorName: "Linktree",
+        source: "compare_linktree",
+        migrationSteps: COMPARISON_PAGES[0]!.migrationSteps,
+      }),
+    );
+    expect(signedInChecklistHtml).not.toContain('href="/register"');
+    expect(signedInChecklistHtml).toContain('href="/onboarding"');
+
+    // 5. /features page SSR renders WebPage + BreadcrumbList + SoftwareApplication JSON-LD
+    resetSsrMocks();
+    const featuresHtml = renderToStaticMarkup(createElement(FeaturesPage));
+    const scriptMatch = featuresHtml.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    );
+    expect(scriptMatch?.[1]).toBeTruthy();
+    const parsedLd = JSON.parse(scriptMatch![1]!) as {
+      "@context": string;
+      "@graph": Array<Record<string, unknown>>;
+    };
+    expect(parsedLd["@context"]).toBe("https://schema.org");
+    const types = parsedLd["@graph"].map((node) => node["@type"]);
+    expect(types).toContain("WebPage");
+    expect(types).toContain("BreadcrumbList");
+    expect(types).toContain("SoftwareApplication");
+    const webPage = parsedLd["@graph"].find((node) => node["@type"] === "WebPage");
+    expect(webPage?.url).toBe(`${SITE_URL}/features`);
   });
 });

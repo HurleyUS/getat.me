@@ -2,30 +2,41 @@ import type { LinkTemplateId } from "@/lib/link-templates";
 import type { PlanTier } from "@/lib/plans";
 import type { ThemeSlug } from "@/lib/themes";
 
-export type ComparisonSlug =
-  | "linktree"
-  | "beacons"
-  | "stan-store"
-  | "carrd"
-  | "bio-link"
-  | "campsite"
-  | "taplink"
-  | "bento";
+export const COMPARISON_SLUGS = [
+  "linktree",
+  "beacons",
+  "stan-store",
+  "carrd",
+  "bio-link",
+  "campsite",
+  "taplink",
+  "bento",
+] as const;
 
-export type UseCaseSlug =
-  | "consultants"
-  | "coaches"
-  | "freelancers"
-  | "creators"
-  | "local-businesses";
+export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
 
-export type TemplateSlug =
-  | "consultant-booking-page"
-  | "creator-media-kit-bio"
-  | "freelancer-portfolio-hub"
-  | "musician-artist-epk"
-  | "coach-discovery-call-bio"
-  | "local-service-booking-hub";
+export const USE_CASE_SLUGS = [
+  "consultants",
+  "coaches",
+  "freelancers",
+  "creators",
+  "local-businesses",
+  "musicians-and-artists",
+  "podcasters-and-newsletter-writers",
+] as const;
+
+export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
+
+export const TEMPLATE_SLUGS = [
+  "consultant-booking-page",
+  "creator-media-kit-bio",
+  "freelancer-portfolio-hub",
+  "musician-artist-epk",
+  "coach-discovery-call-bio",
+  "local-service-booking-hub",
+] as const;
+
+export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
 
 export type BlogSlug =
   | "best-link-in-bio-alternatives-2026"

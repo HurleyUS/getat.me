@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HandleClaimCtaBox } from "@/components/acquisition/handle-claim-cta-box";
+import { SeoJsonLd } from "@/components/seo/seo-json-ld";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
 import { FREE_LINK_LIMIT } from "@/lib/plans";
+import { SEO_LAST_MODIFIED } from "@/lib/seo/sections";
 import { cn } from "@/lib/utils";
-import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
+import {
+  SITE_URL,
+  TWITTER_CREATOR,
+  buildRouteOgImage,
+  buildSeoPageGraphJsonLd,
+} from "@/lib/structured-data";
 import {
   PiBellLight,
   PiCalendarLight,
@@ -33,6 +40,18 @@ const featuresOgImage = buildRouteOgImage(
   "/features",
   "GetAt.Me Features — Links, Bookings, Reviews & Live Messaging",
 );
+
+const featuresJsonLd = buildSeoPageGraphJsonLd({
+  path: "/features",
+  name: "Features | GetAt.Me",
+  description:
+    "Explore GetAt.Me features across Free, Premium, Pro, and ProMax: custom links, booking forms, 30-day analytics, custom domains, appointment payment settings, referrals, and live chat.",
+  dateModified: SEO_LAST_MODIFIED,
+  breadcrumbs: [
+    { name: "Home", path: "/" },
+    { name: "Features", path: "/features" },
+  ],
+});
 
 export const metadata: Metadata = {
   title: "Features",
@@ -291,6 +310,7 @@ export default function FeaturesPage() {
 
   return (
     <div className="flex min-h-dvh w-full overflow-x-clip flex-col">
+      <SeoJsonLd data={featuresJsonLd} />
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-border/40 pt-10 pb-14 sm:pt-20 sm:pb-20 md:py-28 md:pt-32">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />

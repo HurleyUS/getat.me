@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Scale } from "lucide-react";
+import { MigrationReadinessChecklist } from "@/components/seo/migration-readiness-checklist";
 import { SeoComparisonTable } from "@/components/seo/seo-comparison-table";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
@@ -205,6 +206,14 @@ export default async function CompetitorComparisonPage({ params }: Props) {
             : "Build your GetAt.Me page free with zero downtime before swapping your bio URL."
         }
         steps={page.migrationSteps}
+      />
+
+      <MigrationReadinessChecklist
+        competitorSlug={page.slug}
+        competitorName={page.competitorName}
+        source={page.source}
+        isDiscontinued={page.isDiscontinued}
+        migrationSteps={page.migrationSteps}
       />
 
       <SeoConversionCta

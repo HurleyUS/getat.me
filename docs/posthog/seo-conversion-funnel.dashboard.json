@@ -5,7 +5,7 @@
   "limitUpsellSourcePattern": "^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$",
   "dashboard": {
     "name": "GetAt.Me SEO Conversion Funnel",
-    "description": "Tracks conversion across all 22 static SEO landing pages (compare_*, use_case_*, template_*) and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from upsell impression through Clerk Billing subscription.",
+    "description": "Tracks conversion across all 24 static SEO landing pages (compare_*, use_case_*, template_*) and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from upsell impression through Clerk Billing subscription.",
     "pinned": true,
     "tags": ["seo", "limit-upsells", "conversion", "funnel", "billing"]
   },

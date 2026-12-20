@@ -95,10 +95,10 @@ export const SEO_HUB_PAGES: {
     priority: 0.85,
     title: "Link-in-Bio Use Cases for Client Growth",
     description:
-      "Explore how consultants, coaches, freelancers, creators, and local businesses use GetAt.Me to book calls, showcase reviews, and grow.",
+      "Explore how consultants, coaches, freelancers, creators, musicians, podcasters, and local pros use GetAt.Me to book calls and grow.",
     eyebrow: "Built for Relationships",
     h1: "Link-in-Bio Workflows Built for Client Conversion",
-    lead: `See how consultants, coaches, freelancers, creators, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
+    lead: `See how consultants, coaches, freelancers, creators, musicians, podcasters, newsletter writers, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
     faqs: [
       {
         question: "Who gets the highest return from GetAt.Me Pro?",

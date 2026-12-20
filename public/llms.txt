@@ -40,6 +40,8 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [For Freelancers & Creatives](https://getat.me/use-cases/freelancers): Unite portfolio links, client reviews, scoping calls, and live chat on one page.
 - [For Creators & Influencers](https://getat.me/use-cases/creators): Combine social, music, and tip-jar links with scheduled drops, 30-day analytics, and sponsor inquiries.
 - [For Local & Service Businesses](https://getat.me/use-cases/local-businesses): Bridge in-person QR codes and social bios to native appointments, directions, and reviews.
+- [For Musicians & Artists](https://getat.me/use-cases/musicians-and-artists): Unite Spotify, Apple Music, SoundCloud, and Bandcamp links with release scheduling, merch-table QR codes, and promoter gig bookings.
+- [For Podcasters & Newsletter Writers](https://getat.me/use-cases/podcasters-and-newsletter-writers): Pair scheduled episode and newsletter links with sponsor booking requests, audience reviews, 30-day click analytics, and a custom domain.
 
 ## Templates & Setup Blueprints
 

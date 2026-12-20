@@ -477,7 +477,7 @@ describe("Route-specific force-static 1200x630 OpenGraph/Twitter PNG cards & met
         page.path,
       );
     }
-  });
+  }, 15_000);
 
   test("dynamic [slug]/opengraph-image handlers reject unknown and prototype-pollution slugs with 404 no-store", async () => {
     for (const badSlug of ["__proto__", "constructor", "toString", "nonexistent-slug"]) {

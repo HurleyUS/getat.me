@@ -92,7 +92,7 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
   const eyebrow = truncateText(props.eyebrow, 42);
   const title = truncateText(props.title, 88);
   const subtitle = truncateText(props.subtitle, 148);
-  const routeLabel = truncateText(props.routeLabel, 48);
+  const routeLabel = truncateText(props.routeLabel, 60);
   const pills = props.pills.slice(0, 4).map((pill) => truncateText(pill, 34));
 
   const titleFontSize = resolveTitleFontSize(title);
