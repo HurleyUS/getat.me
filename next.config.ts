@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   typescript: {
     // Typechecking is a local pre-push gate; the production Ship workflow sets this flag.
     ignoreBuildErrors: process.env.NEXT_SKIP_BUILD_TYPECHECK === "1",
+    tsconfigPath: "./tsconfig.build.json",
   },
   async headers() {
     return getStaticRouteHeaders();
