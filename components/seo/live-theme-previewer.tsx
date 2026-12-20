@@ -608,6 +608,9 @@ export function LiveThemePreviewer({ mode, source, initialTemplateSlug }: LiveTh
                         onKeyDown={(event) => handleTabKeyDown(event, index)}
                         className={cn(
                           "flex min-h-11 min-w-0 items-center justify-between gap-1.5 rounded-lg border px-3 py-2 text-left text-xs font-semibold leading-snug whitespace-normal transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                          TEMPLATE_PAGES.length % 2 === 1 && index === TEMPLATE_PAGES.length - 1
+                            ? "col-span-2 sm:col-span-1"
+                            : "",
                           isSelected
                             ? "border-primary bg-primary/15 text-foreground"
                             : "border-border bg-background/60 text-muted-foreground hover:border-primary/40 hover:text-foreground",

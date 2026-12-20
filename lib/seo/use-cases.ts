@@ -840,9 +840,9 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "No. Keep your existing podcast host and newsletter platform — GetAt.Me acts as your fast, high-converting destination hub with scheduled drop links, 30-day click analytics on Pro, and concierge custom domain setup.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "linktree", "carrd"],
+    relatedComparisonSlugs: ["later-linkinbio", "beacons", "linktree"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
-    relatedTemplateSlugs: ["creator-media-kit-bio", "consultant-booking-page"],
+    relatedTemplateSlugs: ["podcast-newsletter-bio", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

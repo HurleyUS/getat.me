@@ -248,9 +248,9 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. You can link any external store or checkout URL plus use built-in templates for PayPal, Venmo, Cash App, and Buy Me a Coffee directly on your page.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "campsite", "taplink"],
+    relatedComparisonSlugs: ["linktree", "later-linkinbio", "campsite"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "musicians-and-artists"],
-    relatedTemplateSlugs: ["creator-media-kit-bio", "coach-discovery-call-bio"],
+    relatedTemplateSlugs: ["creator-media-kit-bio", "podcast-newsletter-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -707,7 +707,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), ${THEME_COUNT} dark themes, cover branding, and QR sharing so you can preview your new hub before changing any social bio.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "taplink", "bio-link"],
+    relatedComparisonSlugs: ["linktree", "later-linkinbio", "bio-link"],
     relatedUseCaseSlugs: ["creators", "coaches"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -937,6 +937,121 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: ["linktree", "carrd", "bio-link"],
     relatedUseCaseSlugs: ["freelancers", "creators"],
     relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "later-linkinbio",
+    path: "/compare/later-linkinbio",
+    source: "compare_later_linkinbio",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Later Linkin.bio (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Later Linkin.bio on Free forever plans, native bookings, reviews, live chat, 30-day analytics, and concierge custom domains.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Later Linkin.bio: Standalone Conversion Hub vs Social Scheduler Add-On",
+    lead: `Later Linkin.bio works best if you already manage Instagram grids inside Later's social scheduler. GetAt.Me gives creators, consultants, and service brands a dedicated bio hub that starts Free forever and scales to Pro (${PRO_PRICE_LABEL}) with native bookings, client reviews, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    competitorName: "Later Linkin.bio",
+    competitorCategory: "Social-Scheduler Link Page",
+    shortSummary:
+      "Compare Later Linkin.bio's scheduler-tied Instagram grid against GetAt.Me's standalone Free plan, native bookings, reviews, and custom domains.",
+    verdictHeadline: "Choose GetAt.Me for a standalone booking & relationship hub",
+    verdictBody: `Later Linkin.bio shines when your team already uses Later to schedule Instagram and TikTok feeds and wants a clickable post grid or Shopify product links. GetAt.Me wins when you want a focused, standalone bio hub without paying for a full social-scheduling suite — combining ${THEME_COUNT} curated dark themes, scheduled link publish windows, native 30-minute bookings with owner .ics export, client reviews, live messaging, 30-day analytics, and concierge custom domain setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorFreeTier:
+      "Basic Linkin.bio access available with Later account (advanced styling and multi-channel features sit on paid Later plans)",
+    competitorPaidSummary:
+      "Bundled inside Later's tiered social-scheduling subscriptions (check later.com/pricing for current plans)",
+    competitorCustomDomain:
+      "Centered on linkin.bio URLs; advanced brand customization depends on higher-tier Later plans",
+    competitorBooking: "Relies on outbound external scheduling links rather than native booking",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Core product focus",
+        getAtMe: "Dedicated relationship-first bio hub built for links, bookings, reviews & chat",
+        competitor: "Link page bundled alongside Later's social media scheduling suite",
+      },
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Starter Linkin.bio page available; customization and scheduling depth expand on paid plans",
+      },
+      {
+        feature: "Paid plans",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Bundled with Later's multi-tier social scheduling plans (check later.com/pricing)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe: "Included on Pro & ProMax with hands-on concierge DNS setup",
+        competitor: "Primarily hosted on linkin.bio URLs (see Later's current plan documentation)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on Pro (default Mon–Fri 9–5 + owner .ics export); custom schedules on ProMax",
+        competitor: "Not included natively — link out to a separate booking tool",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe: "Built-in client testimonials, referral network & real-time visitor chat on Pro",
+        competitor: "Not included natively",
+      },
+      {
+        feature: "Link scheduling & templates",
+        getAtMe: `Scheduled publish/unpublish link windows + ${LINK_TEMPLATE_COUNT} one-click templates included on Free`,
+        competitor: "Clickable Instagram/TikTok post grid synced with Later's content calendar",
+      },
+      {
+        feature: "Analytics",
+        getAtMe: "Basic totals on Free; 30-day trends & 14-day daily breakdown on Pro",
+        competitor: "Basic Linkin.bio click tracking with deeper analytics on paid Later tiers",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You already pay for Later's visual social scheduler and want Instagram posts to mirror automatically into a clickable photo grid.",
+      "Your primary goal is tagging Shopify products onto individual Instagram posts from inside a social scheduling workflow.",
+      "You do not need native appointment booking forms, verified client testimonials, or live visitor chat on your bio page.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a standalone creator & client hub without paying for an all-in-one social scheduler — Free forever or Pro at ${PRO_PRICE_LABEL}.`,
+      "You want visitors to book 30-minute sponsor, guest, or client calls, read verified reviews, and chat live without leaving your bio URL.",
+      `You want concierge custom domain DNS setup on Pro plus ${THEME_COUNT} built-in dark themes, scheduled drop links, and ${LINK_TEMPLATE_COUNT} one-click link templates.`,
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a Free GetAt.Me account in under 2 minutes with no credit card required and pick from ${THEME_COUNT} curated dark themes (like Tokyo, Dracula, or Mocha).`,
+      },
+      {
+        title: `Rebuild your priority links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your social, podcast, newsletter, website, and tip links with optional scheduled publish windows (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your linkin.bio URL and activate Pro conversion tools",
+        description: `Replace your linkin.bio link across Instagram, TikTok, YouTube, and X, then turn on Pro (${PRO_PRICE_LABEL}) for native bookings, 30-day analytics, client reviews, live chat, and concierge custom domain setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Do I need a social media scheduler subscription to use GetAt.Me?",
+        answer: `No. GetAt.Me is a standalone link-in-bio and client conversion hub that starts Free forever and upgrades cleanly to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}), or ${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL}) without bundling an unrelated social scheduler.`,
+      },
+      {
+        question: "Can I schedule time-sensitive promo or episode links on GetAt.Me like Later?",
+        answer: `Yes. Every GetAt.Me account — including Free — supports scheduled link publish and unpublish windows alongside drag-and-drop ordering, collapsible sections, and ${LINK_TEMPLATE_COUNT} one-click templates.`,
+      },
+      {
+        question: "What does GetAt.Me Pro include that Later Linkin.bio leaves to external tools?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) brings a native 30-minute booking form with owner .ics calendar export, client ratings and reviews, a referral network, live visitor messaging, 30-day click/view analytics, and concierge custom domain setup directly into your bio page.`,
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "beacons", "campsite"],
+    relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers"],
+    relatedTemplateSlugs: ["creator-media-kit-bio", "podcast-newsletter-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

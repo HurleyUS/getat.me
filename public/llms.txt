@@ -17,12 +17,12 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 - [Home](https://getat.me): Platform overview, interactive handle availability check, and core feature showcase.
 - [Features](https://getat.me/features): Complete breakdown of links, themes, native bookings, analytics, messaging, reviews, referrals, and custom domains.
-- [Pricing](https://getat.me/pricing): Transparent Free, Premium, Pro, and ProMax plan comparison with an interactive Plan Fit & Annual-Savings Estimator.
+- [Pricing](https://getat.me/pricing): Transparent Free, Premium, Pro, and ProMax plan comparison with an interactive Plan Fit Estimator and Creator Tool-Consolidation & Savings Calculator.
 - [FAQ](https://getat.me/faq): Answers on Free link limits, friend-invite bonuses, Clerk Billing upgrades, custom domain setup, and bookings.
 
 ## Platform Comparisons
 
-- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix and head-to-head guides against leading link-in-bio platforms.
+- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix, interactive Creator Tool-Consolidation & Savings Calculator, and head-to-head guides against leading link-in-bio platforms.
 - [GetAt.Me vs Linktree](https://getat.me/compare/linktree): Native bookings, concierge custom domains, reviews, live messaging, and Pro pricing vs Linktree.
 - [GetAt.Me vs Beacons](https://getat.me/compare/beacons): Flat Pro pricing with no platform seller cut vs Beacons' tiered creator suite.
 - [GetAt.Me vs Stan Store](https://getat.me/compare/stan-store): Permanent Free plan and accessible custom domain vs Stan Store's trial-only storefront.
@@ -31,6 +31,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Campsite.bio](https://getat.me/compare/campsite): Comparing Campsite.bio's visual link hub against GetAt.Me's native bookings, chat, reviews, and concierge DNS setup.
 - [GetAt.Me vs Taplink](https://getat.me/compare/taplink): Comparing Taplink's block-based micro-landing builder against GetAt.Me's turnkey dark themes and relationship stack.
 - [GetAt.Me vs Bento.me (Discontinued)](https://getat.me/compare/bento): Migration guide for former Bento.me users following Bento.me's February 13, 2026 shutdown.
+- [GetAt.Me vs Later Linkin.bio](https://getat.me/compare/later-linkinbio): Comparing Later Linkin.bio's scheduler-tied Instagram grid against GetAt.Me's standalone Free plan, native bookings, reviews, and custom domains.
 
 ## Use Cases
 
@@ -52,6 +53,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Musician & Artist EPK Blueprint](https://getat.me/templates/musician-artist-epk): Rosepine / Monokai layout recipe for Spotify, Apple Music, SoundCloud, Bandcamp, and gig bookings.
 - [Coach Discovery-Call Blueprint](https://getat.me/templates/coach-discovery-call-bio): Tomorrow / Macchiato layout recipe for coaching offers, intro-call booking, testimonials, and live Q&A.
 - [Local Service Booking Blueprint](https://getat.me/templates/local-service-booking-hub): Frappe / Tokyo layout recipe for counter QR codes, Google Maps directions, tap-to-call, and native bookings.
+- [Podcast & Newsletter Blueprint](https://getat.me/templates/podcast-newsletter-bio): Tokyo / Tomorrow layout recipe pairing scheduled episode and issue links with sponsor booking requests, reviews, and 30-day analytics.
 
 ## Editorial Blog
 

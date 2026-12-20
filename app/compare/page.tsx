@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StackSavingsCalculator } from "@/components/pricing/stack-savings-calculator";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
 import { SeoJsonLd } from "@/components/seo/seo-json-ld";
@@ -30,6 +31,7 @@ export const metadata = buildSeoPageMetadata({
     "campsite.bio alternative",
     "taplink alternative",
     "bento.me alternative",
+    "later linkin.bio alternative",
     "link in bio comparison 2026",
   ],
 });
@@ -172,6 +174,9 @@ export default function CompareHubPage() {
           <p className="text-xs text-muted-foreground">{COMPARISON_DISCLAIMER}</p>
         </div>
       </section>
+
+      {/* Interactive Creator Tool-Consolidation & Annual-Savings Calculator */}
+      <StackSavingsCalculator surface="compare_hub" />
 
       {/* Head-to-head directory */}
       <section

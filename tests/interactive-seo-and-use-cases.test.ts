@@ -184,8 +184,8 @@ describe("Interactive Theme Previewer pure logic & WCAG AA contrast across all 9
   });
 });
 
-describe("Interactive Migration Readiness Checklist pure logic across all 8 competitors", () => {
-  test("maps all 8 competitors' migration steps and escalates Free -> Premium -> Pro -> ProMax strictly from PLAN_CATALOG", () => {
+describe("Interactive Migration Readiness Checklist pure logic across all 9 competitors", () => {
+  test("maps all 9 competitors' migration steps and escalates Free -> Premium -> Pro -> ProMax strictly from PLAN_CATALOG", () => {
     expect(COMPARISON_PAGES).toHaveLength(COMPARISON_SLUGS.length);
     expect(MIGRATION_CAPABILITY_ITEMS).toHaveLength(6);
 

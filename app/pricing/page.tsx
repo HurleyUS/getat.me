@@ -18,6 +18,7 @@ import {
   PricingViewTracker,
 } from "@/components/pricing/pricing-page-client";
 import { PlanFitEstimator } from "@/components/pricing/plan-fit-estimator";
+import { PricingStackSavingsSection } from "@/components/pricing/pricing-stack-savings-section";
 import { MAX_REFERRAL_BONUS_LINKS } from "@/lib/invite-referrals";
 import { FREE_LINK_LIMIT, PLAN_CATALOG } from "@/lib/plans";
 import { resolveClerkFrontendOrigin } from "@/lib/pricing-cta";
@@ -201,12 +202,19 @@ export default function PricingPage() {
               </Suspense>
             </div>
           </div>
-          <div className="mt-2 flex justify-center">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
             <a
               href="#plan-fit-estimator"
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border bg-card/70 px-4 py-2 text-xs sm:text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/50 hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-md border border-border bg-card/70 px-4 py-2 text-xs sm:text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/50 hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <span>Not sure which plan? Try the Plan Fit Estimator</span>
+              <PiArrowDownLight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            </a>
+            <a
+              href="#stack-savings-calculator"
+              className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-md border border-primary/35 bg-primary/10 px-4 py-2 text-xs sm:text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span>Calculate Tool-Consolidation Savings</span>
               <PiArrowDownLight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             </a>
           </div>
@@ -215,6 +223,9 @@ export default function PricingPage() {
 
       {/* Interactive Plan Fit & Annual-Savings Estimator */}
       <PlanFitEstimator />
+
+      {/* Interactive Creator Tool-Consolidation & Annual-Savings Calculator */}
+      <PricingStackSavingsSection />
 
       {/* Server-rendered Compare All Plans Matrix (indexable & accessible) */}
       <section className="py-12 border-t border-border/40">

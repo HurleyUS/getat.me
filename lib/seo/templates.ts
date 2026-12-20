@@ -201,9 +201,9 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "Add outbound Buy Me a Coffee, Venmo, Cash App, PayPal, or store links directly on your page — GetAt.Me charges zero platform commission on outbound links.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "linktree", "bio-link"],
+    relatedComparisonSlugs: ["beacons", "later-linkinbio", "linktree"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "coaches"],
-    relatedTemplateSlugs: ["musician-artist-epk", "consultant-booking-page"],
+    relatedTemplateSlugs: ["podcast-newsletter-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -596,6 +596,114 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "consultant-booking-page"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "podcast-newsletter-bio",
+    path: "/templates/podcast-newsletter-bio",
+    source: "template_podcast_newsletter",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Podcast & Newsletter Link-in-Bio Blueprint",
+    description:
+      "Build a podcast and newsletter link-in-bio on GetAt.Me with Tokyo or Tomorrow themes, scheduled episode drops, sponsor bookings, and 30-day analytics.",
+    eyebrow: "Setup Blueprint · Podcasters & Writers",
+    h1: "Podcast & Newsletter Bio Page Blueprint",
+    lead: `Give listeners, readers, and brand sponsors one memorable URL you can read aloud on air. Pair the Tokyo or Tomorrow dark theme with scheduled episode and newsletter drop links on Free, then add Pro (${PRO_PRICE_LABEL}) sponsor booking calls, reviews, 30-day analytics, and a custom domain.`,
+    shortName: "Podcast & Newsletter Blueprint",
+    shortSummary:
+      "Tokyo / Tomorrow layout recipe pairing scheduled episode and issue links with sponsor booking requests, reviews, and 30-day analytics.",
+    bestFor: "Podcast hosts, independent newsletter writers, interviewers & media creators",
+    primaryTheme: "tokyo",
+    alternateTheme: "tomorrow",
+    mockHandle: "@signal_weekly",
+    mockHeadline: "Signal Weekly · Podcast & Newsletter",
+    mockBio: "Weekly founder interviews, deep-dive essays & sponsor inquiries.",
+    mockLinks: [
+      "Listen to Latest Episode",
+      "Subscribe to the Newsletter",
+      "Sponsor & Guest Inquiries",
+    ],
+    mockHighlightPill: "Scheduled Drops · Sponsor Bookings",
+    recommendedLinkTemplateIds: [
+      "spotify",
+      "apple-music",
+      "youtube",
+      "website",
+      "email",
+      "buymeacoffee",
+    ],
+    blueprintBlocks: [
+      {
+        title: "Memorable Show Header & Tokyo / Tomorrow Theme",
+        description:
+          "Upload your show artwork banner, claim a handle easy to speak on audio, and apply Tokyo (twilight cobalt) or Tomorrow (editorial graphite) with QR sharing on Free.",
+        tier: "free",
+      },
+      {
+        title: "Scheduled Episode & Newsletter Drop Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Spotify, Apple Music, YouTube, Website, Email, and Buy Me a Coffee templates with publish/unpublish windows.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Archive, Guest & Partner Sections",
+        description: `Organize featured episodes, newsletter archives, affiliate picks, and media kit links into collapsible sections starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+        tier: "premium",
+      },
+      {
+        title: "Native Guest & Sponsor Booking Form",
+        description:
+          "Capture 30-minute sponsor or guest intro-call requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "30-Day Click Trends, Reviews & Custom Domain",
+        description:
+          "Share listener/sponsor ratings, track daily link clicks across 30 days, chat live with partners, and connect yourshow.example via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Custom Recording Hours, Payment Settings & Rich Posts",
+        description:
+          "Unlock custom weekly guest/sponsor booking hours, appointment payment settings, rich media episode notes, and Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your show handle free and apply Tokyo or Tomorrow",
+        description: `Sign up free with no credit card required, upload your podcast or publication banner, and choose Tokyo or Tomorrow from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Drop in Spotify, Apple Music, YouTube, Website & Email links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click link templates to connect your podcast feeds, newsletter landing page, and Buy Me a Coffee tip link with optional drop schedules.`,
+      },
+      {
+        title: "Activate Pro for sponsor bookings, 30-day analytics & custom domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to book sponsor/guest calls natively, showcase testimonials, measure 30-day click performance, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Does this podcast and newsletter blueprint host audio files or send email issues?",
+        answer:
+          "No. Keep your existing podcast host and email newsletter provider — this blueprint turns GetAt.Me into your fast, memorable destination hub with scheduled drop links, outbound audio and newsletter links, and Pro conversion tools.",
+      },
+      {
+        question: "Which built-in GetAt.Me templates pair best with a podcast and newsletter bio?",
+        answer:
+          "Start with Spotify, Apple Music, YouTube, Website (for your newsletter sign-up or archive), Email, and Buy Me a Coffee — then organize back-catalog and partner links into collapsible sections as your library grows.",
+      },
+      {
+        question: "How do sponsors and podcast guests book time from this blueprint?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) adds a native 30-minute booking form with owner .ics calendar export alongside live visitor messaging, social proof reviews, 30-day analytics, and concierge custom domain setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly recording windows.`,
+      },
+    ],
+    relatedComparisonSlugs: ["later-linkinbio", "beacons", "linktree"],
+    relatedUseCaseSlugs: ["podcasters-and-newsletter-writers", "creators"],
+    relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

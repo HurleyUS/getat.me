@@ -1,11 +1,12 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
+import { createAbortableFetch, type AbortableFetchBase } from "@/lib/abortable-fetch";
 import { isValidConvexSitemapUrl, type PublicHandleSitemapRow } from "@/lib/seo/sitemap";
 
 interface FetchPublicSitemapHandlesOptions {
   readonly limit?: number;
   readonly noStore?: boolean;
-  readonly fetchImpl?: typeof fetch;
+  readonly fetchImpl?: AbortableFetchBase;
 }
 
 function isArgumentValidationError(error: unknown): boolean {
@@ -27,16 +28,10 @@ export async function fetchPublicSitemapHandlesFromConvex(
     throw new Error("Invalid Convex URL for public sitemap handle lookup");
   }
 
-  const baseFetch = options?.fetchImpl ?? fetch;
-  const abortableFetch: typeof fetch = Object.assign(
-    (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
-      baseFetch(input, {
-        ...init,
-        ...(options?.noStore ? { cache: "no-store" as const } : {}),
-        signal,
-      }),
-    { preconnect: baseFetch.preconnect },
-  );
+  const abortableFetch = createAbortableFetch(signal, {
+    baseFetch: options?.fetchImpl,
+    noStore: options?.noStore,
+  });
 
   const client = new ConvexHttpClient(trimmedUrl, {
     logger: false,

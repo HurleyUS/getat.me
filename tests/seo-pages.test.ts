@@ -164,6 +164,8 @@ import UseCaseDetailPage, {
   generateStaticParams as generateUseCaseParams,
 } from "../app/use-cases/[slug]/page";
 import { PricingBottomCta, PricingTableSection } from "../components/pricing/pricing-page-client";
+import { PricingStackSavingsSection } from "../components/pricing/pricing-stack-savings-section";
+import { StackSavingsCalculator } from "../components/pricing/stack-savings-calculator";
 import { BookingProPreview } from "../components/activation/pro-upsell-previews";
 import { CustomDomainCard } from "../components/features/custom-domain-card";
 import { FeatureGate } from "../components/features/feature-gate";
@@ -191,8 +193,9 @@ import { RESERVED_HANDLES } from "../lib/handles";
 import { resetReferralStorageForTesting } from "../lib/invite-referral-storage";
 import { resolveReferralLandingSurface } from "../lib/invite-referrals";
 import { LINK_TEMPLATE_BY_ID } from "../lib/link-templates";
-import { computePlanAnnualSavings } from "../lib/plan-fit-estimator";
+import { computePlanAnnualSavings, formatCentsUsd } from "../lib/plan-fit-estimator";
 import { PAID_PLAN_ORDER, PLAN_CATALOG } from "../lib/plans";
+import { DEFAULT_STACK_SAVINGS_STATE, evaluateStackSavings } from "../lib/stack-savings-calculator";
 import {
   COMPARISON_DISCLAIMER,
   COMPARISON_PAGES,
@@ -222,9 +225,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 8;
+const EXPECTED_COMPARISON_COUNT = 9;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 6;
+const EXPECTED_TEMPLATE_COUNT = 7;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -253,7 +256,7 @@ afterEach(() => {
 });
 
 describe("SEO registries, route metadata, prototype pollution, and link graph", () => {
-  test("all 24 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
+  test("all 26 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
     expect(COMPARISON_PAGES).toHaveLength(EXPECTED_COMPARISON_COUNT);
     expect(USE_CASE_PAGES).toHaveLength(EXPECTED_USE_CASE_COUNT);
     expect(TEMPLATE_PAGES).toHaveLength(EXPECTED_TEMPLATE_COUNT);
@@ -544,7 +547,11 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
       "components/acquisition/unclaimed-handle-card.tsx",
       "components/acquisition/profile-viral-claim-banner.tsx",
       "components/pricing/plan-fit-estimator.tsx",
+      "components/pricing/stack-savings-calculator.tsx",
+      "components/pricing/pricing-stack-savings-section.tsx",
       "lib/plan-fit-estimator.ts",
+      "lib/pricing-tier-scroll.ts",
+      "lib/stack-savings-calculator.ts",
       "lib/profile-claim-cta.ts",
       "lib/structured-data.ts",
     ];
@@ -579,14 +586,31 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
   });
 });
 
-describe("SSR rendering of all 24 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
-  test("all 24 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
+describe("SSR rendering of all 26 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
+  test("all 26 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
     const allowedCatalogDollars = new Set(
       PAID_PLAN_ORDER.flatMap((key) => [
         `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
         `$${PLAN_CATALOG[key].monthlyPrice.toFixed(2)}`,
       ]),
     );
+    const defaultStackEval = evaluateStackSavings(DEFAULT_STACK_SAVINGS_STATE);
+    const allowedCalculatorDollars = new Set<string>([
+      ...allowedCatalogDollars,
+      formatCentsUsd(0),
+      formatCentsUsd(DEFAULT_STACK_SAVINGS_STATE.linkInBioMonthlyUsd * 100),
+      formatCentsUsd(DEFAULT_STACK_SAVINGS_STATE.bookingMonthlyUsd * 100),
+      formatCentsUsd(DEFAULT_STACK_SAVINGS_STATE.growthAddOnsMonthlyUsd * 100),
+      formatCentsUsd(defaultStackEval.separateMonthlyCents),
+      formatCentsUsd(defaultStackEval.separateAnnualCents),
+      formatCentsUsd(defaultStackEval.getAtMeMonthlyCents),
+      formatCentsUsd(defaultStackEval.getAtMeAnnualCents),
+      formatCentsUsd(Math.abs(defaultStackEval.monthlyDeltaCents)),
+      formatCentsUsd(Math.abs(defaultStackEval.annualDeltaCents)),
+      defaultStackEval.planAnnualSavings.annualSavingsDisplay,
+      defaultStackEval.planAnnualSavings.annualBilledTotalDisplay,
+      defaultStackEval.proAnnualSavings.annualSavingsDisplay,
+    ]);
 
     const renderedPages: Array<{ page: SeoBasePageData; html: string }> = [
       {
@@ -651,11 +675,61 @@ describe("SSR rendering of all 24 SEO pages, structured JSON-LD, XSS escaping, a
       expect(Array.isArray(parsedLd["@graph"])).toBe(true);
 
       // Every dollar figure in rendered HTML (including JSON-LD) must come strictly from PLAN_CATALOG
-      for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
-        expect(
-          allowedCatalogDollars.has(match[0]),
-          `${page.path} rendered non-Clerk dollar figure ${match[0]}`,
-        ).toBe(true);
+      // (with a non-bypassable scoped check for #stack-savings-calculator on /compare only)
+      const calcSectionMatches =
+        html.match(/<section[^>]*\bid="stack-savings-calculator"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+      if (page.path === "/compare") {
+        expect(calcSectionMatches).toHaveLength(1);
+        const calcHtml = calcSectionMatches[0]!;
+        const innerBody = calcHtml.slice(
+          calcHtml.indexOf(">") + 1,
+          calcHtml.lastIndexOf("</section>"),
+        );
+        // Zero nested <section> tags guarantees non-greedy extraction cannot swallow sibling sections
+        expect(innerBody).not.toContain("<section");
+        expect(calcHtml.toLowerCase()).toContain("illustrative");
+        for (const brand of [
+          "linktree",
+          "beacons",
+          "stan store",
+          "calendly",
+          "carrd",
+          "taplink",
+          "campsite",
+          "bio.link",
+          "bento.me",
+          "later",
+        ]) {
+          expect(calcHtml.toLowerCase()).not.toContain(brand);
+        }
+        for (const match of calcHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedCalculatorDollars.has(match[0]),
+            `/compare #stack-savings-calculator rendered unexpected dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
+
+        const outsideCalcHtml = html.replace(calcHtml, "");
+        // Ensure all core /compare sections + JSON-LD stayed outside the extracted calculator block
+        expect(outsideCalcHtml).toContain('<script type="application/ld+json">');
+        expect(outsideCalcHtml).toContain('id="all-platforms-matrix-heading"');
+        expect(outsideCalcHtml).toContain('id="head-to-head-guides-heading"');
+        expect(outsideCalcHtml).toContain('id="compare-hub-faq-heading"');
+        expect(outsideCalcHtml).toContain('id="compare-hub-related-heading"');
+        for (const match of outsideCalcHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedCatalogDollars.has(match[0]),
+            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #stack-savings-calculator`,
+          ).toBe(true);
+        }
+      } else {
+        expect(calcSectionMatches).toHaveLength(0);
+        for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedCatalogDollars.has(match[0]),
+            `${page.path} rendered non-Clerk dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
       }
 
       // No duplicate nested region landmarks sharing the same aria-labelledby
@@ -1833,7 +1907,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(inviteProHtml).not.toContain("$");
   });
 
-  test("robots.ts allows all 24 SEO paths and new UI components enforce table & link-text accessibility", async () => {
+  test("robots.ts allows all 26 SEO paths and new UI components enforce table & link-text accessibility", async () => {
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
     const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
@@ -1885,7 +1959,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     }
   });
 
-  test("SSR renders LiveThemePreviewer (hub & detail), MigrationReadinessChecklist (all 8 + Bento), and /features JSON-LD cleanly", () => {
+  test("SSR renders LiveThemePreviewer (hub & detail), MigrationReadinessChecklist (all 9 + Bento), StackSavingsCalculator (/pricing & /compare), and /features JSON-LD cleanly", () => {
     // 1. LiveThemePreviewer hub mode (signed out)
     const hubPreviewHtml = renderToStaticMarkup(
       createElement(LiveThemePreviewer, {
@@ -1969,7 +2043,56 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(signedInChecklistHtml).not.toContain('href="/register"');
     expect(signedInChecklistHtml).toContain('href="/onboarding"');
 
-    // 5. /features page SSR renders WebPage + BreadcrumbList + SoftwareApplication JSON-LD
+    // 5. StackSavingsCalculator & PricingStackSavingsSection SSR wiring (signed-out, signed-in, legacy)
+    resetSsrMocks();
+    const pricingCalcSignedOut = renderToStaticMarkup(createElement(PricingStackSavingsSection));
+    expect(pricingCalcSignedOut).toContain('id="stack-savings-calculator"');
+    expect(pricingCalcSignedOut).toContain('href="/register"');
+    expect(pricingCalcSignedOut).toContain('href="#pro-plan"');
+    expect(pricingCalcSignedOut).not.toContain("#free-plan");
+    expect(pricingCalcSignedOut).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+
+    const compareCalcSignedOut = renderToStaticMarkup(
+      createElement(StackSavingsCalculator, { surface: "compare_hub" }),
+    );
+    expect(compareCalcSignedOut).toContain('id="stack-savings-calculator"');
+    expect(compareCalcSignedOut).toContain('href="/register"');
+    expect(compareCalcSignedOut).toContain('href="/pricing?source=compare_hub#pro-plan"');
+    expect(compareCalcSignedOut).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+
+    mockClerkAuth = {
+      isLoaded: true,
+      isSignedIn: true,
+      userId: "user_signed_in_calc",
+      has: () => false,
+    };
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: { userId: "user_signed_in_calc", handle: "studio_alex" },
+    };
+    const pricingCalcSignedIn = renderToStaticMarkup(createElement(PricingStackSavingsSection));
+    expect(pricingCalcSignedIn).not.toContain('href="/register"');
+    expect(pricingCalcSignedIn).toContain('href="#pro-plan"');
+    expect(pricingCalcSignedIn).toContain('href="/studio_alex/dashboard"');
+
+    mockConvexState = {
+      isAuthenticated: true,
+      isLoading: false,
+      profile: { userId: "user_signed_in_calc", handle: "studio_alex", activeLegacyPlan: "pro" },
+    };
+    const pricingCalcLegacy = renderToStaticMarkup(createElement(PricingStackSavingsSection));
+    expect(pricingCalcLegacy).toContain('href="#legacy-plan-notice-heading"');
+    expect(pricingCalcLegacy).toContain("Review Legacy Plan Options");
+
+    const compareCalcSignedIn = renderToStaticMarkup(
+      createElement(StackSavingsCalculator, { surface: "compare_hub" }),
+    );
+    expect(compareCalcSignedIn).not.toContain('href="/register"');
+    expect(compareCalcSignedIn).toContain('href="/pricing?source=compare_hub#pro-plan"');
+    expect(compareCalcSignedIn).toContain('href="/onboarding"');
+
+    // 6. /features page SSR renders WebPage + BreadcrumbList + SoftwareApplication JSON-LD
     resetSsrMocks();
     const featuresHtml = renderToStaticMarkup(createElement(FeaturesPage));
     const scriptMatch = featuresHtml.match(

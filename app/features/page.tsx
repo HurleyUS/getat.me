@@ -419,27 +419,54 @@ export default function FeaturesPage() {
               Start free with your personal handle, or estimate which plan fits your links,
               bookings, and custom domain.
             </p>
-            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button asChild size="lg" className="text-base px-8 min-h-12">
-                <Link href="/register" className="font-semibold">
+            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
+              <Button asChild size="lg" className="text-base px-8 min-h-12 w-full sm:w-auto">
+                <Link href="/register" className="font-semibold no-underline">
                   Create Your Page
                   <PiArrowRightLight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="text-base px-8 min-h-12">
-                <Link href="/pricing#plan-fit-estimator" className="font-semibold">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="text-base px-8 min-h-12 w-full sm:w-auto"
+              >
+                <Link href="/pricing#plan-fit-estimator" className="font-semibold no-underline">
                   Estimate Plan Fit
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="text-base px-8 min-h-12 w-full sm:w-auto"
+              >
+                <Link
+                  href="/pricing#stack-savings-calculator"
+                  className="font-semibold no-underline"
+                >
+                  Calculate Stack Savings
                 </Link>
               </Button>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
-              <Link href="/compare" className="font-medium hover:text-foreground">
+              <Link
+                href="/compare"
+                className="inline-flex min-h-11 items-center font-medium hover:text-foreground"
+              >
                 Compare GetAt.Me vs Alternatives
               </Link>
-              <Link href="/use-cases" className="font-medium hover:text-foreground">
+              <Link
+                href="/use-cases"
+                className="inline-flex min-h-11 items-center font-medium hover:text-foreground"
+              >
                 See Industry Use Cases
               </Link>
-              <Link href="/templates" className="font-medium hover:text-foreground">
+              <Link
+                href="/templates"
+                className="inline-flex min-h-11 items-center font-medium hover:text-foreground"
+              >
                 Explore Setup Blueprints &amp; Themes
               </Link>
             </div>

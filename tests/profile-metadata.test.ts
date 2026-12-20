@@ -20,9 +20,11 @@ import {
   toAsciiSafePreviewText,
 } from "../lib/profile-metadata";
 import {
+  createAbortableFetch,
   fetchPublicProfileMetadataUncached,
   fetchSafeAvatarDataUri,
 } from "../lib/profile-metadata-server";
+import { fetchPublicSitemapHandlesFromConvex } from "../lib/sitemap-handles-server";
 import { config as proxyConfig } from "../proxy";
 
 const convexModules = {
@@ -362,6 +364,130 @@ describe("Server fetchers, og.png route handler, cache headers & proxy bypass", 
         }),
     });
     expect(timeoutRes).toEqual({ status: "error", profile: null });
+  });
+
+  test("createAbortableFetch handles Node (no preconnect), Bun (bound preconnect), noStore, signal identity, and abort composition", async () => {
+    // 1. Node runtime (plain fetch without `preconnect`)
+    const nodeController = new AbortController();
+    let seenSignal: AbortSignal | null | undefined;
+    let seenCache: RequestCache | undefined;
+    const nodeFetch = async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      seenSignal = init?.signal;
+      seenCache = init?.cache;
+      return new Response("ok", { status: 200 });
+    };
+
+    const wrappedNode = createAbortableFetch(nodeController.signal, {
+      baseFetch: nodeFetch,
+      noStore: true,
+    });
+    expect("preconnect" in wrappedNode).toBe(false);
+    expect("preconnect" in nodeFetch).toBe(false);
+
+    const nodeResp = await wrappedNode("https://example.com");
+    expect(nodeResp.status).toBe(200);
+    expect(seenSignal).toBe(nodeController.signal);
+    expect(seenCache).toBe("no-store");
+
+    // 2. Bun runtime (fetch WITH `preconnect` method preserving `this` binding)
+    const bunController = new AbortController();
+    const preconnectCalls: Array<{ thisArg: unknown; args: unknown[] }> = [];
+    const bunFetch = Object.assign(
+      async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+        if (init?.signal?.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+        return new Response("ok", { status: 200 });
+      },
+      {
+        preconnect(this: unknown, ...args: unknown[]) {
+          preconnectCalls.push({ thisArg: this, args });
+        },
+      },
+    );
+
+    const wrappedBun = createAbortableFetch(bunController.signal, {
+      baseFetch: bunFetch,
+    });
+    expect("preconnect" in wrappedBun).toBe(true);
+    expect(typeof (wrappedBun as { preconnect?: unknown }).preconnect).toBe("function");
+    (
+      wrappedBun as { preconnect: (url: string, opts?: Record<string, unknown>) => void }
+    ).preconnect("https://example.com", { dns: true });
+    expect(preconnectCalls).toHaveLength(1);
+    expect(preconnectCalls[0]?.thisArg).toBe(bunFetch);
+    expect(preconnectCalls[0]?.args).toEqual(["https://example.com", { dns: true }]);
+
+    // 3. Abort propagation (both timeout signal & distinct caller signal, including fallback path)
+    bunController.abort("timeout");
+    await expect(wrappedBun("https://example.com")).rejects.toThrow("Aborted");
+
+    const timeoutCtrl = new AbortController();
+    const callerCtrl = new AbortController();
+    let composedSignal: AbortSignal | undefined;
+    const hangingFetch = async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      composedSignal = init?.signal ?? undefined;
+      return await new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("signal_aborted")));
+      });
+    };
+
+    const wrappedComposed = createAbortableFetch(timeoutCtrl.signal, {
+      baseFetch: hangingFetch,
+    });
+    const pendingCallerAbort = wrappedComposed("https://example.com", {
+      signal: callerCtrl.signal,
+    });
+    callerCtrl.abort("caller_cancelled");
+    await expect(pendingCallerAbort).rejects.toThrow("signal_aborted");
+    expect(composedSignal?.aborted).toBe(true);
+
+    // Fallback path when `AbortSignal.any` is unavailable
+    const originalAny = AbortSignal.any;
+    const fallbackTimeoutCtrl = new AbortController();
+    const fallbackCallerCtrl = new AbortController();
+    try {
+      Object.defineProperty(AbortSignal, "any", {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      });
+      const wrappedFallback = createAbortableFetch(fallbackTimeoutCtrl.signal, {
+        baseFetch: hangingFetch,
+      });
+      const pendingFallback = wrappedFallback("https://example.com", {
+        signal: fallbackCallerCtrl.signal,
+      });
+      fallbackTimeoutCtrl.abort("fallback_timeout");
+      await expect(pendingFallback).rejects.toThrow("signal_aborted");
+    } finally {
+      Object.defineProperty(AbortSignal, "any", {
+        value: originalAny,
+        configurable: true,
+        writable: true,
+      });
+    }
+
+    // 4. `fetchPublicSitemapHandlesFromConvex` accepts a Node-style fetchImpl lacking `preconnect`
+    const sitemapCtrl = new AbortController();
+    let sitemapSignal: AbortSignal | null | undefined;
+    const nodeSitemapFetch = async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      sitemapSignal = init?.signal;
+      return new Response(
+        JSON.stringify({
+          status: "success",
+          value: [{ handle: "node_safe", _creationTime: 1_700_000_000_000 }],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+    const sitemapRows = await fetchPublicSitemapHandlesFromConvex(
+      "https://quiet-elephant-218.convex.cloud",
+      sitemapCtrl.signal,
+      { fetchImpl: nodeSitemapFetch, noStore: true },
+    );
+    expect(sitemapRows).toEqual([{ handle: "node_safe", _creationTime: 1_700_000_000_000 }]);
+    expect(sitemapSignal).toBe(sitemapCtrl.signal);
   });
 
   test("fetchSafeAvatarDataUri enforces redirect:error, streaming byte cap with reader.cancel(), and magic-byte validation", async () => {

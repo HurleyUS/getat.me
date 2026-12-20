@@ -120,6 +120,31 @@ export default function UseCasesHubPage() {
               </Link>
             ))}
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/30 bg-card/70 p-4 sm:p-5">
+            <div className="space-y-1">
+              <p className="mb-0 text-sm font-semibold text-foreground">
+                Replacing separate bio-link, booking, and analytics tools?
+              </p>
+              <p className="mb-0 text-xs sm:text-sm text-muted-foreground">
+                Model your own monthly tool stack against GetAt.Me Free, Premium, Pro, and ProMax.
+              </p>
+            </div>
+            <div className="flex w-full flex-wrap gap-2.5 sm:w-auto">
+              <Link
+                href="/pricing#stack-savings-calculator"
+                className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground no-underline transition-colors hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              >
+                <span>Calculate Tool-Consolidation Savings</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/compare#stack-savings-calculator"
+                className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-md border border-border bg-background/60 px-4 py-2 text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/50 hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              >
+                <span>Compare Platforms &amp; Stack Costs</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

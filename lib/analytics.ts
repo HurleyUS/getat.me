@@ -97,6 +97,20 @@ import {
   type ComparisonSlug,
   type TemplateSlug,
 } from "./seo/types";
+import {
+  STACK_CALCULATOR_ACTIONS,
+  STACK_CALCULATOR_CTA_ACTIONS,
+  STACK_CALCULATOR_SURFACES,
+  STACK_COMPARISON_OUTCOMES,
+  STACK_SAVINGS_CTA_CLICKED_EVENT,
+  STACK_SAVINGS_INTERACTED_EVENT,
+  STACK_TELEMETRY_PRESETS,
+  type StackCalculatorAction,
+  type StackCalculatorCtaAction,
+  type StackCalculatorSurface,
+  type StackComparisonOutcome,
+  type StackTelemetryPreset,
+} from "./stack-savings-calculator";
 import { BUILT_IN_THEMES, type ThemeSlug } from "./themes";
 
 interface AnalyticsClient {
@@ -172,6 +186,11 @@ const ALLOWED_MIGRATION_CHECKLIST_INTERACTION_ACTIONS = new Set<string>(
   MIGRATION_CHECKLIST_INTERACTION_ACTIONS,
 );
 const ALLOWED_MIGRATION_CHECKLIST_CTA_ACTIONS = new Set<string>(MIGRATION_CHECKLIST_CTA_ACTIONS);
+const ALLOWED_STACK_CALCULATOR_SURFACES = new Set<string>(STACK_CALCULATOR_SURFACES);
+const ALLOWED_STACK_CALCULATOR_ACTIONS = new Set<string>(STACK_CALCULATOR_ACTIONS);
+const ALLOWED_STACK_CALCULATOR_CTA_ACTIONS = new Set<string>(STACK_CALCULATOR_CTA_ACTIONS);
+const ALLOWED_STACK_TELEMETRY_PRESETS = new Set<string>(STACK_TELEMETRY_PRESETS);
+const ALLOWED_STACK_COMPARISON_OUTCOMES = new Set<string>(STACK_COMPARISON_OUTCOMES);
 
 interface ActivationContextRecord {
   userId: string;
@@ -2138,6 +2157,140 @@ export function trackMigrationChecklistCtaClicked(params: {
     action,
     recommended_tier: recommendedTier,
     steps_completed: stepsCompleted,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+// ── Creator Tool-Consolidation & Savings Calculator Events ───────────────────
+
+/**
+ * Emits `stack_savings_calculator_interacted` when a visitor picks an archetype preset,
+ * toggles a capability, switches billing cadence, or commits a budget adjustment inside
+ * `#stack-savings-calculator`. Strictly zero PII: closed allowlists on all enums, strict
+ * boolean `has_ref`, zero free-form strings, and zero raw user-entered dollar amounts.
+ */
+export function trackStackSavingsCalculatorInteracted(params: {
+  surface: StackCalculatorSurface | string;
+  action: StackCalculatorAction | string;
+  preset: StackTelemetryPreset | string;
+  recommendedTier: PlanTier | string;
+  billingInterval: PlanPeriod | string;
+  comparisonOutcome: StackComparisonOutcome | string;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const surface = resolveAllowlistedString<StackCalculatorSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_STACK_CALCULATOR_SURFACES,
+  );
+  const action = resolveAllowlistedString<StackCalculatorAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_STACK_CALCULATOR_ACTIONS,
+  );
+  const preset = resolveAllowlistedString<StackTelemetryPreset>(
+    readOwnValue(params, "preset"),
+    ALLOWED_STACK_TELEMETRY_PRESETS,
+  );
+  const recommendedTier = resolveAllowlistedString<PlanTier>(
+    readOwnValue(params, "recommendedTier"),
+    ALLOWED_ESTIMATOR_TIERS,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const comparisonOutcome = resolveAllowlistedString<StackComparisonOutcome>(
+    readOwnValue(params, "comparisonOutcome"),
+    ALLOWED_STACK_COMPARISON_OUTCOMES,
+  );
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !action ||
+    !preset ||
+    !recommendedTier ||
+    !billingInterval ||
+    !comparisonOutcome ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(STACK_SAVINGS_INTERACTED_EVENT, {
+    surface,
+    action,
+    preset,
+    recommended_tier: recommendedTier,
+    billing_interval: billingInterval,
+    comparison_outcome: comparisonOutcome,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+/**
+ * Emits `stack_savings_calculator_cta_clicked` when a visitor clicks a Register, Plan-Tier,
+ * or Dashboard CTA inside `#stack-savings-calculator`. Strictly zero PII.
+ */
+export function trackStackSavingsCalculatorCtaClicked(params: {
+  surface: StackCalculatorSurface | string;
+  action: StackCalculatorCtaAction | string;
+  preset: StackTelemetryPreset | string;
+  recommendedTier: PlanTier | string;
+  billingInterval: PlanPeriod | string;
+  comparisonOutcome: StackComparisonOutcome | string;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const surface = resolveAllowlistedString<StackCalculatorSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_STACK_CALCULATOR_SURFACES,
+  );
+  const action = resolveAllowlistedString<StackCalculatorCtaAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_STACK_CALCULATOR_CTA_ACTIONS,
+  );
+  const preset = resolveAllowlistedString<StackTelemetryPreset>(
+    readOwnValue(params, "preset"),
+    ALLOWED_STACK_TELEMETRY_PRESETS,
+  );
+  const recommendedTier = resolveAllowlistedString<PlanTier>(
+    readOwnValue(params, "recommendedTier"),
+    ALLOWED_ESTIMATOR_TIERS,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const comparisonOutcome = resolveAllowlistedString<StackComparisonOutcome>(
+    readOwnValue(params, "comparisonOutcome"),
+    ALLOWED_STACK_COMPARISON_OUTCOMES,
+  );
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !action ||
+    !preset ||
+    !recommendedTier ||
+    !billingInterval ||
+    !comparisonOutcome ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(STACK_SAVINGS_CTA_CLICKED_EVENT, {
+    surface,
+    action,
+    preset,
+    recommended_tier: recommendedTier,
+    billing_interval: billingInterval,
+    comparison_outcome: comparisonOutcome,
     has_ref: hasRef,
   });
   return true;

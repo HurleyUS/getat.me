@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
+import { createAbortableFetch, type AbortableFetchBase } from "./abortable-fetch";
 import {
   MAX_AVATAR_BYTES,
   inspectRasterImageBytes,
@@ -10,6 +11,8 @@ import {
   type PublicProfileMetadata,
   type PublicProfileMetadataFetchResult,
 } from "./profile-metadata";
+
+export { createAbortableFetch, type AbortableFetchBase };
 
 const DEFAULT_PROFILE_FETCH_TIMEOUT_MS = 2500;
 const DEFAULT_AVATAR_FETCH_TIMEOUT_MS = 1500;
@@ -57,11 +60,7 @@ export async function fetchPublicProfileMetadataUncached(
         if (options?.queryProfile) {
           return await options.queryProfile(normalizedHandle, controller.signal);
         }
-        const abortableFetch: typeof fetch = Object.assign(
-          (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
-            fetch(input, { ...init, signal: controller.signal }),
-          { preconnect: fetch.preconnect },
-        );
+        const abortableFetch = createAbortableFetch(controller.signal);
         const client = new ConvexHttpClient(convexUrl!.trim(), {
           logger: false,
           fetch: abortableFetch,
