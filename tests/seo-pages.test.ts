@@ -176,6 +176,7 @@ import { LiveThemePreviewer } from "../components/seo/live-theme-previewer";
 import { MigrationReadinessChecklist } from "../components/seo/migration-readiness-checklist";
 import { SeoBreadcrumbs } from "../components/seo/seo-breadcrumbs";
 import { SeoFaqSection } from "../components/seo/seo-faq-section";
+import { UseCaseProPreviewStrip } from "../components/seo/use-case-pro-preview-strip";
 import {
   createCheckoutAttempt,
   evaluateUpgradedConversion,
@@ -211,6 +212,10 @@ import { SEO_LAST_MODIFIED, SEO_SECTIONS } from "../lib/seo/sections";
 import { buildSitemapEntries } from "../lib/seo/sitemap";
 import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
 import type { SeoBasePageData } from "../lib/seo/types";
+import {
+  DEFAULT_USE_CASE_PRO_PREVIEW_STATE,
+  evaluateUseCaseProPreview,
+} from "../lib/seo/use-case-pro-preview";
 import { USE_CASE_PAGES, getUseCaseBySlug } from "../lib/seo/use-cases";
 import {
   SITE_URL,
@@ -225,9 +230,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 9;
+const EXPECTED_COMPARISON_COUNT = 10;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 7;
+const EXPECTED_TEMPLATE_COUNT = 8;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -256,7 +261,7 @@ afterEach(() => {
 });
 
 describe("SEO registries, route metadata, prototype pollution, and link graph", () => {
-  test("all 26 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
+  test("all 28 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
     expect(COMPARISON_PAGES).toHaveLength(EXPECTED_COMPARISON_COUNT);
     expect(USE_CASE_PAGES).toHaveLength(EXPECTED_USE_CASE_COUNT);
     expect(TEMPLATE_PAGES).toHaveLength(EXPECTED_TEMPLATE_COUNT);
@@ -586,8 +591,8 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
   });
 });
 
-describe("SSR rendering of all 26 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
-  test("all 26 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
+describe("SSR rendering of all 28 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
+  test("all 28 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
     const allowedCatalogDollars = new Set(
       PAID_PLAN_ORDER.flatMap((key) => [
         `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
@@ -610,6 +615,17 @@ describe("SSR rendering of all 26 SEO pages, structured JSON-LD, XSS escaping, a
       defaultStackEval.planAnnualSavings.annualSavingsDisplay,
       defaultStackEval.planAnnualSavings.annualBilledTotalDisplay,
       defaultStackEval.proAnnualSavings.annualSavingsDisplay,
+    ]);
+    const defaultUseCasePreviewEval = evaluateUseCaseProPreview({
+      useCaseSlug: "consultants",
+      ...DEFAULT_USE_CASE_PRO_PREVIEW_STATE,
+    });
+    const allowedUseCasePreviewDollars = new Set<string>([
+      ...allowedCatalogDollars,
+      defaultUseCasePreviewEval.proSavings.annualSavingsDisplay,
+      defaultUseCasePreviewEval.proSavings.annualBilledTotalDisplay,
+      defaultUseCasePreviewEval.proSavings.monthlyYearTotalDisplay,
+      formatCentsUsd(defaultUseCasePreviewEval.costPerInquiryCents),
     ]);
 
     const renderedPages: Array<{ page: SeoBasePageData; html: string }> = [
@@ -675,11 +691,16 @@ describe("SSR rendering of all 26 SEO pages, structured JSON-LD, XSS escaping, a
       expect(Array.isArray(parsedLd["@graph"])).toBe(true);
 
       // Every dollar figure in rendered HTML (including JSON-LD) must come strictly from PLAN_CATALOG
-      // (with a non-bypassable scoped check for #stack-savings-calculator on /compare only)
+      // (with non-bypassable scoped checks for #stack-savings-calculator on /compare and
+      // #use-case-pro-preview on /use-cases/[slug])
       const calcSectionMatches =
         html.match(/<section[^>]*\bid="stack-savings-calculator"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+      const useCasePreviewMatches =
+        html.match(/<section[^>]*\bid="use-case-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+
       if (page.path === "/compare") {
         expect(calcSectionMatches).toHaveLength(1);
+        expect(useCasePreviewMatches).toHaveLength(0);
         const calcHtml = calcSectionMatches[0]!;
         const innerBody = calcHtml.slice(
           calcHtml.indexOf(">") + 1,
@@ -699,6 +720,7 @@ describe("SSR rendering of all 26 SEO pages, structured JSON-LD, XSS escaping, a
           "bio.link",
           "bento.me",
           "later",
+          "shorby",
         ]) {
           expect(calcHtml.toLowerCase()).not.toContain(brand);
         }
@@ -722,8 +744,63 @@ describe("SSR rendering of all 26 SEO pages, structured JSON-LD, XSS escaping, a
             `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #stack-savings-calculator`,
           ).toBe(true);
         }
+      } else if (page.path.startsWith("/use-cases/")) {
+        expect(calcSectionMatches).toHaveLength(0);
+        expect(useCasePreviewMatches).toHaveLength(1);
+        const previewHtml = useCasePreviewMatches[0]!;
+        const innerBody = previewHtml.slice(
+          previewHtml.indexOf(">") + 1,
+          previewHtml.lastIndexOf("</section>"),
+        );
+        // Zero nested <section> tags guarantees non-greedy extraction cannot swallow sibling sections
+        expect(innerBody).not.toContain("<section");
+        expect(previewHtml.toLowerCase()).toContain("illustrative");
+        expect(previewHtml.toLowerCase()).toContain("sample");
+        for (const forbidden of [
+          "linktree",
+          "beacons",
+          "stan store",
+          "calendly",
+          "carrd",
+          "taplink",
+          "campsite",
+          "bio.link",
+          "bento.me",
+          "later",
+          "shorby",
+          "jennings",
+          "mack's shack",
+          "king's roofing",
+          "monarch",
+          "wnc history tours",
+        ]) {
+          expect(previewHtml.toLowerCase()).not.toContain(forbidden);
+        }
+        for (const match of previewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedUseCasePreviewDollars.has(match[0]),
+            `${page.path} #use-case-pro-preview rendered unexpected dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
+
+        const outsidePreviewHtml = html.replace(previewHtml, "");
+        // Ensure JSON-LD & all core /use-cases/[slug] sections stayed outside the extracted preview block
+        expect(outsidePreviewHtml).toContain('<script type="application/ld+json">');
+        expect(outsidePreviewHtml).toContain('id="outcome-heading"');
+        expect(outsidePreviewHtml).toContain('id="workflow-features-heading"');
+        expect(outsidePreviewHtml).toContain('id="tier-mapping-heading"');
+        expect(outsidePreviewHtml).toContain('id="launch-steps-heading"');
+        expect(outsidePreviewHtml).toContain('id="use-case-faq-heading"');
+        expect(outsidePreviewHtml).toContain('id="use-case-related-heading"');
+        for (const match of outsidePreviewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedCatalogDollars.has(match[0]),
+            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #use-case-pro-preview`,
+          ).toBe(true);
+        }
       } else {
         expect(calcSectionMatches).toHaveLength(0);
+        expect(useCasePreviewMatches).toHaveLength(0);
         for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
             allowedCatalogDollars.has(match[0]),
@@ -1907,7 +1984,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(inviteProHtml).not.toContain("$");
   });
 
-  test("robots.ts allows all 26 SEO paths and new UI components enforce table & link-text accessibility", async () => {
+  test("robots.ts allows all 28 SEO paths and new UI components enforce table & link-text accessibility", async () => {
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
     const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
@@ -2110,5 +2187,44 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(types).toContain("SoftwareApplication");
     const webPage = parsedLd["@graph"].find((node) => node["@type"] === "WebPage");
     expect(webPage?.url).toBe(`${SITE_URL}/features`);
+
+    // 7. UseCaseProPreviewStrip SSR wiring across all 7 use-case slugs (signed-out & signed-in)
+    for (const uc of USE_CASE_PAGES) {
+      resetSsrMocks();
+      const signedOutPreview = renderToStaticMarkup(
+        createElement(UseCaseProPreviewStrip, { useCaseSlug: uc.slug, source: uc.source }),
+      );
+      expect(signedOutPreview).toContain('id="use-case-pro-preview"');
+      expect(signedOutPreview).toContain('role="tablist"');
+      expect(signedOutPreview).toContain('role="tabpanel"');
+      expect(signedOutPreview).toContain('href="/register"');
+      expect(signedOutPreview).toContain(
+        `href="/pricing?source=${uc.source}#stack-savings-calculator"`,
+      );
+      expect(signedOutPreview).toContain(`href="/pricing?source=${uc.source}#plan-fit-estimator"`);
+      expect(signedOutPreview).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+      expect(signedOutPreview).toContain(PLAN_CATALOG.pro.price.annual);
+    }
+
+    mockClerkAuth = {
+      isLoaded: true,
+      isSignedIn: true,
+      userId: "user_signed_in_use_case",
+      has: () => false,
+    };
+    const signedInUseCasePreview = renderToStaticMarkup(
+      createElement(UseCaseProPreviewStrip, {
+        useCaseSlug: "coaches",
+        source: "use_case_coaches",
+      }),
+    );
+    expect(signedInUseCasePreview).not.toContain('href="/register"');
+    expect(signedInUseCasePreview).toContain('href="/onboarding"');
+    expect(signedInUseCasePreview).toContain(
+      'href="/pricing?source=use_case_coaches#stack-savings-calculator"',
+    );
+    expect(signedInUseCasePreview).toContain(
+      'href="/pricing?source=use_case_coaches#plan-fit-estimator"',
+    );
   });
 });

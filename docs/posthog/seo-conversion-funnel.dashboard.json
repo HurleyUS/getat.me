@@ -3,9 +3,16 @@
   "posthogHost": "https://us.posthog.com",
   "sourcePattern": "^(compare_|use_cases?_|templates?_)",
   "limitUpsellSourcePattern": "^(limit_banner_links|profile_links_approaching|dashboard_link_limit|dashboard_analytics|profile_analytics|dashboard_custom_domain|profile_custom_domain|dashboard_booking|profile_booking)$",
+  "interactiveToolEvents": {
+    "stackSavingsCalculator": [
+      "stack_savings_calculator_interacted",
+      "stack_savings_calculator_cta_clicked"
+    ],
+    "useCaseProPreview": ["use_case_pro_preview_interacted", "use_case_pro_preview_cta_clicked"]
+  },
   "dashboard": {
     "name": "GetAt.Me SEO Conversion Funnel",
-    "description": "Tracks conversion across all 26 static SEO landing pages (compare_*, use_case_*, template_*) and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from upsell impression through Clerk Billing subscription.",
+    "description": "Tracks conversion across all 28 static SEO landing pages (compare_*, use_case_*, template_*), interactive pre-signup conversion tools (#stack-savings-calculator and #use-case-pro-preview), and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from impression/interaction through Clerk Billing subscription.",
     "pinned": true,
     "tags": ["seo", "limit-upsells", "conversion", "funnel", "billing"]
   },
@@ -426,6 +433,192 @@
           "breakdownFilter": {
             "breakdown_type": "event",
             "breakdown": "source"
+          }
+        }
+      }
+    },
+    {
+      "slug": "stack-savings-calculator-conversion-funnel",
+      "name": "Stack Savings Calculator Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
+      "description": "Ordered 4-step funnel measuring visitors who engage with #stack-savings-calculator on /pricing or /compare, click a conversion CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "stack_savings_calculator_interacted",
+              "name": "Stack Calculator Interacted",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "surface",
+                  "operator": "exact",
+                  "value": ["pricing", "compare_hub"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "stack_savings_calculator_cta_clicked",
+              "name": "Stack Calculator CTA Clicked"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "surface"
+          }
+        }
+      }
+    },
+    {
+      "slug": "stack-savings-calculator-engagement-trend",
+      "name": "Stack Savings Calculator Weekly Unique Engagement by Recommended Tier",
+      "description": "Weekly unique visitors (dau) interacting with #stack-savings-calculator and clicking its CTAs, segmented by recommended_tier.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "week",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "stack_savings_calculator_interacted",
+              "name": "Stack Calculator Interacted",
+              "math": "dau"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "stack_savings_calculator_cta_clicked",
+              "name": "Stack Calculator CTA Clicked",
+              "math": "dau"
+            }
+          ],
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "recommended_tier"
+          }
+        }
+      }
+    },
+    {
+      "slug": "use-case-pro-preview-conversion-funnel",
+      "name": "Use-Case Pro Preview Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
+      "description": "Ordered 4-step funnel measuring visitors who explore #use-case-pro-preview on any of the 7 /use-cases/[slug] pages, click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 use_case_slug because downstream checkout_started and subscribed events do not carry use_case_slug.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "use_case_pro_preview_interacted",
+              "name": "Use-Case Pro Preview Interacted",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "use_case_slug",
+                  "operator": "exact",
+                  "value": [
+                    "consultants",
+                    "coaches",
+                    "freelancers",
+                    "creators",
+                    "local-businesses",
+                    "musicians-and-artists",
+                    "podcasters-and-newsletter-writers"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "use_case_pro_preview_cta_clicked",
+              "name": "Use-Case Pro Preview CTA Clicked"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "use_case_slug"
+          }
+        }
+      }
+    },
+    {
+      "slug": "use-case-pro-preview-engagement-trend",
+      "name": "Use-Case Pro Preview Weekly Unique Engagement by Preview Mode",
+      "description": "Weekly unique visitors (dau) exploring #use-case-pro-preview and clicking CTAs across all 7 use-case pages, segmented by closed-enum preview mode (combined, booking, reviews).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "week",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "use_case_pro_preview_interacted",
+              "name": "Use-Case Pro Preview Interacted",
+              "math": "dau"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "use_case_pro_preview_cta_clicked",
+              "name": "Use-Case Pro Preview CTA Clicked",
+              "math": "dau"
+            }
+          ],
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "mode"
           }
         }
       }

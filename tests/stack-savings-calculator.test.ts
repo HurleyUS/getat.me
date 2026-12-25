@@ -520,7 +520,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
     expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(9);
-    expect(TEMPLATE_PAGES).toHaveLength(7);
+    expect(COMPARISON_PAGES).toHaveLength(10);
+    expect(TEMPLATE_PAGES).toHaveLength(8);
   });
 });

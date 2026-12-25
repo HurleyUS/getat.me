@@ -495,9 +495,9 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. Launch free forever with your handle, Tomorrow or Macchiato theme, QR sharing, and ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), then upgrade to Pro when ready.`,
       },
     ],
-    relatedComparisonSlugs: ["stan-store", "campsite", "taplink"],
+    relatedComparisonSlugs: ["stan-store", "shorby", "taplink"],
     relatedUseCaseSlugs: ["coaches", "consultants"],
-    relatedTemplateSlugs: ["consultant-booking-page", "local-service-booking-hub"],
+    relatedTemplateSlugs: ["fitness-trainer-booking-bio", "consultant-booking-page"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
   {
@@ -704,6 +704,102 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["podcasters-and-newsletter-writers", "creators"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "fitness-trainer-booking-bio",
+    path: "/templates/fitness-trainer-booking-bio",
+    source: "template_fitness_trainer_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Fitness Trainer & Coach Booking Blueprint",
+    description:
+      "Build a fitness trainer link-in-bio on GetAt.Me with Monokai or Macchiato themes, gym directions, native bookings, client reviews, and QR codes.",
+    eyebrow: "Setup Blueprint · Fitness & Coaching",
+    h1: "Fitness Trainer & Personal Coach Booking Bio Blueprint",
+    lead: `Turn Instagram Reels, gym floor QR codes, and client referrals into booked training assessments. Pair Monokai or Macchiato dark themes with Location, Phone, and payment links on Free, then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client reviews, live chat, and a custom domain.`,
+    shortName: "Fitness Trainer Booking Blueprint",
+    shortSummary:
+      "Monokai / Macchiato layout recipe pairing gym QR codes, training offers, native bookings, client reviews, and live chat.",
+    bestFor: "Personal trainers, strength coaches, nutrition coaches & boutique gym studios",
+    primaryTheme: "monokai",
+    alternateTheme: "macchiato",
+    mockHandle: "@peak_training",
+    mockHeadline: "Peak Training · Personal Coaching",
+    mockBio: "1:1 strength coaching, mobility plans & local gym sessions.",
+    mockLinks: ["Book a 30-Min Fitness Consult", "1:1 Training Programs", "Gym Directions & Hours"],
+    mockHighlightPill: "Native Bookings · Client Reviews",
+    recommendedLinkTemplateIds: ["instagram", "youtube", "location", "phone", "website", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "High-Contrast Coach Header & Monokai / Macchiato Theme",
+        description:
+          "Pair your training photo banner, specialization tagline, and gym-ready QR code with Monokai or Macchiato on Free forever.",
+        tier: "free",
+      },
+      {
+        title: "Gym Directions, Programs & Payment Templates",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, YouTube, Location, Phone, Website, and Venmo templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Program, Challenge & Social Sections",
+        description: `Group 1:1 coaching, nutrition guides, workout clips, and seasonal challenges into collapsible sections starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Assessment Booking Form",
+        description:
+          "Capture intro fitness assessments directly on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client Reviews, Live Chat, Analytics & Custom Domain",
+        description:
+          "Showcase client transformation ratings, answer program questions via live messaging, track 30-day clicks, and connect your domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-Morning / Weekend Hours & Payment Settings",
+        description:
+          "Open 6:00 AM or Saturday coaching slots with custom weekly schedules, appointment payment settings, rich workout updates, and badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your trainer handle free and apply Monokai or Macchiato",
+        description: `Sign up free with no credit card required, upload your studio or training banner, and pick Monokai or Macchiato from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Instagram, Location, Phone, Website & Venmo link templates",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates so followers and walk-in clients get directions, tap-to-call, and coaching details in seconds.`,
+      },
+      {
+        title: "Activate Pro bookings, reviews, and live chat",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute assessment requests, feature client ratings, chat live with prospects, and print your QR code for the gym desk.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Can personal trainers open early-morning or Saturday booking hours on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, and ProMax (${PROMAX_PRICE_LABEL}) unlocks fully custom weekly booking schedules for early mornings, evenings, and weekends.`,
+      },
+      {
+        question: "How can a fitness trainer share this bio page inside a gym or studio?",
+        answer:
+          "Every Free GetAt.Me account includes built-in QR code sharing alongside Location and Phone link templates — print your QR code on gym signage, water bottles, or cards to send prospects straight to your reviews and booking form.",
+      },
+      {
+        question: "Does GetAt.Me charge a cut on outbound coaching payment or Venmo links?",
+        answer:
+          "No. Outbound links to Venmo, Cash App, PayPal, or your training checkout URL carry zero GetAt.Me commissions, and ProMax lets you configure appointment payment settings directly.",
+      },
+    ],
+    relatedComparisonSlugs: ["shorby", "taplink", "stan-store"],
+    relatedUseCaseSlugs: ["coaches", "local-businesses"],
+    relatedTemplateSlugs: ["coach-discovery-call-bio", "local-service-booking-hub"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
 ] as const;
 

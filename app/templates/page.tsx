@@ -32,6 +32,7 @@ export const metadata = buildSeoPageMetadata({
     "coach discovery call bio template",
     "local service booking link in bio",
     "podcast newsletter link in bio template",
+    "fitness trainer booking link in bio",
   ],
 });
 

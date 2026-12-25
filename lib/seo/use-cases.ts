@@ -249,9 +249,9 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `On Free, add outbound links to your PayPal, Venmo, Cash App, Buy Me a Coffee, or Stripe checkout link using GetAt.Me's ${LINK_TEMPLATE_COUNT} link templates. On ProMax, you can also configure appointment payment settings directly.`,
       },
     ],
-    relatedComparisonSlugs: ["stan-store", "campsite", "taplink"],
+    relatedComparisonSlugs: ["stan-store", "shorby", "taplink"],
     relatedUseCaseSlugs: ["consultants", "creators"],
-    relatedTemplateSlugs: ["coach-discovery-call-bio", "consultant-booking-page"],
+    relatedTemplateSlugs: ["coach-discovery-call-bio", "fitness-trainer-booking-bio"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
   {
@@ -605,9 +605,9 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "No. Pro and ProMax include concierge custom domain DNS setup — just enter your domain in your dashboard and our team guides the connection.",
       },
     ],
-    relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
+    relatedComparisonSlugs: ["taplink", "shorby", "linktree"],
     relatedUseCaseSlugs: ["consultants", "freelancers"],
-    relatedTemplateSlugs: ["local-service-booking-hub", "consultant-booking-page"],
+    relatedTemplateSlugs: ["local-service-booking-hub", "fitness-trainer-booking-bio"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
   {

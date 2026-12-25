@@ -1,0 +1,383 @@
+import {
+  computePlanAnnualSavings,
+  formatCentsUsd,
+  type PlanAnnualSavingsSummary,
+} from "../plan-fit-estimator";
+import { PLAN_CATALOG, type PlanPeriod } from "../plans";
+
+export const USE_CASE_PRO_PREVIEW_SLUGS = [
+  "consultants",
+  "coaches",
+  "freelancers",
+  "creators",
+  "local-businesses",
+  "musicians-and-artists",
+  "podcasters-and-newsletter-writers",
+] as const;
+
+export type UseCaseProPreviewSlug = (typeof USE_CASE_PRO_PREVIEW_SLUGS)[number];
+
+export const USE_CASE_PRO_PREVIEW_MODES = ["combined", "booking", "reviews"] as const;
+export type UseCaseProPreviewMode = (typeof USE_CASE_PRO_PREVIEW_MODES)[number];
+
+export const USE_CASE_PRO_PREVIEW_ACTIONS = [
+  "mode_selected",
+  "billing_toggled",
+  "volume_adjusted",
+  "slot_selected",
+] as const;
+export type UseCaseProPreviewAction = (typeof USE_CASE_PRO_PREVIEW_ACTIONS)[number];
+
+export const USE_CASE_PRO_PREVIEW_CTA_ACTIONS = [
+  "cta_register",
+  "cta_stack_calculator",
+  "cta_plan_fit",
+  "cta_dashboard",
+] as const;
+export type UseCaseProPreviewCtaAction = (typeof USE_CASE_PRO_PREVIEW_CTA_ACTIONS)[number];
+
+export const USE_CASE_PREVIEW_VOLUME_STEPS = [2, 4, 8, 12, 20, 30] as const;
+export type UseCasePreviewVolumeStep = (typeof USE_CASE_PREVIEW_VOLUME_STEPS)[number];
+
+export const DEFAULT_USE_CASE_VOLUME_INDEX = 2; // 8 illustrative monthly inquiries/bookings
+
+export const USE_CASE_PREVIEW_VOLUME_TIERS = ["low", "medium", "high"] as const;
+export type UseCasePreviewVolumeTier = (typeof USE_CASE_PREVIEW_VOLUME_TIERS)[number];
+
+export const USE_CASE_PREVIEW_SLOTS = ["Tue · 10:00 AM", "Wed · 1:30 PM", "Thu · 3:00 PM"] as const;
+
+export const USE_CASE_PRO_PREVIEW_INTERACTED_EVENT = "use_case_pro_preview_interacted" as const;
+export const USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT = "use_case_pro_preview_cta_clicked" as const;
+
+export const USE_CASE_PRO_PREVIEW_MODE_TABS: readonly {
+  readonly id: UseCaseProPreviewMode;
+  readonly label: string;
+}[] = [
+  { id: "combined", label: "Combined" },
+  { id: "booking", label: "Booking" },
+  { id: "reviews", label: "Reviews" },
+] as const;
+
+export interface UseCaseProPreviewProfile {
+  readonly slug: UseCaseProPreviewSlug;
+  readonly audienceLabel: string;
+  readonly sampleHandle: string;
+  readonly sampleCustomDomain: string;
+  readonly bookingHeading: string;
+  readonly bookingSubline: string;
+  readonly reviewRatingLabel: string;
+  readonly reviewCountLabel: string;
+  readonly reviewQuote: string;
+  readonly reviewAttribution: string;
+  readonly inquiryUnitSingular: string;
+  readonly inquiryUnitPlural: string;
+  readonly trustSignalNote: string;
+}
+
+const USE_CASE_PRO_PREVIEW_PROFILES: Readonly<
+  Record<UseCaseProPreviewSlug, UseCaseProPreviewProfile>
+> = {
+  consultants: {
+    slug: "consultants",
+    audienceLabel: "Consultants",
+    sampleHandle: "getat.me/sample_advisor",
+    sampleCustomDomain: "advisory-hub.example",
+    bookingHeading: "30-Min Discovery Call Request",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "14 sample reviews",
+    reviewQuote:
+      "Reviewed the case studies and booked a 30-min discovery call from LinkedIn in under a minute.",
+    reviewAttribution: "Sample Operations Lead · Illustrative review",
+    inquiryUnitSingular: "discovery call",
+    inquiryUnitPlural: "discovery calls",
+    trustSignalNote:
+      "Pairs native discovery-call booking with client reviews, referrals, live chat & concierge custom domain.",
+  },
+  coaches: {
+    slug: "coaches",
+    audienceLabel: "Coaches & Advisors",
+    sampleHandle: "getat.me/sample_coach",
+    sampleCustomDomain: "coaching-hub.example",
+    bookingHeading: "30-Min Intro Coaching Session",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "18 sample reviews",
+    reviewQuote:
+      "Read client outcomes on the bio page and grabbed a Tuesday intro slot without DM tag.",
+    reviewAttribution: "Sample Coaching Client · Illustrative review",
+    inquiryUnitSingular: "intro session",
+    inquiryUnitPlural: "intro sessions",
+    trustSignalNote:
+      "Lets followers read coaching testimonials, ask quick questions in live chat & request an intro call.",
+  },
+  freelancers: {
+    slug: "freelancers",
+    audienceLabel: "Freelancers & Creatives",
+    sampleHandle: "getat.me/sample_studio",
+    sampleCustomDomain: "portfolio-hub.example",
+    bookingHeading: "30-Min Project Scoping Call",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "12 sample reviews",
+    reviewQuote:
+      "Clicked from portfolio work straight into a scoping slot and got a fast reply in live chat.",
+    reviewAttribution: "Sample Product Founder · Illustrative review",
+    inquiryUnitSingular: "scoping call",
+    inquiryUnitPlural: "scoping calls",
+    trustSignalNote:
+      "Turns portfolio visitors into booked scoping calls backed by client ratings, live chat & 30-day analytics.",
+  },
+  creators: {
+    slug: "creators",
+    audienceLabel: "Creators & Influencers",
+    sampleHandle: "getat.me/sample_creator",
+    sampleCustomDomain: "creator-hub.example",
+    bookingHeading: "30-Min Brand & Collab Call",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "16 sample reviews",
+    reviewQuote:
+      "Checked the media kit links, saw partner feedback, and booked a collab call in one click.",
+    reviewAttribution: "Sample Brand Partner · Illustrative review",
+    inquiryUnitSingular: "collab call",
+    inquiryUnitPlural: "collab calls",
+    trustSignalNote:
+      "Combines 30-day click analytics, partner reviews, live messaging & sponsor booking on your custom domain.",
+  },
+  "local-businesses": {
+    slug: "local-businesses",
+    audienceLabel: "Local & Service Businesses",
+    sampleHandle: "getat.me/sample_local",
+    sampleCustomDomain: "local-shop.example",
+    bookingHeading: "30-Min Local Appointment Request",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "4.9 / 5",
+    reviewCountLabel: "22 sample reviews",
+    reviewQuote:
+      "Scanned the counter QR code, read local ratings, and requested a weekday slot in seconds.",
+    reviewAttribution: "Sample Local Customer · Illustrative review",
+    inquiryUnitSingular: "appointment",
+    inquiryUnitPlural: "appointments",
+    trustSignalNote:
+      "Connects QR scans and Instagram bios directly to local ratings, live Q&A chat & native appointment intake.",
+  },
+  "musicians-and-artists": {
+    slug: "musicians-and-artists",
+    audienceLabel: "Musicians & Artists",
+    sampleHandle: "getat.me/sample_artist",
+    sampleCustomDomain: "artist-epk.example",
+    bookingHeading: "30-Min Gig & Promoter Call",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "11 sample reviews",
+    reviewQuote:
+      "Streamed tracks from the EPK links and sent a venue booking request from the same page.",
+    reviewAttribution: "Sample Venue Booker · Illustrative review",
+    inquiryUnitSingular: "booking inquiry",
+    inquiryUnitPlural: "booking inquiries",
+    trustSignalNote:
+      "Pairs streaming EPK links and 30-day click trends with venue reviews, live chat & promoter booking requests.",
+  },
+  "podcasters-and-newsletter-writers": {
+    slug: "podcasters-and-newsletter-writers",
+    audienceLabel: "Podcasters & Writers",
+    sampleHandle: "getat.me/sample_show",
+    sampleCustomDomain: "show-hub.example",
+    bookingHeading: "30-Min Sponsor & Guest Intro",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "15 sample reviews",
+    reviewQuote:
+      "Found the latest episode, read listener reviews, and booked a guest prep call on one hub.",
+    reviewAttribution: "Sample Podcast Guest · Illustrative review",
+    inquiryUnitSingular: "sponsor/guest call",
+    inquiryUnitPlural: "sponsor & guest calls",
+    trustSignalNote:
+      "Unites episode links, 30-day click trends, listener/sponsor reviews & guest booking on your show domain.",
+  },
+};
+
+export interface UseCaseProPreviewState {
+  readonly mode: UseCaseProPreviewMode;
+  readonly billingInterval: PlanPeriod;
+  readonly volumeIndex: number;
+  readonly selectedSlotIndex: number;
+}
+
+export const DEFAULT_USE_CASE_PRO_PREVIEW_STATE: UseCaseProPreviewState = {
+  mode: "combined",
+  billingInterval: "annual",
+  volumeIndex: DEFAULT_USE_CASE_VOLUME_INDEX,
+  selectedSlotIndex: 0,
+};
+
+export interface UseCaseProPreviewEvaluation {
+  readonly profile: UseCaseProPreviewProfile;
+  readonly mode: UseCaseProPreviewMode;
+  readonly billingInterval: PlanPeriod;
+  readonly volumeIndex: number;
+  readonly monthlyVolume: UseCasePreviewVolumeStep;
+  readonly annualVolume: number;
+  readonly volumeTier: UseCasePreviewVolumeTier;
+  readonly selectedSlotIndex: number;
+  readonly selectedSlotLabel: string;
+  readonly proPlanName: string;
+  readonly activePriceDisplay: string;
+  readonly alternatePriceDisplay: string;
+  readonly activeMonthlyCents: number;
+  readonly activeAnnualTotalDisplay: string;
+  readonly proSavings: PlanAnnualSavingsSummary;
+  readonly costPerInquiryCents: number;
+  readonly costPerInquiryDisplay: string;
+  readonly annualToggleLabel: string;
+  readonly cadenceDetailText: string;
+  readonly valueSummaryHeadline: string;
+  readonly valueSummaryBody: string;
+}
+
+/**
+ * Resolves the tailored illustrative sample profile for any of the 7 use-case slugs.
+ */
+export function getUseCaseProPreviewProfile(slug: UseCaseProPreviewSlug): UseCaseProPreviewProfile {
+  return USE_CASE_PRO_PREVIEW_PROFILES[slug] ?? USE_CASE_PRO_PREVIEW_PROFILES.consultants;
+}
+
+/**
+ * Clamps a volume-step index strictly into `[0, USE_CASE_PREVIEW_VOLUME_STEPS.length - 1]`,
+ * guarding `NaN`, `Infinity`, `-Infinity`, and non-integer inputs cleanly.
+ */
+export function clampUseCaseVolumeIndex(rawIndex: number): number {
+  if (typeof rawIndex !== "number" || !Number.isFinite(rawIndex)) {
+    return DEFAULT_USE_CASE_VOLUME_INDEX;
+  }
+  const rounded = Math.round(rawIndex);
+  if (rounded < 0) return 0;
+  if (rounded >= USE_CASE_PREVIEW_VOLUME_STEPS.length) {
+    return USE_CASE_PREVIEW_VOLUME_STEPS.length - 1;
+  }
+  return rounded;
+}
+
+/**
+ * Clamps the sample booking slot index into `[0, USE_CASE_PREVIEW_SLOTS.length - 1]`.
+ */
+export function clampUseCaseSlotIndex(rawIndex: number): number {
+  if (typeof rawIndex !== "number" || !Number.isFinite(rawIndex)) {
+    return 0;
+  }
+  const rounded = Math.round(rawIndex);
+  if (rounded < 0) return 0;
+  if (rounded >= USE_CASE_PREVIEW_SLOTS.length) {
+    return USE_CASE_PREVIEW_SLOTS.length - 1;
+  }
+  return rounded;
+}
+
+/**
+ * Maps a bounded monthly inquiry step into a closed zero-PII telemetry tier (`low | medium | high`).
+ */
+export function resolveUseCaseVolumeTier(
+  monthlyVolume: UseCasePreviewVolumeStep,
+): UseCasePreviewVolumeTier {
+  if (monthlyVolume <= 4) return "low";
+  if (monthlyVolume <= 12) return "medium";
+  return "high";
+}
+
+/**
+ * Evaluates the Use-Case Pro Booking & Client-Review preview strictly against `PLAN_CATALOG.pro`
+ * and `computePlanAnnualSavings("pro")` using integer-cent math with zero hardcoded dollar values.
+ */
+export function evaluateUseCaseProPreview(params: {
+  readonly useCaseSlug: UseCaseProPreviewSlug;
+  readonly mode?: UseCaseProPreviewMode;
+  readonly billingInterval?: PlanPeriod;
+  readonly volumeIndex?: number;
+  readonly selectedSlotIndex?: number;
+}): UseCaseProPreviewEvaluation {
+  const profile = getUseCaseProPreviewProfile(params.useCaseSlug);
+  const mode: UseCaseProPreviewMode =
+    params.mode === "booking" || params.mode === "reviews" ? params.mode : "combined";
+  const billingInterval: PlanPeriod = params.billingInterval === "month" ? "month" : "annual";
+
+  const volumeIndex = clampUseCaseVolumeIndex(params.volumeIndex ?? DEFAULT_USE_CASE_VOLUME_INDEX);
+  const monthlyVolume = USE_CASE_PREVIEW_VOLUME_STEPS[volumeIndex] ?? 8;
+  const annualVolume = monthlyVolume * 12;
+  const volumeTier = resolveUseCaseVolumeTier(monthlyVolume);
+
+  const selectedSlotIndex = clampUseCaseSlotIndex(params.selectedSlotIndex ?? 0);
+  const selectedSlotLabel = USE_CASE_PREVIEW_SLOTS[selectedSlotIndex] ?? USE_CASE_PREVIEW_SLOTS[0];
+
+  const proEntry = PLAN_CATALOG.pro;
+  const proSavings = computePlanAnnualSavings("pro");
+  const isAnnual = billingInterval === "annual";
+  const activePriceDisplay = isAnnual ? proEntry.price.annual : proEntry.price.month;
+  const alternatePriceDisplay = isAnnual ? proEntry.price.month : proEntry.price.annual;
+  const activeMonthlyCents = isAnnual ? proSavings.annualMonthlyCents : proSavings.monthlyCents;
+  const activeAnnualTotalDisplay = isAnnual
+    ? proSavings.annualBilledTotalDisplay
+    : proSavings.monthlyYearTotalDisplay;
+
+  const costPerInquiryCents = Math.max(1, Math.round(activeMonthlyCents / monthlyVolume));
+  const costPerInquiryDisplay = `~${formatCentsUsd(costPerInquiryCents)}`;
+
+  const hasSavings = proSavings.annualSavingsCents > 0;
+  const annualToggleLabel = hasSavings ? `Annual (Save ${proSavings.savingsPercent}%)` : "Annual";
+
+  const cadenceDetailText = isAnnual
+    ? hasSavings
+      ? `${proEntry.name} billed annually (${activeAnnualTotalDisplay}/yr) — saves ${proSavings.annualSavingsDisplay}/yr (${proSavings.savingsPercent}% off monthly).`
+      : `${proEntry.name} billed annually (${activeAnnualTotalDisplay}/yr).`
+    : hasSavings
+      ? `${proEntry.name} billed monthly (${activeAnnualTotalDisplay}/yr) — switch to annual (${proEntry.price.annual}) to save ${proSavings.annualSavingsDisplay}/yr (${proSavings.savingsPercent}% off).`
+      : `${proEntry.name} billed monthly (${activeAnnualTotalDisplay}/yr).`;
+
+  const valueSummaryHeadline = `${costPerInquiryDisplay} per ${profile.inquiryUnitSingular} at ${monthlyVolume}/mo`;
+  const valueSummaryBody = `Flat-rate ${proEntry.name} (${activePriceDisplay}) across ${annualVolume} illustrative ${profile.inquiryUnitPlural}/yr with zero GetAt.Me booking commissions.`;
+
+  return {
+    profile,
+    mode,
+    billingInterval,
+    volumeIndex,
+    monthlyVolume,
+    annualVolume,
+    volumeTier,
+    selectedSlotIndex,
+    selectedSlotLabel,
+    proPlanName: proEntry.name,
+    activePriceDisplay,
+    alternatePriceDisplay,
+    activeMonthlyCents,
+    activeAnnualTotalDisplay,
+    proSavings,
+    costPerInquiryCents,
+    costPerInquiryDisplay,
+    annualToggleLabel,
+    cadenceDetailText,
+    valueSummaryHeadline,
+    valueSummaryBody,
+  };
+}
+
+const ANALYTICS_SOURCE_REGEX = /^[a-z0-9_-]{1,64}$/i;
+
+export type UseCaseProPreviewPricingTarget = "stack-savings-calculator" | "plan-fit-estimator";
+
+/**
+ * Builds a canonical `/pricing?source=<safeSource>#<hash>` cross-link while preserving
+ * SEO source attribution and failing closed to `/pricing#<hash>` on unsafe sources.
+ */
+export function buildUseCaseProPreviewPricingHref(
+  source: string,
+  target: UseCaseProPreviewPricingTarget,
+): string {
+  const hash =
+    target === "stack-savings-calculator" ? "stack-savings-calculator" : "plan-fit-estimator";
+  const trimmed = source.trim().toLowerCase();
+  if (!ANALYTICS_SOURCE_REGEX.test(trimmed)) {
+    return `/pricing#${hash}`;
+  }
+  return `/pricing?source=${encodeURIComponent(trimmed)}#${hash}`;
+}

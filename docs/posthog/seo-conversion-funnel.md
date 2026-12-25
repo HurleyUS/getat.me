@@ -1,7 +1,8 @@
 # PostHog Conversion Funnel Dashboard (SEO + Free-to-Pro Limit Upsells)
 
 This document and its companion machine-readable definition ([seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json)) define the PostHog dashboard for measuring conversion across:
-- All 26 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`)
+- All 28 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`)
+- Interactive pre-signup conversion tools (`#stack-savings-calculator` and `#use-case-pro-preview`)
 - All 9 in-app Free-to-Pro limit upsells across links, analytics, custom domain, and booking
 
 For the upstream signed-in Free user activation funnel (`onboarding_completed -> first_link_added -> three_links_added`, time-to-limit, and bridge into these 9 limit upsells), see [free-activation-funnel.md](./free-activation-funnel.md) and [free-activation-funnel.dashboard.json](./free-activation-funnel.dashboard.json).
@@ -26,7 +27,7 @@ Prior to this follow-up, `trackUpsellViewed` emitted only `surface` (not `source
 1. **Direct-to-Checkout (`upsell_viewed -> checkout_started -> subscribed`)**: Signed-in Free/Premium visitors on SEO pages can click **Upgrade to Pro** directly inside `SeoConversionCta`, opening Clerk Checkout without visiting `/pricing`. In the strict 4-step funnel those conversions do not hit `pricing_viewed`; the 3-step direct funnel captures them.
 2. **Pricing-Entry (`pricing_viewed -> checkout_started -> subscribed`)**: `shouldTrackSeoUpsellImpression` fires `upsell_viewed` only on the lower full-card CTA (`variant="full"`), not the above-the-fold hero CTA (`variant="hero"`). High-intent visitors who click the hero **Compare Plans & Pricing** button immediately go to `/pricing?source=...` without emitting `upsell_viewed`; the pricing-entry funnel captures them.
 
-## 2. Canonical SEO Source Values (26 Pages)
+## 2. Canonical SEO Source Values (28 Pages)
 
 The anchored RE2 filter used across all tiles is:
 
@@ -36,9 +37,9 @@ The anchored RE2 filter used across all tiles is:
 
 Notice the optional `s?` so both plural hub sources (`use_cases_hub`, `templates_hub`) and singular leaf sources (`use_case_*`, `template_*`) are included while unrelated sources (`direct`, `pricing_page`, `pricing_bottom_cta`, `blog_*`, `dashboard_*`, `limit_banner_*`) are excluded:
 
-- **Compare silo (10):** `compare_hub`, `compare_linktree`, `compare_beacons`, `compare_stan_store`, `compare_carrd`, `compare_bio_link`, `compare_campsite`, `compare_taplink`, `compare_bento`, `compare_later_linkinbio`
+- **Compare silo (11):** `compare_hub`, `compare_linktree`, `compare_beacons`, `compare_stan_store`, `compare_carrd`, `compare_bio_link`, `compare_campsite`, `compare_taplink`, `compare_bento`, `compare_later_linkinbio`, `compare_shorby`
 - **Use-case silo (8):** `use_cases_hub`, `use_case_consultants`, `use_case_coaches`, `use_case_freelancers`, `use_case_creators`, `use_case_local_businesses`, `use_case_musicians_and_artists`, `use_case_podcasters_and_newsletters`
-- **Template silo (8):** `templates_hub`, `template_consultant_booking`, `template_creator_media_kit`, `template_freelancer_portfolio`, `template_musician_epk`, `template_coach_discovery_call`, `template_local_service_booking`, `template_podcast_newsletter`
+- **Template silo (9):** `templates_hub`, `template_consultant_booking`, `template_creator_media_kit`, `template_freelancer_portfolio`, `template_musician_epk`, `template_coach_discovery_call`, `template_local_service_booking`, `template_podcast_newsletter`, `template_fitness_trainer_booking`
 
 ## 2b. Canonical Free-to-Pro Limit Upsell Sources (9 Surfaces Across 4 Limits)
 
@@ -63,6 +64,20 @@ Unlike signed-out SEO visitors (who may lose `?source=` across `/register`), sig
 - **`limit-upsell-direct-checkout-funnel-by-source`** (`upsell_viewed -> checkout_started -> subscribed`) is the **all-path** 3-step funnel capturing both direct in-context Clerk Billing checkout (`TrackedCheckoutButton`) and via-`/pricing` conversions. Because the 4-step tile is a subset of the 3-step ordered funnel, do **not** add their totals together.
 - **`limit-upsell-funnel-by-limit-type`** aggregates the 9 sources into `links`, `analytics`, `custom_domain`, and `booking` via exact HogQL tuple membership (`in (...)`).
 - **`limit-upsell-subscribed-trend-by-source`** tracks weekly `subscribed` conversions across all 9 limit sources.
+
+## 2c. Interactive Conversion Tools (Stack Savings Calculator & Use-Case Pro Preview)
+
+Two pure-client, strictly zero-PII interactive widgets emit closed-allowlist PostHog events via `lib/analytics.ts` and are wired into [seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json):
+
+| Widget | Events | Closed-Allowlist Zero-PII Properties |
+| --- | --- | --- |
+| `#stack-savings-calculator` (`/pricing`, `/compare`) | `stack_savings_calculator_interacted`, `stack_savings_calculator_cta_clicked` | `surface` (`pricing`, `compare_hub`), `action`, `preset`, `recommended_tier`, `billing_interval`, `comparison_outcome`, `has_ref` (zero raw dollar inputs) |
+| `#use-case-pro-preview` (all 7 `/use-cases/[slug]` pages) | `use_case_pro_preview_interacted`, `use_case_pro_preview_cta_clicked` | `use_case_slug` (7 canonical slugs), `mode` (`combined`, `booking`, `reviews`), `billing_interval` (`annual`, `month`), `volume_tier` (`low`, `medium`, `high`), `action` (disjoint interaction vs CTA allowlists), `has_ref` (zero raw counts or free-form text) |
+
+- **`stack-savings-calculator-conversion-funnel`** (`stack_savings_calculator_interacted -> stack_savings_calculator_cta_clicked -> checkout_started -> subscribed`) uses Step-0 `surface` attribution (`breakdownAttributionType: "step"`, `breakdownAttributionValue: 0`) because downstream checkout events do not emit `surface`.
+- **`stack-savings-calculator-engagement-trend`** tracks weekly unique (`dau`) calculator interactions and CTA clicks segmented by `recommended_tier`.
+- **`use-case-pro-preview-conversion-funnel`** (`use_case_pro_preview_interacted -> use_case_pro_preview_cta_clicked -> checkout_started -> subscribed`) uses Step-0 `use_case_slug` attribution across all 7 use-case pages, capturing both `/register` signups and `/pricing` cross-link journeys.
+- **`use-case-pro-preview-engagement-trend`** tracks weekly unique (`dau`) preview interactions and CTA clicks segmented by `mode`.
 
 ## 3. Creating the Dashboard in PostHog
 
@@ -99,7 +114,7 @@ jq -c '.insights[]' docs/posthog/seo-conversion-funnel.dashboard.json | while re
   curl -sS -X POST "https://us.posthog.com/api/projects/${POSTHOG_PROJECT_ID}/insights/" \
     -H "Authorization: Bearer ${POSTHOG_PERSONAL_API_KEY}" \
     -H "Content-Type: application/json" \
-    -d "$(echo "$insight" | jq --argjson dashId "$DASHBOARD_ID" '{name, description, dashboards: [$dashId], query}')" \
+    -d "$(printf '%s\n' "$insight" | jq --argjson dashId "$DASHBOARD_ID" '{name, description, dashboards: [$dashId], query}')" \
     | jq -r '.short_id'
 done
 ```

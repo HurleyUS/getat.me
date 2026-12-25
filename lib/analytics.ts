@@ -94,9 +94,23 @@ import {
 import {
   COMPARISON_SLUGS,
   TEMPLATE_SLUGS,
+  USE_CASE_SLUGS,
   type ComparisonSlug,
   type TemplateSlug,
+  type UseCaseSlug,
 } from "./seo/types";
+import {
+  USE_CASE_PREVIEW_VOLUME_TIERS,
+  USE_CASE_PRO_PREVIEW_ACTIONS,
+  USE_CASE_PRO_PREVIEW_CTA_ACTIONS,
+  USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+  USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+  USE_CASE_PRO_PREVIEW_MODES,
+  type UseCasePreviewVolumeTier,
+  type UseCaseProPreviewAction,
+  type UseCaseProPreviewCtaAction,
+  type UseCaseProPreviewMode,
+} from "./seo/use-case-pro-preview";
 import {
   STACK_CALCULATOR_ACTIONS,
   STACK_CALCULATOR_CTA_ACTIONS,
@@ -191,6 +205,11 @@ const ALLOWED_STACK_CALCULATOR_ACTIONS = new Set<string>(STACK_CALCULATOR_ACTION
 const ALLOWED_STACK_CALCULATOR_CTA_ACTIONS = new Set<string>(STACK_CALCULATOR_CTA_ACTIONS);
 const ALLOWED_STACK_TELEMETRY_PRESETS = new Set<string>(STACK_TELEMETRY_PRESETS);
 const ALLOWED_STACK_COMPARISON_OUTCOMES = new Set<string>(STACK_COMPARISON_OUTCOMES);
+const ALLOWED_USE_CASE_SLUGS = new Set<string>(USE_CASE_SLUGS);
+const ALLOWED_USE_CASE_PRO_PREVIEW_MODES = new Set<string>(USE_CASE_PRO_PREVIEW_MODES);
+const ALLOWED_USE_CASE_PRO_PREVIEW_VOLUME_TIERS = new Set<string>(USE_CASE_PREVIEW_VOLUME_TIERS);
+const ALLOWED_USE_CASE_PRO_PREVIEW_ACTIONS = new Set<string>(USE_CASE_PRO_PREVIEW_ACTIONS);
+const ALLOWED_USE_CASE_PRO_PREVIEW_CTA_ACTIONS = new Set<string>(USE_CASE_PRO_PREVIEW_CTA_ACTIONS);
 
 interface ActivationContextRecord {
   userId: string;
@@ -2291,6 +2310,128 @@ export function trackStackSavingsCalculatorCtaClicked(params: {
     recommended_tier: recommendedTier,
     billing_interval: billingInterval,
     comparison_outcome: comparisonOutcome,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+// ── Use-Case Pro Booking & Client-Review Preview Strip Events ────────────────
+
+/**
+ * Emits `use_case_pro_preview_interacted` when a visitor switches preview modes,
+ * toggles billing cadence, steps the illustrative volume, or selects a sample slot inside
+ * `#use-case-pro-preview` on `/use-cases/[slug]`.
+ * Strictly zero PII: closed allowlists on all enums, strict boolean `has_ref`, zero free-form
+ * strings, and zero raw numeric volume counts.
+ */
+export function trackUseCaseProPreviewInteracted(params: {
+  useCaseSlug: UseCaseSlug | string;
+  mode: UseCaseProPreviewMode | string;
+  billingInterval: PlanPeriod | string;
+  volumeTier: UseCasePreviewVolumeTier | string;
+  action: UseCaseProPreviewAction | string;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const useCaseSlug = resolveAllowlistedString<UseCaseSlug>(
+    readOwnValue(params, "useCaseSlug"),
+    ALLOWED_USE_CASE_SLUGS,
+  );
+  const mode = resolveAllowlistedString<UseCaseProPreviewMode>(
+    readOwnValue(params, "mode"),
+    ALLOWED_USE_CASE_PRO_PREVIEW_MODES,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const volumeTier = resolveAllowlistedString<UseCasePreviewVolumeTier>(
+    readOwnValue(params, "volumeTier"),
+    ALLOWED_USE_CASE_PRO_PREVIEW_VOLUME_TIERS,
+  );
+  const action = resolveAllowlistedString<UseCaseProPreviewAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_USE_CASE_PRO_PREVIEW_ACTIONS,
+  );
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !useCaseSlug ||
+    !mode ||
+    !billingInterval ||
+    !volumeTier ||
+    !action ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(USE_CASE_PRO_PREVIEW_INTERACTED_EVENT, {
+    use_case_slug: useCaseSlug,
+    mode,
+    billing_interval: billingInterval,
+    volume_tier: volumeTier,
+    action,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+/**
+ * Emits `use_case_pro_preview_cta_clicked` when a visitor clicks a Register, Pricing Calculator,
+ * Plan-Fit Estimator, or Dashboard CTA inside `#use-case-pro-preview` on `/use-cases/[slug]`.
+ * Strictly zero PII: closed allowlists and disjoint CTA actions only.
+ */
+export function trackUseCaseProPreviewCtaClicked(params: {
+  useCaseSlug: UseCaseSlug | string;
+  mode: UseCaseProPreviewMode | string;
+  billingInterval: PlanPeriod | string;
+  volumeTier: UseCasePreviewVolumeTier | string;
+  action: UseCaseProPreviewCtaAction | string;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const useCaseSlug = resolveAllowlistedString<UseCaseSlug>(
+    readOwnValue(params, "useCaseSlug"),
+    ALLOWED_USE_CASE_SLUGS,
+  );
+  const mode = resolveAllowlistedString<UseCaseProPreviewMode>(
+    readOwnValue(params, "mode"),
+    ALLOWED_USE_CASE_PRO_PREVIEW_MODES,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const volumeTier = resolveAllowlistedString<UseCasePreviewVolumeTier>(
+    readOwnValue(params, "volumeTier"),
+    ALLOWED_USE_CASE_PRO_PREVIEW_VOLUME_TIERS,
+  );
+  const action = resolveAllowlistedString<UseCaseProPreviewCtaAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_USE_CASE_PRO_PREVIEW_CTA_ACTIONS,
+  );
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !useCaseSlug ||
+    !mode ||
+    !billingInterval ||
+    !volumeTier ||
+    !action ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT, {
+    use_case_slug: useCaseSlug,
+    mode,
+    billing_interval: billingInterval,
+    volume_tier: volumeTier,
+    action,
     has_ref: hasRef,
   });
   return true;

@@ -817,9 +817,9 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Pair GetAt.Me's built-in QR sharing and Location/Phone/Email templates on Free with Pro's native booking form, live visitor chat, and client testimonials to capture inquiries directly on your page.`,
       },
     ],
-    relatedComparisonSlugs: ["carrd", "campsite", "linktree"],
+    relatedComparisonSlugs: ["carrd", "shorby", "linktree"],
     relatedUseCaseSlugs: ["local-businesses", "coaches"],
-    relatedTemplateSlugs: ["local-service-booking-hub", "coach-discovery-call-bio"],
+    relatedTemplateSlugs: ["local-service-booking-hub", "fitness-trainer-booking-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -1049,9 +1049,123 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) brings a native 30-minute booking form with owner .ics calendar export, client ratings and reviews, a referral network, live visitor messaging, 30-day click/view analytics, and concierge custom domain setup directly into your bio page.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "beacons", "campsite"],
+    relatedComparisonSlugs: ["linktree", "shorby", "beacons"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "podcast-newsletter-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "shorby",
+    path: "/compare/shorby",
+    source: "compare_shorby",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Shorby (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Shorby on permanent Free plans, native bookings, client reviews, live visitor chat, 30-day analytics, and custom domains.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Shorby: Permanent Free Plan & Native Bookings vs Paid SmartPage",
+    lead: `Shorby focuses on paid SmartPages, messenger buttons, and RSS content feeds. GetAt.Me lets coaches, creators, and local service pros start Free forever and scale to Pro (${PRO_PRICE_LABEL}) with native 30-minute bookings, client reviews, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    competitorName: "Shorby",
+    competitorCategory: "SmartPage & Link Tracker",
+    shortSummary:
+      "Compare Shorby's paid SmartPage hub against GetAt.Me's permanent Free plan, native bookings, client reviews, and concierge custom domains.",
+    verdictHeadline: "Choose GetAt.Me for a permanent Free plan & native client booking",
+    verdictBody: `Shorby is built around paid SmartPage tiers, outbound messenger buttons, dynamic RSS blocks, and ad retargeting pixels. GetAt.Me wins when you want a permanent Free tier to launch immediately and an all-in-one client conversion hub on Pro (${PRO_PRICE_LABEL}) — uniting ${THEME_COUNT} curated dark themes, ${LINK_TEMPLATE_COUNT} one-click link templates, native 30-minute bookings with owner .ics export, verified client ratings and reviews, live visitor chat, 30-day analytics, and concierge custom domain DNS setup.`,
+    competitorFreeTier:
+      "Limited free trial with paid subscription tiers required for ongoing SmartPage hosting (check shorby.com for current plans)",
+    competitorPaidSummary:
+      "Multi-tier paid SmartPage subscriptions scaled by pages, pixels & custom domains (check shorby.com)",
+    competitorCustomDomain: "Available on higher-tier Shorby plans with self-managed DNS setup",
+    competitorBooking: "Relies on outbound external scheduling links rather than native booking",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Centered on paid SmartPage subscriptions after initial trial (check shorby.com for current terms)",
+      },
+      {
+        feature: "Paid plans",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered SmartPage subscriptions scaled by page count, dynamic feeds & tracking pixels",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe: "Included on Pro & ProMax with hands-on concierge DNS setup",
+        competitor: "Reserved for higher-tier plans with self-managed DNS configuration",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on Pro (default Mon–Fri 9–5 + owner .ics export); custom schedules on ProMax",
+        competitor: "Not included natively — link out to an external scheduling tool",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe: "Built-in client testimonials, referral network & real-time visitor chat on Pro",
+        competitor: "Outbound messenger buttons (WhatsApp/Messenger), no native client reviews",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes + ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor: "Block-based SmartPage styling with outbound messenger and RSS feed blocks",
+      },
+      {
+        feature: "Analytics",
+        getAtMe: "Basic totals on Free; 30-day trends & 14-day daily breakdown on Pro",
+        competitor: "Click tracking and ad retargeting pixel integrations on paid plans",
+      },
+      {
+        feature: "Offline QR & local contact",
+        getAtMe: "Built-in QR code sharing plus Location, Phone & Email templates included on Free",
+        competitor: "Focused primarily on social bio traffic and outbound messenger redirects",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "Your campaigns depend heavily on ad retargeting pixels and automated RSS/podcast feed blocks inside a SmartPage.",
+      "You primarily want outbound buttons linking into third-party chat apps rather than native in-page messaging and booking.",
+      "You already manage multiple SmartPages inside Shorby and do not need a permanent Free plan or client reviews.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free plan to start immediately and predictable Pro pricing (${PRO_PRICE_LABEL}) with zero lock-in.`,
+      "You want visitors to book 30-minute discovery or coaching calls natively, read client reviews, and chat live without leaving your bio URL.",
+      `You want concierge custom domain DNS setup on Pro plus ${THEME_COUNT} curated dark themes, QR sharing, and ${LINK_TEMPLATE_COUNT} one-click link templates.`,
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and pick a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (like Monokai, Mocha, or Tokyo).`,
+      },
+      {
+        title: `Rebuild your priority links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your social, website, phone, location, and payment links with drag-and-drop ordering (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your Shorby link and enable Pro bookings & custom domain",
+        description: `Replace your shorby.com URL across Instagram, TikTok, LinkedIn, and QR signage, then turn on Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client reviews, live chat, 30-day analytics, and concierge custom domain setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Does GetAt.Me offer a permanent Free plan unlike Shorby?",
+        answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, ${LINK_TEMPLATE_COUNT} one-click link templates, scheduled links, and QR sharing — with optional upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}), or ${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL}).`,
+      },
+      {
+        question: "How does GetAt.Me handle client bookings and messaging compared to Shorby?",
+        answer: `Instead of sending visitors out to separate booking and chat apps, GetAt.Me Pro (${PRO_PRICE_LABEL}) embeds a native 30-minute booking request form with owner .ics calendar export, live visitor messaging, and client ratings and reviews directly on your profile.`,
+      },
+      {
+        question: "Can I keep my own branded custom domain when switching from Shorby?",
+        answer: `Yes. Concierge custom domain DNS setup is included on GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), so our team guides you through pointing your existing domain cleanly with zero guesswork.`,
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "taplink", "later-linkinbio"],
+    relatedUseCaseSlugs: ["coaches", "local-businesses"],
+    relatedTemplateSlugs: ["fitness-trainer-booking-bio", "coach-discovery-call-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

@@ -44,11 +44,11 @@ describe("public/llms.txt AI/AEO route parity, truthfulness, security, and next.
       }
     }
 
-    // 12 core/blog/legal static routes + 3 SEO hubs + 9 comparisons + 7 use cases + 7 templates = 38
-    expect(COMPARISON_PAGES).toHaveLength(9);
+    // 12 core/blog/legal static routes + 3 SEO hubs + 10 comparisons + 7 use cases + 8 templates = 40
+    expect(COMPARISON_PAGES).toHaveLength(10);
     expect(USE_CASE_PAGES).toHaveLength(7);
-    expect(TEMPLATE_PAGES).toHaveLength(7);
-    expect(staticSitemapUrls).toHaveLength(38);
+    expect(TEMPLATE_PAGES).toHaveLength(8);
+    expect(staticSitemapUrls).toHaveLength(40);
 
     const expectedAllowedUrls = new Set<string>([
       ...staticSitemapUrls,

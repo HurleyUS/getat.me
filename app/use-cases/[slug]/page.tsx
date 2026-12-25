@@ -7,6 +7,7 @@ import { SeoJsonLd } from "@/components/seo/seo-json-ld";
 import { SeoPageHero } from "@/components/seo/seo-page-hero";
 import { SeoRelatedLinks } from "@/components/seo/seo-related-links";
 import { SeoStepsSection } from "@/components/seo/seo-steps-section";
+import { UseCaseProPreviewStrip } from "@/components/seo/use-case-pro-preview-strip";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPlanDisplayName } from "@/lib/plans";
@@ -122,6 +123,9 @@ export default async function UseCaseDetailPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* Interactive Pro Booking & Client-Review Conversion Preview Strip */}
+      <UseCaseProPreviewStrip useCaseSlug={page.slug} source={page.source} />
 
       {/* Feature highlights */}
       <section aria-labelledby="workflow-features-heading" className="w-full py-14 sm:py-16">

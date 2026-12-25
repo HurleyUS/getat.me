@@ -11,7 +11,7 @@ export default async function Image() {
     eyebrow: "2026 Platform Comparisons",
     title: "Compare GetAt.Me vs Top Link-in-Bio Tools",
     subtitle:
-      "Honest comparisons vs Linktree, Beacons, Stan Store, Carrd, Bio.link, Campsite.bio, Taplink, Later Linkin.bio & Bento.me migration.",
+      "Honest comparisons vs Linktree, Beacons, Stan Store, Carrd, Bio.link, Campsite.bio, Taplink, Later Linkin.bio, Shorby & Bento.me migration.",
     pills: [
       `Pro ${PLAN_CATALOG.pro.price.annual} Annual`,
       `Pro ${PLAN_CATALOG.pro.price.month} Monthly`,
