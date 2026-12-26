@@ -563,8 +563,13 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
 
     expect(scanFiles.length).toBeGreaterThanOrEqual(20);
 
-    for (const relPath of scanFiles) {
-      const src = await Bun.file(`${rootDir}/${relPath}`).text();
+    const scannedSources = await Promise.all(
+      scanFiles.map(async (relPath) => ({
+        relPath,
+        src: await Bun.file(`${rootDir}/${relPath}`).text(),
+      })),
+    );
+    for (const { relPath, src } of scannedSources) {
       expect(src, `${relPath} must not hard-code any dollar figure`).not.toMatch(/\$[0-9]/);
       for (const phrase of forbiddenPhrases) {
         expect(src, `${relPath} must not contain forbidden claim "${phrase}"`).not.toContain(
@@ -1437,8 +1442,13 @@ describe("Security, routing guards, and PostHog funnel attribution on SEO pages"
       ).map((f) => `components/seo/${f}`),
     ];
 
-    for (const relPath of files) {
-      const src = await Bun.file(`${rootDir}/${relPath}`).text();
+    const fileContents = await Promise.all(
+      files.map(async (relPath) => ({
+        relPath,
+        src: await Bun.file(`${rootDir}/${relPath}`).text(),
+      })),
+    );
+    for (const { relPath, src } of fileContents) {
       if (relPath === "components/seo/seo-json-ld.tsx") {
         expect(src).toContain("serializeJsonLd");
       } else {
@@ -1546,8 +1556,10 @@ describe("Server-side Convex-free guard, static SSG invariants, and Convex alias
       "app/templates/page.tsx",
       "app/templates/[slug]/page.tsx",
     ];
-    for (const file of routeFiles) {
-      const src = await Bun.file(`${rootDir}/${file}`).text();
+    const routeSources = await Promise.all(
+      routeFiles.map((file) => Bun.file(`${rootDir}/${file}`).text()),
+    );
+    for (const src of routeSources) {
       expect(src).not.toContain("@clerk/nextjs");
       expect(src).not.toContain("useSearchParams");
       expect(src).not.toContain("cookies(");
@@ -2030,8 +2042,10 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
         (f) => `components/seo/${f}`,
       ),
     ];
-    for (const file of seoUiFiles) {
-      const src = await Bun.file(`${rootDir}/${file}`).text();
+    const seoUiSources = await Promise.all(
+      seoUiFiles.map((file) => Bun.file(`${rootDir}/${file}`).text()),
+    );
+    for (const src of seoUiSources) {
       expect(src).not.toMatch(/>\s*(Click here|Learn more|Read more|Here)\s*</i);
     }
   });

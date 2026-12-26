@@ -14,10 +14,25 @@ if [[ "$should_run" -eq 0 ]]; then
   exit 0
 fi
 
-bun run format
 bun lint
-bun tsc
-bunx --bun fallow audit --format json --quiet --explain > /tmp/fallow-audit.json
+
+bun tsc &
+tsc_pid=$!
+bunx --bun fallow audit --format json --quiet --explain > /tmp/fallow-audit.json &
+fallow_pid=$!
+
+tsc_status=0
+fallow_status=0
+wait "$tsc_pid" || tsc_status=$?
+wait "$fallow_pid" || fallow_status=$?
+
+if [[ "$tsc_status" -ne 0 ]]; then
+  exit "$tsc_status"
+fi
+if [[ "$fallow_status" -ne 0 ]]; then
+  exit "$fallow_status"
+fi
+
 "$HOME/bin/freview" --summary || {
   echo "freview reported inherited project debt; fallow audit passed for this changeset. See REVIEW.md."
 }
