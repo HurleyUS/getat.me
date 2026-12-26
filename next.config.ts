@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 import { getStaticRouteHeaders } from "./lib/llms-headers";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    optimizePackageImports: ["react-icons/pi", "react-icons", "lucide-react"],
+  },
   typescript: {
     // Typechecking is a local pre-push gate; the production Ship workflow sets this flag.
     ignoreBuildErrors: process.env.NEXT_SKIP_BUILD_TYPECHECK === "1",
@@ -37,11 +40,14 @@ export default withSentryConfig(nextConfig, {
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,
 
+  // Skip build-time Sentry CLI telemetry round-trip
+  telemetry: false,
+
   // For all available options, see:
   // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
 
-  // Upload a larger set of source maps for prettier stack traces (increases build time)
-  widenClientFileUpload: true,
+  // Keep source map upload scoped to app chunks instead of widening to every node_modules chunk
+  widenClientFileUpload: false,
 
   // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
   // This can increase your server load as well as your hosting bill.

@@ -57,9 +57,10 @@ jobs:
         with:
           path: |
             ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          key: ${{ runner.os }}-nextjs-v2-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx') }}
           restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}
+            ${{ runner.os }}-nextjs-v2-${{ hashFiles('**/bun.lock') }}-
+            ${{ runner.os }}-nextjs-v2-
 
       - name: Install dependencies
         run: bun install --production --frozen-lockfile
@@ -119,13 +120,11 @@ jobs:
         env:
           NEXT_SKIP_BUILD_TYPECHECK: "1"
         run: |
-          export GZ_OPT="-9"
           unset CONVEX_DEPLOYMENT CONVEX_DEPLOY_KEY
           bunx vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Archive Vercel output
         run: |
-          export GZ_OPT="-9"
           tar -czf vercel-output.tgz .vercel/output
 
       - name: Upload Vercel output artifact
