@@ -4,8 +4,13 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@clerk/nextjs";
 import { useMutation } from "convex/react";
+import dynamic from "next/dynamic";
 import { api } from "@/convex/_generated/api";
-import { TiptapEditor } from "@/components/editor/tiptap-editor";
+
+const TiptapEditor = dynamic(
+  () => import("@/components/editor/tiptap-editor").then((m) => m.TiptapEditor),
+  { ssr: false },
+);
 
 export default function AddPostForm() {
   const { user } = useUser();

@@ -6,8 +6,13 @@ import { useUser as useCurrentUser } from "@clerk/nextjs";
 import { useUser } from "@/hooks/user";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import dynamic from "next/dynamic";
 import { Post } from "@/convex/posts";
-import { TiptapEditor } from "@/components/editor/tiptap-editor";
+
+const TiptapEditor = dynamic(
+  () => import("@/components/editor/tiptap-editor").then((m) => m.TiptapEditor),
+  { ssr: false },
+);
 
 export default function EditPostForm({ post }: { post: Post }) {
   const auth = useCurrentUser();

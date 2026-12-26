@@ -60,8 +60,8 @@ import { BioForm } from "@/components/forms/user/bio";
 import { ThemeSelector } from "@/components/forms/user/theme-selector";
 import { BrandSettings } from "@/components/forms/user/brand-settings";
 import { PlanInfo } from "@/components/forms/user/plan-info";
+import dynamic from "next/dynamic";
 import { LinkItem } from "@/components/forms/user/link-item";
-import { SortableLinks } from "@/components/forms/user/sortable-links";
 import { LimitBanner } from "@/components/forms/user/limit-banner";
 import { EditLinkForm } from "@/components/forms/user/edit-link";
 import { SectionManager } from "@/components/forms/user/section-manager";
@@ -99,8 +99,15 @@ import {
 import { Container } from "@/components/layout/container";
 import { SocialProofWidget } from "@/components/features/social-proof-widget";
 import { PostsList } from "@/components/views/posts/list-all";
-import AddPostForm from "@/components/forms/user/add-post";
 import { ShareButton } from "@/components/features/share-profile";
+
+const SortableLinks = dynamic(
+  () => import("@/components/forms/user/sortable-links").then((m) => m.SortableLinks),
+  { ssr: false },
+);
+const AddPostForm = dynamic(() => import("@/components/forms/user/add-post"), {
+  ssr: false,
+});
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 

@@ -1,8 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { PiShootingStarLight } from "react-icons/pi";
-import AddPostForm from "@/components/forms/user/add-post";
 import { FeatureGate } from "@/components/features/feature-gate";
+
+const AddPostForm = dynamic(() => import("@/components/forms/user/add-post"), {
+  ssr: false,
+});
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffectivePlan } from "@/hooks/use-effective-plan";
 import { resolveUpsellGateState } from "@/lib/limit-upsell";
