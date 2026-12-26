@@ -96,8 +96,9 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
   const pills = props.pills.slice(0, 4).map((pill) => truncateText(pill, 34));
 
   const titleFontSize = resolveTitleFontSize(title);
-  const glowPrimary = hexToRgba(palette.accent, 0.22);
-  const glowSecondary = hexToRgba(palette.secondary, 0.16);
+  const glowPrimary = hexToRgba(palette.accent, 0.12);
+  const glowSecondary = hexToRgba(palette.secondary, 0.1);
+  const subtitleColor = hexToRgba(palette.muted, 0.9);
   const borderAccent = hexToRgba(palette.accent, 0.42);
   const borderSoft = hexToRgba(palette.text, 0.16);
   const pillAccentBg = hexToRgba(palette.accent, 0.16);
@@ -115,10 +116,9 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
         color: palette.text,
         fontFamily: "system-ui, sans-serif",
         position: "relative",
-        overflow: "hidden",
       }}
     >
-      {/* Decorative low-opacity ambient glows */}
+      {/* Decorative low-opacity ambient glows (viewport clips naturally; avoids Resvg clipPath + radial-gradient overhead) */}
       <div
         style={{
           position: "absolute",
@@ -127,7 +127,7 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
           width: "540px",
           height: "540px",
           borderRadius: "999px",
-          background: `radial-gradient(circle, ${glowPrimary} 0%, transparent 70%)`,
+          backgroundColor: glowPrimary,
           display: "flex",
         }}
       />
@@ -139,7 +139,7 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
           width: "440px",
           height: "440px",
           borderRadius: "999px",
-          background: `radial-gradient(circle, ${glowSecondary} 0%, transparent 70%)`,
+          backgroundColor: glowSecondary,
           display: "flex",
         }}
       />
@@ -215,8 +215,7 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
             display: "flex",
             fontSize: "26px",
             lineHeight: 1.4,
-            color: palette.muted,
-            opacity: 0.9,
+            color: subtitleColor,
           }}
         >
           {subtitle}

@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import * as Sentry from "@sentry/nextjs";
 
 interface InviteErrorBoundaryProps {
   children: React.ReactNode;
@@ -27,14 +26,16 @@ export class InviteErrorBoundary extends React.Component<
   }
 
   override componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
-    try {
-      Sentry.captureException(error, {
-        extra: { componentStack: errorInfo.componentStack },
-        tags: { boundary: "invite" },
+    void import("@sentry/nextjs")
+      .then((Sentry) => {
+        Sentry.captureException(error, {
+          extra: { componentStack: errorInfo.componentStack },
+          tags: { boundary: "invite" },
+        });
+      })
+      .catch(() => {
+        // Never let telemetry failures disrupt silent UI fallback.
       });
-    } catch {
-      // Never let telemetry failures disrupt silent UI fallback.
-    }
     if (process.env.NODE_ENV !== "production") {
       console.error("[InviteErrorBoundary]", error);
     }

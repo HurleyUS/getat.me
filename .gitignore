@@ -34,6 +34,11 @@ yarn-error.log*
 
 # vercel
 .vercel
+vercel-output.tgz
+deployment.log
+deployment.json
+deployment-url.txt
+health.json
 
 # typescript
 *.tsbuildinfo
