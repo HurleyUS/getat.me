@@ -552,7 +552,7 @@ export function ProConversionPreviewStrip({ surface }: ProConversionPreviewStrip
 
             <div className="rounded-lg border border-border bg-card p-3 space-y-1 min-w-0">
               <p className="mb-0 text-xs font-semibold text-foreground">
-                14-Day Daily Activity &amp; Top Links
+                14-Day Daily Views, Clicks &amp; Bookings
               </p>
               <p className="mb-0 text-xs leading-relaxed text-muted-foreground">
                 Spot which social bio or QR drop drives bookings on{" "}

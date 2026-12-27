@@ -34,6 +34,7 @@ export const metadata = buildSeoPageMetadata({
     "podcast newsletter link in bio template",
     "fitness trainer booking link in bio",
     "photographer booking link in bio",
+    "real estate agent link in bio",
   ],
 });
 

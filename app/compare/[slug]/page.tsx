@@ -170,7 +170,8 @@ export default async function CompetitorComparisonPage({ params }: Props) {
                 <CardTitle className="text-lg font-bold text-foreground">
                   <h3>
                     {page.isDiscontinued
-                      ? "Consider a Dedicated Grid Builder Instead When…"
+                      ? (page.discontinuedAlternativeHeading ??
+                        "Consider a Specialized Alternative Instead When…")
                       : `Choose ${page.competitorName} when…`}
                   </h3>
                 </CardTitle>
@@ -213,6 +214,7 @@ export default async function CompetitorComparisonPage({ params }: Props) {
         competitorName={page.competitorName}
         source={page.source}
         isDiscontinued={page.isDiscontinued}
+        discontinuedDateLabel={page.discontinuedDateLabel}
         migrationSteps={page.migrationSteps}
       />
 

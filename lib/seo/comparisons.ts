@@ -830,6 +830,8 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     changeFrequency: "monthly",
     priority: 0.85,
     isDiscontinued: true,
+    discontinuedDateLabel: "February 13, 2026",
+    discontinuedAlternativeHeading: "Consider a Dedicated Grid Builder Instead When…",
     title: "Best Bento.me Alternative (2026): Migrate to GetAt.Me",
     description:
       "Bento.me shut down on February 13, 2026. Move your bio page to GetAt.Me Free forever with 9 dark themes, native bookings, and reviews.",
@@ -934,7 +936,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} dark themes, custom branding, and QR code sharing, with optional upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) or ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}).`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "carrd", "bio-link"],
+    relatedComparisonSlugs: ["koji", "linktree", "carrd"],
     relatedUseCaseSlugs: ["freelancers", "creators"],
     relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
@@ -1286,6 +1288,126 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: ["linktree", "beacons", "carrd"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: ["photographer-booking-portfolio", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "koji",
+    path: "/compare/koji",
+    source: "compare_koji",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    isDiscontinued: true,
+    discontinuedDateLabel: "January 31, 2024",
+    discontinuedAlternativeHeading: "Consider a Dedicated Creator Storefront Instead When…",
+    title: "Best Koji Alternative (2026): Migrate to GetAt.Me",
+    description:
+      "Koji shut down January 31, 2024 after Linktree acquired it. Rebuild on GetAt.Me Free forever with bookings, reviews, analytics, and custom domains.",
+    eyebrow: "Discontinued Platform Migration",
+    h1: "Best Koji Alternative After the Shutdown: Durable Creator Hub on GetAt.Me",
+    lead: `Following Linktree's December 2023 acquisition of Koji, Koji permanently shut down on January 31, 2024 and retired legacy withkoji.com pages. Rebuild a durable bio hub on GetAt.Me Free forever with ${THEME_COUNT} curated dark themes and ${LINK_TEMPLATE_COUNT} one-click templates, then add native bookings, client reviews, live chat, 30-day analytics, and your own custom domain on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Koji",
+    competitorCategory: "Discontinued Mini-App Bio Hub (Shut Down Jan 2024)",
+    shortSummary:
+      "Koji shut down Jan 31, 2024 after Linktree's acquisition. Rebuild on GetAt.Me Free forever or Pro with bookings, reviews, and custom domains.",
+    verdictHeadline: "Best Koji alternative for a durable bio hub with bookings & your own domain",
+    verdictBody: `Koji stood out for interactive creator mini-apps before Linktree acquired and permanently shut it down on January 31, 2024. If you are replacing old withkoji.com links or searching for a dependable Koji replacement, GetAt.Me gives creators, artists, and service pros a permanent Free tier to relaunch fast — plus Pro (${PRO_PRICE_LABEL}) with native 30-minute bookings, client ratings and reviews, live visitor messaging, 30-day analytics, and concierge custom domain DNS setup so you own your bio URL long-term.`,
+    competitorFreeTier: "Discontinued January 31, 2024 (acquired and sunset by Linktree)",
+    competitorPaidSummary:
+      "No active plans — Koji and its mini-app marketplace permanently shut down January 31, 2024",
+    competitorCustomDomain: "Discontinued (legacy withkoji.com profiles are no longer hosted)",
+    competitorBooking: "Discontinued (previously relied on third-party mini-app widgets)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Platform status (2026)",
+        getAtMe: "Active, independently operated platform with Free forever & Clerk Billing plans",
+        competitor:
+          "Permanently shut down January 31, 2024 following Linktree's December 2023 acquisition",
+      },
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor: "Discontinued — no longer accepting sign-ups or hosting withkoji.com pages",
+      },
+      {
+        feature: "Paid plans",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor: "No active plans — Koji App Store and hosted creator pages were sunset",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe: "Included on Pro & ProMax with concierge DNS setup so you own your URL",
+        competitor: "Discontinued — legacy withkoji.com URLs stopped resolving active profiles",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom schedules on ProMax",
+        competitor: "Not available — Koji booking mini-apps shut down with the platform",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe: "Built-in client reviews, referral network & real-time visitor chat on Pro",
+        competitor: "Discontinued — Koji's Q&A and engagement mini-apps were retired",
+      },
+      {
+        feature: "Tip, music & social templates",
+        getAtMe: `${LINK_TEMPLATE_COUNT} one-click templates (including Venmo, Cash App, PayPal, Buy Me a Coffee & Music) with zero GetAt.Me cut`,
+        competitor: "Previously used interactive mini-apps; now permanently offline",
+      },
+      {
+        feature: "Analytics",
+        getAtMe: "Basic view & click totals on Free; 30-day trends & 14-day daily breakdown on Pro",
+        competitor: "Discontinued — historical Koji dashboard analytics are offline",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "Koji itself permanently shut down on January 31, 2024 — if your primary need is hosting paid digital file downloads or gated courses directly inside a storefront, pair GetAt.Me with a dedicated checkout platform.",
+      "If you only want a basic free directory of unlimited outbound buttons on linktr.ee without native bookings, client reviews, or a custom domain.",
+      "If you need custom embedded third-party web apps rather than a fast mobile-first hub with native bookings, live chat, and outbound links.",
+    ],
+    chooseGetAtMePoints: [
+      `You want to replace dead withkoji.com links in minutes with a fast, independently operated hub that starts Free forever (${THEME_COUNT} dark themes & ${LINK_TEMPLATE_COUNT} one-click templates).`,
+      `You want to own your branded URL via Pro concierge custom domain setup (${PRO_PRICE_LABEL}) so a future link-in-bio shutdown never breaks your social profiles.`,
+      "You want native 30-minute bookings with owner .ics export, client ratings and reviews, live visitor messaging, 30-day analytics, and zero platform cut on outbound tip or payment links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and apply any of the ${THEME_COUNT} built-in dark themes (such as Dracula, Rosepine, or Mocha).`,
+      },
+      {
+        title: `Rebuild your creator links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your social, music, portfolio, and zero-commission outbound tip links (Venmo, Cash App, PayPal, Buy Me a Coffee) with drag-and-drop ordering (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Replace old withkoji.com URLs and lock in Pro tools & custom domain",
+        description: `Update outdated withkoji.com links across TikTok, Instagram, YouTube, and X — and activate Pro (${PRO_PRICE_LABEL}) for native bookings, client reviews, live visitor chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "What happened to Koji and why do old withkoji.com links no longer work?",
+        answer:
+          "Linktree acquired Koji in December 2023 and permanently shut down the Koji platform on January 31, 2024. Legacy withkoji.com profiles and mini-apps were retired, so former creators need an active replacement hub.",
+      },
+      {
+        question: "Can GetAt.Me replace Koji's creator links, tip jars, and audience engagement?",
+        answer: `Yes. GetAt.Me includes ${LINK_TEMPLATE_COUNT} one-click templates — including Instagram, TikTok, YouTube, Spotify, Venmo, Cash App, PayPal, and Buy Me a Coffee with zero GetAt.Me commission — plus Pro (${PRO_PRICE_LABEL}) native 30-minute bookings, client reviews, live visitor messaging, and 30-day analytics.`,
+      },
+      {
+        question: "How can former Koji users protect their bio URL from another platform shutdown?",
+        answer: `Connect a domain you own. GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}) include hands-on concierge custom domain DNS setup so your audience always visits your own domain instead of a third-party link.`,
+      },
+      {
+        question: "Can former Koji creators start on GetAt.Me for free?",
+        answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, scheduled links, custom branding, and QR sharing — with optional upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) or ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}).`,
+      },
+    ],
+    relatedComparisonSlugs: ["bento", "beacons", "linktree"],
+    relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
+    relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

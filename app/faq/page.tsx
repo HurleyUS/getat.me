@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FreeVsProMatrixStrip } from "@/components/seo/free-vs-pro-matrix-strip";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -75,7 +76,7 @@ export default function FAQPage() {
   ];
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-clip">
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-border/40 py-28 pt-36">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
@@ -132,6 +133,9 @@ export default function FAQPage() {
         </div>
       </section>
 
+      {/* Interactive Free vs Pro Feature Matrix & Handle-Claim Strip */}
+      <FreeVsProMatrixStrip surface="faq" />
+
       {/* CTA Section */}
       <section className="relative overflow-hidden border-t border-border/40 py-20">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]" />
@@ -161,13 +165,22 @@ export default function FAQPage() {
             </Button>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
-            <Link href="/compare" className="font-medium hover:text-foreground">
+            <Link
+              href="/compare"
+              className="inline-flex min-h-11 items-center font-medium hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm px-1"
+            >
               Compare GetAt.Me vs Alternatives
             </Link>
-            <Link href="/use-cases" className="font-medium hover:text-foreground">
+            <Link
+              href="/use-cases"
+              className="inline-flex min-h-11 items-center font-medium hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm px-1"
+            >
               Browse Use Cases
             </Link>
-            <Link href="/templates" className="font-medium hover:text-foreground">
+            <Link
+              href="/templates"
+              className="inline-flex min-h-11 items-center font-medium hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm px-1"
+            >
               Explore Bio Page Templates
             </Link>
           </div>

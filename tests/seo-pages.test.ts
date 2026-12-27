@@ -133,6 +133,7 @@ import HandleLayout from "../app/[handle]/layout";
 import BestLinkInBioAlternatives2026 from "../app/blog/best-link-in-bio-alternatives-2026/page";
 import LinkInBioForConsultants from "../app/blog/link-in-bio-for-consultants/page";
 import LinktreeVsGetatMe from "../app/blog/linktree-vs-getat-me/page";
+import BlogIndex from "../app/blog/page";
 import CompareHubPage, {
   dynamic as compareHubDynamic,
   metadata as compareHubMetadata,
@@ -143,6 +144,7 @@ import CompetitorComparisonPage, {
   generateMetadata as generateCompareMetadata,
   generateStaticParams as generateCompareParams,
 } from "../app/compare/[slug]/page";
+import FAQPage from "../app/faq/page";
 import FeaturesPage from "../app/features/page";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
@@ -175,6 +177,7 @@ import { FeatureGate } from "../components/features/feature-gate";
 import { InviteFriendsCard } from "../components/features/invite-friends-card";
 import { LiveTrafficContext } from "../components/features/live-traffic-context";
 import { ProFeatures } from "../components/features/pro-features";
+import { FreeVsProMatrixStrip } from "../components/seo/free-vs-pro-matrix-strip";
 import { LiveThemePreviewer } from "../components/seo/live-theme-previewer";
 import { MigrationReadinessChecklist } from "../components/seo/migration-readiness-checklist";
 import { ProConversionPreviewStrip } from "../components/seo/pro-conversion-preview-strip";
@@ -212,6 +215,10 @@ import {
   shouldTrackSeoUpsellImpression,
 } from "../lib/seo/cta";
 import {
+  FREE_VS_PRO_MATRIX_SURFACES,
+  evaluateFreeVsProMatrix,
+} from "../lib/seo/free-vs-pro-matrix";
+import {
   PRO_CONVERSION_PREVIEW_SURFACES,
   evaluateProConversionPreview,
 } from "../lib/seo/pro-conversion-preview";
@@ -238,9 +245,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 11;
+const EXPECTED_COMPARISON_COUNT = 12;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 9;
+const EXPECTED_TEMPLATE_COUNT = 10;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -567,6 +574,8 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
       "lib/stack-savings-calculator.ts",
       "lib/profile-claim-cta.ts",
       "lib/structured-data.ts",
+      "app/faq/page.tsx",
+      "app/blog/page.tsx",
     ];
 
     expect(scanFiles.length).toBeGreaterThanOrEqual(20);
@@ -640,6 +649,13 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
       defaultUseCasePreviewEval.proSavings.monthlyYearTotalDisplay,
       formatCentsUsd(defaultUseCasePreviewEval.costPerInquiryCents),
     ]);
+    const defaultComparePreviewEval = evaluateProConversionPreview({ surface: "compare_hub" });
+    const allowedComparePreviewDollars = new Set<string>([
+      ...allowedCatalogDollars,
+      defaultComparePreviewEval.proSavings.annualSavingsDisplay,
+      defaultComparePreviewEval.proSavings.annualBilledTotalDisplay,
+      defaultComparePreviewEval.proSavings.monthlyYearTotalDisplay,
+    ]);
 
     const renderedPages: Array<{ page: SeoBasePageData; html: string }> = [
       {
@@ -677,12 +693,21 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
 
     expect(renderedPages).toHaveLength(EXPECTED_SEO_PAGE_COUNT);
 
-    // Post-shutdown truthfulness check for discontinued Bento.me comparison page
+    // Post-shutdown truthfulness checks for discontinued Bento.me & Koji comparison pages
     const bentoRendered = renderedPages.find((entry) => entry.page.path === "/compare/bento");
     expect(bentoRendered).toBeDefined();
     expect(bentoRendered?.html).toContain("February 13, 2026");
     expect(bentoRendered?.html).toContain("Moving On After Bento.me");
     expect(bentoRendered?.html).not.toContain("Choose Bento.me when");
+
+    const kojiRendered = renderedPages.find((entry) => entry.page.path === "/compare/koji");
+    expect(kojiRendered).toBeDefined();
+    expect(kojiRendered?.html).toContain("January 31, 2024");
+    expect(kojiRendered?.html).toContain("Moving On After Koji");
+    expect(kojiRendered?.html).toContain("Consider a Dedicated Creator Storefront Instead When");
+    expect(kojiRendered?.html).not.toContain("Choose Koji when");
+    expect(kojiRendered?.html).not.toContain("February 13, 2026");
+    expect(kojiRendered?.html).not.toContain("Dedicated Grid Builder");
 
     for (const { page, html } of renderedPages) {
       const h1Matches = html.match(/<h1\b/g) ?? [];
@@ -704,24 +729,46 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
       expect(Array.isArray(parsedLd["@graph"])).toBe(true);
 
       // Every dollar figure in rendered HTML (including JSON-LD) must come strictly from PLAN_CATALOG
-      // (with non-bypassable scoped checks for #stack-savings-calculator on /compare and
-      // #use-case-pro-preview on /use-cases/[slug])
+      // (with non-bypassable scoped checks for #stack-savings-calculator & #compare-hub-handle-preview
+      // on /compare and #use-case-pro-preview on /use-cases/[slug])
       const calcSectionMatches =
         html.match(/<section[^>]*\bid="stack-savings-calculator"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+      const comparePreviewMatches =
+        html.match(/<section[^>]*\bid="compare-hub-handle-preview"[^>]*>[\s\S]*?<\/section>/g) ??
+        [];
       const useCasePreviewMatches =
         html.match(/<section[^>]*\bid="use-case-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
 
       if (page.path === "/compare") {
         expect(calcSectionMatches).toHaveLength(1);
+        expect(comparePreviewMatches).toHaveLength(1);
         expect(useCasePreviewMatches).toHaveLength(0);
+
         const calcHtml = calcSectionMatches[0]!;
-        const innerBody = calcHtml.slice(
+        const innerCalcBody = calcHtml.slice(
           calcHtml.indexOf(">") + 1,
           calcHtml.lastIndexOf("</section>"),
         );
         // Zero nested <section> tags guarantees non-greedy extraction cannot swallow sibling sections
-        expect(innerBody).not.toContain("<section");
+        expect(innerCalcBody).not.toContain("<section");
         expect(calcHtml.toLowerCase()).toContain("illustrative");
+
+        const comparePreviewHtml = comparePreviewMatches[0]!;
+        const innerPreviewBody = comparePreviewHtml.slice(
+          comparePreviewHtml.indexOf(">") + 1,
+          comparePreviewHtml.lastIndexOf("</section>"),
+        );
+        expect(innerPreviewBody).not.toContain("<section");
+        expect(comparePreviewHtml.toLowerCase()).toContain("illustrative");
+        expect(comparePreviewHtml.toLowerCase()).toContain("sample");
+        expect(comparePreviewHtml).toContain('role="tablist"');
+        expect(comparePreviewHtml).toContain('role="tabpanel"');
+        expect(comparePreviewHtml).toContain('href="/register"');
+        expect(comparePreviewHtml).toContain('href="/pricing?source=compare_hub"');
+        expect(comparePreviewHtml).toContain(
+          'href="/pricing?source=compare_hub#plan-fit-estimator"',
+        );
+
         for (const brand of [
           "linktree",
           "beacons",
@@ -736,8 +783,11 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
           "shorby",
           "milkshake",
           "msha.ke",
+          "koji",
+          "withkoji",
         ]) {
           expect(calcHtml.toLowerCase()).not.toContain(brand);
+          expect(comparePreviewHtml.toLowerCase()).not.toContain(brand);
         }
         for (const match of calcHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
@@ -745,22 +795,29 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
             `/compare #stack-savings-calculator rendered unexpected dollar figure ${match[0]}`,
           ).toBe(true);
         }
+        for (const match of comparePreviewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedComparePreviewDollars.has(match[0]),
+            `/compare #compare-hub-handle-preview rendered unexpected dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
 
-        const outsideCalcHtml = html.replace(calcHtml, "");
-        // Ensure all core /compare sections + JSON-LD stayed outside the extracted calculator block
-        expect(outsideCalcHtml).toContain('<script type="application/ld+json">');
-        expect(outsideCalcHtml).toContain('id="all-platforms-matrix-heading"');
-        expect(outsideCalcHtml).toContain('id="head-to-head-guides-heading"');
-        expect(outsideCalcHtml).toContain('id="compare-hub-faq-heading"');
-        expect(outsideCalcHtml).toContain('id="compare-hub-related-heading"');
-        for (const match of outsideCalcHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+        const outsideInteractiveHtml = html.replace(calcHtml, "").replace(comparePreviewHtml, "");
+        // Ensure all core /compare sections + JSON-LD stayed outside the extracted interactive blocks
+        expect(outsideInteractiveHtml).toContain('<script type="application/ld+json">');
+        expect(outsideInteractiveHtml).toContain('id="all-platforms-matrix-heading"');
+        expect(outsideInteractiveHtml).toContain('id="head-to-head-guides-heading"');
+        expect(outsideInteractiveHtml).toContain('id="compare-hub-faq-heading"');
+        expect(outsideInteractiveHtml).toContain('id="compare-hub-related-heading"');
+        for (const match of outsideInteractiveHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
             allowedCatalogDollars.has(match[0]),
-            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #stack-savings-calculator`,
+            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside interactive strips`,
           ).toBe(true);
         }
       } else if (page.path.startsWith("/use-cases/")) {
         expect(calcSectionMatches).toHaveLength(0);
+        expect(comparePreviewMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(1);
         const previewHtml = useCasePreviewMatches[0]!;
         const innerBody = previewHtml.slice(
@@ -785,6 +842,8 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
           "shorby",
           "milkshake",
           "msha.ke",
+          "koji",
+          "withkoji",
           "jennings",
           "mack's shack",
           "king's roofing",
@@ -817,6 +876,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         }
       } else {
         expect(calcSectionMatches).toHaveLength(0);
+        expect(comparePreviewMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
         for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
@@ -2096,7 +2156,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       'href="/pricing?source=template_musician_epk#plan-fit-estimator"',
     );
 
-    // 3. MigrationReadinessChecklist across all 8 competitors (including Bento.me discontinued framing)
+    // 3. MigrationReadinessChecklist across all 12 competitors (including Bento.me & Koji discontinued framing)
     for (const comp of COMPARISON_PAGES) {
       const checklistHtml = renderToStaticMarkup(
         createElement(MigrationReadinessChecklist, {
@@ -2104,6 +2164,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
           competitorName: comp.competitorName,
           source: comp.source,
           isDiscontinued: comp.isDiscontinued,
+          discontinuedDateLabel: comp.discontinuedDateLabel,
           migrationSteps: comp.migrationSteps,
         }),
       );
@@ -2115,7 +2176,11 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       expect(checklistHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
       if (comp.isDiscontinued) {
         expect(checklistHtml).toContain("Post-Shutdown Rebuild Checklist");
-        expect(checklistHtml).toContain("February 13, 2026");
+        expect(comp.discontinuedDateLabel).toBeTruthy();
+        expect(checklistHtml).toContain(comp.discontinuedDateLabel!);
+        if (comp.slug === "koji") {
+          expect(checklistHtml).not.toContain("February 13, 2026");
+        }
       }
     }
 
@@ -2340,5 +2405,83 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(signedInUseCasePreview).toContain(
       'href="/pricing?source=use_case_coaches#plan-fit-estimator"',
     );
+
+    // 8. /faq (#faq-pro-matrix) and /blog index (#blog-index-pro-matrix) SSR rendering + signed-in parity
+    const matrixEval = evaluateFreeVsProMatrix({ surface: "faq" });
+    const allowedMatrixDollars = new Set<string>([
+      formatCentsUsd(0),
+      ...PAID_PLAN_ORDER.flatMap((key) => [
+        `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
+        `$${PLAN_CATALOG[key].monthlyPrice.toFixed(2)}`,
+      ]),
+      matrixEval.proSavings.annualSavingsDisplay,
+      matrixEval.proSavings.annualBilledTotalDisplay,
+      matrixEval.proSavings.monthlyYearTotalDisplay,
+    ]);
+
+    resetSsrMocks();
+    const faqHtml = renderToStaticMarkup(createElement(FAQPage));
+    expect(faqHtml.match(/<h1\b/g) ?? []).toHaveLength(1);
+    const faqMatrixMatches =
+      faqHtml.match(/<section[^>]*\bid="faq-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+    expect(faqMatrixMatches).toHaveLength(1);
+    const faqMatrixHtml = faqMatrixMatches[0]!;
+    const faqMatrixInner = faqMatrixHtml.slice(
+      faqMatrixHtml.indexOf(">") + 1,
+      faqMatrixHtml.lastIndexOf("</section>"),
+    );
+    expect(faqMatrixInner).not.toContain("<section");
+    expect(faqMatrixHtml).toContain("<table");
+    expect(faqMatrixHtml).toContain('href="/register"');
+    expect(faqMatrixHtml).toContain('href="/pricing?source=faq"');
+    expect(faqMatrixHtml).toContain('href="/pricing?source=faq#plan-fit-estimator"');
+    expect(faqMatrixHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    for (const m of faqMatrixHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+      expect(
+        allowedMatrixDollars.has(m[0]),
+        `/faq #faq-pro-matrix rendered unexpected dollar figure ${m[0]}`,
+      ).toBe(true);
+    }
+
+    resetSsrMocks();
+    const blogIndexHtml = renderToStaticMarkup(createElement(BlogIndex));
+    expect(blogIndexHtml.match(/<h1\b/g) ?? []).toHaveLength(1);
+    const blogMatrixMatches =
+      blogIndexHtml.match(/<section[^>]*\bid="blog-index-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ??
+      [];
+    expect(blogMatrixMatches).toHaveLength(1);
+    const blogMatrixHtml = blogMatrixMatches[0]!;
+    const blogMatrixInner = blogMatrixHtml.slice(
+      blogMatrixHtml.indexOf(">") + 1,
+      blogMatrixHtml.lastIndexOf("</section>"),
+    );
+    expect(blogMatrixInner).not.toContain("<section");
+    expect(blogMatrixHtml).toContain("<table");
+    expect(blogMatrixHtml).toContain('href="/register"');
+    expect(blogMatrixHtml).toContain('href="/pricing?source=blog_index"');
+    expect(blogMatrixHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    expect(blogIndexHtml).toContain('id="blog-claim-handle-heading"');
+    for (const m of blogMatrixHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+      expect(
+        allowedMatrixDollars.has(m[0]),
+        `/blog #blog-index-pro-matrix rendered unexpected dollar figure ${m[0]}`,
+      ).toBe(true);
+    }
+
+    mockClerkAuth = {
+      isLoaded: true,
+      isSignedIn: true,
+      userId: "user_signed_in_matrix",
+      has: () => false,
+    };
+    for (const surface of FREE_VS_PRO_MATRIX_SURFACES) {
+      const signedInMatrixHtml = renderToStaticMarkup(
+        createElement(FreeVsProMatrixStrip, { surface }),
+      );
+      expect(signedInMatrixHtml).not.toContain('href="/register"');
+      expect(signedInMatrixHtml).toContain('href="/onboarding"');
+      expect(signedInMatrixHtml).toContain(`href="/pricing?source=${surface}"`);
+      expect(signedInMatrixHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    }
   });
 });

@@ -1,0 +1,708 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { stripComments } from "jsonc-parser";
+import CompareOgImage, {
+  generateStaticParams as compareOgParams,
+} from "../app/compare/[slug]/opengraph-image";
+import TemplateOgImage, {
+  generateStaticParams as templateOgParams,
+} from "../app/templates/[slug]/opengraph-image";
+import {
+  resetAnalyticsStateForTesting,
+  setAnalyticsClientForTesting,
+  trackFreeVsProMatrixCtaClicked,
+  trackFreeVsProMatrixInteracted,
+  trackMigrationChecklistInteracted,
+  trackProConversionPreviewCtaClicked,
+  trackProConversionPreviewInteracted,
+  trackThemePreviewerInteracted,
+} from "../lib/analytics";
+import { MAX_REFERRAL_BONUS_LINKS } from "../lib/invite-referrals";
+import { LINK_TEMPLATE_BY_ID, LINK_TEMPLATES } from "../lib/link-templates";
+import {
+  PLAN_FIT_BILLING_INTERVALS,
+  computePlanAnnualSavings,
+  formatCentsUsd,
+} from "../lib/plan-fit-estimator";
+import { FREE_LINK_LIMIT, PLAN_CATALOG, validateCustomDomain } from "../lib/plans";
+import { COMPARISON_PAGES, getComparisonBySlug } from "../lib/seo/comparisons";
+import {
+  FREE_VS_PRO_MATRIX_ACTIONS,
+  FREE_VS_PRO_MATRIX_CTA_ACTIONS,
+  FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+  FREE_VS_PRO_MATRIX_FOCUSES,
+  FREE_VS_PRO_MATRIX_FOCUS_OPTIONS,
+  FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+  FREE_VS_PRO_MATRIX_ROWS,
+  FREE_VS_PRO_MATRIX_SURFACES,
+  buildFreeVsProMatrixPricingHref,
+  evaluateFreeVsProMatrix,
+  getFreeVsProMatrixPreset,
+} from "../lib/seo/free-vs-pro-matrix";
+import {
+  PRO_CONVERSION_PREVIEW_SURFACES,
+  buildProConversionPreviewPricingHref,
+  evaluateProConversionPreview,
+  formatPreviewCustomDomain,
+} from "../lib/seo/pro-conversion-preview";
+import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
+import { getUseCaseBySlug } from "../lib/seo/use-cases";
+import { BUILT_IN_THEMES } from "../lib/themes";
+
+const rootDir = `${import.meta.dir}/..`;
+
+const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
+  "linktree",
+  "beacons",
+  "stan store",
+  "calendly",
+  "acuity",
+  "carrd",
+  "taplink",
+  "campsite",
+  "bio.link",
+  "bento.me",
+  "later",
+  "linkin.bio",
+  "shorby",
+  "milkshake",
+  "msha.ke",
+  "koji",
+  "withkoji",
+  "jennings",
+  "mack's shack",
+  "king's roofing",
+  "monarch",
+  "wnc history tours",
+  "reaferral",
+  ".golf",
+  "top links",
+];
+
+afterEach(() => {
+  resetAnalyticsStateForTesting();
+});
+
+describe("lib/seo/free-vs-pro-matrix.ts pure logic, PLAN_CATALOG parity & prototype-pollution safety", () => {
+  test("evaluates all 2 surfaces x 3 focuses x 2 billing intervals with accurate Free/Premium/Pro/ProMax boundaries", () => {
+    expect(FREE_VS_PRO_MATRIX_SURFACES).toEqual(["faq", "blog_index"]);
+    expect(FREE_VS_PRO_MATRIX_FOCUSES).toEqual(["all", "free", "pro"]);
+    expect(FREE_VS_PRO_MATRIX_FOCUS_OPTIONS.map((o) => o.id)).toEqual([
+      ...FREE_VS_PRO_MATRIX_FOCUSES,
+    ]);
+    expect(FREE_VS_PRO_MATRIX_ROWS).toHaveLength(6);
+
+    // Every feature title stays concise (<= 22 chars) for table-fixed 640px layout
+    for (const row of FREE_VS_PRO_MATRIX_ROWS) {
+      expect(row.feature.length).toBeLessThanOrEqual(22);
+    }
+
+    // Row 1 & Row 2 parity: collapsible sections, scheduled links, custom branding & QR are on BOTH Free and Pro
+    const linksRow = FREE_VS_PRO_MATRIX_ROWS.find((r) => r.id === "links");
+    const themesRow = FREE_VS_PRO_MATRIX_ROWS.find((r) => r.id === "themes");
+    expect(linksRow?.freeValue).toContain(`${FREE_LINK_LIMIT} base links`);
+    expect(linksRow?.freeValue).toContain(`+${MAX_REFERRAL_BONUS_LINKS}`);
+    expect(linksRow?.freeValue.toLowerCase()).toContain("collapsible sections");
+    expect(linksRow?.freeValue.toLowerCase()).toContain("scheduled links");
+    expect(linksRow?.proValue.toLowerCase()).toContain("unlimited links");
+    expect(linksRow?.proValue.toLowerCase()).toContain("collapsible sections");
+    expect(linksRow?.proValue).toContain(PLAN_CATALOG.premium.price.annual);
+
+    expect(themesRow?.freeValue).toContain(`${BUILT_IN_THEMES.length} dark themes`);
+    expect(themesRow?.freeValue).toContain(`${LINK_TEMPLATES.length} one-click templates`);
+    expect(themesRow?.freeValue.toLowerCase()).toContain("custom branding");
+    expect(themesRow?.freeValue.toLowerCase()).toContain("qr sharing");
+    expect(themesRow?.proValue.toLowerCase()).toContain("custom branding");
+    expect(themesRow?.proValue.toLowerCase()).toContain("qr sharing");
+
+    const proSavings = computePlanAnnualSavings("pro");
+
+    for (const surface of FREE_VS_PRO_MATRIX_SURFACES) {
+      const preset = getFreeVsProMatrixPreset(surface);
+      expect(preset.surface).toBe(surface);
+      expect(preset.anchorId).toBe(surface === "faq" ? "faq-pro-matrix" : "blog-index-pro-matrix");
+      expect(preset.layout).toBe(surface);
+
+      for (const focus of FREE_VS_PRO_MATRIX_FOCUSES) {
+        for (const billingInterval of PLAN_FIT_BILLING_INTERVALS) {
+          const result = evaluateFreeVsProMatrix({ surface, focus, billingInterval });
+          const expectedPrice =
+            billingInterval === "annual"
+              ? PLAN_CATALOG.pro.price.annual
+              : PLAN_CATALOG.pro.price.month;
+
+          expect(result.focus).toBe(focus);
+          expect(result.billingInterval).toBe(billingInterval);
+          expect(result.freePriceDisplay).toBe(`${formatCentsUsd(0)}/mo`);
+          expect(result.activePriceDisplay).toBe(expectedPrice);
+          expect(result.proCadenceSubline).toBe(
+            billingInterval === "annual" ? "billed annually" : "billed monthly",
+          );
+          expect(result.cadenceDetailText.length).toBeLessThanOrEqual(90);
+          expect(result.focusSummaryText.length).toBeLessThanOrEqual(145);
+          expect(result.cadenceDetailText).toContain(proSavings.annualSavingsDisplay);
+          expect(result.cadenceDetailText).toContain(`${proSavings.savingsPercent}%`);
+          expect(result.proMaxFootnote).toContain(PLAN_CATALOG.promax.price.annual);
+          expect(result.proMaxFootnote).toContain(PLAN_CATALOG.promax.price.month);
+
+          const serialized = JSON.stringify(result).toLowerCase();
+          for (const token of FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS) {
+            expect(serialized, `${surface}/${focus} must not contain "${token}"`).not.toContain(
+              token,
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test("defeats prototype pollution and non-string runtime inputs in matrix & compare_hub pricing href builders", () => {
+    for (const badKey of ["__proto__", "constructor", "toString", "valueOf", "hasOwnProperty"]) {
+      const preset = getFreeVsProMatrixPreset(badKey as never);
+      expect(preset.surface).toBe("faq");
+      const evalResult = evaluateFreeVsProMatrix({
+        surface: badKey as never,
+        focus: badKey as never,
+      });
+      expect(evalResult.preset.surface).toBe("faq");
+      expect(evalResult.focus).toBe("all");
+      expect(buildFreeVsProMatrixPricingHref(badKey, "pricing")).toBe("/pricing");
+      expect(buildFreeVsProMatrixPricingHref(badKey, "plan-fit-estimator")).toBe(
+        "/pricing#plan-fit-estimator",
+      );
+      expect(buildProConversionPreviewPricingHref(badKey, "pricing")).toBe("/pricing");
+    }
+
+    // Explicit non-string fail-closed checks (must never throw TypeError)
+    for (const nonString of [null, undefined, 42, {}, []]) {
+      expect(buildFreeVsProMatrixPricingHref(nonString as never, "pricing")).toBe("/pricing");
+      expect(buildFreeVsProMatrixPricingHref(nonString as never, "plan-fit-estimator")).toBe(
+        "/pricing#plan-fit-estimator",
+      );
+      expect(buildProConversionPreviewPricingHref(nonString as never, "pricing")).toBe("/pricing");
+      expect(buildProConversionPreviewPricingHref(nonString as never, "plan-fit-estimator")).toBe(
+        "/pricing#plan-fit-estimator",
+      );
+    }
+
+    expect(buildFreeVsProMatrixPricingHref("faq", "pricing")).toBe("/pricing?source=faq");
+    expect(buildFreeVsProMatrixPricingHref("faq", "plan-fit-estimator")).toBe(
+      "/pricing?source=faq#plan-fit-estimator",
+    );
+    expect(buildFreeVsProMatrixPricingHref("blog_index", "pricing")).toBe(
+      "/pricing?source=blog_index",
+    );
+    expect(buildFreeVsProMatrixPricingHref("https://evil.com", "pricing")).toBe("/pricing");
+    expect(buildProConversionPreviewPricingHref("compare_hub", "pricing")).toBe(
+      "/pricing?source=compare_hub",
+    );
+    expect(buildProConversionPreviewPricingHref("compare_hub", "plan-fit-estimator")).toBe(
+      "/pricing?source=compare_hub#plan-fit-estimator",
+    );
+
+    const compareHubEval = evaluateProConversionPreview({ surface: "compare_hub" });
+    expect(compareHubEval.preset.anchorId).toBe("compare-hub-handle-preview");
+    expect(compareHubEval.preset.bookingHeading.length).toBeLessThanOrEqual(36);
+    expect(compareHubEval.preset.reviewQuote.length).toBeLessThanOrEqual(105);
+    for (const label of compareHubEval.preset.sampleLinks) {
+      expect(label.length).toBeLessThanOrEqual(32);
+    }
+  });
+});
+
+describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-pro-matrix, #compare-hub-handle-preview & new SEO slugs", () => {
+  test("emits strictly 6-key snake_case payloads for free_vs_pro_matrix_* and accepts compare_hub, koji & real-estate-agent-bio-hub", () => {
+    const captured: Array<{ event: string; props?: Record<string, unknown> }> = [];
+    setAnalyticsClientForTesting({
+      capture: (event, props) => captured.push({ event, props }),
+    });
+
+    // Interaction and CTA action allowlists must be strictly disjoint
+    const interactionSet = new Set<string>(FREE_VS_PRO_MATRIX_ACTIONS);
+    for (const ctaAction of FREE_VS_PRO_MATRIX_CTA_ACTIONS) {
+      expect(interactionSet.has(ctaAction)).toBe(false);
+    }
+
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "faq",
+        focus: "pro",
+        billingInterval: "month",
+        action: "focus_selected",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ handle: "secret_agent_handle", email: "agent@example.com" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "blog_index",
+        focus: "free",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@private_handle" } as object),
+      }),
+    ).toBe(true);
+
+    // Reject cross-event action leakage, prototype-inherited records, arrays, null, unknown enums & non-booleans
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "faq",
+        focus: "all",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "blog_index",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+
+    const protoPayload = Object.create({
+      surface: "faq",
+      focus: "all",
+      billingInterval: "annual",
+      action: "billing_toggled",
+      hasCustomHandle: false,
+      hasRef: false,
+    });
+    expect(trackFreeVsProMatrixInteracted(protoPayload)).toBe(false);
+    expect(trackFreeVsProMatrixCtaClicked(protoPayload)).toBe(false);
+    expect(trackFreeVsProMatrixInteracted(null as never)).toBe(false);
+    expect(trackFreeVsProMatrixInteracted([] as never)).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "pricing",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "faq",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: "yes" as unknown as boolean,
+        hasRef: false,
+      }),
+    ).toBe(false);
+
+    // Allowlist regression coverage for new surface & 2 new SEO slugs
+    expect(
+      trackProConversionPreviewInteracted({
+        surface: "compare_hub",
+        capability: "links_domain",
+        billingInterval: "annual",
+        action: "capability_selected",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ handle: "compare_secret_handle" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackProConversionPreviewCtaClicked({
+        surface: "compare_hub",
+        capability: "booking",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: true,
+        hasRef: true,
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "koji",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "real-estate-agent-bio-hub",
+        themeSlug: "mocha",
+        recommendedTier: "free",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(true);
+
+    const matrixEvents = captured.filter(
+      (entry) =>
+        entry.event === FREE_VS_PRO_MATRIX_INTERACTED_EVENT ||
+        entry.event === FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+    );
+    expect(matrixEvents).toEqual([
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "faq",
+          focus: "pro",
+          billing_interval: "month",
+          action: "focus_selected",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "blog_index",
+          focus: "free",
+          billing_interval: "annual",
+          action: "cta_register",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+    ]);
+
+    const serialized = JSON.stringify(captured);
+    expect(serialized).not.toContain("secret_agent_handle");
+    expect(serialized).not.toContain("private_handle");
+    expect(serialized).not.toContain("compare_secret_handle");
+    expect(serialized).not.toContain("agent@example.com");
+
+    for (const entry of matrixEvents) {
+      expect(Object.keys(entry.props ?? {}).sort()).toEqual([
+        "action",
+        "billing_interval",
+        "focus",
+        "has_custom_handle",
+        "has_ref",
+        "surface",
+      ]);
+    }
+  });
+});
+
+describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-hub + 1200x630 OG PNGs", () => {
+  test("free-vs-pro-matrix, pro-conversion-preview & host pages satisfy static, WCAG, zero-Convex & zero-dollar invariants", async () => {
+    const libSrc = await Bun.file(`${rootDir}/lib/seo/free-vs-pro-matrix.ts`).text();
+    expect(libSrc).not.toContain('"@/');
+    expect(libSrc).not.toContain("'@/");
+    expect(libSrc).not.toContain("Bun.");
+    expect(libSrc).not.toMatch(/from\s+["'](react|convex|next|posthog)/);
+    expect(libSrc).not.toMatch(/\$[0-9]/);
+
+    const compSrc = await Bun.file(`${rootDir}/components/seo/free-vs-pro-matrix-strip.tsx`).text();
+    expect(compSrc.startsWith('"use client";\n')).toBe(true);
+    expect(compSrc).not.toContain("useEffectivePlan");
+    expect(compSrc).not.toContain("convex/react");
+    expect(compSrc).not.toContain("useSearchParams");
+    expect(compSrc).not.toContain("TrackedCheckoutButton");
+    expect(compSrc).not.toContain("dangerouslySetInnerHTML");
+    expect(compSrc).not.toMatch(/\$[0-9]/);
+    // WCAG AA contrast guard: never opacity-dim matrix cells
+    expect(compSrc).not.toMatch(/\bopacity-(?:50|60|70)\b/);
+    expect(compSrc).not.toContain("bg-muted text-muted-foreground");
+    expect(compSrc).toContain("hover:[filter:none]");
+    expect(compSrc).toContain("<table");
+    expect(compSrc).toContain('<caption className="sr-only">');
+    expect(compSrc).toContain('rel="nofollow"');
+    expect(compSrc).toContain("prefetch={false}");
+    expect(compSrc).toContain("SignedOutReferralSync");
+    expect(compSrc).toContain("focus-visible:ring-primary");
+
+    const combinedLower = `${libSrc}\n${compSrc}`.toLowerCase();
+    for (const token of FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS) {
+      expect(combinedLower, `free-vs-pro-matrix must not contain "${token}"`).not.toContain(token);
+    }
+
+    // Confirm unshipped "Top Links" claim was removed from pro-conversion-preview-strip.tsx
+    const proStripSrc = await Bun.file(
+      `${rootDir}/components/seo/pro-conversion-preview-strip.tsx`,
+    ).text();
+    expect(proStripSrc.toLowerCase()).not.toContain("top links");
+
+    // Host pages stay static-compatible and wire the strips cleanly
+    const faqSrc = await Bun.file(`${rootDir}/app/faq/page.tsx`).text();
+    expect(faqSrc).toContain("FreeVsProMatrixStrip");
+    expect(faqSrc).toContain('surface="faq"');
+    expect(faqSrc).toContain("overflow-x-clip");
+    expect(faqSrc).not.toContain("@clerk/nextjs");
+    expect(faqSrc).not.toContain("useSearchParams");
+
+    const blogSrc = await Bun.file(`${rootDir}/app/blog/page.tsx`).text();
+    expect(blogSrc).toContain("FreeVsProMatrixStrip");
+    expect(blogSrc).toContain('surface="blog_index"');
+    expect(blogSrc).toContain("HandleClaimCtaBox");
+    expect(blogSrc).not.toContain("@clerk/nextjs");
+    expect(blogSrc).not.toContain("useSearchParams");
+
+    const compareSrc = await Bun.file(`${rootDir}/app/compare/page.tsx`).text();
+    expect(compareSrc).toContain("ProConversionPreviewStrip");
+    expect(compareSrc).toContain('surface="compare_hub"');
+  });
+
+  test("koji & real-estate-agent-bio-hub satisfy bidirectional cross-links, OG budgets, PNG headers & 404 guards", async () => {
+    expect(COMPARISON_PAGES).toHaveLength(12);
+    expect(TEMPLATE_PAGES).toHaveLength(10);
+    expect(compareOgParams().map((p) => p.slug)).toContain("koji");
+    expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
+
+    const koji = getComparisonBySlug("koji");
+    expect(koji).not.toBeNull();
+    expect(koji?.source).toBe("compare_koji");
+    expect(koji?.isDiscontinued).toBe(true);
+    expect(koji?.discontinuedDateLabel).toBe("January 31, 2024");
+    expect(koji?.discontinuedAlternativeHeading).toContain("Storefront");
+    expect(koji?.migrationSteps).toHaveLength(3);
+    expect(koji?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(koji?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(koji?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${koji?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(koji?.relatedComparisonSlugs).toContain("bento");
+    expect(koji?.relatedUseCaseSlugs).toContain("creators");
+    expect(koji?.relatedTemplateSlugs).toContain("creator-media-kit-bio");
+
+    const realEstateTpl = getTemplateBySlug("real-estate-agent-bio-hub");
+    expect(realEstateTpl).not.toBeNull();
+    expect(realEstateTpl?.source).toBe("template_real_estate_agent_bio_hub");
+    expect(realEstateTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(realEstateTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(realEstateTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(64);
+    expect(realEstateTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${realEstateTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(realEstateTpl?.primaryTheme).toBe("mocha");
+    expect(realEstateTpl?.alternateTheme).toBe("tokyo");
+    expect(realEstateTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of realEstateTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+
+    const previewDomain = formatPreviewCustomDomain(realEstateTpl?.mockHandle ?? "");
+    expect(previewDomain).toBe("harbor-realty.example");
+    expect(validateCustomDomain(previewDomain)).toEqual({
+      valid: true,
+      normalized: "harbor-realty.example",
+    });
+
+    // Zero excluded client names anywhere in new template copy
+    const realEstateLower = JSON.stringify(realEstateTpl).toLowerCase();
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(realEstateLower).not.toContain(excluded);
+    }
+
+    // Bidirectional cross-links
+    const bento = getComparisonBySlug("bento");
+    const creatorsUc = getUseCaseBySlug("creators");
+    const creatorKitTpl = getTemplateBySlug("creator-media-kit-bio");
+    const localUc = getUseCaseBySlug("local-businesses");
+    const consultantsUc = getUseCaseBySlug("consultants");
+    const localTpl = getTemplateBySlug("local-service-booking-hub");
+
+    expect(bento?.relatedComparisonSlugs).toContain("koji");
+    expect(creatorsUc?.relatedComparisonSlugs).toContain("koji");
+    expect(creatorKitTpl?.relatedComparisonSlugs).toContain("koji");
+    expect(localUc?.relatedTemplateSlugs).toContain("real-estate-agent-bio-hub");
+    expect(consultantsUc?.relatedTemplateSlugs).toContain("real-estate-agent-bio-hub");
+    expect(localTpl?.relatedTemplateSlugs).toContain("real-estate-agent-bio-hub");
+
+    // Compare hub OG subtitle includes Koji + existing brands and fits <= 148 chars
+    const compareOgSrc = await Bun.file(`${rootDir}/app/compare/opengraph-image.tsx`).text();
+    for (const brand of ["Later Linkin.bio", "Shorby", "Milkshake", "Koji", "Bento.me"]) {
+      expect(compareOgSrc).toContain(brand);
+    }
+    const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
+    expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
+
+    // Real 1200x630 PNG rendering + Cache-Control + nosniff headers
+    for (const response of [
+      await CompareOgImage({ params: Promise.resolve({ slug: "koji" }) }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
+      }),
+    ]) {
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("image/png");
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      const cacheControl = response.headers.get("cache-control") ?? "";
+      expect(cacheControl).toContain("s-maxage=86400");
+      expect(cacheControl).not.toContain("immutable");
+
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      expect(Array.from(bytes.slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+      const width =
+        ((bytes[16]! << 24) | (bytes[17]! << 16) | (bytes[18]! << 8) | bytes[19]!) >>> 0;
+      const height =
+        ((bytes[20]! << 24) | (bytes[21]! << 16) | (bytes[22]! << 8) | bytes[23]!) >>> 0;
+      expect(width).toBe(1200);
+      expect(height).toBe(630);
+    }
+
+    // Unknown slug OG routes fail closed with 404 + Cache-Control: no-store
+    for (const response of [
+      await CompareOgImage({ params: Promise.resolve({ slug: "nonexistent-koji" }) }),
+      await TemplateOgImage({ params: Promise.resolve({ slug: "nonexistent-real-estate" }) }),
+    ]) {
+      expect(response.status).toBe(404);
+      expect(response.headers.get("cache-control")).toContain("no-store");
+    }
+  });
+});
+
+describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-pro-matrix, #blog-index-pro-matrix & 32 SEO pages", () => {
+  test("seo-conversion-funnel.dashboard.json and .md stay 1:1 synced with free_vs_pro_matrix_*, compare_hub & +2 SEO pages", async () => {
+    const raw = await Bun.file(
+      `${rootDir}/docs/posthog/seo-conversion-funnel.dashboard.json`,
+    ).text();
+    expect(stripComments(raw)).toBe(raw);
+
+    const dashboard = JSON.parse(raw) as {
+      schemaVersion: string;
+      interactiveToolEvents: {
+        proConversionPreview: string[];
+        freeVsProMatrix: string[];
+      };
+      dashboard: { description: string };
+      insights: Array<{
+        slug: string;
+        name: string;
+        description: string;
+        query: {
+          kind: string;
+          source: {
+            kind: string;
+            dateRange?: { date_from?: string };
+            interval?: string;
+            series: Array<{
+              event: string;
+              math?: string;
+              properties?: Array<{
+                type?: string;
+                key?: string;
+                operator?: string;
+                value?: string[];
+              }>;
+            }>;
+            funnelsFilter?: {
+              funnelVizType?: string;
+              funnelOrderType?: string;
+              funnelWindowInterval?: number;
+              funnelWindowIntervalUnit?: string;
+              breakdownAttributionType?: string;
+              breakdownAttributionValue?: number;
+            };
+            breakdownFilter?: {
+              breakdown_type?: string;
+              breakdown?: string;
+            };
+          };
+        };
+      }>;
+    };
+
+    expect(dashboard.schemaVersion).toBe("1.0.0");
+    expect(dashboard.dashboard.description).toContain("32 static SEO");
+    expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
+    expect(dashboard.dashboard.description).toContain("#faq-pro-matrix");
+    expect(dashboard.dashboard.description).toContain("#blog-index-pro-matrix");
+    expect(dashboard.interactiveToolEvents.freeVsProMatrix).toEqual([
+      FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+      FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+    ]);
+    expect(dashboard.insights).toHaveLength(17);
+
+    const bySlug = new Map(dashboard.insights.map((tile) => [tile.slug, tile]));
+
+    const proPreviewFunnel = bySlug.get("pro-conversion-preview-conversion-funnel");
+    expect(proPreviewFunnel?.name).toContain("Compare Hub");
+    expect(proPreviewFunnel?.description).toContain("#compare-hub-handle-preview");
+    expect(proPreviewFunnel?.query.source.series[0]?.properties?.[0]?.value).toEqual([
+      ...PRO_CONVERSION_PREVIEW_SURFACES,
+    ]);
+
+    const proPreviewTrend = bySlug.get("pro-conversion-preview-engagement-trend");
+    expect(proPreviewTrend?.name).toContain("Compare Hub");
+    expect(proPreviewTrend?.description).toContain("#compare-hub-handle-preview");
+
+    const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
+    expect(matrixFunnel?.query.kind).toBe("InsightVizNode");
+    expect(matrixFunnel?.query.source.kind).toBe("FunnelsQuery");
+    expect(matrixFunnel?.query.source.dateRange?.date_from).toBe("-30d");
+    expect(matrixFunnel?.query.source.series.map((s) => s.event)).toEqual([
+      FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+      FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+      "checkout_started",
+      "subscribed",
+    ]);
+    expect(matrixFunnel?.query.source.series[0]?.properties?.[0]?.key).toBe("surface");
+    expect(matrixFunnel?.query.source.series[0]?.properties?.[0]?.value).toEqual([
+      ...FREE_VS_PRO_MATRIX_SURFACES,
+    ]);
+    expect(matrixFunnel?.query.source.funnelsFilter?.funnelVizType).toBe("steps");
+    expect(matrixFunnel?.query.source.funnelsFilter?.funnelOrderType).toBe("ordered");
+    expect(matrixFunnel?.query.source.funnelsFilter?.funnelWindowInterval).toBe(14);
+    expect(matrixFunnel?.query.source.funnelsFilter?.funnelWindowIntervalUnit).toBe("day");
+    expect(matrixFunnel?.query.source.funnelsFilter?.breakdownAttributionType).toBe("step");
+    expect(matrixFunnel?.query.source.funnelsFilter?.breakdownAttributionValue).toBe(0);
+    expect(matrixFunnel?.query.source.breakdownFilter?.breakdown).toBe("surface");
+
+    const matrixTrend = bySlug.get("free-vs-pro-matrix-engagement-trend");
+    expect(matrixTrend?.query.source.kind).toBe("TrendsQuery");
+    expect(matrixTrend?.query.source.dateRange?.date_from).toBe("-30d");
+    expect(matrixTrend?.query.source.interval).toBe("week");
+    expect(matrixTrend?.query.source.series.map((s) => s.event)).toEqual([
+      FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+      FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+    ]);
+    expect(matrixTrend?.query.source.series.every((s) => s.math === "dau")).toBe(true);
+    expect(matrixTrend?.query.source.breakdownFilter?.breakdown).toBe("focus");
+
+    const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
+    for (const token of [
+      "32 static",
+      "(32 Pages)",
+      "Compare silo (13)",
+      "compare_koji",
+      "Template silo (11)",
+      "template_real_estate_agent_bio_hub",
+      "Four pure-client",
+      "#compare-hub-handle-preview",
+      "#faq-pro-matrix",
+      "#blog-index-pro-matrix",
+      FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+      FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+      "free-vs-pro-matrix-conversion-funnel",
+      "free-vs-pro-matrix-engagement-trend",
+      ...FREE_VS_PRO_MATRIX_SURFACES,
+      ...FREE_VS_PRO_MATRIX_FOCUSES,
+    ]) {
+      expect(docMd, `seo-conversion-funnel.md must mention "${token}"`).toContain(token);
+    }
+
+    // Explicitly verify Section 2c mentions #compare-hub-handle-preview (not just Section 2)
+    const section2cStart = docMd.indexOf("## 2c.");
+    expect(section2cStart).toBeGreaterThan(-1);
+    const section2c = docMd.slice(section2cStart);
+    expect(section2c).toContain("#compare-hub-handle-preview");
+    expect(section2c).toContain("#faq-pro-matrix");
+    expect(section2c).toContain("#blog-index-pro-matrix");
+  });
+});

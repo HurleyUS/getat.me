@@ -55,6 +55,8 @@ const FORBIDDEN_PREVIEW_COPY_TOKENS = [
   "shorby",
   "milkshake",
   "msha.ke",
+  "koji",
+  "withkoji",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -69,9 +71,10 @@ afterEach(() => {
 });
 
 describe("lib/seo/pro-conversion-preview.ts pure logic, PLAN_CATALOG parity & prototype-pollution safety", () => {
-  test("evaluates all 4 surfaces x 4 capabilities x 2 billing intervals with live PLAN_CATALOG rates", () => {
+  test("evaluates all 5 surfaces x 4 capabilities x 2 billing intervals with live PLAN_CATALOG rates", () => {
     expect(PRO_CONVERSION_PREVIEW_SURFACES).toEqual([
       "features",
+      "compare_hub",
       "blog_alternatives_2026",
       "blog_linktree_vs_getatme",
       "blog_consultants",
@@ -94,9 +97,15 @@ describe("lib/seo/pro-conversion-preview.ts pure logic, PLAN_CATALOG parity & pr
       const preset = getProConversionPreviewPreset(surface);
       expect(preset.surface).toBe(surface);
       expect(preset.anchorId).toBe(
-        surface === "features" ? "features-pro-preview" : "blog-pro-preview",
+        surface === "features"
+          ? "features-pro-preview"
+          : surface === "compare_hub"
+            ? "compare-hub-handle-preview"
+            : "blog-pro-preview",
       );
-      expect(preset.layout).toBe(surface === "features" ? "features" : "blog");
+      expect(preset.layout).toBe(
+        surface === "features" || surface === "compare_hub" ? "features" : "blog",
+      );
       expect(preset.defaultSampleHandle.startsWith("sample_")).toBe(true);
       expect(preset.reviewAttribution.toLowerCase()).toContain("illustrative");
 
@@ -370,9 +379,10 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
       );
     }
 
-    // All 4 host pages stay static-compatible (no Clerk/Convex/dynamic request hooks in RSC)
+    // All 5 host pages stay static-compatible (no Clerk/Convex/dynamic request hooks in RSC)
     for (const hostPath of [
       "app/features/page.tsx",
+      "app/compare/page.tsx",
       "app/blog/best-link-in-bio-alternatives-2026/page.tsx",
       "app/blog/linktree-vs-getat-me/page.tsx",
       "app/blog/link-in-bio-for-consultants/page.tsx",
@@ -389,8 +399,8 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
   });
 
   test("milkshake & photographer-booking-portfolio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(11);
-    expect(TEMPLATE_PAGES).toHaveLength(9);
+    expect(COMPARISON_PAGES).toHaveLength(12);
+    expect(TEMPLATE_PAGES).toHaveLength(10);
     expect(compareOgParams().map((p) => p.slug)).toContain("milkshake");
     expect(templateOgParams().map((p) => p.slug)).toContain("photographer-booking-portfolio");
 
@@ -527,14 +537,15 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("30 static SEO");
+    expect(dashboard.dashboard.description).toContain("32 static SEO");
     expect(dashboard.dashboard.description).toContain("#features-pro-preview");
+    expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#blog-pro-preview");
     expect(dashboard.interactiveToolEvents.proConversionPreview).toEqual([
       PRO_CONVERSION_PREVIEW_INTERACTED_EVENT,
       PRO_CONVERSION_PREVIEW_CTA_CLICKED_EVENT,
     ]);
-    expect(dashboard.insights).toHaveLength(15);
+    expect(dashboard.insights).toHaveLength(17);
 
     const bySlug = new Map(dashboard.insights.map((tile) => [tile.slug, tile]));
 
@@ -570,13 +581,14 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "30 static",
-      "(30 Pages)",
-      "Compare silo (12)",
+      "32 static",
+      "(32 Pages)",
+      "Compare silo (13)",
       "compare_milkshake",
-      "Template silo (10)",
+      "Template silo (11)",
       "template_photographer_booking",
       "#features-pro-preview",
+      "#compare-hub-handle-preview",
       "#blog-pro-preview",
       PRO_CONVERSION_PREVIEW_INTERACTED_EVENT,
       PRO_CONVERSION_PREVIEW_CTA_CLICKED_EVENT,

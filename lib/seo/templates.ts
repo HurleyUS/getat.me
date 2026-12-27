@@ -201,7 +201,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "Add outbound Buy Me a Coffee, Venmo, Cash App, PayPal, or store links directly on your page — GetAt.Me charges zero platform commission on outbound links.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "later-linkinbio", "milkshake", "linktree"],
+    relatedComparisonSlugs: ["beacons", "koji", "later-linkinbio", "milkshake", "linktree"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "coaches"],
     relatedTemplateSlugs: ["podcast-newsletter-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -594,7 +594,11 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
-    relatedTemplateSlugs: ["coach-discovery-call-bio", "consultant-booking-page"],
+    relatedTemplateSlugs: [
+      "real-estate-agent-bio-hub",
+      "coach-discovery-call-bio",
+      "consultant-booking-page",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -900,6 +904,108 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["freelancers", "creators"],
     relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "real-estate-agent-bio-hub",
+    path: "/templates/real-estate-agent-bio-hub",
+    source: "template_real_estate_agent_bio_hub",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Real Estate Agent Bio Page Blueprint",
+    description:
+      "Build a real estate agent link-in-bio on GetAt.Me with Mocha or Tokyo themes, active listing links, buyer & seller consult booking, and client reviews.",
+    eyebrow: "Setup Blueprint · Real Estate",
+    h1: "Real Estate Agent Listings & Consultation Bio Hub Blueprint",
+    lead: `Turn yard-sign QR scans, Instagram Reels, and neighborhood referrals into booked buyer and seller consultations. Pair Mocha or Tokyo dark themes with active listing, office map, and tap-to-call links on Free, then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute consultation bookings, verified client reviews, live chat, and a custom domain.`,
+    shortName: "Real Estate Agent Blueprint",
+    shortSummary:
+      "Mocha / Tokyo layout recipe for active listing links, buyer & seller consult bookings, verified client reviews, and yard-sign QR codes.",
+    bestFor: "Real estate agents, brokers, buyer specialists & listing teams",
+    primaryTheme: "mocha",
+    alternateTheme: "tokyo",
+    mockHandle: "@harbor_realty",
+    mockHeadline: "Harbor Realty · Residential Advisor",
+    mockBio: "Active listings, neighborhood guides & buyer/seller consults.",
+    mockLinks: [
+      "Book a 30-Min Buyer/Seller Consult",
+      "Browse Active MLS Listings",
+      "Request a Home Valuation",
+    ],
+    mockHighlightPill: "Listing Links · Consult Bookings",
+    recommendedLinkTemplateIds: ["website", "location", "phone", "email", "instagram", "youtube"],
+    blueprintBlocks: [
+      {
+        title: "Broker Header, Yard-Sign QR & Mocha / Tokyo Theme",
+        description:
+          "Pair a crisp headshot or neighborhood cover photo, brokerage tagline, and built-in QR code for yard signs and open-house flyers with Mocha or Tokyo on Free forever.",
+        tier: "free",
+      },
+      {
+        title: "Active Listings, Office Map & Tap-to-Call Templates",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Website, Location, Phone, Email, Instagram, and YouTube one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Active Listings & Neighborhood Sections",
+        description: `Organize active listings, recently sold case studies, open-house details, and buyer or seller guides into collapsible sections starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Buyer & Seller Consultation Booking",
+        description:
+          "Capture buyer and seller consultation requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client Reviews, Live Buyer Q&A, Analytics & Custom Domain",
+        description:
+          "Display verified client ratings beside your listings, answer neighborhood questions via live chat, track 30-day clicks, and connect your domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Weekend Open-House Hours, Rich Listing Updates & Badges",
+        description:
+          "Open Saturday and Sunday consultation windows with custom weekly schedules, configure appointment payment settings, publish rich listing updates, and apply for Verified & Vetted badges on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your agent handle free and apply Mocha or Tokyo",
+        description: `Sign up free with no credit card required, upload your headshot and local market banner, and select Mocha or Tokyo from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add active listing, office Location, Phone, Email & social links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to link your brokerage MLS search, office map, tap-to-call number, and walkthrough videos — and download your QR code for yard signs and flyers.`,
+      },
+      {
+        title: "Activate Pro consult bookings, client reviews & custom domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute buyer and seller consultations, showcase verified client reviews, chat live with prospects, and host your hub on your branded real estate domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Can real estate agents open weekend booking slots for open houses and showings?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics calendar export, and ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly booking availability for evenings and weekend showing windows.`,
+      },
+      {
+        question:
+          "How can agents use this bio hub on yard signs, open-house flyers, and Instagram?",
+        answer:
+          "Every Free GetAt.Me account includes built-in QR code sharing alongside Website, Location, Phone, and Email templates — print your QR code on yard riders, open-house sign-in sheets, and mailers to send neighbors straight to active listings, client reviews, and consult bookings.",
+      },
+      {
+        question:
+          "Does GetAt.Me host MLS/IDX feeds or link to my existing brokerage listing pages?",
+        answer:
+          "Keep your existing brokerage website or MLS/IDX search portal and link directly to active listings and home-valuation forms from GetAt.Me — your mobile-first dark hub loads fast on cellular connections while converting leads with reviews, live chat, and consultation booking.",
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "carrd", "taplink"],
+    relatedUseCaseSlugs: ["local-businesses", "consultants"],
+    relatedTemplateSlugs: ["local-service-booking-hub", "consultant-booking-page"],
+    relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
 ] as const;
 

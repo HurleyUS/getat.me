@@ -18,11 +18,11 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Home](https://getat.me): Platform overview, interactive handle availability check, and core feature showcase.
 - [Features](https://getat.me/features): Complete breakdown of links, themes, native bookings, analytics, messaging, reviews, referrals, and custom domains.
 - [Pricing](https://getat.me/pricing): Transparent Free, Premium, Pro, and ProMax plan comparison with an interactive Plan Fit Estimator and Creator Tool-Consolidation & Savings Calculator.
-- [FAQ](https://getat.me/faq): Answers on Free link limits, friend-invite bonuses, Clerk Billing upgrades, custom domain setup, and bookings.
+- [FAQ](https://getat.me/faq): Answers on Free link limits, friend-invite bonuses, Clerk Billing upgrades, custom domain setup, bookings, and an interactive Free vs Pro matrix.
 
 ## Platform Comparisons
 
-- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix, interactive Creator Tool-Consolidation & Savings Calculator, and head-to-head guides against leading link-in-bio platforms.
+- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
 - [GetAt.Me vs Linktree](https://getat.me/compare/linktree): Native bookings, concierge custom domains, reviews, live messaging, and Pro pricing vs Linktree.
 - [GetAt.Me vs Beacons](https://getat.me/compare/beacons): Flat Pro pricing with no platform seller cut vs Beacons' tiered creator suite.
 - [GetAt.Me vs Stan Store](https://getat.me/compare/stan-store): Permanent Free plan and accessible custom domain vs Stan Store's trial-only storefront.
@@ -34,6 +34,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Later Linkin.bio](https://getat.me/compare/later-linkinbio): Comparing Later Linkin.bio's scheduler-tied Instagram grid against GetAt.Me's standalone Free plan, native bookings, reviews, and custom domains.
 - [GetAt.Me vs Shorby](https://getat.me/compare/shorby): Comparing Shorby's paid SmartPage hub against GetAt.Me's permanent Free plan, native bookings, client reviews, and concierge custom domains.
 - [GetAt.Me vs Milkshake](https://getat.me/compare/milkshake): Comparing Milkshake's mobile-only card app against GetAt.Me's desktop + mobile editor, native bookings, client reviews, and concierge custom domains.
+- [GetAt.Me vs Koji (Discontinued)](https://getat.me/compare/koji): Migration guide for former Koji creators following Koji's January 31, 2024 shutdown after Linktree's acquisition.
 
 ## Use Cases
 
@@ -58,10 +59,11 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Podcast & Newsletter Blueprint](https://getat.me/templates/podcast-newsletter-bio): Tokyo / Tomorrow layout recipe pairing scheduled episode and issue links with sponsor booking requests, reviews, and 30-day analytics.
 - [Fitness Trainer Booking Blueprint](https://getat.me/templates/fitness-trainer-booking-bio): Monokai / Macchiato layout recipe pairing gym QR codes, training offers, native bookings, client reviews, and live chat.
 - [Photographer Booking Blueprint](https://getat.me/templates/photographer-booking-portfolio): Rosepine / Tokyo layout recipe pairing portfolio galleries, shoot packages, native 30-min consult bookings, client reviews, and custom domains.
+- [Real Estate Agent Blueprint](https://getat.me/templates/real-estate-agent-bio-hub): Mocha / Tokyo layout recipe pairing active listing links, buyer and seller consult bookings, verified client reviews, and yard-sign QR codes.
 
 ## Editorial Blog
 
-- [Blog Index](https://getat.me/blog): Guides and playbooks on link-in-bio strategy, platform comparisons, and client growth.
+- [Blog Index](https://getat.me/blog): Guides and playbooks on link-in-bio strategy, platform comparisons, client growth, and an interactive Free vs Pro matrix.
 - [Best Link-in-Bio Alternatives (2026)](https://getat.me/blog/best-link-in-bio-alternatives-2026): Editorial roundup comparing leading link-in-bio platforms in 2026.
 - [Linktree vs GetAt.Me](https://getat.me/blog/linktree-vs-getat-me): Why creators and consultants outgrow passive link lists.
 - [Link-in-Bio for Consultants](https://getat.me/blog/link-in-bio-for-consultants): Playbook for structuring offers, proof, and call booking on a single bio URL.

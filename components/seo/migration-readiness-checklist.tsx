@@ -29,6 +29,7 @@ interface MigrationReadinessChecklistProps {
   readonly competitorName: string;
   readonly source: string;
   readonly isDiscontinued?: boolean;
+  readonly discontinuedDateLabel?: string;
   readonly migrationSteps: readonly {
     readonly title: string;
     readonly description: string;
@@ -40,6 +41,7 @@ export function MigrationReadinessChecklist({
   competitorName,
   source,
   isDiscontinued = false,
+  discontinuedDateLabel,
   migrationSteps,
 }: MigrationReadinessChecklistProps) {
   const headingId = "migration-checklist-heading";
@@ -152,6 +154,8 @@ export function MigrationReadinessChecklist({
     evaluation.recommendedTier === "free"
       ? `Review ${PLAN_CATALOG.pro.name} & All Plans`
       : `Review ${evaluation.planName} & All Plans`;
+
+  const normalizedDiscontinuedDate = discontinuedDateLabel?.trim() || null;
 
   const progressValueText = `${evaluation.completedSteps} of ${evaluation.totalSteps} migration steps checked (${evaluation.progressPercent}%)`;
 
@@ -356,10 +360,14 @@ export function MigrationReadinessChecklist({
                 <p className="mb-0 text-xs leading-relaxed text-muted-foreground">
                   {evaluation.isAllStepsComplete
                     ? isDiscontinued
-                      ? `All ${evaluation.totalSteps} rebuild tasks checked — publish your GetAt.Me hub to replace your old ${competitorName} links (shut down February 13, 2026).`
+                      ? normalizedDiscontinuedDate
+                        ? `All ${evaluation.totalSteps} rebuild tasks checked — publish your GetAt.Me hub to replace your old ${competitorName} links (shut down ${normalizedDiscontinuedDate}).`
+                        : `All ${evaluation.totalSteps} rebuild tasks checked — publish your GetAt.Me hub to replace your old ${competitorName} links.`
                       : `All ${evaluation.totalSteps} readiness steps checked — you are ready to publish your GetAt.Me hub.`
                     : isDiscontinued
-                      ? `Since ${competitorName} shut down on February 13, 2026, rebuild your links free on GetAt.Me and update every old bio URL as you check off each step.`
+                      ? normalizedDiscontinuedDate
+                        ? `Since ${competitorName} shut down on ${normalizedDiscontinuedDate}, rebuild your links free on GetAt.Me and update every old bio URL as you check off each step.`
+                        : `Since ${competitorName} was permanently shut down, rebuild your links free on GetAt.Me and update every old bio URL as you check off each step.`
                       : `Build your GetAt.Me page free with zero downtime before replacing your ${competitorName} bio URL.`}
                 </p>
               </div>

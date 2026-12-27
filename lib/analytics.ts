@@ -100,6 +100,18 @@ import {
   type UseCaseSlug,
 } from "./seo/types";
 import {
+  FREE_VS_PRO_MATRIX_ACTIONS,
+  FREE_VS_PRO_MATRIX_CTA_ACTIONS,
+  FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+  FREE_VS_PRO_MATRIX_FOCUSES,
+  FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+  FREE_VS_PRO_MATRIX_SURFACES,
+  type FreeVsProMatrixAction,
+  type FreeVsProMatrixCtaAction,
+  type FreeVsProMatrixFocus,
+  type FreeVsProMatrixSurface,
+} from "./seo/free-vs-pro-matrix";
+import {
   PRO_CONVERSION_PREVIEW_ACTIONS,
   PRO_CONVERSION_PREVIEW_CAPABILITIES,
   PRO_CONVERSION_PREVIEW_CTA_ACTIONS,
@@ -230,6 +242,10 @@ const ALLOWED_PRO_CONVERSION_PREVIEW_ACTIONS = new Set<string>(PRO_CONVERSION_PR
 const ALLOWED_PRO_CONVERSION_PREVIEW_CTA_ACTIONS = new Set<string>(
   PRO_CONVERSION_PREVIEW_CTA_ACTIONS,
 );
+const ALLOWED_FREE_VS_PRO_MATRIX_SURFACES = new Set<string>(FREE_VS_PRO_MATRIX_SURFACES);
+const ALLOWED_FREE_VS_PRO_MATRIX_FOCUSES = new Set<string>(FREE_VS_PRO_MATRIX_FOCUSES);
+const ALLOWED_FREE_VS_PRO_MATRIX_ACTIONS = new Set<string>(FREE_VS_PRO_MATRIX_ACTIONS);
+const ALLOWED_FREE_VS_PRO_MATRIX_CTA_ACTIONS = new Set<string>(FREE_VS_PRO_MATRIX_CTA_ACTIONS);
 
 interface ActivationContextRecord {
   userId: string;
@@ -2564,6 +2580,121 @@ export function trackProConversionPreviewCtaClicked(params: {
   safeCapture(PRO_CONVERSION_PREVIEW_CTA_CLICKED_EVENT, {
     surface,
     capability,
+    billing_interval: billingInterval,
+    action,
+    has_custom_handle: hasCustomHandle,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+// ── FAQ & Blog Index Free-vs-Pro Matrix Strip Events ────────────────────────
+
+/**
+ * Emits `free_vs_pro_matrix_interacted` when a visitor toggles Annual/Monthly billing
+ * or switches the plan focus filter inside `#faq-pro-matrix` or `#blog-index-pro-matrix`.
+ * Strictly zero PII: closed allowlists on all enums, strict booleans `has_custom_handle`
+ * and `has_ref`, and never transmits typed handle text.
+ */
+export function trackFreeVsProMatrixInteracted(params: {
+  surface: FreeVsProMatrixSurface | string;
+  focus: FreeVsProMatrixFocus | string;
+  billingInterval: PlanPeriod | string;
+  action: FreeVsProMatrixAction | string;
+  hasCustomHandle: boolean;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const surface = resolveAllowlistedString<FreeVsProMatrixSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_FREE_VS_PRO_MATRIX_SURFACES,
+  );
+  const focus = resolveAllowlistedString<FreeVsProMatrixFocus>(
+    readOwnValue(params, "focus"),
+    ALLOWED_FREE_VS_PRO_MATRIX_FOCUSES,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const action = resolveAllowlistedString<FreeVsProMatrixAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_FREE_VS_PRO_MATRIX_ACTIONS,
+  );
+  const hasCustomHandle = readOwnValue(params, "hasCustomHandle");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !focus ||
+    !billingInterval ||
+    !action ||
+    typeof hasCustomHandle !== "boolean" ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(FREE_VS_PRO_MATRIX_INTERACTED_EVENT, {
+    surface,
+    focus,
+    billing_interval: billingInterval,
+    action,
+    has_custom_handle: hasCustomHandle,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+/**
+ * Emits `free_vs_pro_matrix_cta_clicked` when a visitor clicks a Register, Pricing,
+ * Plan-Fit, or Dashboard CTA inside `#faq-pro-matrix` or `#blog-index-pro-matrix`.
+ * Strictly zero PII: closed allowlists, disjoint CTA actions, and never transmits typed handles.
+ */
+export function trackFreeVsProMatrixCtaClicked(params: {
+  surface: FreeVsProMatrixSurface | string;
+  focus: FreeVsProMatrixFocus | string;
+  billingInterval: PlanPeriod | string;
+  action: FreeVsProMatrixCtaAction | string;
+  hasCustomHandle: boolean;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const surface = resolveAllowlistedString<FreeVsProMatrixSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_FREE_VS_PRO_MATRIX_SURFACES,
+  );
+  const focus = resolveAllowlistedString<FreeVsProMatrixFocus>(
+    readOwnValue(params, "focus"),
+    ALLOWED_FREE_VS_PRO_MATRIX_FOCUSES,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const action = resolveAllowlistedString<FreeVsProMatrixCtaAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_FREE_VS_PRO_MATRIX_CTA_ACTIONS,
+  );
+  const hasCustomHandle = readOwnValue(params, "hasCustomHandle");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !focus ||
+    !billingInterval ||
+    !action ||
+    typeof hasCustomHandle !== "boolean" ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT, {
+    surface,
+    focus,
     billing_interval: billingInterval,
     action,
     has_custom_handle: hasCustomHandle,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StackSavingsCalculator } from "@/components/pricing/stack-savings-calculator";
+import { ProConversionPreviewStrip } from "@/components/seo/pro-conversion-preview-strip";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
 import { SeoJsonLd } from "@/components/seo/seo-json-ld";
@@ -34,6 +35,7 @@ export const metadata = buildSeoPageMetadata({
     "later linkin.bio alternative",
     "shorby alternative",
     "milkshake alternative",
+    "koji alternative",
     "link in bio comparison 2026",
   ],
 });
@@ -177,14 +179,11 @@ export default function CompareHubPage() {
         </div>
       </section>
 
-      {/* Interactive Creator Tool-Consolidation & Annual-Savings Calculator */}
-      <StackSavingsCalculator surface="compare_hub" />
+      {/* Interactive Handle Preview & Pro Capabilities Strip */}
+      <ProConversionPreviewStrip surface="compare_hub" />
 
       {/* Head-to-head directory */}
-      <section
-        aria-labelledby="head-to-head-guides-heading"
-        className="w-full border-t border-border/50 bg-card/20 py-14 sm:py-16"
-      >
+      <section aria-labelledby="head-to-head-guides-heading" className="w-full py-14 sm:py-16">
         <div className="mx-auto max-w-5xl px-4 space-y-6">
           <div className="space-y-2">
             <h2
@@ -230,6 +229,9 @@ export default function CompareHubPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Creator Tool-Consolidation & Annual-Savings Calculator */}
+      <StackSavingsCalculator surface="compare_hub" />
 
       <SeoConversionCta
         variant="full"

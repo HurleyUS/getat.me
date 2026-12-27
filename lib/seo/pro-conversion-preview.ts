@@ -18,6 +18,7 @@ export {
 
 export const PRO_CONVERSION_PREVIEW_SURFACES = [
   "features",
+  "compare_hub",
   "blog_alternatives_2026",
   "blog_linktree_vs_getatme",
   "blog_consultants",
@@ -109,7 +110,7 @@ const CAPABILITY_TAB_BY_ID: ReadonlyMap<string, ProConversionPreviewCapabilityTa
 
 interface ProConversionPreviewPreset {
   readonly surface: ProConversionPreviewSurface;
-  readonly anchorId: "features-pro-preview" | "blog-pro-preview";
+  readonly anchorId: "features-pro-preview" | "compare-hub-handle-preview" | "blog-pro-preview";
   readonly layout: "features" | "blog";
   readonly eyebrow: string;
   readonly heading: string;
@@ -151,6 +152,31 @@ const PRO_CONVERSION_PREVIEW_PRESETS: readonly ProConversionPreviewPreset[] = [
       "Featured Portfolio & Offers",
       "Client Reviews & Referrals",
       "Newsletter & Social Channels",
+    ],
+  },
+  {
+    surface: "compare_hub",
+    anchorId: "compare-hub-handle-preview",
+    layout: "features",
+    eyebrow: `Interactive ${PLAN_CATALOG.pro.name} Hub Preview · Switch & Test Your URL`,
+    heading: "Preview Your Live Handle Before You Switch",
+    subheading: `Test your getat.me handle and compare shipped ${PLAN_CATALOG.pro.name} capabilities — booking, client reviews, visitor analytics, and unlimited links — with zero sign-up required.`,
+    defaultCapability: "booking",
+    defaultSampleHandle: "sample_creator",
+    bookingHeading: "30-Min Client & Intro Call",
+    reviewQuote:
+      "Switched our bio hub in minutes — visitors now read client reviews and book calls on one page.",
+    reviewAttribution: "Sample Creator Client · Illustrative review",
+    sampleMetrics: [
+      { label: "30-Day Views", value: "1,540", barPercent: 88 },
+      { label: "Link Clicks", value: "562", barPercent: 72 },
+      { label: "Booking Requests", value: "21", barPercent: 56 },
+    ],
+    sampleLinks: [
+      "Book a 30-Min Intro Call",
+      "Featured Offers & Links",
+      "Client Reviews & Live Chat",
+      "Social Channels & Portfolio",
     ],
   },
   {
@@ -279,8 +305,11 @@ export function buildProConversionPreviewPricingHref(
   surface: string,
   target: ProConversionPreviewPricingTarget,
 ): string {
-  const normalized = surface.trim().toLowerCase();
   const suffix = target === "plan-fit-estimator" ? "#plan-fit-estimator" : "";
+  if (typeof surface !== "string") {
+    return `/pricing${suffix}`;
+  }
+  const normalized = surface.trim().toLowerCase();
   if (!ALLOWED_SURFACES.has(normalized)) {
     return `/pricing${suffix}`;
   }

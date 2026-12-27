@@ -14,6 +14,7 @@ export const COMPARISON_SLUGS = [
   "later-linkinbio",
   "shorby",
   "milkshake",
+  "koji",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -40,6 +41,7 @@ export const TEMPLATE_SLUGS = [
   "podcast-newsletter-bio",
   "fitness-trainer-booking-bio",
   "photographer-booking-portfolio",
+  "real-estate-agent-bio-hub",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
@@ -79,6 +81,8 @@ export interface CompetitorComparison extends SeoBasePageData {
   readonly competitorName: string;
   readonly competitorCategory: string;
   readonly isDiscontinued?: boolean;
+  readonly discontinuedDateLabel?: string;
+  readonly discontinuedAlternativeHeading?: string;
   readonly shortSummary: string;
   readonly verdictHeadline: string;
   readonly verdictBody: string;

@@ -12,11 +12,12 @@
     "proConversionPreview": [
       "pro_conversion_preview_interacted",
       "pro_conversion_preview_cta_clicked"
-    ]
+    ],
+    "freeVsProMatrix": ["free_vs_pro_matrix_interacted", "free_vs_pro_matrix_cta_clicked"]
   },
   "dashboard": {
     "name": "GetAt.Me SEO Conversion Funnel",
-    "description": "Tracks conversion across all 30 static SEO landing pages (compare_*, use_case_*, template_*), interactive pre-signup conversion tools (#stack-savings-calculator, #use-case-pro-preview, #features-pro-preview, and #blog-pro-preview), and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from impression/interaction through Clerk Billing subscription.",
+    "description": "Tracks conversion across all 32 static SEO landing pages (compare_*, use_case_*, template_*), interactive pre-signup conversion tools (#stack-savings-calculator, #use-case-pro-preview, #features-pro-preview, #compare-hub-handle-preview, #blog-pro-preview, #faq-pro-matrix, and #blog-index-pro-matrix), and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from impression/interaction through Clerk Billing subscription.",
     "pinned": true,
     "tags": ["seo", "limit-upsells", "conversion", "funnel", "billing"]
   },
@@ -629,8 +630,8 @@
     },
     {
       "slug": "pro-conversion-preview-conversion-funnel",
-      "name": "Features & Blog Pro Preview Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
-      "description": "Ordered 4-step funnel measuring visitors who interact with #features-pro-preview on /features or #blog-pro-preview on all 3 /blog/* pillar posts, click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
+      "name": "Features, Compare Hub & Blog Pro Preview Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
+      "description": "Ordered 4-step funnel measuring visitors who interact with #features-pro-preview on /features, #compare-hub-handle-preview on /compare, or #blog-pro-preview on all 3 /blog/* pillar posts, click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
       "query": {
         "kind": "InsightVizNode",
         "source": {
@@ -650,6 +651,7 @@
                   "operator": "exact",
                   "value": [
                     "features",
+                    "compare_hub",
                     "blog_alternatives_2026",
                     "blog_linktree_vs_getatme",
                     "blog_consultants"
@@ -690,8 +692,8 @@
     },
     {
       "slug": "pro-conversion-preview-engagement-trend",
-      "name": "Features & Blog Pro Preview Weekly Unique Engagement by Capability",
-      "description": "Weekly unique visitors (dau) exploring #features-pro-preview and #blog-pro-preview and clicking CTAs, segmented by closed-enum capability (booking, reviews, analytics, links_domain).",
+      "name": "Features, Compare Hub & Blog Pro Preview Weekly Unique Engagement by Capability",
+      "description": "Weekly unique visitors (dau) exploring #features-pro-preview, #compare-hub-handle-preview, and #blog-pro-preview and clicking CTAs, segmented by closed-enum capability (booking, reviews, analytics, links_domain).",
       "query": {
         "kind": "InsightVizNode",
         "source": {
@@ -717,6 +719,95 @@
           "breakdownFilter": {
             "breakdown_type": "event",
             "breakdown": "capability"
+          }
+        }
+      }
+    },
+    {
+      "slug": "free-vs-pro-matrix-conversion-funnel",
+      "name": "FAQ & Blog Index Free-vs-Pro Matrix Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
+      "description": "Ordered 4-step funnel measuring visitors who toggle billing cadence or plan focus inside #faq-pro-matrix on /faq or #blog-index-pro-matrix on /blog, click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "free_vs_pro_matrix_interacted",
+              "name": "Free-vs-Pro Matrix Interacted",
+              "properties": [
+                {
+                  "type": "event",
+                  "key": "surface",
+                  "operator": "exact",
+                  "value": ["faq", "blog_index"]
+                }
+              ]
+            },
+            {
+              "kind": "EventsNode",
+              "event": "free_vs_pro_matrix_cta_clicked",
+              "name": "Free-vs-Pro Matrix CTA Clicked"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "Checkout Started"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscribed",
+              "name": "Subscribed"
+            }
+          ],
+          "funnelsFilter": {
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered",
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "breakdownAttributionType": "step",
+            "breakdownAttributionValue": 0
+          },
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "surface"
+          }
+        }
+      }
+    },
+    {
+      "slug": "free-vs-pro-matrix-engagement-trend",
+      "name": "FAQ & Blog Index Free-vs-Pro Matrix Weekly Unique Engagement by Focus",
+      "description": "Weekly unique visitors (dau) interacting with #faq-pro-matrix and #blog-index-pro-matrix and clicking CTAs, segmented by closed-enum focus (all, free, pro).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "week",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "free_vs_pro_matrix_interacted",
+              "name": "Free-vs-Pro Matrix Interacted",
+              "math": "dau"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "free_vs_pro_matrix_cta_clicked",
+              "name": "Free-vs-Pro Matrix CTA Clicked",
+              "math": "dau"
+            }
+          ],
+          "breakdownFilter": {
+            "breakdown_type": "event",
+            "breakdown": "focus"
           }
         }
       }
