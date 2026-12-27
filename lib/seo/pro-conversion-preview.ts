@@ -19,6 +19,7 @@ export {
 export const PRO_CONVERSION_PREVIEW_SURFACES = [
   "features",
   "compare_hub",
+  "use_cases_hub",
   "blog_alternatives_2026",
   "blog_linktree_vs_getatme",
   "blog_consultants",
@@ -110,7 +111,11 @@ const CAPABILITY_TAB_BY_ID: ReadonlyMap<string, ProConversionPreviewCapabilityTa
 
 interface ProConversionPreviewPreset {
   readonly surface: ProConversionPreviewSurface;
-  readonly anchorId: "features-pro-preview" | "compare-hub-handle-preview" | "blog-pro-preview";
+  readonly anchorId:
+    | "features-pro-preview"
+    | "compare-hub-handle-preview"
+    | "use-cases-hub-pro-preview"
+    | "blog-pro-preview";
   readonly layout: "features" | "blog";
   readonly eyebrow: string;
   readonly heading: string;
@@ -177,6 +182,31 @@ const PRO_CONVERSION_PREVIEW_PRESETS: readonly ProConversionPreviewPreset[] = [
       "Featured Offers & Links",
       "Client Reviews & Live Chat",
       "Social Channels & Portfolio",
+    ],
+  },
+  {
+    surface: "use_cases_hub",
+    anchorId: "use-cases-hub-pro-preview",
+    layout: "features",
+    eyebrow: `Interactive ${PLAN_CATALOG.pro.name} Hub Preview · Workflows & Handle`,
+    heading: "Preview Your Workflow Handle With Pro Conversion Tools",
+    subheading: `Test your getat.me handle and toggle shipped ${PLAN_CATALOG.pro.name} capabilities — booking, client reviews, visitor analytics, and unlimited links — across any role with zero sign-up.`,
+    defaultCapability: "booking",
+    defaultSampleHandle: "sample_studio",
+    bookingHeading: "30-Min Client & Intro Call",
+    reviewQuote:
+      "Checked the services, read client reviews, and requested a booking slot in under a minute.",
+    reviewAttribution: "Sample Service Client · Illustrative review",
+    sampleMetrics: [
+      { label: "30-Day Views", value: "1,490", barPercent: 87 },
+      { label: "Link Clicks", value: "544", barPercent: 70 },
+      { label: "Booking Requests", value: "20", barPercent: 54 },
+    ],
+    sampleLinks: [
+      "Book a 30-Min Intro Call",
+      "Core Services & Offers",
+      "Client Reviews & Ratings",
+      "Social Channels & Contact",
     ],
   },
   {

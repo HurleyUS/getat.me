@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { FreeVsProMatrixStrip } from "@/components/seo/free-vs-pro-matrix-strip";
 import { LiveThemePreviewer } from "@/components/seo/live-theme-previewer";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
@@ -35,6 +36,8 @@ export const metadata = buildSeoPageMetadata({
     "fitness trainer booking link in bio",
     "photographer booking link in bio",
     "real estate agent link in bio",
+    "hair stylist link in bio",
+    "salon booking link in bio",
   ],
 });
 
@@ -143,6 +146,9 @@ export default function TemplatesHubPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Free vs Pro Plan Comparison Matrix */}
+      <FreeVsProMatrixStrip surface="templates_hub" />
 
       {/* 9 Built-in Themes Gallery */}
       <section

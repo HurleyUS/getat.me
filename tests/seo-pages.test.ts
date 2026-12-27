@@ -245,9 +245,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 12;
+const EXPECTED_COMPARISON_COUNT = 13;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 10;
+const EXPECTED_TEMPLATE_COUNT = 11;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -656,6 +656,14 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
       defaultComparePreviewEval.proSavings.annualBilledTotalDisplay,
       defaultComparePreviewEval.proSavings.monthlyYearTotalDisplay,
     ]);
+    const defaultTemplatesMatrixEval = evaluateFreeVsProMatrix({ surface: "templates_hub" });
+    const allowedTemplatesMatrixDollars = new Set<string>([
+      formatCentsUsd(0),
+      ...allowedCatalogDollars,
+      defaultTemplatesMatrixEval.proSavings.annualSavingsDisplay,
+      defaultTemplatesMatrixEval.proSavings.annualBilledTotalDisplay,
+      defaultTemplatesMatrixEval.proSavings.monthlyYearTotalDisplay,
+    ]);
 
     const renderedPages: Array<{ page: SeoBasePageData; html: string }> = [
       {
@@ -730,18 +738,50 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
 
       // Every dollar figure in rendered HTML (including JSON-LD) must come strictly from PLAN_CATALOG
       // (with non-bypassable scoped checks for #stack-savings-calculator & #compare-hub-handle-preview
-      // on /compare and #use-case-pro-preview on /use-cases/[slug])
+      // on /compare, #use-cases-hub-pro-preview on /use-cases, #templates-hub-pro-matrix on /templates,
+      // and #use-case-pro-preview on /use-cases/[slug])
       const calcSectionMatches =
         html.match(/<section[^>]*\bid="stack-savings-calculator"[^>]*>[\s\S]*?<\/section>/g) ?? [];
       const comparePreviewMatches =
         html.match(/<section[^>]*\bid="compare-hub-handle-preview"[^>]*>[\s\S]*?<\/section>/g) ??
         [];
+      const useCasesHubPreviewMatches =
+        html.match(/<section[^>]*\bid="use-cases-hub-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+      const templatesHubMatrixMatches =
+        html.match(/<section[^>]*\bid="templates-hub-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ?? [];
       const useCasePreviewMatches =
         html.match(/<section[^>]*\bid="use-case-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+
+      const forbiddenInteractiveBrands = [
+        "linktree",
+        "beacons",
+        "stan store",
+        "calendly",
+        "carrd",
+        "taplink",
+        "campsite",
+        "bio.link",
+        "bento.me",
+        "later",
+        "shorby",
+        "milkshake",
+        "msha.ke",
+        "koji",
+        "withkoji",
+        "hoo.be",
+        "hoobe",
+        "jennings",
+        "mack's shack",
+        "king's roofing",
+        "monarch",
+        "wnc history tours",
+      ];
 
       if (page.path === "/compare") {
         expect(calcSectionMatches).toHaveLength(1);
         expect(comparePreviewMatches).toHaveLength(1);
+        expect(useCasesHubPreviewMatches).toHaveLength(0);
+        expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const calcHtml = calcSectionMatches[0]!;
@@ -769,23 +809,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
           'href="/pricing?source=compare_hub#plan-fit-estimator"',
         );
 
-        for (const brand of [
-          "linktree",
-          "beacons",
-          "stan store",
-          "calendly",
-          "carrd",
-          "taplink",
-          "campsite",
-          "bio.link",
-          "bento.me",
-          "later",
-          "shorby",
-          "milkshake",
-          "msha.ke",
-          "koji",
-          "withkoji",
-        ]) {
+        for (const brand of forbiddenInteractiveBrands) {
           expect(calcHtml.toLowerCase()).not.toContain(brand);
           expect(comparePreviewHtml.toLowerCase()).not.toContain(brand);
         }
@@ -815,9 +839,97 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
             `${page.path} rendered non-Clerk dollar figure ${match[0]} outside interactive strips`,
           ).toBe(true);
         }
+      } else if (page.path === "/use-cases") {
+        expect(calcSectionMatches).toHaveLength(0);
+        expect(comparePreviewMatches).toHaveLength(0);
+        expect(useCasesHubPreviewMatches).toHaveLength(1);
+        expect(templatesHubMatrixMatches).toHaveLength(0);
+        expect(useCasePreviewMatches).toHaveLength(0);
+
+        const useCasesHubPreviewHtml = useCasesHubPreviewMatches[0]!;
+        const innerPreviewBody = useCasesHubPreviewHtml.slice(
+          useCasesHubPreviewHtml.indexOf(">") + 1,
+          useCasesHubPreviewHtml.lastIndexOf("</section>"),
+        );
+        expect(innerPreviewBody).not.toContain("<section");
+        expect(useCasesHubPreviewHtml.toLowerCase()).toContain("illustrative");
+        expect(useCasesHubPreviewHtml.toLowerCase()).toContain("sample");
+        expect(useCasesHubPreviewHtml).toContain('role="tablist"');
+        expect(useCasesHubPreviewHtml).toContain('role="tabpanel"');
+        expect(useCasesHubPreviewHtml).toContain('href="/register"');
+        expect(useCasesHubPreviewHtml).toContain('href="/pricing?source=use_cases_hub"');
+        expect(useCasesHubPreviewHtml).toContain(
+          'href="/pricing?source=use_cases_hub#plan-fit-estimator"',
+        );
+        for (const brand of forbiddenInteractiveBrands) {
+          expect(useCasesHubPreviewHtml.toLowerCase()).not.toContain(brand);
+        }
+        for (const match of useCasesHubPreviewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedComparePreviewDollars.has(match[0]),
+            `/use-cases #use-cases-hub-pro-preview rendered unexpected dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
+
+        const outsideInteractiveHtml = html.replace(useCasesHubPreviewHtml, "");
+        expect(outsideInteractiveHtml).toContain('<script type="application/ld+json">');
+        expect(outsideInteractiveHtml).toContain('id="use-cases-directory-heading"');
+        expect(outsideInteractiveHtml).toContain('id="use-cases-hub-faq-heading"');
+        expect(outsideInteractiveHtml).toContain('id="use-cases-hub-related-heading"');
+        for (const match of outsideInteractiveHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedCatalogDollars.has(match[0]),
+            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #use-cases-hub-pro-preview`,
+          ).toBe(true);
+        }
+      } else if (page.path === "/templates") {
+        expect(calcSectionMatches).toHaveLength(0);
+        expect(comparePreviewMatches).toHaveLength(0);
+        expect(useCasesHubPreviewMatches).toHaveLength(0);
+        expect(templatesHubMatrixMatches).toHaveLength(1);
+        expect(useCasePreviewMatches).toHaveLength(0);
+
+        const templatesMatrixHtml = templatesHubMatrixMatches[0]!;
+        const innerMatrixBody = templatesMatrixHtml.slice(
+          templatesMatrixHtml.indexOf(">") + 1,
+          templatesMatrixHtml.lastIndexOf("</section>"),
+        );
+        expect(innerMatrixBody).not.toContain("<section");
+        expect(templatesMatrixHtml).toContain("<table");
+        expect(templatesMatrixHtml).toContain('href="/register"');
+        expect(templatesMatrixHtml).toContain('href="/pricing?source=templates_hub"');
+        expect(templatesMatrixHtml).toContain(
+          'href="/pricing?source=templates_hub#plan-fit-estimator"',
+        );
+        for (const brand of forbiddenInteractiveBrands) {
+          expect(templatesMatrixHtml.toLowerCase()).not.toContain(brand);
+        }
+        for (const match of templatesMatrixHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedTemplatesMatrixDollars.has(match[0]),
+            `/templates #templates-hub-pro-matrix rendered unexpected dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
+
+        const outsideInteractiveHtml = html.replace(templatesMatrixHtml, "");
+        expect(outsideInteractiveHtml).toContain('<script type="application/ld+json">');
+        expect(outsideInteractiveHtml).toContain('id="live-theme-previewer"');
+        expect(outsideInteractiveHtml).toContain('id="blueprints-grid-heading"');
+        expect(outsideInteractiveHtml).toContain('id="themes-gallery-heading"');
+        expect(outsideInteractiveHtml).toContain('id="link-templates-catalog-heading"');
+        expect(outsideInteractiveHtml).toContain('id="templates-hub-faq-heading"');
+        expect(outsideInteractiveHtml).toContain('id="templates-hub-related-heading"');
+        for (const match of outsideInteractiveHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedCatalogDollars.has(match[0]),
+            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #templates-hub-pro-matrix`,
+          ).toBe(true);
+        }
       } else if (page.path.startsWith("/use-cases/")) {
         expect(calcSectionMatches).toHaveLength(0);
         expect(comparePreviewMatches).toHaveLength(0);
+        expect(useCasesHubPreviewMatches).toHaveLength(0);
+        expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(1);
         const previewHtml = useCasePreviewMatches[0]!;
         const innerBody = previewHtml.slice(
@@ -828,28 +940,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(innerBody).not.toContain("<section");
         expect(previewHtml.toLowerCase()).toContain("illustrative");
         expect(previewHtml.toLowerCase()).toContain("sample");
-        for (const forbidden of [
-          "linktree",
-          "beacons",
-          "stan store",
-          "calendly",
-          "carrd",
-          "taplink",
-          "campsite",
-          "bio.link",
-          "bento.me",
-          "later",
-          "shorby",
-          "milkshake",
-          "msha.ke",
-          "koji",
-          "withkoji",
-          "jennings",
-          "mack's shack",
-          "king's roofing",
-          "monarch",
-          "wnc history tours",
-        ]) {
+        for (const forbidden of forbiddenInteractiveBrands) {
           expect(previewHtml.toLowerCase()).not.toContain(forbidden);
         }
         for (const match of previewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
@@ -877,6 +968,8 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
       } else {
         expect(calcSectionMatches).toHaveLength(0);
         expect(comparePreviewMatches).toHaveLength(0);
+        expect(useCasesHubPreviewMatches).toHaveLength(0);
+        expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
         for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(

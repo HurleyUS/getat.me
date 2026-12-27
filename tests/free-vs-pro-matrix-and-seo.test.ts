@@ -68,6 +68,8 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "msha.ke",
   "koji",
   "withkoji",
+  "hoo.be",
+  "hoobe",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -83,8 +85,8 @@ afterEach(() => {
 });
 
 describe("lib/seo/free-vs-pro-matrix.ts pure logic, PLAN_CATALOG parity & prototype-pollution safety", () => {
-  test("evaluates all 2 surfaces x 3 focuses x 2 billing intervals with accurate Free/Premium/Pro/ProMax boundaries", () => {
-    expect(FREE_VS_PRO_MATRIX_SURFACES).toEqual(["faq", "blog_index"]);
+  test("evaluates all 3 surfaces x 3 focuses x 2 billing intervals with accurate Free/Premium/Pro/ProMax boundaries", () => {
+    expect(FREE_VS_PRO_MATRIX_SURFACES).toEqual(["faq", "blog_index", "templates_hub"]);
     expect(FREE_VS_PRO_MATRIX_FOCUSES).toEqual(["all", "free", "pro"]);
     expect(FREE_VS_PRO_MATRIX_FOCUS_OPTIONS.map((o) => o.id)).toEqual([
       ...FREE_VS_PRO_MATRIX_FOCUSES,
@@ -119,7 +121,13 @@ describe("lib/seo/free-vs-pro-matrix.ts pure logic, PLAN_CATALOG parity & protot
     for (const surface of FREE_VS_PRO_MATRIX_SURFACES) {
       const preset = getFreeVsProMatrixPreset(surface);
       expect(preset.surface).toBe(surface);
-      expect(preset.anchorId).toBe(surface === "faq" ? "faq-pro-matrix" : "blog-index-pro-matrix");
+      expect(preset.anchorId).toBe(
+        surface === "faq"
+          ? "faq-pro-matrix"
+          : surface === "blog_index"
+            ? "blog-index-pro-matrix"
+            : "templates-hub-pro-matrix",
+      );
       expect(preset.layout).toBe(surface);
 
       for (const focus of FREE_VS_PRO_MATRIX_FOCUSES) {
@@ -191,12 +199,24 @@ describe("lib/seo/free-vs-pro-matrix.ts pure logic, PLAN_CATALOG parity & protot
     expect(buildFreeVsProMatrixPricingHref("blog_index", "pricing")).toBe(
       "/pricing?source=blog_index",
     );
+    expect(buildFreeVsProMatrixPricingHref("templates_hub", "pricing")).toBe(
+      "/pricing?source=templates_hub",
+    );
+    expect(buildFreeVsProMatrixPricingHref("templates_hub", "plan-fit-estimator")).toBe(
+      "/pricing?source=templates_hub#plan-fit-estimator",
+    );
     expect(buildFreeVsProMatrixPricingHref("https://evil.com", "pricing")).toBe("/pricing");
     expect(buildProConversionPreviewPricingHref("compare_hub", "pricing")).toBe(
       "/pricing?source=compare_hub",
     );
     expect(buildProConversionPreviewPricingHref("compare_hub", "plan-fit-estimator")).toBe(
       "/pricing?source=compare_hub#plan-fit-estimator",
+    );
+    expect(buildProConversionPreviewPricingHref("use_cases_hub", "pricing")).toBe(
+      "/pricing?source=use_cases_hub",
+    );
+    expect(buildProConversionPreviewPricingHref("use_cases_hub", "plan-fit-estimator")).toBe(
+      "/pricing?source=use_cases_hub#plan-fit-estimator",
     );
 
     const compareHubEval = evaluateProConversionPreview({ surface: "compare_hub" });
@@ -344,6 +364,71 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       }),
     ).toBe(true);
 
+    // Allowlist regression coverage for new hub surfaces & +2 SEO slugs (hoo-be, hair-stylist-salon-booking-bio)
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "templates_hub",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ handle: "templates_secret_handle", email: "stylist@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "templates_hub",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@salon_private" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackProConversionPreviewInteracted({
+        surface: "use_cases_hub",
+        capability: "booking",
+        billingInterval: "annual",
+        action: "capability_selected",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ handle: "use_cases_secret_handle" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackProConversionPreviewCtaClicked({
+        surface: "use_cases_hub",
+        capability: "reviews",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: true,
+        hasRef: true,
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "hoo-be",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "hair-stylist-salon-booking-bio",
+        themeSlug: "rosepine",
+        recommendedTier: "free",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(true);
+
     const matrixEvents = captured.filter(
       (entry) =>
         entry.event === FREE_VS_PRO_MATRIX_INTERACTED_EVENT ||
@@ -372,13 +457,39 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: true,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "templates_hub",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "templates_hub",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
     expect(serialized).not.toContain("secret_agent_handle");
     expect(serialized).not.toContain("private_handle");
     expect(serialized).not.toContain("compare_secret_handle");
+    expect(serialized).not.toContain("templates_secret_handle");
+    expect(serialized).not.toContain("salon_private");
+    expect(serialized).not.toContain("use_cases_secret_handle");
     expect(serialized).not.toContain("agent@example.com");
+    expect(serialized).not.toContain("stylist@example.com");
 
     for (const entry of matrixEvents) {
       expect(Object.keys(entry.props ?? {}).sort()).toEqual([
@@ -410,9 +521,13 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compSrc).not.toContain("TrackedCheckoutButton");
     expect(compSrc).not.toContain("dangerouslySetInnerHTML");
     expect(compSrc).not.toMatch(/\$[0-9]/);
-    // WCAG AA contrast guard: never opacity-dim matrix cells
+    // WCAG AA contrast guard: never opacity-dim matrix cells and keep thead sublines >= 4.5:1
     expect(compSrc).not.toMatch(/\bopacity-(?:50|60|70)\b/);
     expect(compSrc).not.toContain("bg-muted text-muted-foreground");
+    expect(compSrc).toContain("text-foreground/90 whitespace-nowrap");
+    expect(compSrc).toContain("lg:col-span-5");
+    expect(compSrc).toContain("lg:col-span-7");
+    expect(compSrc).toContain("sm:min-h-[76px]");
     expect(compSrc).toContain("hover:[filter:none]");
     expect(compSrc).toContain("<table");
     expect(compSrc).toContain('<caption className="sr-only">');
@@ -450,13 +565,30 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     const compareSrc = await Bun.file(`${rootDir}/app/compare/page.tsx`).text();
     expect(compareSrc).toContain("ProConversionPreviewStrip");
     expect(compareSrc).toContain('surface="compare_hub"');
+
+    const useCasesSrc = await Bun.file(`${rootDir}/app/use-cases/page.tsx`).text();
+    expect(useCasesSrc).toContain("ProConversionPreviewStrip");
+    expect(useCasesSrc).toContain('surface="use_cases_hub"');
+    expect(useCasesSrc).toContain("overflow-x-clip");
+    expect(useCasesSrc).not.toContain("@clerk/nextjs");
+    expect(useCasesSrc).not.toContain("useSearchParams");
+
+    const templatesSrc = await Bun.file(`${rootDir}/app/templates/page.tsx`).text();
+    expect(templatesSrc).toContain("FreeVsProMatrixStrip");
+    expect(templatesSrc).toContain('surface="templates_hub"');
+    expect(templatesSrc).toContain("LiveThemePreviewer");
+    expect(templatesSrc).toContain("overflow-x-clip");
+    expect(templatesSrc).not.toContain("@clerk/nextjs");
+    expect(templatesSrc).not.toContain("useSearchParams");
   });
 
-  test("koji & real-estate-agent-bio-hub satisfy bidirectional cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(12);
-    expect(TEMPLATE_PAGES).toHaveLength(10);
+  test("koji, hoo-be, real-estate-agent-bio-hub & hair-stylist-salon-booking-bio satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
+    expect(COMPARISON_PAGES).toHaveLength(13);
+    expect(TEMPLATE_PAGES).toHaveLength(11);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
+    expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
+    expect(templateOgParams().map((p) => p.slug)).toContain("hair-stylist-salon-booking-bio");
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -524,19 +656,88 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(consultantsUc?.relatedTemplateSlugs).toContain("real-estate-agent-bio-hub");
     expect(localTpl?.relatedTemplateSlugs).toContain("real-estate-agent-bio-hub");
 
-    // Compare hub OG subtitle includes Koji + existing brands and fits <= 148 chars
+    // Compare hub OG subtitle includes Hoo.be, Koji + existing brands and fits <= 148 chars
     const compareOgSrc = await Bun.file(`${rootDir}/app/compare/opengraph-image.tsx`).text();
-    for (const brand of ["Later Linkin.bio", "Shorby", "Milkshake", "Koji", "Bento.me"]) {
+    for (const brand of ["Later Linkin.bio", "Shorby", "Milkshake", "Hoo.be", "Koji", "Bento.me"]) {
       expect(compareOgSrc).toContain(brand);
     }
     const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
     expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
 
+    // /compare/hoo-be & /templates/hair-stylist-salon-booking-bio truthfulness, bounds & bidirectional links
+    const hoobe = getComparisonBySlug("hoo-be");
+    expect(hoobe).not.toBeNull();
+    expect(hoobe?.source).toBe("compare_hoo_be");
+    expect(hoobe?.migrationSteps).toHaveLength(3);
+    expect(hoobe?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(hoobe?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(hoobe?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${hoobe?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(hoobe?.verdictBody).toContain("Hoo.be Premium");
+    expect(hoobe?.verdictBody).toContain("GetAt.Me Pro");
+    expect(hoobe?.relatedComparisonSlugs).toContain("beacons");
+    expect(hoobe?.relatedUseCaseSlugs).toContain("creators");
+    expect(hoobe?.relatedTemplateSlugs).toContain("creator-media-kit-bio");
+
+    const salonTpl = getTemplateBySlug("hair-stylist-salon-booking-bio");
+    expect(salonTpl).not.toBeNull();
+    expect(salonTpl?.source).toBe("template_hair_stylist_salon_booking");
+    expect(salonTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(salonTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(salonTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(36);
+    expect(salonTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(64);
+    expect(salonTpl?.mockLinks).toHaveLength(3);
+    expect(salonTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(34);
+    expect(salonTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${salonTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(salonTpl?.primaryTheme).toBe("rosepine");
+    expect(salonTpl?.alternateTheme).toBe("frappe");
+    expect(salonTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of salonTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+
+    const salonPreviewDomain = formatPreviewCustomDomain(salonTpl?.mockHandle ?? "");
+    expect(salonPreviewDomain).toBe("velvet-shears.example");
+    expect(validateCustomDomain(salonPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "velvet-shears.example",
+    });
+
+    const salonLower = JSON.stringify(salonTpl).toLowerCase();
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+      "verified client reviews",
+    ]) {
+      expect(salonLower).not.toContain(excluded);
+    }
+    expect(salonLower).toContain("badge applications");
+    expect(salonLower).toContain("collapsible sections");
+
+    const beacons = getComparisonBySlug("beacons");
+    const milkshake = getComparisonBySlug("milkshake");
+    expect(beacons?.relatedComparisonSlugs).toContain("hoo-be");
+    expect(creatorsUc?.relatedComparisonSlugs).toContain("hoo-be");
+    expect(creatorKitTpl?.relatedComparisonSlugs).toContain("hoo-be");
+    expect(localUc?.relatedTemplateSlugs).toContain("hair-stylist-salon-booking-bio");
+    expect(localTpl?.relatedTemplateSlugs).toContain("hair-stylist-salon-booking-bio");
+    expect(milkshake?.relatedTemplateSlugs).toContain("hair-stylist-salon-booking-bio");
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers
     for (const response of [
       await CompareOgImage({ params: Promise.resolve({ slug: "koji" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "hoo-be" }) }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "hair-stylist-salon-booking-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -619,10 +820,12 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("32 static SEO");
+    expect(dashboard.dashboard.description).toContain("34 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
+    expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#faq-pro-matrix");
     expect(dashboard.dashboard.description).toContain("#blog-index-pro-matrix");
+    expect(dashboard.dashboard.description).toContain("#templates-hub-pro-matrix");
     expect(dashboard.interactiveToolEvents.freeVsProMatrix).toEqual([
       FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
       FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
@@ -633,16 +836,22 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const proPreviewFunnel = bySlug.get("pro-conversion-preview-conversion-funnel");
     expect(proPreviewFunnel?.name).toContain("Compare Hub");
+    expect(proPreviewFunnel?.name).toContain("Use Cases Hub");
     expect(proPreviewFunnel?.description).toContain("#compare-hub-handle-preview");
+    expect(proPreviewFunnel?.description).toContain("#use-cases-hub-pro-preview");
     expect(proPreviewFunnel?.query.source.series[0]?.properties?.[0]?.value).toEqual([
       ...PRO_CONVERSION_PREVIEW_SURFACES,
     ]);
 
     const proPreviewTrend = bySlug.get("pro-conversion-preview-engagement-trend");
     expect(proPreviewTrend?.name).toContain("Compare Hub");
+    expect(proPreviewTrend?.name).toContain("Use Cases Hub");
     expect(proPreviewTrend?.description).toContain("#compare-hub-handle-preview");
+    expect(proPreviewTrend?.description).toContain("#use-cases-hub-pro-preview");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
+    expect(matrixFunnel?.name).toContain("Templates Hub");
+    expect(matrixFunnel?.description).toContain("#templates-hub-pro-matrix");
     expect(matrixFunnel?.query.kind).toBe("InsightVizNode");
     expect(matrixFunnel?.query.source.kind).toBe("FunnelsQuery");
     expect(matrixFunnel?.query.source.dateRange?.date_from).toBe("-30d");
@@ -665,6 +874,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(matrixFunnel?.query.source.breakdownFilter?.breakdown).toBe("surface");
 
     const matrixTrend = bySlug.get("free-vs-pro-matrix-engagement-trend");
+    expect(matrixTrend?.name).toContain("Templates Hub");
+    expect(matrixTrend?.description).toContain("#templates-hub-pro-matrix");
     expect(matrixTrend?.query.source.kind).toBe("TrendsQuery");
     expect(matrixTrend?.query.source.dateRange?.date_from).toBe("-30d");
     expect(matrixTrend?.query.source.interval).toBe("week");
@@ -677,16 +888,20 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "32 static",
-      "(32 Pages)",
-      "Compare silo (13)",
+      "34 static",
+      "(34 Pages)",
+      "Compare silo (14)",
       "compare_koji",
-      "Template silo (11)",
+      "compare_hoo_be",
+      "Template silo (12)",
       "template_real_estate_agent_bio_hub",
+      "template_hair_stylist_salon_booking",
       "Four pure-client",
       "#compare-hub-handle-preview",
+      "#use-cases-hub-pro-preview",
       "#faq-pro-matrix",
       "#blog-index-pro-matrix",
+      "#templates-hub-pro-matrix",
       FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
       FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
       "free-vs-pro-matrix-conversion-funnel",
@@ -697,12 +912,18 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       expect(docMd, `seo-conversion-funnel.md must mention "${token}"`).toContain(token);
     }
 
-    // Explicitly verify Section 2c mentions #compare-hub-handle-preview (not just Section 2)
+    // Explicitly verify bounded Section 2c mentions all new interactive anchors & surfaces (anti-bypass)
     const section2cStart = docMd.indexOf("## 2c.");
+    const section3Start = docMd.indexOf("## 3.");
     expect(section2cStart).toBeGreaterThan(-1);
-    const section2c = docMd.slice(section2cStart);
+    expect(section3Start).toBeGreaterThan(section2cStart);
+    const section2c = docMd.slice(section2cStart, section3Start);
     expect(section2c).toContain("#compare-hub-handle-preview");
+    expect(section2c).toContain("#use-cases-hub-pro-preview");
+    expect(section2c).toContain("use_cases_hub");
     expect(section2c).toContain("#faq-pro-matrix");
     expect(section2c).toContain("#blog-index-pro-matrix");
+    expect(section2c).toContain("#templates-hub-pro-matrix");
+    expect(section2c).toContain("templates_hub");
   });
 });

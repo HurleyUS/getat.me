@@ -488,7 +488,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "No. Outbound links to Buy Me a Coffee, Venmo, Cash App, PayPal, or your merch store carry zero GetAt.Me platform fees.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "koji", "milkshake", "linktree", "bio-link"],
+    relatedComparisonSlugs: ["beacons", "hoo-be", "koji", "milkshake", "linktree", "bio-link"],
     relatedUseCaseSlugs: [
       "musicians-and-artists",
       "podcasters-and-newsletter-writers",
@@ -621,6 +621,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedUseCaseSlugs: ["consultants", "freelancers"],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
+      "hair-stylist-salon-booking-bio",
       "real-estate-agent-bio-hub",
       "fitness-trainer-booking-bio",
     ],

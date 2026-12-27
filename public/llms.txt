@@ -35,10 +35,11 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Shorby](https://getat.me/compare/shorby): Comparing Shorby's paid SmartPage hub against GetAt.Me's permanent Free plan, native bookings, client reviews, and concierge custom domains.
 - [GetAt.Me vs Milkshake](https://getat.me/compare/milkshake): Comparing Milkshake's mobile-only card app against GetAt.Me's desktop + mobile editor, native bookings, client reviews, and concierge custom domains.
 - [GetAt.Me vs Koji (Discontinued)](https://getat.me/compare/koji): Migration guide for former Koji creators following Koji's January 31, 2024 shutdown after Linktree's acquisition.
+- [GetAt.Me vs Hoo.be](https://getat.me/compare/hoo-be): Comparing Hoo.be's invite-rooted creator media bio against GetAt.Me's open Free plan, native bookings, client reviews, live chat, and Pro custom domains.
 
 ## Use Cases
 
-- [Use Cases Hub](https://getat.me/use-cases): Relationship-first link-in-bio workflows organized by profession and client goal.
+- [Use Cases Hub](https://getat.me/use-cases): Relationship-first link-in-bio workflows organized by profession and client goal, with an interactive handle and Pro capability preview.
 - [For Consultants](https://getat.me/use-cases/consultants): Book discovery calls, showcase testimonials, track referrals, and connect a custom domain.
 - [For Coaches & Advisors](https://getat.me/use-cases/coaches): Turn social followers into intro-call bookings with social proof and live messaging.
 - [For Freelancers & Creatives](https://getat.me/use-cases/freelancers): Unite portfolio links, client reviews, scoping calls, and live chat on one page.
@@ -49,7 +50,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 ## Templates & Setup Blueprints
 
-- [Templates Hub](https://getat.me/templates): Curated bio page setup blueprints, all 9 built-in dark themes, and all 23 one-click link templates.
+- [Templates Hub](https://getat.me/templates): Curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
 - [Consultant Booking Blueprint](https://getat.me/templates/consultant-booking-page): Mocha / Tokyo layout recipe for discovery-call booking, client reviews, and custom domain.
 - [Creator Bio Hub Blueprint](https://getat.me/templates/creator-media-kit-bio): Dracula / Frappe layout recipe for social channels, tip jars, scheduled drops, and 30-day analytics.
 - [Freelancer Portfolio Blueprint](https://getat.me/templates/freelancer-portfolio-hub): One / Macchiato layout recipe for case studies, reviews, live project chat, and scoping calls.
@@ -60,6 +61,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Fitness Trainer Booking Blueprint](https://getat.me/templates/fitness-trainer-booking-bio): Monokai / Macchiato layout recipe pairing gym QR codes, training offers, native bookings, client reviews, and live chat.
 - [Photographer Booking Blueprint](https://getat.me/templates/photographer-booking-portfolio): Rosepine / Tokyo layout recipe pairing portfolio galleries, shoot packages, native 30-min consult bookings, client reviews, and custom domains.
 - [Real Estate Agent Blueprint](https://getat.me/templates/real-estate-agent-bio-hub): Mocha / Tokyo layout recipe pairing active listing links, buyer and seller consult bookings, verified client reviews, and yard-sign QR codes.
+- [Hair Stylist & Salon Blueprint](https://getat.me/templates/hair-stylist-salon-booking-bio): Rosepine / Frappe layout recipe pairing service menu links, hair portfolios, 30-minute consult and chair bookings, client star ratings, and station QR codes.
 
 ## Editorial Blog
 

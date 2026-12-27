@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { ProConversionPreviewStrip } from "@/components/seo/pro-conversion-preview-strip";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
 import { SeoJsonLd } from "@/components/seo/seo-json-ld";
@@ -148,18 +149,21 @@ export default function UseCasesHubPage() {
         </div>
       </section>
 
+      {/* Interactive Handle Preview & Pro Capabilities Strip */}
+      <ProConversionPreviewStrip surface="use_cases_hub" />
+
+      <SeoFaqSection
+        headingId="use-cases-hub-faq-heading"
+        heading="Use-Case Questions"
+        faqs={hub.faqs}
+      />
+
       <SeoConversionCta
         variant="full"
         source={hub.source}
         pageType="use_case"
         slug="use_cases_hub"
         heading="Build a bio page that converts attention into booked clients"
-      />
-
-      <SeoFaqSection
-        headingId="use-cases-hub-faq-heading"
-        heading="Use-Case Questions"
-        faqs={hub.faqs}
       />
 
       <SeoRelatedLinks

@@ -2534,7 +2534,8 @@ export function trackProConversionPreviewInteracted(params: {
 
 /**
  * Emits `pro_conversion_preview_cta_clicked` when a visitor clicks a Register, Pricing,
- * Plan-Fit, or Dashboard CTA inside `#features-pro-preview` or `#blog-pro-preview`.
+ * Plan-Fit, or Dashboard CTA inside `#features-pro-preview`, `#compare-hub-handle-preview`,
+ * `#use-cases-hub-pro-preview`, or `#blog-pro-preview`.
  * Strictly zero PII: closed allowlists, disjoint CTA actions, and never transmits typed handles.
  */
 export function trackProConversionPreviewCtaClicked(params: {
@@ -2588,11 +2589,12 @@ export function trackProConversionPreviewCtaClicked(params: {
   return true;
 }
 
-// ── FAQ & Blog Index Free-vs-Pro Matrix Strip Events ────────────────────────
+// ── FAQ, Blog Index & Templates Hub Free-vs-Pro Matrix Strip Events ─────────
 
 /**
  * Emits `free_vs_pro_matrix_interacted` when a visitor toggles Annual/Monthly billing
- * or switches the plan focus filter inside `#faq-pro-matrix` or `#blog-index-pro-matrix`.
+ * or switches the plan focus filter inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
+ * or `#templates-hub-pro-matrix`.
  * Strictly zero PII: closed allowlists on all enums, strict booleans `has_custom_handle`
  * and `has_ref`, and never transmits typed handle text.
  */
@@ -2649,7 +2651,8 @@ export function trackFreeVsProMatrixInteracted(params: {
 
 /**
  * Emits `free_vs_pro_matrix_cta_clicked` when a visitor clicks a Register, Pricing,
- * Plan-Fit, or Dashboard CTA inside `#faq-pro-matrix` or `#blog-index-pro-matrix`.
+ * Plan-Fit, or Dashboard CTA inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
+ * or `#templates-hub-pro-matrix`.
  * Strictly zero PII: closed allowlists, disjoint CTA actions, and never transmits typed handles.
  */
 export function trackFreeVsProMatrixCtaClicked(params: {

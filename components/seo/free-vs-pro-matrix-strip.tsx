@@ -45,8 +45,8 @@ const UNSELECTED_CONTROL_CLASS =
 
 /**
  * Pure-client, zero-network, strictly zero-PII compact Free vs. Pro feature matrix and
- * handle-claim conversion strip for `/faq` (`#faq-pro-matrix`) and `/blog` index
- * (`#blog-index-pro-matrix`).
+ * handle-claim conversion strip for `/faq` (`#faq-pro-matrix`), `/blog` index
+ * (`#blog-index-pro-matrix`), and `/templates` hub (`#templates-hub-pro-matrix`).
  *
  * - Grounded strictly in `PLAN_CATALOG` with zero hardcoded dollar literals or unshipped features.
  * - Full-opacity WCAG AA contrast on all focus states (never opacity-dimmed cells).
@@ -355,7 +355,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
           <div
             className={cn(
               "flex items-center rounded-lg border border-primary/30 bg-primary/10 px-3 py-2",
-              isBlogIndexLayout ? "min-h-[104px] sm:min-h-[76px]" : "min-h-[96px] sm:min-h-[64px]",
+              isBlogIndexLayout ? "min-h-[104px] sm:min-h-[76px]" : "min-h-[96px] sm:min-h-[76px]",
             )}
           >
             <p className="mb-0 text-xs leading-snug text-foreground tabular-nums">
@@ -433,7 +433,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
                 <span className="block text-sm font-bold text-foreground tabular-nums whitespace-nowrap">
                   {evaluation.freePriceDisplay}
                 </span>
-                <span className="block text-xs font-medium text-muted-foreground whitespace-nowrap">
+                <span className="block text-xs font-medium text-foreground/90 whitespace-nowrap">
                   free forever
                 </span>
               </th>
@@ -452,7 +452,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
                 <span className="block text-sm font-bold text-primary tabular-nums whitespace-nowrap">
                   {evaluation.activePriceDisplay}
                 </span>
-                <span className="block text-xs font-medium text-muted-foreground whitespace-nowrap">
+                <span className="block text-xs font-medium text-foreground/90 whitespace-nowrap">
                   {evaluation.proCadenceSubline}
                 </span>
               </th>
@@ -497,7 +497,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
             !isBlogIndexLayout && "lg:grid-cols-12 lg:items-start",
           )}
         >
-          <div className={cn("space-y-1.5 min-w-0", !isBlogIndexLayout && "lg:col-span-6")}>
+          <div className={cn("space-y-1.5 min-w-0", !isBlogIndexLayout && "lg:col-span-5")}>
             <label htmlFor={handleInputId} className="block text-xs font-semibold text-foreground">
               Claim your handle (start {evaluation.freePlanName} forever, upgrade anytime)
             </label>
@@ -556,7 +556,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
               "flex flex-col gap-2.5 min-w-0",
               isBlogIndexLayout
                 ? "sm:flex-row sm:items-stretch"
-                : "sm:flex-row sm:items-stretch lg:col-span-6 lg:pt-5",
+                : "sm:flex-row sm:items-stretch lg:col-span-7 lg:pt-5",
             )}
           >
             {isConfirmedSignedIn ? (

@@ -201,7 +201,14 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "Add outbound Buy Me a Coffee, Venmo, Cash App, PayPal, or store links directly on your page — GetAt.Me charges zero platform commission on outbound links.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "koji", "later-linkinbio", "milkshake", "linktree"],
+    relatedComparisonSlugs: [
+      "beacons",
+      "hoo-be",
+      "koji",
+      "later-linkinbio",
+      "milkshake",
+      "linktree",
+    ],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "coaches"],
     relatedTemplateSlugs: ["podcast-newsletter-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -595,6 +602,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "hair-stylist-salon-booking-bio",
       "real-estate-agent-bio-hub",
       "coach-discovery-call-bio",
       "consultant-booking-page",
@@ -1006,6 +1014,108 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["local-businesses", "consultants"],
     relatedTemplateSlugs: ["local-service-booking-hub", "consultant-booking-page"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "hair-stylist-salon-booking-bio",
+    path: "/templates/hair-stylist-salon-booking-bio",
+    source: "template_hair_stylist_salon_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Hair Stylist & Salon Booking Bio Blueprint",
+    description:
+      "Build a hair stylist, barber, or salon suite link-in-bio on GetAt.Me with Rosepine or Frappe themes, service menu links, bookings, and reviews.",
+    eyebrow: "Setup Blueprint · Hair & Salon",
+    h1: "Hair Stylist, Barber & Salon Suite Booking Bio Blueprint",
+    lead: `Turn Instagram transformation reels, TikTok hair tutorials, and salon-chair referrals into booked appointments. Launch Free forever with Rosepine or Frappe dark themes, collapsible service sections, Maps directions, and station QR codes — then unlock Pro (${PRO_PRICE_LABEL}) for native 30-minute consult & chair booking requests, client star ratings & testimonials, live visitor chat, and a custom salon domain.`,
+    shortName: "Hair Stylist & Salon Blueprint",
+    shortSummary:
+      "Rosepine / Frappe layout recipe pairing service menus, portfolio links, 30-min consult bookings, client star ratings, and station QR codes.",
+    bestFor: "Hair stylists, colorists, barbers & independent salon suites",
+    primaryTheme: "rosepine",
+    alternateTheme: "frappe",
+    mockHandle: "@velvet_shears",
+    mockHeadline: "Velvet Shears · Hair & Color Studio",
+    mockBio: "Custom cuts, color & salon suite appointments — book online.",
+    mockLinks: [
+      "Book a 30-Min Hair Consult",
+      "Service Menu & Pricing Guide",
+      "Before & After Hair Portfolio",
+    ],
+    mockHighlightPill: "Chair Bookings · Client Reviews",
+    recommendedLinkTemplateIds: ["instagram", "tiktok", "location", "phone", "website", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Salon Header, Mirror QR Code & Rosepine / Frappe Theme",
+        description:
+          "Pair your signature hair lookbook banner, suite bio, collapsible sections, and printable QR code for mirrors, business cards, and retail shelves with Rosepine or Frappe on Free forever.",
+        tier: "free",
+      },
+      {
+        title: "Portfolio, Maps Directions, Phone & Tip Link Templates",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, TikTok, Location (Google Maps), Phone, Website, and zero-commission Venmo templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Service Menu, Aftercare & Portfolio Links",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for cuts, color prep, bridal inquiries, and aftercare products.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Consult & Appointment Slot Requests",
+        description:
+          "Accept 30-minute color consultation, barber cut, or new-client slot requests right on your mobile hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Live Chat, Analytics & Custom Domain",
+        description:
+          "Showcase client star ratings & written testimonials beside your service menu, answer hair-history questions in live visitor chat, track 30-day clicks, and connect your suite domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Hours, Payment Settings & Badge Applications",
+        description:
+          "Open Saturday or evening salon consultation windows with custom weekly availability, configure appointment payment settings, publish rich transformation posts, and apply for Verified & Vetted badges on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your stylist handle free and apply Rosepine or Frappe",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your signature salon cover photo, and select Rosepine or Frappe from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Instagram, TikTok, Maps Location, Phone, Website & Venmo links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates and collapsible sections to organize your service menu, suite directions, tap-to-call line, and tip or existing salon booking URLs — and print your free QR code for your styling station.`,
+      },
+      {
+        title: "Activate Pro bookings, client ratings & custom salon domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute consultation and chair booking requests, display client star ratings & testimonials, answer DMs via live chat, and launch on your branded salon domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can hair stylists and barbers open evening or Saturday booking slots on GetAt.Me?",
+        answer: `Yes. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics calendar export, and ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly booking availability for evening and weekend salon hours alongside appointment payment settings.`,
+      },
+      {
+        question:
+          "What if my salon needs multi-hour color appointments, multi-chair calendars, or deposit checkout?",
+        answer:
+          "GetAt.Me's native booking form is built for fast 30-minute consultation and appointment slot requests with owner .ics export. If you rely on dedicated salon software for 2-hour balayage formulas, multi-stylist calendars, or upfront deposit checkout, link directly to that booking page from GetAt.Me with zero GetAt.Me commission while using your dark hub for reviews, directions, and live chat.",
+      },
+      {
+        question: "Does GetAt.Me take a commission on outbound Venmo tips or salon booking links?",
+        answer:
+          "No. Outbound links to Venmo, Cash App, PayPal, retail affiliate shops, or your existing salon booking URL carry zero GetAt.Me commissions on Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "milkshake", "taplink"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: ["local-service-booking-hub", "fitness-trainer-booking-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

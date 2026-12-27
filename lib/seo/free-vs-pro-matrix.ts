@@ -21,7 +21,7 @@ export {
   resolvePreviewDisplayHandle,
 };
 
-export const FREE_VS_PRO_MATRIX_SURFACES = ["faq", "blog_index"] as const;
+export const FREE_VS_PRO_MATRIX_SURFACES = ["faq", "blog_index", "templates_hub"] as const;
 export type FreeVsProMatrixSurface = (typeof FREE_VS_PRO_MATRIX_SURFACES)[number];
 
 export const FREE_VS_PRO_MATRIX_FOCUSES = ["all", "free", "pro"] as const;
@@ -102,8 +102,8 @@ export const FREE_VS_PRO_MATRIX_FOCUS_OPTIONS: readonly {
 
 export interface FreeVsProMatrixPreset {
   readonly surface: FreeVsProMatrixSurface;
-  readonly anchorId: "faq-pro-matrix" | "blog-index-pro-matrix";
-  readonly layout: "faq" | "blog_index";
+  readonly anchorId: "faq-pro-matrix" | "blog-index-pro-matrix" | "templates-hub-pro-matrix";
+  readonly layout: "faq" | "blog_index" | "templates_hub";
   readonly eyebrow: string;
   readonly heading: string;
   readonly subheading: string;
@@ -127,6 +127,15 @@ const FREE_VS_PRO_MATRIX_PRESETS: readonly FreeVsProMatrixPreset[] = [
     eyebrow: `Interactive Plan Matrix · ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name}`,
     heading: `See What ${formatPlanDisplayName("free")} & ${PLAN_CATALOG.pro.name} Include Side by Side`,
     subheading: `Compare live ${PLAN_CATALOG.pro.name} billing rates against ${formatPlanDisplayName("free")} forever and test your personal getat.me handle right here.`,
+    defaultSampleHandle: "sample_creator",
+  },
+  {
+    surface: "templates_hub",
+    anchorId: "templates-hub-pro-matrix",
+    layout: "templates_hub",
+    eyebrow: `Interactive Plan Matrix · ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name}`,
+    heading: `Compare ${formatPlanDisplayName("free")} Themes vs ${PLAN_CATALOG.pro.name} Conversion Tools`,
+    subheading: `Every blueprint starts ${formatPlanDisplayName("free")} forever with all ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates — toggle Annual vs Monthly live Clerk Billing rates and carry your handle into free sign-up.`,
     defaultSampleHandle: "sample_creator",
   },
 ] as const;

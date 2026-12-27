@@ -62,6 +62,8 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "msha.ke",
   "koji",
   "withkoji",
+  "hoo.be",
+  "hoobe",
   "mailchimp",
   "substack",
 ];
@@ -525,7 +527,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
     expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(12);
-    expect(TEMPLATE_PAGES).toHaveLength(10);
+    expect(COMPARISON_PAGES).toHaveLength(13);
+    expect(TEMPLATE_PAGES).toHaveLength(11);
   });
 });

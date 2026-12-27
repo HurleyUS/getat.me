@@ -64,8 +64,8 @@ const UNSELECTED_CONTROL_CLASS =
 
 /**
  * Pure-client, zero-network, strictly zero-PII interactive Pro capability preview and handle-claim
- * conversion strip for `/features` (`#features-pro-preview`) and all 3 `/blog/*` pillar posts
- * (`#blog-pro-preview`).
+ * conversion strip for `/features` (`#features-pro-preview`), `/compare` (`#compare-hub-handle-preview`),
+ * `/use-cases` (`#use-cases-hub-pro-preview`), and all 3 `/blog/*` pillar posts (`#blog-pro-preview`).
  *
  * - Grounded strictly in `PLAN_CATALOG` with zero hardcoded currency literals or unshipped features.
  * - Uses fixed responsive `min-h` stage, handle status, and cadence slots for `0.0px` toggle CLS.
@@ -132,10 +132,13 @@ export function ProConversionPreviewStrip({ surface }: ProConversionPreviewStrip
 
   const registerHref = useMemo(
     () =>
-      buildRegisterHref({
-        handle: handleEvaluation.normalizedValidHandle,
-        ref: effectiveRef,
-      }),
+      sanitizeInternalHref(
+        buildRegisterHref({
+          handle: handleEvaluation.normalizedValidHandle,
+          ref: effectiveRef,
+        }),
+        "/register",
+      ),
     [effectiveRef, handleEvaluation.normalizedValidHandle],
   );
 
@@ -852,7 +855,10 @@ export function ProConversionPreviewStrip({ surface }: ProConversionPreviewStrip
       id={evaluation.preset.anchorId}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className="w-full overflow-x-clip scroll-mt-[84px] border-y border-border/40 bg-card/20 py-14 sm:py-16 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+      className={cn(
+        "w-full overflow-x-clip scroll-mt-[84px] border-border/40 bg-card/20 py-14 sm:py-16 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
+        surface === "use_cases_hub" ? "border-t" : "border-y",
+      )}
     >
       {authLoaded && !isSignedIn ? <SignedOutReferralSync onRefChange={setActiveRef} /> : null}
 

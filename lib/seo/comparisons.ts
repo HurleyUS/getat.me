@@ -248,7 +248,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. You can link any external store or checkout URL plus use built-in templates for PayPal, Venmo, Cash App, and Buy Me a Coffee directly on your page.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "later-linkinbio", "campsite"],
+    relatedComparisonSlugs: ["linktree", "hoo-be", "later-linkinbio", "campsite"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "musicians-and-artists"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "podcast-newsletter-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -1287,7 +1287,11 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: ["linktree", "beacons", "carrd"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
-    relatedTemplateSlugs: ["photographer-booking-portfolio", "creator-media-kit-bio"],
+    relatedTemplateSlugs: [
+      "photographer-booking-portfolio",
+      "hair-stylist-salon-booking-bio",
+      "creator-media-kit-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
   {
@@ -1406,6 +1410,140 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["bento", "beacons", "linktree"],
+    relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
+    relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "hoo-be",
+    path: "/compare/hoo-be",
+    source: "compare_hoo_be",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Hoo.be (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Hoo.be on open self-serve access, custom domains, native bookings, client reviews, live chat, zero seller cuts, and Pro.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Hoo.be: Open Conversion Hub vs Creator Media Bio",
+    lead: `Hoo.be built its brand as an invite-only creator bio hub focused on media embeds and tiered monetization, gating custom domains to Hoo.be's top paid tier (Hoo.be Premium). GetAt.Me lets any creator, artist, or service pro launch self-serve Free forever and scale to GetAt.Me Pro (${PRO_PRICE_LABEL}) with unlimited links, native 30-minute bookings, client star ratings & testimonials, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    competitorName: "Hoo.be",
+    competitorCategory: "Creator Media Bio Hub",
+    shortSummary:
+      "Compare Hoo.be's invite-rooted creator bio against GetAt.Me's open Free plan, native bookings, client reviews, live chat, and Pro custom domains.",
+    verdictHeadline:
+      "Choose GetAt.Me for open access, native bookings, reviews & accessible custom domains",
+    verdictBody: `Hoo.be fits influencers who want embedded social/video feeds and built-in commerce inside a creator-network aesthetic — though custom domains require Hoo.be's top paid tier (Hoo.be Premium) and lower Hoo.be tiers apply platform seller fees on tips or sales. GetAt.Me wins when you want open self-serve onboarding on a permanent Free tier, predictable GetAt.Me Pro pricing (${PRO_PRICE_LABEL}) with concierge custom domain DNS setup, native 30-minute bookings with owner .ics export, client star ratings & testimonials, live visitor chat, 30-day analytics, and zero GetAt.Me cut on outbound tip or payment links.`,
+    competitorFreeTier:
+      "Free tier with hoo.be branding, limited contact collection & platform seller fee on tips/sales (check hoo.be)",
+    competitorPaidSummary:
+      "Tiered Hoo.be Pro & Hoo.be Premium subscriptions with reduced/zero seller fees on upper tiers (check hoo.be)",
+    competitorCustomDomain:
+      "Reserved for Hoo.be's top paid tier (Hoo.be Premium) — unavailable on Hoo.be Free or Hoo.be Pro",
+    competitorBooking:
+      "Contact collection and outbound external booking links rather than native 30-min slot booking + .ics export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Access & positioning",
+        getAtMe:
+          "Open self-serve Free forever for creators, consultants, artists & local pros — zero invite codes",
+        competitor:
+          "Invite-only creator heritage now open via tiered onboarding with verification and network branding",
+      },
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Free hoo.be profile with unlimited links, hoo.be branding, limited contact capture & platform seller fee",
+      },
+      {
+        feature: "Paid plans",
+        getAtMe: `GetAt.Me ${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · GetAt.Me ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Hoo.be Pro and Hoo.be Premium tiers (note Hoo.be Premium is Hoo.be's top tier; check hoo.be for current rates)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup (no top-tier jump required)",
+        competitor:
+          "Gated to Hoo.be's top paid tier (Hoo.be Premium); unavailable on Hoo.be Free or Hoo.be Pro",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom schedules on ProMax",
+        competitor:
+          "Audience contact collection and outbound scheduling links — no native 30-min slot booking + .ics export",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe:
+          "Built-in client star ratings, written testimonials, referral network & real-time visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focused on media embeds and social links; no built-in client review showcase or live visitor chat",
+      },
+      {
+        feature: "Tip & payment links",
+        getAtMe: `${LINK_TEMPLATE_COUNT} one-click templates (Venmo, Cash App, PayPal, Buy Me a Coffee) with zero GetAt.Me cut`,
+        competitor:
+          "Built-in tips & commerce with platform seller fee on Hoo.be Free and Hoo.be Pro (0% on Hoo.be Premium)",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor: "Basic analytics on Hoo.be Free; expanded analytics on Hoo.be Pro and Premium",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You specifically want embedded video/music feeds, paywalled content shields, or Hoo.be's CreatorPass brand-deal ecosystem inside your bio page.",
+      "You want an unlimited free link list immediately and do not mind hoo.be branding or lower-tier seller fees.",
+      "You manage multiple creator profiles under one account and already plan to subscribe to Hoo.be's top paid tier (Hoo.be Premium).",
+    ],
+    chooseGetAtMePoints: [
+      `You want a durable, self-serve getat.me/yourname hub with concierge custom domain DNS setup included on GetAt.Me Pro (${PRO_PRICE_LABEL}) rather than upgrading to Hoo.be's top paid tier.`,
+      "You want visitors to request 30-minute discovery or client calls natively (with owner .ics calendar export), read client star ratings & testimonials, and message you in live chat on one page.",
+      `You want zero GetAt.Me commission on outbound tip and payment links plus ${THEME_COUNT} curated dark themes, collapsible sections, scheduled links, QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates starting Free forever.`,
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create an open, self-serve Free GetAt.Me account in under 2 minutes with no invite code or credit card required and choose from ${THEME_COUNT} built-in dark themes (like Dracula, Rosepine, or Mocha).`,
+      },
+      {
+        title: `Rebuild your priority links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your social, music, portfolio, and zero-commission payment links (Venmo, Cash App, PayPal, Buy Me a Coffee) with drag-and-drop ordering and collapsible sections (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via invites, or unlimited links on GetAt.Me ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your hoo.be link and turn on GetAt.Me Pro tools & custom domain",
+        description: `Replace your hoo.be URL across Instagram, TikTok, YouTube, and X, then activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for unlimited links, native 30-minute bookings, client ratings & testimonials, live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Do I need an invite code to sign up for GetAt.Me unlike Hoo.be's legacy model?",
+        answer:
+          "No. GetAt.Me is 100% open and self-serve — claim your personal getat.me/yourname handle on the permanent Free plan in under 2 minutes with no waitlist, invite code, or credit card required.",
+      },
+      {
+        question:
+          "How does custom domain access compare between GetAt.Me Pro and Hoo.be's top paid tier?",
+        answer: `Hoo.be reserves custom domain mapping for its top paid tier (Hoo.be Premium), whereas GetAt.Me includes hands-on concierge custom domain DNS setup on GetAt.Me Pro (${PRO_PRICE_LABEL}) as well as ProMax (${PROMAX_PRICE_LABEL}). If you only need unlimited links without a custom domain, GetAt.Me ${PLAN_CATALOG.premium.name} starts at ${PREMIUM_PRICE_LABEL}.`,
+      },
+      {
+        question:
+          "Does GetAt.Me charge a percentage seller fee on tip or payment links like Hoo.be?",
+        answer:
+          "No. Outbound links to Venmo, Cash App, PayPal, Buy Me a Coffee, or your own checkout page carry zero GetAt.Me platform fees on every tier — including Free forever and GetAt.Me Pro.",
+      },
+      {
+        question: "What client-conversion features does GetAt.Me Pro include beyond Hoo.be?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) pairs unlimited links with a native 30-minute booking request form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, live visitor messaging, 30-day daily analytics, and concierge custom domain setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["beacons", "linktree", "koji"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
