@@ -100,6 +100,18 @@ import {
   type UseCaseSlug,
 } from "./seo/types";
 import {
+  PRO_CONVERSION_PREVIEW_ACTIONS,
+  PRO_CONVERSION_PREVIEW_CAPABILITIES,
+  PRO_CONVERSION_PREVIEW_CTA_ACTIONS,
+  PRO_CONVERSION_PREVIEW_CTA_CLICKED_EVENT,
+  PRO_CONVERSION_PREVIEW_INTERACTED_EVENT,
+  PRO_CONVERSION_PREVIEW_SURFACES,
+  type ProConversionPreviewAction,
+  type ProConversionPreviewCapability,
+  type ProConversionPreviewCtaAction,
+  type ProConversionPreviewSurface,
+} from "./seo/pro-conversion-preview";
+import {
   USE_CASE_PREVIEW_VOLUME_TIERS,
   USE_CASE_PRO_PREVIEW_ACTIONS,
   USE_CASE_PRO_PREVIEW_CTA_ACTIONS,
@@ -210,6 +222,14 @@ const ALLOWED_USE_CASE_PRO_PREVIEW_MODES = new Set<string>(USE_CASE_PRO_PREVIEW_
 const ALLOWED_USE_CASE_PRO_PREVIEW_VOLUME_TIERS = new Set<string>(USE_CASE_PREVIEW_VOLUME_TIERS);
 const ALLOWED_USE_CASE_PRO_PREVIEW_ACTIONS = new Set<string>(USE_CASE_PRO_PREVIEW_ACTIONS);
 const ALLOWED_USE_CASE_PRO_PREVIEW_CTA_ACTIONS = new Set<string>(USE_CASE_PRO_PREVIEW_CTA_ACTIONS);
+const ALLOWED_PRO_CONVERSION_PREVIEW_SURFACES = new Set<string>(PRO_CONVERSION_PREVIEW_SURFACES);
+const ALLOWED_PRO_CONVERSION_PREVIEW_CAPABILITIES = new Set<string>(
+  PRO_CONVERSION_PREVIEW_CAPABILITIES,
+);
+const ALLOWED_PRO_CONVERSION_PREVIEW_ACTIONS = new Set<string>(PRO_CONVERSION_PREVIEW_ACTIONS);
+const ALLOWED_PRO_CONVERSION_PREVIEW_CTA_ACTIONS = new Set<string>(
+  PRO_CONVERSION_PREVIEW_CTA_ACTIONS,
+);
 
 interface ActivationContextRecord {
   userId: string;
@@ -2432,6 +2452,121 @@ export function trackUseCaseProPreviewCtaClicked(params: {
     billing_interval: billingInterval,
     volume_tier: volumeTier,
     action,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+// ── Features & Blog Pro Conversion Preview Strip Events ──────────────────────
+
+/**
+ * Emits `pro_conversion_preview_interacted` when a visitor switches Pro capability tabs,
+ * toggles billing cadence, or picks a sample booking slot inside `#features-pro-preview`
+ * or `#blog-pro-preview`. Strictly zero PII: closed allowlists on all enums, strict
+ * booleans `has_custom_handle` and `has_ref`, and never transmits typed handle text.
+ */
+export function trackProConversionPreviewInteracted(params: {
+  surface: ProConversionPreviewSurface | string;
+  capability: ProConversionPreviewCapability | string;
+  billingInterval: PlanPeriod | string;
+  action: ProConversionPreviewAction | string;
+  hasCustomHandle: boolean;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const surface = resolveAllowlistedString<ProConversionPreviewSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_PRO_CONVERSION_PREVIEW_SURFACES,
+  );
+  const capability = resolveAllowlistedString<ProConversionPreviewCapability>(
+    readOwnValue(params, "capability"),
+    ALLOWED_PRO_CONVERSION_PREVIEW_CAPABILITIES,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const action = resolveAllowlistedString<ProConversionPreviewAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_PRO_CONVERSION_PREVIEW_ACTIONS,
+  );
+  const hasCustomHandle = readOwnValue(params, "hasCustomHandle");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !capability ||
+    !billingInterval ||
+    !action ||
+    typeof hasCustomHandle !== "boolean" ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(PRO_CONVERSION_PREVIEW_INTERACTED_EVENT, {
+    surface,
+    capability,
+    billing_interval: billingInterval,
+    action,
+    has_custom_handle: hasCustomHandle,
+    has_ref: hasRef,
+  });
+  return true;
+}
+
+/**
+ * Emits `pro_conversion_preview_cta_clicked` when a visitor clicks a Register, Pricing,
+ * Plan-Fit, or Dashboard CTA inside `#features-pro-preview` or `#blog-pro-preview`.
+ * Strictly zero PII: closed allowlists, disjoint CTA actions, and never transmits typed handles.
+ */
+export function trackProConversionPreviewCtaClicked(params: {
+  surface: ProConversionPreviewSurface | string;
+  capability: ProConversionPreviewCapability | string;
+  billingInterval: PlanPeriod | string;
+  action: ProConversionPreviewCtaAction | string;
+  hasCustomHandle: boolean;
+  hasRef: boolean;
+}): boolean {
+  if (!isPlainRecord(params)) return false;
+
+  const surface = resolveAllowlistedString<ProConversionPreviewSurface>(
+    readOwnValue(params, "surface"),
+    ALLOWED_PRO_CONVERSION_PREVIEW_SURFACES,
+  );
+  const capability = resolveAllowlistedString<ProConversionPreviewCapability>(
+    readOwnValue(params, "capability"),
+    ALLOWED_PRO_CONVERSION_PREVIEW_CAPABILITIES,
+  );
+  const billingInterval = resolveAllowlistedString<PlanPeriod>(
+    readOwnValue(params, "billingInterval"),
+    ALLOWED_ESTIMATOR_INTERVALS,
+  );
+  const action = resolveAllowlistedString<ProConversionPreviewCtaAction>(
+    readOwnValue(params, "action"),
+    ALLOWED_PRO_CONVERSION_PREVIEW_CTA_ACTIONS,
+  );
+  const hasCustomHandle = readOwnValue(params, "hasCustomHandle");
+  const hasRef = readOwnValue(params, "hasRef");
+
+  if (
+    !surface ||
+    !capability ||
+    !billingInterval ||
+    !action ||
+    typeof hasCustomHandle !== "boolean" ||
+    typeof hasRef !== "boolean"
+  ) {
+    return false;
+  }
+
+  safeCapture(PRO_CONVERSION_PREVIEW_CTA_CLICKED_EVENT, {
+    surface,
+    capability,
+    billing_interval: billingInterval,
+    action,
+    has_custom_handle: hasCustomHandle,
     has_ref: hasRef,
   });
   return true;

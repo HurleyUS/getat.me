@@ -57,6 +57,8 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "bento.me",
   "later",
   "linkin.bio",
+  "milkshake",
+  "msha.ke",
   "mailchimp",
   "substack",
 ];
@@ -520,7 +522,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
     expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(10);
-    expect(TEMPLATE_PAGES).toHaveLength(8);
+    expect(COMPARISON_PAGES).toHaveLength(11);
+    expect(TEMPLATE_PAGES).toHaveLength(9);
   });
 });

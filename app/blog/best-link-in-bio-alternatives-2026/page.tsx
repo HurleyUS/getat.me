@@ -3,6 +3,7 @@ import Link from "next/link";
 import plans from "@/config/plans";
 import { HandleClaimCtaBox } from "@/components/acquisition/handle-claim-cta-box";
 import { BlogJsonLd } from "@/components/blog-jsonld";
+import { ProConversionPreviewStrip } from "@/components/seo/pro-conversion-preview-strip";
 import { FREE_LINK_LIMIT } from "@/lib/plans";
 import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
 
@@ -215,6 +216,8 @@ export default function BestLinkInBioAlternatives2026() {
           {plans.promax.price.month} monthly).{" "}
           <Link href="/pricing?source=blog_alternatives_2026">See full plan breakdown →</Link>
         </p>
+
+        <ProConversionPreviewStrip surface="blog_alternatives_2026" />
 
         <h2>2. Linktree — The OG</h2>
         <p>

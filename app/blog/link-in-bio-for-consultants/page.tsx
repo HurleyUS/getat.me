@@ -3,6 +3,7 @@ import Link from "next/link";
 import plans from "@/config/plans";
 import { HandleClaimCtaBox } from "@/components/acquisition/handle-claim-cta-box";
 import { BlogJsonLd } from "@/components/blog-jsonld";
+import { ProConversionPreviewStrip } from "@/components/seo/pro-conversion-preview-strip";
 import { FREE_LINK_LIMIT } from "@/lib/plans";
 import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
 
@@ -123,6 +124,8 @@ export default function LinkInBioForConsultants() {
             <strong>Links</strong> — Your podcast, newsletter, socials — the secondary stuff
           </li>
         </ol>
+
+        <ProConversionPreviewStrip surface="blog_consultants" />
 
         <h2>How to Set This Up With GetAt.Me</h2>
         <p>

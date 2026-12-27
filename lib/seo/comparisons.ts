@@ -1168,6 +1168,126 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedTemplateSlugs: ["fitness-trainer-booking-bio", "coach-discovery-call-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
+  {
+    slug: "milkshake",
+    path: "/compare/milkshake",
+    source: "compare_milkshake",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Milkshake (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Milkshake on desktop + mobile editing, native bookings, client reviews, 30-day analytics, live chat, and custom domains.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Milkshake: Full Desktop & Mobile Conversion Hub vs Mobile-Only Card Site",
+    lead: `Milkshake builds swipeable Insta-website card stacks exclusively from a mobile app on msha.ke URLs. GetAt.Me gives creators, photographers, and solo studios a desktop + mobile browser dashboard that starts Free forever and scales to Pro (${PRO_PRICE_LABEL}) with native 30-minute bookings, client reviews, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    competitorName: "Milkshake",
+    competitorCategory: "Mobile-Only Insta-Website App",
+    shortSummary:
+      "Compare Milkshake's mobile-only card app against GetAt.Me's desktop + mobile editor, native bookings, client reviews, and custom domains.",
+    verdictHeadline:
+      "Choose GetAt.Me for desktop + mobile editing, native bookings & client reviews",
+    verdictBody: `Milkshake is designed for mobile-only Insta-website card decks styled from an iOS or Android phone. GetAt.Me wins when you want to edit seamlessly on desktop or mobile browsers, launch Free forever without Milkshake branding lock-in, and upgrade to Pro (${PRO_PRICE_LABEL}) for native 30-minute slot booking with owner .ics export, built-in client ratings and reviews, referral tracking, real-time visitor messaging, 30-day analytics, and concierge custom domain DNS setup.`,
+    competitorFreeTier:
+      "Free mobile-app tier on msha.ke with Milkshake branding and 30-day card Insights (check milkshake.app)",
+    competitorPaidSummary:
+      "Paid Lite, Pro, and Pro+ tiers billed via App Store / Google Play (check milkshake.app for current pricing)",
+    competitorCustomDomain: "Self-serve custom domain gated to Milkshake's top Pro+ tier",
+    competitorBooking:
+      "Outbound external scheduling links (paid Pro/Pro+ adds an email Contact Form Card, not slot booking)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Editing experience",
+        getAtMe:
+          "Full desktop & mobile browser dashboard with drag-and-drop link ordering and collapsible sections",
+        competitor:
+          "Mobile-only iOS and Android app centered on swipeable Insta-website card decks",
+      },
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor: "Free msha.ke card site with Milkshake branding and basic 30-day Insights",
+      },
+      {
+        feature: "Paid plans",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Lite, Pro, and Pro+ app-store subscriptions (check milkshake.app for current terms)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe: "Included on Pro & ProMax with hands-on concierge DNS setup",
+        competitor: "Reserved for top Pro+ tier with self-serve DNS configuration",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom schedules on ProMax",
+        competitor:
+          "No native slot booking — use outbound booking links or a paid Pro/Pro+ email Contact Form Card",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe: "Built-in client testimonials, referral network & real-time visitor chat on Pro",
+        competitor:
+          "Email Contact Form Card & mailing-list sync on paid tiers; no native client reviews or live chat",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes + ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor: "Swipeable card looks focused on visual Instagram story layouts",
+      },
+      {
+        feature: "Analytics",
+        getAtMe: "Basic totals on Free; 30-day trends & 14-day daily breakdown on Pro",
+        competitor: "30-day card views and click Insights in-app (extended history on paid tiers)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You strictly prefer designing magazine-style swipeable card decks from your phone and never need a desktop editor.",
+      "An email-only Contact Form Card and mailing-list opt-in on paid tiers cover your needs without slot booking or reviews.",
+      "You want an Instagram-story-inspired visual card aesthetic hosted on an msha.ke URL.",
+    ],
+    chooseGetAtMePoints: [
+      "You want to manage links, sections, cover imagery, and bookings comfortably from both desktop and mobile browsers.",
+      `You want native 30-minute slot booking with owner .ics export, built-in client reviews, referrals, live visitor chat, and 30-day analytics together on Pro (${PRO_PRICE_LABEL}).`,
+      `You want concierge custom domain DNS setup on Pro plus ${THEME_COUNT} built-in dark themes, scheduled link windows, QR sharing, and ${LINK_TEMPLATE_COUNT} one-click link templates starting Free forever.`,
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle on desktop or mobile",
+        description: `Create a Free GetAt.Me account in under 2 minutes with no credit card required, upload your avatar and cover banner, and choose from ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: `Rebuild your card links using ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your portfolio, social, email, and payment links with drag-and-drop ordering (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your msha.ke URL and turn on Pro bookings & custom domain",
+        description: `Replace your msha.ke bio link across Instagram, TikTok, Pinterest, and email signatures, then activate Pro (${PRO_PRICE_LABEL}) for native bookings, client reviews, live chat, 30-day analytics, and concierge custom domain setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I edit my GetAt.Me page on both desktop and mobile unlike Milkshake?",
+        answer:
+          "Yes. GetAt.Me runs in any modern desktop or mobile browser, so you can organize links, collapsible sections, scheduled drops, bookings, and reviews comfortably from a laptop or phone without needing a separate mobile-only app.",
+      },
+      {
+        question: "How does GetAt.Me handle client inquiries and bookings compared to Milkshake?",
+        answer: `While Milkshake relies on outbound booking links or a paid email Contact Form Card, GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking slot request form with owner .ics calendar export, built-in client ratings and reviews, and real-time visitor messaging on one page.`,
+      },
+      {
+        question: "Do I need the highest tier on GetAt.Me to connect a custom domain?",
+        answer: `No. Concierge custom domain DNS setup is included on GetAt.Me Pro (${PRO_PRICE_LABEL}) as well as ProMax (${PROMAX_PRICE_LABEL}), so you do not have to upgrade to a top-tier plan just to host your hub on your own domain.`,
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "beacons", "carrd"],
+    relatedUseCaseSlugs: ["creators", "freelancers"],
+    relatedTemplateSlugs: ["photographer-booking-portfolio", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
 ] as const;
 
 const COMPARISON_BY_SLUG: ReadonlyMap<string, CompetitorComparison> = new Map(

@@ -201,7 +201,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "Add outbound Buy Me a Coffee, Venmo, Cash App, PayPal, or store links directly on your page — GetAt.Me charges zero platform commission on outbound links.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "later-linkinbio", "linktree"],
+    relatedComparisonSlugs: ["beacons", "later-linkinbio", "milkshake", "linktree"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "coaches"],
     relatedTemplateSlugs: ["podcast-newsletter-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -800,6 +800,106 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["coaches", "local-businesses"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "local-service-booking-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "photographer-booking-portfolio",
+    path: "/templates/photographer-booking-portfolio",
+    source: "template_photographer_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Photographer & Video Booking Bio Blueprint",
+    description:
+      "Build a photographer & videographer link-in-bio on GetAt.Me with Rosepine or Tokyo themes, portfolio links, shoot bookings, and client reviews.",
+    eyebrow: "Setup Blueprint · Photo & Video",
+    h1: "Photographer & Videographer Booking Portfolio Bio Blueprint",
+    lead: `Turn Instagram galleries, Pinterest boards, and wedding referrals into booked client shoots. Pair Rosepine or Tokyo dark themes with portfolio and PayPal links on Free, then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute consult bookings, client reviews, live chat, and a custom domain.`,
+    shortName: "Photographer Booking Blueprint",
+    shortSummary:
+      "Rosepine / Tokyo layout recipe pairing portfolio galleries, shoot packages, native 30-min consult bookings, client reviews, and custom domains.",
+    bestFor: "Photographers, videographers, wedding shooters & creative studios",
+    primaryTheme: "rosepine",
+    alternateTheme: "tokyo",
+    mockHandle: "@frame_and_light",
+    mockHeadline: "Frame & Light · Photo + Film",
+    mockBio: "Editorial portraits, weddings & brand films — book a shoot.",
+    mockLinks: [
+      "Book a 30-Min Shoot Consult",
+      "Selected Portfolio Galleries",
+      "Session Packages & FAQ",
+    ],
+    mockHighlightPill: "Shoot Bookings · Client Reviews",
+    recommendedLinkTemplateIds: ["instagram", "youtube", "pinterest", "website", "email", "paypal"],
+    blueprintBlocks: [
+      {
+        title: "Gallery-First Header & Rosepine / Tokyo Theme",
+        description:
+          "Pair a signature cover photo, studio tagline, and event-ready QR code with Rosepine or Tokyo dark themes on Free forever so your imagery stands out.",
+        tier: "free",
+      },
+      {
+        title: "Portfolio, Social & Invoice Link Templates",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, YouTube, Pinterest, Website, Email, and PayPal templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Gallery, Package & Mini-Session Sections",
+        description: `Organize weddings, editorial portraits, brand reels, pricing guides, and seasonal mini-sessions into collapsible sections starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Shoot Consult Booking Form",
+        description:
+          "Capture shoot consultation requests directly on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client Reviews, Live Chat, Analytics & Custom Domain",
+        description:
+          "Feature couple and brand testimonials beside your packages, answer date questions via live messaging, track 30-day clicks, and connect your domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Weekend Shoot Windows, Payment Settings & Rich Posts",
+        description:
+          "Open golden-hour or weekend consult schedules with custom weekly availability, configure appointment payment settings, publish rich showcase posts, and apply for badges on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your studio handle free and apply Rosepine or Tokyo",
+        description: `Sign up free with no credit card required, upload your hero photograph as your cover banner, and select Rosepine or Tokyo from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Instagram, YouTube, Pinterest, Website, Email & PayPal templates",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to send prospective clients directly to your best galleries, video reels, and deposit links without friction.`,
+      },
+      {
+        title: "Activate Pro shoot bookings, client reviews & custom domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute shoot consult requests, display verified client ratings, answer date inquiries in live chat, and launch on your branded studio domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Can photographers open weekend or evening shoot consult slots on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics calendar export, and ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly booking availability for evenings, golden-hour windows, and weekends.`,
+      },
+      {
+        question: "Should I host full high-resolution photo galleries directly inside GetAt.Me?",
+        answer:
+          "Keep your existing high-resolution gallery or proofing provider (such as Pixieset, Pic-Time, or your portfolio site) and link directly to it from GetAt.Me — your dark-themed hub stays fast on mobile while converting visitors with reviews, live chat, and shoot bookings.",
+      },
+      {
+        question: "Does GetAt.Me take a commission on outbound PayPal or shoot deposit links?",
+        answer:
+          "No. Outbound links to PayPal, Venmo, Cash App, or your client invoicing portal carry zero GetAt.Me commissions, and ProMax lets you configure appointment payment settings directly from your dashboard.",
+      },
+    ],
+    relatedComparisonSlugs: ["milkshake", "carrd", "linktree"],
+    relatedUseCaseSlugs: ["freelancers", "creators"],
+    relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

@@ -130,6 +130,9 @@ mock.module("next/navigation", () => ({
 
 import plans from "../.config/plans";
 import HandleLayout from "../app/[handle]/layout";
+import BestLinkInBioAlternatives2026 from "../app/blog/best-link-in-bio-alternatives-2026/page";
+import LinkInBioForConsultants from "../app/blog/link-in-bio-for-consultants/page";
+import LinktreeVsGetatMe from "../app/blog/linktree-vs-getat-me/page";
 import CompareHubPage, {
   dynamic as compareHubDynamic,
   metadata as compareHubMetadata,
@@ -174,6 +177,7 @@ import { LiveTrafficContext } from "../components/features/live-traffic-context"
 import { ProFeatures } from "../components/features/pro-features";
 import { LiveThemePreviewer } from "../components/seo/live-theme-previewer";
 import { MigrationReadinessChecklist } from "../components/seo/migration-readiness-checklist";
+import { ProConversionPreviewStrip } from "../components/seo/pro-conversion-preview-strip";
 import { SeoBreadcrumbs } from "../components/seo/seo-breadcrumbs";
 import { SeoFaqSection } from "../components/seo/seo-faq-section";
 import { UseCaseProPreviewStrip } from "../components/seo/use-case-pro-preview-strip";
@@ -207,6 +211,10 @@ import {
   sanitizeInternalHref,
   shouldTrackSeoUpsellImpression,
 } from "../lib/seo/cta";
+import {
+  PRO_CONVERSION_PREVIEW_SURFACES,
+  evaluateProConversionPreview,
+} from "../lib/seo/pro-conversion-preview";
 import { SEO_HUB_PAGES, getSeoSitemapEntries, resolveRelatedLinks } from "../lib/seo/registry";
 import { SEO_LAST_MODIFIED, SEO_SECTIONS } from "../lib/seo/sections";
 import { buildSitemapEntries } from "../lib/seo/sitemap";
@@ -230,9 +238,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 10;
+const EXPECTED_COMPARISON_COUNT = 11;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 8;
+const EXPECTED_TEMPLATE_COUNT = 9;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -261,7 +269,7 @@ afterEach(() => {
 });
 
 describe("SEO registries, route metadata, prototype pollution, and link graph", () => {
-  test("all 28 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
+  test("all 30 SEO pages have unique paths, sources, titles, descriptions, H1s, and FAQ questions", () => {
     expect(COMPARISON_PAGES).toHaveLength(EXPECTED_COMPARISON_COUNT);
     expect(USE_CASE_PAGES).toHaveLength(EXPECTED_USE_CASE_COUNT);
     expect(TEMPLATE_PAGES).toHaveLength(EXPECTED_TEMPLATE_COUNT);
@@ -596,8 +604,8 @@ describe("Pricing, billing, and shipped-claim integrity across all new SEO code"
   });
 });
 
-describe("SSR rendering of all 28 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
-  test("all 28 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
+describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, and FAQ parity", () => {
+  test("all 30 SEO pages SSR-render a single H1, valid JSON-LD, clean CTA links, and only Clerk-driven prices", async () => {
     const allowedCatalogDollars = new Set(
       PAID_PLAN_ORDER.flatMap((key) => [
         `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
@@ -726,6 +734,8 @@ describe("SSR rendering of all 28 SEO pages, structured JSON-LD, XSS escaping, a
           "bento.me",
           "later",
           "shorby",
+          "milkshake",
+          "msha.ke",
         ]) {
           expect(calcHtml.toLowerCase()).not.toContain(brand);
         }
@@ -773,6 +783,8 @@ describe("SSR rendering of all 28 SEO pages, structured JSON-LD, XSS escaping, a
           "bento.me",
           "later",
           "shorby",
+          "milkshake",
+          "msha.ke",
           "jennings",
           "mack's shack",
           "king's roofing",
@@ -1996,7 +2008,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(inviteProHtml).not.toContain("$");
   });
 
-  test("robots.ts allows all 28 SEO paths and new UI components enforce table & link-text accessibility", async () => {
+  test("robots.ts allows all 30 SEO paths and new UI components enforce table & link-text accessibility", async () => {
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
     const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
@@ -2183,7 +2195,7 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(compareCalcSignedIn).toContain('href="/pricing?source=compare_hub#pro-plan"');
     expect(compareCalcSignedIn).toContain('href="/onboarding"');
 
-    // 6. /features page SSR renders WebPage + BreadcrumbList + SoftwareApplication JSON-LD
+    // 6. /features page SSR renders WebPage + BreadcrumbList + SoftwareApplication JSON-LD & #features-pro-preview
     resetSsrMocks();
     const featuresHtml = renderToStaticMarkup(createElement(FeaturesPage));
     const scriptMatch = featuresHtml.match(
@@ -2201,6 +2213,94 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     expect(types).toContain("SoftwareApplication");
     const webPage = parsedLd["@graph"].find((node) => node["@type"] === "WebPage");
     expect(webPage?.url).toBe(`${SITE_URL}/features`);
+    expect(featuresHtml).toContain('id="features-pro-preview"');
+    expect(featuresHtml).toContain('role="tablist"');
+    expect(featuresHtml).toContain('role="tabpanel"');
+    expect(featuresHtml).toContain('href="/register"');
+    expect(featuresHtml).toContain('href="/pricing?source=features"');
+    expect(featuresHtml).toContain('href="/pricing?source=features#plan-fit-estimator"');
+    expect(featuresHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    expect(featuresHtml).toContain(PLAN_CATALOG.pro.price.annual);
+
+    // 6b. All 3 /blog/* pillar posts SSR-render single H1, valid BlogPosting JSON-LD & #blog-pro-preview
+    const blogCases = [
+      {
+        component: BestLinkInBioAlternatives2026,
+        surface: "blog_alternatives_2026" as const,
+        slug: "best-link-in-bio-alternatives-2026",
+      },
+      {
+        component: LinktreeVsGetatMe,
+        surface: "blog_linktree_vs_getatme" as const,
+        slug: "linktree-vs-getat-me",
+      },
+      {
+        component: LinkInBioForConsultants,
+        surface: "blog_consultants" as const,
+        slug: "link-in-bio-for-consultants",
+      },
+    ];
+    for (const blogCase of blogCases) {
+      resetSsrMocks();
+      const blogHtml = renderToStaticMarkup(createElement(blogCase.component));
+      expect(blogHtml.match(/<h1\b/g) ?? []).toHaveLength(1);
+      const blogLdMatch = blogHtml.match(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+      );
+      expect(blogLdMatch?.[1]).toBeTruthy();
+      const blogLd = JSON.parse(blogLdMatch![1]!) as { "@type": string; url: string };
+      expect(blogLd["@type"]).toBe("BlogPosting");
+      expect(blogLd.url).toBe(`${SITE_URL}/blog/${blogCase.slug}`);
+
+      const previewMatch = blogHtml.match(
+        /<section[^>]*\bid="blog-pro-preview"[^>]*>[\s\S]*?<\/section>/g,
+      );
+      expect(
+        previewMatch,
+        `${blogCase.slug} must render exactly one #blog-pro-preview`,
+      ).toHaveLength(1);
+      const stripHtml = previewMatch![0]!;
+      expect(stripHtml).toContain("not-prose");
+      expect(stripHtml).toContain('role="tablist"');
+      expect(stripHtml).toContain('role="tabpanel"');
+      expect(stripHtml).toContain('href="/register"');
+      expect(stripHtml).toContain(`href="/pricing?source=${blogCase.surface}"`);
+      expect(stripHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+      expect(stripHtml).toContain(PLAN_CATALOG.pro.price.annual);
+      const defaultEval = evaluateProConversionPreview({ surface: blogCase.surface });
+      const allowedPreviewDollars = new Set<string>([
+        ...PAID_PLAN_ORDER.flatMap((key) => [
+          `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
+          `$${PLAN_CATALOG[key].monthlyPrice.toFixed(2)}`,
+        ]),
+        defaultEval.proSavings.annualSavingsDisplay,
+        defaultEval.proSavings.annualBilledTotalDisplay,
+        defaultEval.proSavings.monthlyYearTotalDisplay,
+      ]);
+      for (const m of stripHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+        expect(
+          allowedPreviewDollars.has(m[0]),
+          `${blogCase.slug} #blog-pro-preview rendered unexpected dollar figure ${m[0]}`,
+        ).toBe(true);
+      }
+    }
+
+    // 6c. ProConversionPreviewStrip signed-in state renders /onboarding (never /register)
+    mockClerkAuth = {
+      isLoaded: true,
+      isSignedIn: true,
+      userId: "user_signed_in_pro_preview",
+      has: () => false,
+    };
+    for (const surface of PRO_CONVERSION_PREVIEW_SURFACES) {
+      const signedInStrip = renderToStaticMarkup(
+        createElement(ProConversionPreviewStrip, { surface }),
+      );
+      expect(signedInStrip).not.toContain('href="/register"');
+      expect(signedInStrip).toContain('href="/onboarding"');
+      expect(signedInStrip).toContain(`href="/pricing?source=${surface}"`);
+      expect(signedInStrip).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    }
 
     // 7. UseCaseProPreviewStrip SSR wiring across all 7 use-case slugs (signed-out & signed-in)
     for (const uc of USE_CASE_PAGES) {

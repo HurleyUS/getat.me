@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HandleClaimCtaBox } from "@/components/acquisition/handle-claim-cta-box";
+import { ProConversionPreviewStrip } from "@/components/seo/pro-conversion-preview-strip";
 import { SeoJsonLd } from "@/components/seo/seo-json-ld";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -374,8 +375,8 @@ export default function FeaturesPage() {
         accentColor="border-primary/20 bg-primary/10 text-primary"
       />
 
-      {/* Divider */}
-      <div className="max-w-4xl mx-auto w-full border-t border-border/30" />
+      {/* Interactive Pro Capabilities & Handle Preview */}
+      <ProConversionPreviewStrip surface="features" />
 
       {/* Pro Features */}
       <div className="bg-card/10">

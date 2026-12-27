@@ -364,9 +364,13 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `Yes. ProMax (${PROMAX_PRICE_LABEL}) includes rich media posts so you can share project launches and announcements alongside your links and booking widget.`,
       },
     ],
-    relatedComparisonSlugs: ["carrd", "bento", "linktree"],
+    relatedComparisonSlugs: ["carrd", "milkshake", "bento", "linktree"],
     relatedUseCaseSlugs: ["consultants", "creators"],
-    relatedTemplateSlugs: ["freelancer-portfolio-hub", "consultant-booking-page"],
+    relatedTemplateSlugs: [
+      "freelancer-portfolio-hub",
+      "photographer-booking-portfolio",
+      "consultant-booking-page",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -480,13 +484,17 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "No. Outbound links to Buy Me a Coffee, Venmo, Cash App, PayPal, or your merch store carry zero GetAt.Me platform fees.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "linktree", "bio-link"],
+    relatedComparisonSlugs: ["beacons", "milkshake", "linktree", "bio-link"],
     relatedUseCaseSlugs: [
       "musicians-and-artists",
       "podcasters-and-newsletter-writers",
       "freelancers",
     ],
-    relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "photographer-booking-portfolio",
+      "musician-artist-epk",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
   {

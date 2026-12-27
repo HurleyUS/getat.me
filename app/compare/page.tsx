@@ -33,6 +33,7 @@ export const metadata = buildSeoPageMetadata({
     "bento.me alternative",
     "later linkin.bio alternative",
     "shorby alternative",
+    "milkshake alternative",
     "link in bio comparison 2026",
   ],
 });

@@ -33,6 +33,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Bento.me (Discontinued)](https://getat.me/compare/bento): Migration guide for former Bento.me users following Bento.me's February 13, 2026 shutdown.
 - [GetAt.Me vs Later Linkin.bio](https://getat.me/compare/later-linkinbio): Comparing Later Linkin.bio's scheduler-tied Instagram grid against GetAt.Me's standalone Free plan, native bookings, reviews, and custom domains.
 - [GetAt.Me vs Shorby](https://getat.me/compare/shorby): Comparing Shorby's paid SmartPage hub against GetAt.Me's permanent Free plan, native bookings, client reviews, and concierge custom domains.
+- [GetAt.Me vs Milkshake](https://getat.me/compare/milkshake): Comparing Milkshake's mobile-only card app against GetAt.Me's desktop + mobile editor, native bookings, client reviews, and concierge custom domains.
 
 ## Use Cases
 
@@ -56,6 +57,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Local Service Booking Blueprint](https://getat.me/templates/local-service-booking-hub): Frappe / Tokyo layout recipe for counter QR codes, Google Maps directions, tap-to-call, and native bookings.
 - [Podcast & Newsletter Blueprint](https://getat.me/templates/podcast-newsletter-bio): Tokyo / Tomorrow layout recipe pairing scheduled episode and issue links with sponsor booking requests, reviews, and 30-day analytics.
 - [Fitness Trainer Booking Blueprint](https://getat.me/templates/fitness-trainer-booking-bio): Monokai / Macchiato layout recipe pairing gym QR codes, training offers, native bookings, client reviews, and live chat.
+- [Photographer Booking Blueprint](https://getat.me/templates/photographer-booking-portfolio): Rosepine / Tokyo layout recipe pairing portfolio galleries, shoot packages, native 30-min consult bookings, client reviews, and custom domains.
 
 ## Editorial Blog
 

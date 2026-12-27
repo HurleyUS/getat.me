@@ -3,6 +3,7 @@ import Link from "next/link";
 import plans from "@/config/plans";
 import { HandleClaimCtaBox } from "@/components/acquisition/handle-claim-cta-box";
 import { BlogJsonLd } from "@/components/blog-jsonld";
+import { ProConversionPreviewStrip } from "@/components/seo/pro-conversion-preview-strip";
 import { FREE_LINK_LIMIT } from "@/lib/plans";
 import { SITE_URL, TWITTER_CREATOR, buildRouteOgImage } from "@/lib/structured-data";
 
@@ -147,6 +148,8 @@ export default function LinktreeVsGetatMe() {
             </tbody>
           </table>
         </div>
+
+        <ProConversionPreviewStrip surface="blog_linktree_vs_getatme" />
 
         <h2>Pricing</h2>
         <p>
