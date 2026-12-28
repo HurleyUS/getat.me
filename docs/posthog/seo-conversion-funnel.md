@@ -1,7 +1,7 @@
 # PostHog Conversion Funnel Dashboard (SEO + Free-to-Pro Limit Upsells)
 
 This document and its companion machine-readable definition ([seo-conversion-funnel.dashboard.json](./seo-conversion-funnel.dashboard.json)) define the PostHog dashboard for measuring conversion across:
-- All 38 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`)
+- All 40 static GetAt.Me SEO pages (`compare_*`, `use_case_*` / `use_cases_hub`, and `template_*` / `templates_hub`)
 - Interactive pre-signup conversion tools (`#stack-savings-calculator`, `#use-case-pro-preview`, `#features-pro-preview`, `#compare-hub-handle-preview`, `#use-cases-hub-pro-preview`, `#advertising-pro-preview`, `#privacy-pro-preview`, `#blog-pro-preview`, `#faq-pro-matrix`, `#blog-index-pro-matrix`, `#templates-hub-pro-matrix`, `#contact-pro-matrix`, and `#terms-pro-matrix`)
 - All 9 in-app Free-to-Pro limit upsells across links, analytics, custom domain, and booking
 
@@ -27,7 +27,7 @@ Prior to this follow-up, `trackUpsellViewed` emitted only `surface` (not `source
 1. **Direct-to-Checkout (`upsell_viewed -> checkout_started -> subscribed`)**: Signed-in Free/Premium visitors on SEO pages can click **Upgrade to Pro** directly inside `SeoConversionCta`, opening Clerk Checkout without visiting `/pricing`. In the strict 4-step funnel those conversions do not hit `pricing_viewed`; the 3-step direct funnel captures them.
 2. **Pricing-Entry (`pricing_viewed -> checkout_started -> subscribed`)**: `shouldTrackSeoUpsellImpression` fires `upsell_viewed` only on the lower full-card CTA (`variant="full"`), not the above-the-fold hero CTA (`variant="hero"`). High-intent visitors who click the hero **Compare Plans & Pricing** button immediately go to `/pricing?source=...` without emitting `upsell_viewed`; the pricing-entry funnel captures them.
 
-## 2. Canonical SEO Source Values (38 Pages)
+## 2. Canonical SEO Source Values (40 Pages)
 
 The anchored RE2 filter used across all tiles is:
 
@@ -37,9 +37,9 @@ The anchored RE2 filter used across all tiles is:
 
 Notice the optional `s?` so both plural hub sources (`use_cases_hub`, `templates_hub`) and singular leaf sources (`use_case_*`, `template_*`) are included while unrelated sources (`direct`, `pricing_page`, `pricing_bottom_cta`, `blog_*`, `dashboard_*`, `limit_banner_*`) are excluded:
 
-- **Compare silo (16):** `compare_hub`, `compare_linktree`, `compare_beacons`, `compare_stan_store`, `compare_carrd`, `compare_bio_link`, `compare_campsite`, `compare_taplink`, `compare_bento`, `compare_later_linkinbio`, `compare_shorby`, `compare_milkshake`, `compare_koji`, `compare_hoo_be`, `compare_lnk_bio`, `compare_tap_bio`
+- **Compare silo (17):** `compare_hub`, `compare_linktree`, `compare_beacons`, `compare_stan_store`, `compare_carrd`, `compare_bio_link`, `compare_campsite`, `compare_taplink`, `compare_bento`, `compare_later_linkinbio`, `compare_shorby`, `compare_milkshake`, `compare_koji`, `compare_hoo_be`, `compare_lnk_bio`, `compare_tap_bio`, `compare_bio_site`
 - **Use-case silo (8):** `use_cases_hub`, `use_case_consultants`, `use_case_coaches`, `use_case_freelancers`, `use_case_creators`, `use_case_local_businesses`, `use_case_musicians_and_artists`, `use_case_podcasters_and_newsletters`
-- **Template silo (14):** `templates_hub`, `template_consultant_booking`, `template_creator_media_kit`, `template_freelancer_portfolio`, `template_musician_epk`, `template_coach_discovery_call`, `template_local_service_booking`, `template_podcast_newsletter`, `template_fitness_trainer_booking`, `template_photographer_booking`, `template_real_estate_agent_bio_hub`, `template_hair_stylist_salon_booking`, `template_tattoo_artist_booking`, `template_dj_event_booking`
+- **Template silo (15):** `templates_hub`, `template_consultant_booking`, `template_creator_media_kit`, `template_freelancer_portfolio`, `template_musician_epk`, `template_coach_discovery_call`, `template_local_service_booking`, `template_podcast_newsletter`, `template_fitness_trainer_booking`, `template_photographer_booking`, `template_real_estate_agent_bio_hub`, `template_hair_stylist_salon_booking`, `template_tattoo_artist_booking`, `template_dj_event_booking`, `template_wedding_planner_booking`
 
 ## 2b. Canonical Free-to-Pro Limit Upsell Sources (9 Surfaces Across 4 Limits)
 

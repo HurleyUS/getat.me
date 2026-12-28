@@ -15,6 +15,7 @@ import {
 } from "../lib/plan-fit-estimator";
 import { PLAN_CATALOG, validateCustomDomain } from "../lib/plans";
 import { COMPARISON_PAGES, getComparisonBySlug } from "../lib/seo/comparisons";
+import { SEO_HUB_OG_SUBTITLES } from "../lib/seo/registry";
 import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
 import { formatPreviewCustomDomain } from "../lib/seo/theme-previewer";
 import { getUseCaseBySlug } from "../lib/seo/use-cases";
@@ -69,6 +70,11 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "tap.bio",
   "tap bio",
   "tapbio",
+  "bio.site",
+  "bio site",
+  "biosite",
+  "biosites",
+  "squarespace",
   "mailchimp",
   "substack",
 ];
@@ -526,13 +532,13 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(podcastTpl?.relatedUseCaseSlugs).toContain("podcasters-and-newsletter-writers");
     expect(podcastTpl?.relatedComparisonSlugs).toContain("later-linkinbio");
 
-    // Verify compare hub OG subtitle fits cleanly without truncation (<= 148 chars)
+    // Verify compare hub OG subtitle uses scalable registry copy fitting cleanly without truncation (<= 148 chars)
     const compareOgSrc = await Bun.file(`${rootDir}/app/compare/opengraph-image.tsx`).text();
-    expect(compareOgSrc).toContain("Later Linkin.bio");
-    const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
-    expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
+    expect(compareOgSrc).toContain("SEO_HUB_OG_SUBTITLES.compare");
+    expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
+    expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(15);
-    expect(TEMPLATE_PAGES).toHaveLength(13);
+    expect(COMPARISON_PAGES).toHaveLength(16);
+    expect(TEMPLATE_PAGES).toHaveLength(14);
   });
 });

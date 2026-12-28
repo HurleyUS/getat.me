@@ -17,9 +17,16 @@ import type {
 } from "./types";
 import { USE_CASE_PAGES, getUseCaseSummaries } from "./use-cases";
 
+const COMPARISON_COUNT = COMPARISON_PAGES.length;
+const TEMPLATE_COUNT = TEMPLATE_PAGES.length;
 const THEME_COUNT = BUILT_IN_THEMES.length;
 const LINK_TEMPLATE_COUNT = LINK_TEMPLATES.length;
 const PRO_PRICE_LABEL = `${PLAN_CATALOG.pro.price.annual} annual (${PLAN_CATALOG.pro.price.month} monthly)`;
+
+export const SEO_HUB_OG_SUBTITLES = {
+  compare: `Compare GetAt.Me against ${COMPARISON_COUNT} link-in-bio platforms including Linktree, Beacons, Stan Store, Carrd, and Bio Site.`,
+  templates: `Explore ${TEMPLATE_COUNT} free bio page blueprints, ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} one-click link templates included free on GetAt.Me.`,
+} as const;
 
 const BLOG_CARD_SUMMARIES: ReadonlyMap<BlogSlug, SeoRelatedLinkCard> = new Map([
   [
@@ -66,11 +73,10 @@ export const SEO_HUB_PAGES: {
     changeFrequency: "weekly",
     priority: 0.9,
     title: "Compare GetAt.Me vs Top Link-in-Bio Tools (2026)",
-    description:
-      "Compare GetAt.Me vs Linktree, Beacons, Stan Store, Carrd, Bio.link, Campsite, Taplink, Later, Shorby, Milkshake, Hoo.be, Lnk.Bio, Tap Bio, Koji & Bento.me.",
+    description: `Compare GetAt.Me against ${COMPARISON_COUNT} link-in-bio platforms including Linktree, Beacons, Stan Store, Carrd & Bio Site on pricing, domains & bookings.`,
     eyebrow: "2026 Platform Comparisons",
     h1: "Compare GetAt.Me Against Top Link-in-Bio Alternatives",
-    lead: `Honest, side-by-side comparisons against Linktree, Beacons, Stan Store, Carrd, Bio.link, Campsite.bio, Taplink, Later Linkin.bio, Shorby, Milkshake, Hoo.be, and Lnk.Bio — plus migration guides for discontinued Bento.me, Koji, and Tap Bio — with Free forever and Pro (${PRO_PRICE_LABEL}) tiers.`,
+    lead: `Honest, side-by-side comparisons across ${COMPARISON_COUNT} link-in-bio platforms — including Linktree, Beacons, Stan Store, Carrd, Bio Site, and migration guides for discontinued tools — with Free forever and Pro (${PRO_PRICE_LABEL}) tiers.`,
     faqs: [
       {
         question: "What makes GetAt.Me different from standard link-in-bio directories?",
@@ -123,10 +129,10 @@ export const SEO_HUB_PAGES: {
     changeFrequency: "weekly",
     priority: 0.85,
     title: "Free Link-in-Bio Templates & Setup Blueprints",
-    description: `Browse GetAt.Me link-in-bio setup blueprints, ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} one-click social, music, business, and payment link templates.`,
+    description: `Explore ${TEMPLATE_COUNT} free bio page blueprints, ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} one-click social, music, business & payment link templates on GetAt.Me.`,
     eyebrow: "Themes & Starter Blueprints",
-    h1: `Link-in-Bio Setup Blueprints, ${THEME_COUNT} Themes & ${LINK_TEMPLATE_COUNT} Link Templates`,
-    lead: `Preview proven page layouts, explore all ${THEME_COUNT} built-in dark themes, and browse all ${LINK_TEMPLATE_COUNT} one-click link templates included in GetAt.Me — Free forever to start with Pro (${PRO_PRICE_LABEL}) conversion blocks ready when you are.`,
+    h1: `${TEMPLATE_COUNT} Bio Page Blueprints, ${THEME_COUNT} Themes & ${LINK_TEMPLATE_COUNT} Link Templates`,
+    lead: `Preview ${TEMPLATE_COUNT} proven creator and service-pro layouts, explore all ${THEME_COUNT} built-in dark themes, and browse all ${LINK_TEMPLATE_COUNT} one-click link templates included in GetAt.Me — Free forever to start with Pro (${PRO_PRICE_LABEL}) conversion blocks ready when you are.`,
     faqs: [
       {
         question: `Are all ${THEME_COUNT} built-in themes and ${LINK_TEMPLATE_COUNT} link templates included on the Free plan?`,

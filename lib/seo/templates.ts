@@ -608,6 +608,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "wedding-planner-booking-bio",
       "hair-stylist-salon-booking-bio",
       "real-estate-agent-bio-hub",
       "dj-event-booking-bio",
@@ -915,9 +916,13 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "No. Outbound links to PayPal, Venmo, Cash App, or your client invoicing portal carry zero GetAt.Me commissions, and ProMax lets you configure appointment payment settings directly from your dashboard.",
       },
     ],
-    relatedComparisonSlugs: ["milkshake", "carrd", "linktree"],
+    relatedComparisonSlugs: ["bio-site", "milkshake", "carrd", "linktree"],
     relatedUseCaseSlugs: ["freelancers", "creators"],
-    relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
+    relatedTemplateSlugs: [
+      "wedding-planner-booking-bio",
+      "freelancer-portfolio-hub",
+      "creator-media-kit-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
   {
@@ -1336,7 +1341,115 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: ["linktree", "tap-bio", "beacons"],
     relatedUseCaseSlugs: ["musicians-and-artists", "local-businesses"],
-    relatedTemplateSlugs: ["musician-artist-epk", "local-service-booking-hub"],
+    relatedTemplateSlugs: [
+      "wedding-planner-booking-bio",
+      "musician-artist-epk",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "wedding-planner-booking-bio",
+    path: "/templates/wedding-planner-booking-bio",
+    source: "template_wedding_planner_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Wedding Planner Booking Bio Page Blueprint",
+    description:
+      "Build a wedding planner & event coordinator bio on GetAt.Me with Rosepine or Mocha themes, portfolio & vendor guides, consult bookings & reviews.",
+    eyebrow: "Setup Blueprint · Weddings & Events",
+    h1: "Wedding Planner & Event Coordinator Booking & Portfolio Blueprint",
+    lead: `Turn Instagram real-wedding galleries, Pinterest inspiration boards, and bridal-expo QR scans into booked couple consultations. Launch Free forever with Rosepine or Mocha dark themes, editorial portfolio links, collapsible seasonal inquiry sections, preferred vendor guides, and a printable expo QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute consultation bookings, client star ratings & written testimonials, partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Wedding Planner Blueprint",
+    shortSummary:
+      "Rosepine / Mocha recipe pairing editorial portfolios, vendor guides, seasonal inquiry sections, 30-min consult bookings, reviews & expo QR codes.",
+    bestFor: "Wedding planners, bridal stylists & event coordinators",
+    primaryTheme: "rosepine",
+    alternateTheme: "mocha",
+    mockHandle: "@ivory_aisle",
+    mockHeadline: "Ivory Aisle · Wedding Planning",
+    mockBio: "Editorial weddings, vendor guides & 2027 consult bookings.",
+    mockLinks: [
+      "Book a 30-Min Wedding Consult",
+      "Editorial Wedding Portfolio",
+      "Preferred Venue & Vendor Guide",
+    ],
+    mockHighlightPill: "Consult Bookings · Vendor Guide",
+    recommendedLinkTemplateIds: ["instagram", "pinterest", "website", "calendly", "email", "phone"],
+    blueprintBlocks: [
+      {
+        title: "Editorial Header, Expo QR Card & Rosepine / Mocha Theme",
+        description: `Pair your signature real-wedding cover banner and planning philosophy with Rosepine or Mocha (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR code for bridal expos, venue open houses, and stationery cards.`,
+        tier: "free",
+      },
+      {
+        title: "Portfolio, Pinterest Boards & Seasonal Inquiry Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, Pinterest, Website, Calendly / Booking, Email, and Phone templates — plus scheduled link publish/unpublish windows for seasonal booking openings.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Preferred Vendor Guides & Event Sections",
+        description: `Move beyond the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — neatly grouped inside collapsible sections for Full Planning, Coordination, Real Weddings, and Preferred Venues & Vendors.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Wedding Consultation Slot Requests",
+        description:
+          "Let newly engaged couples book a 30-minute planning discovery call directly on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Partner Referrals, Live Chat & Domain",
+        description:
+          "Feature client star ratings & written testimonials from past couples, cross-refer trusted photographers, florists, and DJs via the client referral network, answer date-availability questions in live chat, track 30-day clicks, and connect your studio domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Consult Hours, Payment Settings & Badges",
+        description:
+          "Open evening or weekend couple consultation windows with custom weekly availability, configure appointment payment settings, publish rich real-wedding recap posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your studio handle free and apply Rosepine or Mocha",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload an editorial wedding cover banner, and choose Rosepine or Mocha from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Portfolio, Seasonal Inquiry & Preferred Vendor Guide links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to share Instagram, Pinterest boards, your editorial portfolio, seasonal availability inquiries, and preferred vendor guide — and print your free QR code for bridal expos and venue showcases.`,
+      },
+      {
+        title: "Activate Pro consult bookings, reviews, referrals & studio domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute couple consult requests with .ics export, showcase client star ratings & written testimonials, cross-refer trusted venues and vendors, chat live with couples, and launch on your branded planning domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can wedding planners schedule seasonal availability or inquiry links on GetAt.Me?",
+        answer: `Yes. Every Free GetAt.Me account includes scheduled link publish and unpublish windows alongside ${THEME_COUNT} built-in dark themes, collapsible sections, and a printable bridal-expo QR code — so your peak-season inquiry link opens and closes automatically.`,
+      },
+      {
+        question:
+          "How do wedding planners handle weekend couple consultations and retainers on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking form (default Mon–Fri 9–5) with owner .ics calendar export ideal for initial couple discovery calls, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening/weekend consultation hours and appointment payment settings. For full wedding planning retainers or proposal portals, link straight to your client CRM or payment URL with zero GetAt.Me commission.`,
+      },
+      {
+        question:
+          "Can event coordinators share preferred vendor guides and partner referrals on one hub?",
+        answer: `Yes. Organize preferred venues, florists, photographers, and DJs inside collapsible sections (with unlimited links on ${PLAN_CATALOG.premium.name}+), and use GetAt.Me Pro's built-in client referral network, client star ratings & written testimonials, live visitor chat, and concierge custom domain setup to convert referrals on one branded URL.`,
+      },
+    ],
+    relatedComparisonSlugs: ["bio-site", "linktree", "carrd"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "photographer-booking-portfolio",
+      "dj-event-booking-bio",
+      "local-service-booking-hub",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

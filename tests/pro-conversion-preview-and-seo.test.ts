@@ -17,6 +17,7 @@ import { LINK_TEMPLATE_BY_ID } from "../lib/link-templates";
 import { PLAN_FIT_BILLING_INTERVALS, computePlanAnnualSavings } from "../lib/plan-fit-estimator";
 import { FREE_LINK_LIMIT, PLAN_CATALOG, validateCustomDomain } from "../lib/plans";
 import { COMPARISON_PAGES, getComparisonBySlug } from "../lib/seo/comparisons";
+import { SEO_HUB_OG_SUBTITLES } from "../lib/seo/registry";
 import {
   PRO_CONVERSION_PREVIEW_ACTIONS,
   PRO_CONVERSION_PREVIEW_CAPABILITIES,
@@ -64,6 +65,11 @@ const FORBIDDEN_PREVIEW_COPY_TOKENS = [
   "tap.bio",
   "tap bio",
   "tapbio",
+  "bio.site",
+  "bio site",
+  "biosite",
+  "biosites",
+  "squarespace",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -469,8 +475,8 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
   });
 
   test("milkshake & photographer-booking-portfolio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(15);
-    expect(TEMPLATE_PAGES).toHaveLength(13);
+    expect(COMPARISON_PAGES).toHaveLength(16);
+    expect(TEMPLATE_PAGES).toHaveLength(14);
     expect(compareOgParams().map((p) => p.slug)).toContain("milkshake");
     expect(templateOgParams().map((p) => p.slug)).toContain("photographer-booking-portfolio");
 
@@ -522,13 +528,11 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
     expect(photoTpl?.relatedUseCaseSlugs).toContain("creators");
     expect(photoTpl?.relatedUseCaseSlugs).toContain("freelancers");
 
-    // Verify compare hub OG subtitle includes Milkshake, Shorby & Later Linkin.bio and fits <= 148 chars
+    // Verify compare hub OG subtitle uses scalable registry copy fitting cleanly without truncation (<= 148 chars)
     const compareOgSrc = await Bun.file(`${rootDir}/app/compare/opengraph-image.tsx`).text();
-    expect(compareOgSrc).toContain("Milkshake");
-    expect(compareOgSrc).toContain("Shorby");
-    expect(compareOgSrc).toContain("Later Linkin.bio");
-    const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
-    expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
+    expect(compareOgSrc).toContain("SEO_HUB_OG_SUBTITLES.compare");
+    expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
+    expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
     // Real 1200x630 PNG rendering for both new OG routes + 404 guard
     for (const response of [
@@ -607,7 +611,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("38 static SEO");
+    expect(dashboard.dashboard.description).toContain("40 static SEO");
     expect(dashboard.dashboard.description).toContain("#features-pro-preview");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
@@ -654,18 +658,20 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "38 static",
-      "(38 Pages)",
-      "Compare silo (16)",
+      "40 static",
+      "(40 Pages)",
+      "Compare silo (17)",
       "compare_milkshake",
       "compare_hoo_be",
       "compare_lnk_bio",
       "compare_tap_bio",
-      "Template silo (14)",
+      "compare_bio_site",
+      "Template silo (15)",
       "template_photographer_booking",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
       "template_dj_event_booking",
+      "template_wedding_planner_booking",
       "#features-pro-preview",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",

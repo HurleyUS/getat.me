@@ -20,6 +20,7 @@ import {
 } from "../lib/plan-fit-estimator";
 import { PLAN_CATALOG, validateCustomDomain } from "../lib/plans";
 import { COMPARISON_PAGES, getComparisonBySlug } from "../lib/seo/comparisons";
+import { SEO_HUB_OG_SUBTITLES } from "../lib/seo/registry";
 import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
 import { formatPreviewCustomDomain } from "../lib/seo/theme-previewer";
 import { USE_CASE_SLUGS } from "../lib/seo/types";
@@ -77,6 +78,11 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "tap.bio",
   "tap bio",
   "tapbio",
+  "bio.site",
+  "bio site",
+  "biosite",
+  "biosites",
+  "squarespace",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -366,8 +372,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(15);
-    expect(TEMPLATE_PAGES).toHaveLength(13);
+    expect(COMPARISON_PAGES).toHaveLength(16);
+    expect(TEMPLATE_PAGES).toHaveLength(14);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -410,12 +416,11 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
     expect(fitnessTpl?.relatedUseCaseSlugs).toContain("local-businesses");
     expect(fitnessTpl?.relatedComparisonSlugs).toContain("shorby");
 
-    // Verify compare hub OG subtitle includes Shorby & Later Linkin.bio and fits <= 148 chars
+    // Verify compare hub OG subtitle uses scalable registry copy fitting cleanly without truncation (<= 148 chars)
     const compareOgSrc = await Bun.file(`${rootDir}/app/compare/opengraph-image.tsx`).text();
-    expect(compareOgSrc).toContain("Shorby");
-    expect(compareOgSrc).toContain("Later Linkin.bio");
-    const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
-    expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
+    expect(compareOgSrc).toContain("SEO_HUB_OG_SUBTITLES.compare");
+    expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
+    expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
     // Real 1200x630 PNG rendering for both new OG routes + 404 guard
     for (const response of [
@@ -494,7 +499,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("38 static SEO");
+    expect(dashboard.dashboard.description).toContain("40 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -572,7 +577,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "38 static",
+      "40 static",
       "compare_shorby",
       "template_fitness_trainer_booking",
       STACK_SAVINGS_INTERACTED_EVENT,

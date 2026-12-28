@@ -22,7 +22,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 ## Platform Comparisons
 
-- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
+- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix across 16 link-in-bio platforms, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
 - [GetAt.Me vs Linktree](https://getat.me/compare/linktree): Native bookings, concierge custom domains, reviews, live messaging, and Pro pricing vs Linktree.
 - [GetAt.Me vs Beacons](https://getat.me/compare/beacons): Flat Pro pricing with no platform seller cut vs Beacons' tiered creator suite.
 - [GetAt.Me vs Stan Store](https://getat.me/compare/stan-store): Permanent Free plan and accessible custom domain vs Stan Store's trial-only storefront.
@@ -38,6 +38,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Hoo.be](https://getat.me/compare/hoo-be): Comparing Hoo.be's invite-rooted creator media bio against GetAt.Me's open Free plan, native bookings, client reviews, live chat, and Pro custom domains.
 - [GetAt.Me vs Lnk.Bio](https://getat.me/compare/lnk-bio): Comparing Lnk.Bio's one-time link tiers and separate domain/booking add-ons against GetAt.Me Pro's bundled bookings, client reviews, live chat, and concierge custom domains.
 - [GetAt.Me vs Tap Bio (Discontinued)](https://getat.me/compare/tap-bio): Migration guide for former Tap Bio users following Tap Bio's October 31, 2026 shutdown.
+- [GetAt.Me vs Bio Site](https://getat.me/compare/bio-site): Comparing Squarespace's Bio Site (bio.site) against GetAt.Me Pro's native custom domain hosting, bookings, client star ratings, referrals, and live visitor chat.
 
 ## Use Cases
 
@@ -52,7 +53,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 ## Templates & Setup Blueprints
 
-- [Templates Hub](https://getat.me/templates): Curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
+- [Templates Hub](https://getat.me/templates): 14 curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
 - [Consultant Booking Blueprint](https://getat.me/templates/consultant-booking-page): Mocha / Tokyo layout recipe for discovery-call booking, client reviews, and custom domain.
 - [Creator Bio Hub Blueprint](https://getat.me/templates/creator-media-kit-bio): Dracula / Frappe layout recipe for social channels, tip jars, scheduled drops, and 30-day analytics.
 - [Freelancer Portfolio Blueprint](https://getat.me/templates/freelancer-portfolio-hub): One / Macchiato layout recipe for case studies, reviews, live project chat, and scoping calls.
@@ -66,6 +67,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Hair Stylist & Salon Blueprint](https://getat.me/templates/hair-stylist-salon-booking-bio): Rosepine / Frappe layout recipe pairing service menu links, hair portfolios, 30-minute consult and chair bookings, client star ratings, and station QR codes.
 - [Tattoo Artist Booking Blueprint](https://getat.me/templates/tattoo-artist-booking-bio): Dracula / Rosepine layout recipe pairing portfolio and scheduled flash drop links, deposit URLs, 30-minute consult bookings, client star ratings, and studio QR codes.
 - [DJ & Event Booking Blueprint](https://getat.me/templates/dj-event-booking-bio): Tokyo / Dracula layout recipe pairing live mixes, press kit EPK, scheduled gig links, deposit URLs, 30-minute event consult bookings, client star ratings, and booth QR codes.
+- [Wedding Planner Blueprint](https://getat.me/templates/wedding-planner-booking-bio): Rosepine / Mocha layout recipe pairing editorial wedding portfolios, seasonal inquiry sections, preferred vendor guides, 30-minute couple consult bookings, client star ratings, and bridal-expo QR codes.
 
 ## Editorial Blog
 

@@ -226,7 +226,12 @@ import {
   PRO_CONVERSION_PREVIEW_SURFACES,
   evaluateProConversionPreview,
 } from "../lib/seo/pro-conversion-preview";
-import { SEO_HUB_PAGES, getSeoSitemapEntries, resolveRelatedLinks } from "../lib/seo/registry";
+import {
+  SEO_HUB_OG_SUBTITLES,
+  SEO_HUB_PAGES,
+  getSeoSitemapEntries,
+  resolveRelatedLinks,
+} from "../lib/seo/registry";
 import { SEO_LAST_MODIFIED, SEO_SECTIONS } from "../lib/seo/sections";
 import { buildSitemapEntries } from "../lib/seo/sitemap";
 import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
@@ -249,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 15;
+const EXPECTED_COMPARISON_COUNT = 16;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 13;
+const EXPECTED_TEMPLATE_COUNT = 14;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -321,6 +326,16 @@ describe("SEO registries, route metadata, prototype pollution, and link graph", 
         expect(faq.answer.length).toBeGreaterThan(40);
       }
     }
+
+    // Scalable hub summaries & OG subtitles keep generous length headroom as catalog grows
+    expect(SEO_HUB_PAGES.compare.description).toContain(`${COMPARISON_PAGES.length}`);
+    expect(SEO_HUB_PAGES.compare.description.length).toBeLessThanOrEqual(150);
+    expect(SEO_HUB_PAGES.templates.description).toContain(`${TEMPLATE_PAGES.length}`);
+    expect(SEO_HUB_PAGES.templates.description.length).toBeLessThanOrEqual(150);
+    expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
+    expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
+    expect(SEO_HUB_OG_SUBTITLES.templates).toContain(`${TEMPLATE_PAGES.length}`);
+    expect(SEO_HUB_OG_SUBTITLES.templates.length).toBeLessThanOrEqual(148);
   });
 
   test("real exported hub metadata and dynamic generateMetadata satisfy SEO length, canonical, OG, and Twitter invariants", async () => {
@@ -790,6 +805,11 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "tap.bio",
         "tap bio",
         "tapbio",
+        "bio.site",
+        "bio site",
+        "biosite",
+        "biosites",
+        "squarespace",
         "jennings",
         "mack's shack",
         "king's roofing",
@@ -853,6 +873,23 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(outsideInteractiveHtml).toContain('id="head-to-head-guides-heading"');
         expect(outsideInteractiveHtml).toContain('id="compare-hub-faq-heading"');
         expect(outsideInteractiveHtml).toContain('id="compare-hub-related-heading"');
+        // Verify dynamic <table> <caption className="sr-only"> & CollectionPage ItemList list all 16 comparisons
+        const compareCaptionMatch = outsideInteractiveHtml.match(
+          /<caption class="sr-only">([\s\S]*?)<\/caption>/,
+        );
+        expect(compareCaptionMatch?.[1]).toBeTruthy();
+        for (const comp of COMPARISON_PAGES) {
+          expect(compareCaptionMatch![1]).toContain(comp.competitorName);
+        }
+        const compareItemList = parsedLd["@graph"].find((node) => node["@type"] === "ItemList") as {
+          numberOfItems?: number;
+          itemListElement?: Array<{ url?: string; name?: string }>;
+        };
+        expect(compareItemList?.numberOfItems).toBe(COMPARISON_PAGES.length);
+        const compareItemUrls = new Set(compareItemList?.itemListElement?.map((item) => item.url));
+        for (const comp of COMPARISON_PAGES) {
+          expect(compareItemUrls.has(toCanonicalUrl(comp.path))).toBe(true);
+        }
         for (const match of outsideInteractiveHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
             allowedCatalogDollars.has(match[0]),
@@ -939,6 +976,20 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(outsideInteractiveHtml).toContain('id="link-templates-catalog-heading"');
         expect(outsideInteractiveHtml).toContain('id="templates-hub-faq-heading"');
         expect(outsideInteractiveHtml).toContain('id="templates-hub-related-heading"');
+        // Verify CollectionPage ItemList covers all 14 setup blueprints
+        const templatesItemList = parsedLd["@graph"].find(
+          (node) => node["@type"] === "ItemList",
+        ) as {
+          numberOfItems?: number;
+          itemListElement?: Array<{ url?: string; name?: string }>;
+        };
+        expect(templatesItemList?.numberOfItems).toBe(TEMPLATE_PAGES.length);
+        const templateItemUrls = new Set(
+          templatesItemList?.itemListElement?.map((item) => item.url),
+        );
+        for (const tpl of TEMPLATE_PAGES) {
+          expect(templateItemUrls.has(toCanonicalUrl(tpl.path))).toBe(true);
+        }
         for (const match of outsideInteractiveHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
             allowedCatalogDollars.has(match[0]),

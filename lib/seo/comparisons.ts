@@ -130,7 +130,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. Keep your Linktree live while you build your GetAt.Me page, then update the single bio URL in Instagram, TikTok, LinkedIn, and YouTube once you preview your new page.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "stan-store", "bio-link"],
+    relatedComparisonSlugs: ["beacons", "stan-store", "bio-site", "bio-link"],
     relatedUseCaseSlugs: ["consultants", "creators", "musicians-and-artists"],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -491,9 +491,13 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Unlike Carrd's annual-only billing, GetAt.Me lets you pay monthly (${PLAN_CATALOG.pro.price.month} for Pro) or save with annual billing (${PLAN_CATALOG.pro.price.annual} for Pro), and switch or cancel anytime.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "taplink", "bento"],
+    relatedComparisonSlugs: ["bio-site", "linktree", "taplink", "bento"],
     relatedUseCaseSlugs: ["freelancers", "local-businesses"],
-    relatedTemplateSlugs: ["freelancer-portfolio-hub", "local-service-booking-hub"],
+    relatedTemplateSlugs: [
+      "freelancer-portfolio-hub",
+      "local-service-booking-hub",
+      "wedding-planner-booking-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -1293,7 +1297,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `No. Concierge custom domain DNS setup is included on GetAt.Me Pro (${PRO_PRICE_LABEL}) as well as ProMax (${PROMAX_PRICE_LABEL}), so you do not have to upgrade to a top-tier plan just to host your hub on your own domain.`,
       },
     ],
-    relatedComparisonSlugs: ["tap-bio", "linktree", "beacons", "carrd"],
+    relatedComparisonSlugs: ["bio-site", "tap-bio", "linktree", "beacons", "carrd"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: [
       "photographer-booking-portfolio",
@@ -1820,6 +1824,144 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: ["milkshake", "bento", "koji"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
     relatedTemplateSlugs: ["dj-event-booking-bio", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "bio-site",
+    path: "/compare/bio-site",
+    source: "compare_bio_site",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Bio Site (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Bio Site by Squarespace on custom domains, native bookings, client reviews, live chat, payment link fees, and Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Bio Site: Custom Domain & Client Hub vs Squarespace Bio Page",
+    lead: `Bio Sites by Squarespace (bio.site, built alongside Squarespace's Unfold ecosystem) offers free visual link pages on bio.site URLs without requiring a full website plan, while keeping standalone pages on bio.site addresses and focusing on embeds and monetization blocks over live client relationships. GetAt.Me starts Free forever and bundles native custom domain hosting with concierge DNS setup, 30-minute bookings, client star ratings & written testimonials, referrals, live visitor chat, and 30-day analytics into Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Bio Site",
+    competitorCategory: "Squarespace Link-in-Bio",
+    shortSummary:
+      "Compare Squarespace's Bio Site (bio.site) against GetAt.Me Pro's concierge custom domain, native bookings, client reviews & live chat.",
+    verdictHeadline:
+      "Choose GetAt.Me for native custom domain hosting, client reviews & live visitor chat",
+    verdictBody: `Bio Sites by Squarespace (bio.site — separate from Bio.link) is a clean free pick if you want unlimited links, Unfold/Squarespace design templates, mailing-list capture, or social embeds on a bio.site URL. Once you want your bio hub natively hosted on your own custom domain (without forwarding tricks or a full Squarespace website subscription), paired with client star ratings & written testimonials, a client referral network, live visitor chat, and zero GetAt.Me commission on outbound tip or deposit links, GetAt.Me Pro (${PRO_PRICE_LABEL}) puts the complete conversion stack in one place.`,
+    competitorFreeTier:
+      "Free bio.site pages with unlimited links, Squarespace/Unfold templates & basic stats (check biosites.com)",
+    competitorPaidSummary:
+      "Free core builder (standalone Bio Sites Pro retired); platform fees apply to built-in monetization blocks, or upgrade to a full Squarespace website plan (check biosites.com)",
+    competitorCustomDomain:
+      "Hosted on bio.site URLs; custom domains require domain forwarding/redirecting or a full paid Squarespace website plan",
+    competitorBooking:
+      "Built-in appointment scheduling / Squarespace ecosystem integrations (check biosites.com for current limits and fees)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Free bio.site pages with unlimited links, Squarespace/Unfold templates, social embeds & basic stats",
+      },
+      {
+        feature: "Pricing & upgrade path",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Free core Bio Sites builder (standalone Bio Sites Pro discontinued); monetization blocks carry platform transaction fees, and full sites/Acuity require separate paid Squarespace plans (check biosites.com)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Native custom domain hosting included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup",
+        competitor:
+          "Standalone pages stay on bio.site/yourname; custom domains rely on URL forwarding/redirecting or moving onto a full paid Squarespace website",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom schedules & payment settings on ProMax",
+        competitor:
+          "Built-in appointment scheduling and Squarespace/Acuity ecosystem workflows (check biosites.com for current terms)",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe:
+          "Built-in client star ratings, written testimonials, client referral network & real-time visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focused on link layouts, media embeds, mailing-list capture & monetization blocks; no native client review showcase, referral network, or live visitor chat",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections, scheduled links & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Curated Squarespace & Unfold visual templates with custom font, color, and layout options",
+      },
+      {
+        feature: "Payment & tip links",
+        getAtMe:
+          "Zero GetAt.Me platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or store URLs across all tiers",
+        competitor:
+          "Built-in Stripe/PayPal monetization blocks (tips, crowdfunding, digital downloads) carry Bio Sites platform transaction fees in addition to processor fees (check biosites.com)",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor: "Built-in views & link-click analytics inside the Bio Sites / Unfold dashboard",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want an immediately free bio.site URL with unlimited outbound links, Squarespace/Unfold editorial styling, mailing-list sign-up, or social feed embeds without needing native custom domain hosting.",
+      "You already run a Squarespace website or use the Unfold app and want to manage multiple bio.site pages or sell digital downloads and tips inside Squarespace's ecosystem.",
+      "You do not need built-in client star ratings & written testimonials, a client referral network, or real-time visitor chat on your bio page.",
+    ],
+    chooseGetAtMePoints: [
+      `You want native custom domain hosting with hands-on concierge DNS setup included on GetAt.Me Pro (${PRO_PRICE_LABEL}) instead of staying on bio.site URLs or paying for a full website builder.`,
+      "You want visitors to book 30-minute consults (with owner .ics calendar export), read client star ratings & written testimonials, explore partner referrals, and message you in live chat on one mobile hub.",
+      `You want zero GetAt.Me commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or checkout URLs plus ${THEME_COUNT} dark themes, collapsible sections, scheduled links, QR codes, and ${LINK_TEMPLATE_COUNT} one-click templates starting Free forever.`,
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Rosepine, Mocha, or Tokyo).`,
+      },
+      {
+        title: `Rebuild your core links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your portfolio, social, vendor guide, booking, and zero-commission payment links using collapsible sections and scheduled links (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your bio.site link and connect your custom domain on Pro",
+        description: `Replace your bio.site URL across Instagram, TikTok, Pinterest, and YouTube — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, referrals, live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How is Bio Site (bio.site by Squarespace) different from Bio.link?",
+        answer:
+          "Bio Sites (bio.site) is Squarespace's link-in-bio builder connected to the Unfold app ecosystem, whereas Bio.link is a separate minimalist link-list platform. GetAt.Me maintains dedicated head-to-head comparisons for both platforms so you can evaluate exact differences.",
+      },
+      {
+        question: "Can I host a Squarespace Bio Site directly on my own custom domain?",
+        answer: `Standalone Bio Sites are hosted on bio.site/yourname URLs, and using a custom domain typically requires domain forwarding/redirecting or building a page on a full paid Squarespace website plan. GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}) include native custom domain hosting with hands-on concierge DNS setup.`,
+      },
+      {
+        question:
+          "Does GetAt.Me take a platform fee on tips or payment links like Bio Sites monetization blocks?",
+        answer:
+          "No. GetAt.Me charges zero platform commission on outbound links to Venmo, Cash App, PayPal, Buy Me a Coffee, or your own contract and checkout portals across Free, Premium, Pro, and ProMax.",
+      },
+      {
+        question:
+          "What client-conversion features does GetAt.Me Pro include that Bio Site does not?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) bundles native custom domain hosting, a 30-minute booking form (default Mon–Fri 9–5 + owner .ics export), client star ratings & written testimonials, a client referral network, real-time visitor messaging, and 30-day daily analytics — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["carrd", "linktree", "milkshake", "bio-link"],
+    relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses"],
+    relatedTemplateSlugs: [
+      "wedding-planner-booking-bio",
+      "photographer-booking-portfolio",
+      "creator-media-kit-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

@@ -39,6 +39,8 @@ export const metadata = buildSeoPageMetadata({
     "hoo.be alternative",
     "lnk.bio alternative",
     "tap bio alternative",
+    "bio site alternative",
+    "squarespace bio sites alternative",
     "link in bio comparison 2026",
   ],
 });
@@ -108,6 +110,10 @@ export default function CompareHubPage() {
             </p>
           </div>
 
+          <p className="mb-0 text-xs text-muted-foreground md:hidden">
+            Swipe horizontally to compare all columns.
+          </p>
+
           <div
             className="overflow-x-auto rounded-xl border border-border bg-card focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             tabIndex={0}
@@ -156,7 +162,10 @@ export default function CompareHubPage() {
                 {COMPARISON_PAGES.map((item) => (
                   <tr key={item.slug}>
                     <th scope="row" className="p-4 align-top font-semibold text-foreground">
-                      <Link href={item.path} className="font-semibold text-primary hover:underline">
+                      <Link
+                        href={item.path}
+                        className="inline-flex min-h-11 min-w-11 items-start font-semibold text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:rounded-xs sm:min-h-0 sm:min-w-0"
+                      >
                         {item.competitorName}
                       </Link>
                     </th>

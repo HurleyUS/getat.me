@@ -42,6 +42,8 @@ export const metadata = buildSeoPageMetadata({
     "tattoo booking link in bio",
     "dj link in bio",
     "event dj booking link in bio",
+    "wedding planner link in bio",
+    "wedding planner booking link in bio",
   ],
 });
 
@@ -79,7 +81,7 @@ export default function TemplatesHubPage() {
         eyebrow={hub.eyebrow}
         h1={hub.h1}
         lead={hub.lead}
-        updatedLabel={`All ${BUILT_IN_THEMES.length} built-in dark themes & ${LINK_TEMPLATES.length} one-click link templates included on Free`}
+        updatedLabel={`${TEMPLATE_PAGES.length} setup blueprints · All ${BUILT_IN_THEMES.length} dark themes & ${LINK_TEMPLATES.length} link templates included Free`}
         actions={
           <SeoConversionCta
             variant="hero"
