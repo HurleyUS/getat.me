@@ -130,6 +130,7 @@ mock.module("next/navigation", () => ({
 
 import plans from "../.config/plans";
 import HandleLayout from "../app/[handle]/layout";
+import AdvertisingPage from "../app/advertising/page";
 import BestLinkInBioAlternatives2026 from "../app/blog/best-link-in-bio-alternatives-2026/page";
 import LinkInBioForConsultants from "../app/blog/link-in-bio-for-consultants/page";
 import LinktreeVsGetatMe from "../app/blog/linktree-vs-getat-me/page";
@@ -144,6 +145,7 @@ import CompetitorComparisonPage, {
   generateMetadata as generateCompareMetadata,
   generateStaticParams as generateCompareParams,
 } from "../app/compare/[slug]/page";
+import ContactPage from "../app/contact/page";
 import FAQPage from "../app/faq/page";
 import FeaturesPage from "../app/features/page";
 import robots from "../app/robots";
@@ -245,9 +247,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 13;
+const EXPECTED_COMPARISON_COUNT = 14;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 11;
+const EXPECTED_TEMPLATE_COUNT = 12;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -770,6 +772,8 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "withkoji",
         "hoo.be",
         "hoobe",
+        "lnk.bio",
+        "lnkbio",
         "jennings",
         "mack's shack",
         "king's roofing",
@@ -2575,6 +2579,81 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       expect(signedInMatrixHtml).toContain('href="/onboarding"');
       expect(signedInMatrixHtml).toContain(`href="/pricing?source=${surface}"`);
       expect(signedInMatrixHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    }
+
+    // 9. /advertising (#advertising-pro-preview) & /contact (#contact-pro-matrix) SSR rendering + no-regression guards
+    resetSsrMocks();
+    const advertisingHtml = renderToStaticMarkup(createElement(AdvertisingPage));
+    expect(advertisingHtml.match(/<h1\b/g) ?? []).toHaveLength(1);
+    expect(advertisingHtml).toContain("Why advertise with us");
+    expect(advertisingHtml).toContain("How it works");
+    expect(advertisingHtml).toContain("Ready to partner?");
+    expect(advertisingHtml).toContain('href="/contact"');
+    const advertisingPreviewMatches =
+      advertisingHtml.match(
+        /<section[^>]*\bid="advertising-pro-preview"[^>]*>[\s\S]*?<\/section>/g,
+      ) ?? [];
+    expect(advertisingPreviewMatches).toHaveLength(1);
+    const advertisingPreviewHtml = advertisingPreviewMatches[0]!;
+    const advertisingPreviewInner = advertisingPreviewHtml.slice(
+      advertisingPreviewHtml.indexOf(">") + 1,
+      advertisingPreviewHtml.lastIndexOf("</section>"),
+    );
+    expect(advertisingPreviewInner).not.toContain("<section");
+    expect(advertisingPreviewHtml).toContain('role="tablist"');
+    expect(advertisingPreviewHtml).toContain('role="tabpanel"');
+    expect(advertisingPreviewHtml).toContain('href="/register"');
+    expect(advertisingPreviewHtml).toContain('href="/pricing?source=advertising"');
+    expect(advertisingPreviewHtml).toContain(
+      'href="/pricing?source=advertising#plan-fit-estimator"',
+    );
+    expect(advertisingPreviewHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    const advertisingDefaultEval = evaluateProConversionPreview({ surface: "advertising" });
+    const allowedAdvertisingDollars = new Set<string>([
+      ...PAID_PLAN_ORDER.flatMap((key) => [
+        `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
+        `$${PLAN_CATALOG[key].monthlyPrice.toFixed(2)}`,
+      ]),
+      advertisingDefaultEval.proSavings.annualSavingsDisplay,
+      advertisingDefaultEval.proSavings.annualBilledTotalDisplay,
+      advertisingDefaultEval.proSavings.monthlyYearTotalDisplay,
+    ]);
+    for (const m of advertisingPreviewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+      expect(
+        allowedAdvertisingDollars.has(m[0]),
+        `/advertising #advertising-pro-preview rendered unexpected dollar figure ${m[0]}`,
+      ).toBe(true);
+    }
+
+    resetSsrMocks();
+    const contactHtml = renderToStaticMarkup(createElement(ContactPage));
+    expect(contactHtml.match(/<h1\b/g) ?? []).toHaveLength(1);
+    expect(contactHtml).toContain("How can we help?");
+    expect(contactHtml).toContain('id="contact-name"');
+    expect(contactHtml).toContain('id="contact-email"');
+    expect(contactHtml).toContain('id="contact-subject"');
+    expect(contactHtml).toContain('id="contact-message"');
+    expect(contactHtml).toContain('name="website"');
+    expect(contactHtml).toContain('href="/faq"');
+    const contactMatrixMatches =
+      contactHtml.match(/<section[^>]*\bid="contact-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+    expect(contactMatrixMatches).toHaveLength(1);
+    const contactMatrixHtml = contactMatrixMatches[0]!;
+    const contactMatrixInner = contactMatrixHtml.slice(
+      contactMatrixHtml.indexOf(">") + 1,
+      contactMatrixHtml.lastIndexOf("</section>"),
+    );
+    expect(contactMatrixInner).not.toContain("<section");
+    expect(contactMatrixHtml).toContain("<table");
+    expect(contactMatrixHtml).toContain('href="/register"');
+    expect(contactMatrixHtml).toContain('href="/pricing?source=contact"');
+    expect(contactMatrixHtml).toContain('href="/pricing?source=contact#plan-fit-estimator"');
+    expect(contactMatrixHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    for (const m of contactMatrixHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+      expect(
+        allowedMatrixDollars.has(m[0]),
+        `/contact #contact-pro-matrix rendered unexpected dollar figure ${m[0]}`,
+      ).toBe(true);
     }
   });
 });

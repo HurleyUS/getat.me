@@ -38,6 +38,8 @@ export const metadata = buildSeoPageMetadata({
     "real estate agent link in bio",
     "hair stylist link in bio",
     "salon booking link in bio",
+    "tattoo artist link in bio",
+    "tattoo booking link in bio",
   ],
 });
 

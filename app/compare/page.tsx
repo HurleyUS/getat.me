@@ -37,6 +37,7 @@ export const metadata = buildSeoPageMetadata({
     "milkshake alternative",
     "koji alternative",
     "hoo.be alternative",
+    "lnk.bio alternative",
     "link in bio comparison 2026",
   ],
 });

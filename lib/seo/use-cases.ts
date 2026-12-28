@@ -373,6 +373,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
       "photographer-booking-portfolio",
+      "tattoo-artist-booking-bio",
       "consultant-booking-page",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -488,7 +489,15 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "No. Outbound links to Buy Me a Coffee, Venmo, Cash App, PayPal, or your merch store carry zero GetAt.Me platform fees.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "hoo-be", "koji", "milkshake", "linktree", "bio-link"],
+    relatedComparisonSlugs: [
+      "beacons",
+      "hoo-be",
+      "lnk-bio",
+      "koji",
+      "milkshake",
+      "linktree",
+      "bio-link",
+    ],
     relatedUseCaseSlugs: [
       "musicians-and-artists",
       "podcasters-and-newsletter-writers",
@@ -622,6 +631,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "hair-stylist-salon-booking-bio",
+      "tattoo-artist-booking-bio",
       "real-estate-agent-bio-hub",
       "fitness-trainer-booking-bio",
     ],

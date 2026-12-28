@@ -64,6 +64,8 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "withkoji",
   "hoo.be",
   "hoobe",
+  "lnk.bio",
+  "lnkbio",
   "mailchimp",
   "substack",
 ];
@@ -527,7 +529,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
     expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(13);
-    expect(TEMPLATE_PAGES).toHaveLength(11);
+    expect(COMPARISON_PAGES).toHaveLength(14);
+    expect(TEMPLATE_PAGES).toHaveLength(12);
   });
 });

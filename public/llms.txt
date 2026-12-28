@@ -36,6 +36,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Milkshake](https://getat.me/compare/milkshake): Comparing Milkshake's mobile-only card app against GetAt.Me's desktop + mobile editor, native bookings, client reviews, and concierge custom domains.
 - [GetAt.Me vs Koji (Discontinued)](https://getat.me/compare/koji): Migration guide for former Koji creators following Koji's January 31, 2024 shutdown after Linktree's acquisition.
 - [GetAt.Me vs Hoo.be](https://getat.me/compare/hoo-be): Comparing Hoo.be's invite-rooted creator media bio against GetAt.Me's open Free plan, native bookings, client reviews, live chat, and Pro custom domains.
+- [GetAt.Me vs Lnk.Bio](https://getat.me/compare/lnk-bio): Comparing Lnk.Bio's one-time link tiers and separate domain/booking add-ons against GetAt.Me Pro's bundled bookings, client reviews, live chat, and concierge custom domains.
 
 ## Use Cases
 
@@ -62,6 +63,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Photographer Booking Blueprint](https://getat.me/templates/photographer-booking-portfolio): Rosepine / Tokyo layout recipe pairing portfolio galleries, shoot packages, native 30-min consult bookings, client reviews, and custom domains.
 - [Real Estate Agent Blueprint](https://getat.me/templates/real-estate-agent-bio-hub): Mocha / Tokyo layout recipe pairing active listing links, buyer and seller consult bookings, verified client reviews, and yard-sign QR codes.
 - [Hair Stylist & Salon Blueprint](https://getat.me/templates/hair-stylist-salon-booking-bio): Rosepine / Frappe layout recipe pairing service menu links, hair portfolios, 30-minute consult and chair bookings, client star ratings, and station QR codes.
+- [Tattoo Artist Booking Blueprint](https://getat.me/templates/tattoo-artist-booking-bio): Dracula / Rosepine layout recipe pairing portfolio and scheduled flash drop links, deposit URLs, 30-minute consult bookings, client star ratings, and studio QR codes.
 
 ## Editorial Blog
 
@@ -72,8 +74,8 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 ## Company, Legal & Discovery
 
-- [Contact](https://getat.me/contact): Support, billing inquiries, and concierge custom domain assistance.
-- [Advertising](https://getat.me/advertising): Sponsorship and partnership inquiries for GetAt.Me.
+- [Contact](https://getat.me/contact): Support, billing inquiries, concierge custom domain assistance, and a self-serve Free vs Pro plan comparison matrix.
+- [Advertising](https://getat.me/advertising): Sponsorship and partnership inquiries for GetAt.Me, plus an interactive handle and Pro capability preview for creators and service pros.
 - [Privacy Policy](https://getat.me/privacy): Data handling, security, and privacy commitments.
 - [Terms of Service](https://getat.me/terms): Platform terms and acceptable use policies.
 - [XML Sitemap](https://getat.me/sitemap.xml): Machine-readable sitemap of public marketing pages and public creator profiles.

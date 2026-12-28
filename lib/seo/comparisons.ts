@@ -595,7 +595,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Choose GetAt.Me ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), which removes the ${FREE_LINK_LIMIT}-link Free cap without paying for full Pro conversion tools until you need them.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "bento", "campsite"],
+    relatedComparisonSlugs: ["linktree", "lnk-bio", "bento", "campsite"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -1546,6 +1546,140 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: ["beacons", "linktree", "koji"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "lnk-bio",
+    path: "/compare/lnk-bio",
+    source: "compare_lnk_bio",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Lnk.Bio (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Lnk.Bio on custom domains, native bookings, client reviews, live chat, one-time vs subscription plans, and Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Lnk.Bio: All-in-One Conversion Hub vs Link Page",
+    lead: `Lnk.Bio is well known for unlimited free links and low-cost one-time link tiers, while charging separately for external custom domains or booking add-ons and focusing on link lists rather than live client engagement. GetAt.Me starts Free forever and bundles unlimited links, native 30-minute bookings, client star ratings & testimonials, referral network, live visitor chat, 30-day analytics, and concierge custom domain DNS setup into one predictable Pro plan (${PRO_PRICE_LABEL}).`,
+    competitorName: "Lnk.Bio",
+    competitorCategory: "Lifetime-Tier Link-in-Bio",
+    shortSummary:
+      "Compare Lnk.Bio's one-time tiers & separate domain/booking add-ons against GetAt.Me Pro's bundled bookings, reviews, live chat & custom domain.",
+    verdictHeadline:
+      "Choose GetAt.Me for bundled native bookings, client reviews, live chat & concierge DNS",
+    verdictBody: `Lnk.Bio shines if you strictly want an inexpensive one-time upgrade for an outbound link directory on lnk.bio without live chat or client reviews. Once you want an external custom domain, native appointment booking, client star ratings & testimonials, referrals, and live visitor chat working together without stacking separate add-ons or annual domain renewals, GetAt.Me Pro (${PRO_PRICE_LABEL}) delivers the full client-conversion hub under one transparent plan.`,
+    competitorFreeTier:
+      "Free lnk.bio profile with unlimited links, basic stats, and Lnk.Bio branding (check lnk.bio)",
+    competitorPaidSummary:
+      "Mini (monthly or one-time), Unique (one-time lifetime), and annual Ultra tiers plus optional add-ons (check lnk.bio)",
+    competitorCustomDomain:
+      "Separate annual external custom-domain add-on or first-year .bio domain promo on Unique/Ultra that renews annually",
+    competitorBooking:
+      "Booking calendar offered as a paid add-on or bundled into higher annual tiers (e.g., Ultra)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor: "Free lnk.bio profile with unlimited links, basic stats, and Lnk.Bio branding",
+      },
+      {
+        feature: "Paid pricing model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Mini (monthly or one-time), Unique (one-time lifetime), and annual Ultra tiers (check lnk.bio for current rates)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup (no separate domain add-on fee)",
+        competitor:
+          "External custom domains billed as a separate annual add-on, or promotional first-year .bio domain on Unique/Ultra with annual renewal",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom schedules on ProMax",
+        competitor:
+          "Booking calendar available as a paid add-on or bundled into higher annual tiers (such as Ultra)",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe:
+          "Built-in client star ratings, written testimonials, referral network & real-time visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focused on link directories, grids, and embeds; no built-in client review showcase or live visitor chat",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Large visual theme/icon library with layout presets and Instagram-style grid blocks",
+      },
+      {
+        feature: "Payment & tip links",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or store URLs across all tiers",
+        competitor:
+          "Supports outbound payment links and shop/donation blocks depending on plan tier",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor: "Basic stats on Free; expanded analytics and click tracking on paid tiers",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You strictly want unlimited free outbound links on a lnk.bio URL or a one-time Mini/Unique payment for a static link directory without live chat or client reviews.",
+      "You specifically want Lnk.Bio's first-year promotional .bio domain bundle or large icon/grid library and are comfortable paying separate add-on renewals for external domains or bookings.",
+      "You manage multiple client link lists on Lnk.Bio's annual Ultra tier and prefer grid-style Instagram link directories.",
+    ],
+    chooseGetAtMePoints: [
+      `You want concierge custom domain DNS setup, native 30-minute booking with owner .ics export, client star ratings & testimonials, live visitor chat, referrals, and 30-day analytics bundled into one Pro plan (${PRO_PRICE_LABEL}) instead of stacking add-ons.`,
+      `You want a fast, dark-mode client-conversion hub starting Free forever (${THEME_COUNT} built-in themes, collapsible sections, scheduled links, QR sharing & ${LINK_TEMPLATE_COUNT} one-click templates) with ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) if you only need unlimited links.`,
+      `You want a clear upgrade path to ProMax (${PROMAX_PRICE_LABEL}) for custom weekly booking availability, appointment payment settings, rich media posts, and Verified & Vetted badge applications.`,
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and apply a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Mocha, Dracula, or Tokyo).`,
+      },
+      {
+        title: `Organize your priority links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Rebuild your social, portfolio, booking, and zero-commission payment links using collapsible sections and drag-and-drop ordering (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your lnk.bio URL and activate Pro bookings & concierge DNS",
+        description: `Replace your lnk.bio link across Instagram, TikTok, YouTube, and X, then turn on GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, live chat, 30-day analytics, and concierge custom domain setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How does GetAt.Me Pro compare to stacking Lnk.Bio's one-time tiers with domain and booking add-ons?",
+        answer: `Lnk.Bio's Mini and Unique tiers keep base link directories low-cost, while connecting an external custom domain or adding a booking calendar typically requires separate recurring add-ons or moving to Lnk.Bio's annual Ultra tier. GetAt.Me Pro (${PRO_PRICE_LABEL}) bundles unlimited links, concierge custom domain DNS setup, native 30-minute booking with owner .ics export, client star ratings & testimonials, referrals, live visitor chat, and 30-day analytics under one flat rate.`,
+      },
+      {
+        question: "Does GetAt.Me charge an extra annual fee to connect my existing custom domain?",
+        answer: `No. Hands-on concierge custom domain DNS setup is included at no extra add-on charge on GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}) — you simply keep your domain at your own registrar.`,
+      },
+      {
+        question: "What if I only want unlimited links without bookings, chat, or a custom domain?",
+        answer: `GetAt.Me ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) removes the Free ${FREE_LINK_LIMIT}-link base limit (${FREE_MAX_LINKS} max via friend invites) while keeping all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and QR sharing.`,
+      },
+      {
+        question: "What client-conversion tools does GetAt.Me include beyond Lnk.Bio?",
+        answer: `Beyond outbound link buttons, GetAt.Me Pro (${PRO_PRICE_LABEL}) gives service pros and creators a native 30-minute booking form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, and real-time visitor messaging on one mobile-first page.`,
+      },
+    ],
+    relatedComparisonSlugs: ["bio-link", "linktree", "taplink"],
+    relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "tattoo-artist-booking-bio",
+      "local-service-booking-hub",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

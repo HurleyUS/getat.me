@@ -46,7 +46,8 @@ const UNSELECTED_CONTROL_CLASS =
 /**
  * Pure-client, zero-network, strictly zero-PII compact Free vs. Pro feature matrix and
  * handle-claim conversion strip for `/faq` (`#faq-pro-matrix`), `/blog` index
- * (`#blog-index-pro-matrix`), and `/templates` hub (`#templates-hub-pro-matrix`).
+ * (`#blog-index-pro-matrix`), `/templates` hub (`#templates-hub-pro-matrix`), and
+ * `/contact` (`#contact-pro-matrix`).
  *
  * - Grounded strictly in `PLAN_CATALOG` with zero hardcoded dollar literals or unshipped features.
  * - Full-opacity WCAG AA contrast on all focus states (never opacity-dimmed cells).

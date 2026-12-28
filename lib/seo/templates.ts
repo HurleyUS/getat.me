@@ -204,6 +204,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: [
       "beacons",
       "hoo-be",
+      "lnk-bio",
       "koji",
       "later-linkinbio",
       "milkshake",
@@ -1114,7 +1115,113 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: ["linktree", "milkshake", "taplink"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
-    relatedTemplateSlugs: ["local-service-booking-hub", "fitness-trainer-booking-bio"],
+    relatedTemplateSlugs: [
+      "tattoo-artist-booking-bio",
+      "local-service-booking-hub",
+      "fitness-trainer-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "tattoo-artist-booking-bio",
+    path: "/templates/tattoo-artist-booking-bio",
+    source: "template_tattoo_artist_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Tattoo Artist Booking Bio Page Blueprint",
+    description:
+      "Build a tattoo artist or studio link-in-bio on GetAt.Me with Dracula or Rosepine themes, flash & deposit links, consult bookings, and client reviews.",
+    eyebrow: "Setup Blueprint · Tattoo & Ink",
+    h1: "Tattoo Artist & Studio Booking, Flash & Portfolio Bio Blueprint",
+    lead: `Turn Instagram healed-work reels, convention booth QR scans, and client referrals into booked tattoo consultations. Launch Free forever with Dracula or Rosepine dark themes, scheduled flash-drop links, collapsible sections, Maps directions, and printable QR codes — then unlock Pro (${PRO_PRICE_LABEL}) for native 30-minute consultation bookings, client star ratings & testimonials, live visitor chat, and a custom studio domain.`,
+    shortName: "Tattoo Artist Booking Blueprint",
+    shortSummary:
+      "Dracula / Rosepine recipe pairing portfolio & flash drop links, deposit URLs, 30-min consult bookings, client star ratings, and studio QR codes.",
+    bestFor: "Tattoo artists, flash illustrators, guest-spot artists & private studios",
+    primaryTheme: "dracula",
+    alternateTheme: "rosepine",
+    mockHandle: "@ironwood_ink",
+    mockHeadline: "Ironwood Ink · Custom Tattoo Studio",
+    mockBio: "Custom blackwork, flash drops, consults & guest spots.",
+    mockLinks: [
+      "Book a 30-Min Tattoo Consult",
+      "Available Flash & Portfolio",
+      "Aftercare & Deposit Policy",
+    ],
+    mockHighlightPill: "Consult Bookings · Flash Drops",
+    recommendedLinkTemplateIds: ["instagram", "tiktok", "location", "website", "venmo", "cashapp"],
+    blueprintBlocks: [
+      {
+        title: "Studio Header, Booth QR Code & Dracula / Rosepine Theme",
+        description:
+          "Showcase your signature artwork banner, shop tagline, collapsible sections, and printable QR code for studio booths, tattoo conventions, and aftercare cards with Dracula or Rosepine on Free forever.",
+        tier: "free",
+      },
+      {
+        title: "Portfolio, Flash Drop Schedule, Shop Map & Deposit Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, TikTok, Location (Google Maps), Website, and zero-commission Venmo or Cash App templates — plus scheduled links for books-open and flash-drop windows.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Flash Sheets, Aftercare, Merch & Guest-Spot Sections",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for flash sheets, healed work, aftercare guides, and guest-spot travel dates.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Tattoo Consultation Slot Requests",
+        description:
+          "Capture 30-minute custom piece consultation and placement scoping requests right on your mobile hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Live Chat, 30-Day Analytics & Custom Domain",
+        description:
+          "Display client star ratings & written testimonials beside your portfolio, answer sizing or healing questions in live visitor chat, track 30-day flash-drop clicks, and connect your studio domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Hours, Payment Settings & Badge Applications",
+        description:
+          "Open Saturday or evening studio consultation slots with custom weekly availability, configure appointment payment settings, publish rich healed-work posts, and apply for Verified & Vetted badges on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your artist handle free and apply Dracula or Rosepine",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your signature flash or portfolio banner, and select Dracula or Rosepine from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Instagram, TikTok, Maps Location, Website & Deposit links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled links to share your portfolio, timed flash drops, shop map, and outbound Venmo/Cash App deposit URLs — and print your free QR code for studio booths and conventions.`,
+      },
+      {
+        title: "Activate Pro consult bookings, client ratings & studio domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute tattoo consultation requests, feature client star ratings & testimonials, answer pre-consult DMs in live chat, and launch on your branded studio domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can tattoo artists schedule limited flash drops or books-open windows on GetAt.Me?",
+        answer: `Yes. Every Free GetAt.Me account includes scheduled link publish and unpublish windows alongside ${THEME_COUNT} built-in dark themes, collapsible sections, and printable QR codes — so your books-open intake form or flash sheet link goes live and closes automatically.`,
+      },
+      {
+        question:
+          "How do tattoo artists handle full-day sessions and deposits alongside GetAt.Me bookings?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking form (default Mon–Fri 9–5) with owner .ics calendar export that works cleanly for custom tattoo consultations, while ProMax (${PROMAX_PRICE_LABEL}) unlocks evening/weekend custom weekly hours and appointment payment settings. For full-day tattoo sessions or third-party deposit checkouts, link straight to your studio portal, Venmo, Cash App, or PayPal with zero GetAt.Me commission.`,
+      },
+      {
+        question:
+          "Does GetAt.Me take a commission on outbound tattoo deposits, flash sales, or tips?",
+        answer:
+          "No. Outbound links to Venmo, Cash App, PayPal, print or merch stores, and external studio booking portals carry zero GetAt.Me commissions on Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "lnk-bio", "taplink"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: ["hair-stylist-salon-booking-bio", "local-service-booking-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

@@ -20,6 +20,7 @@ export const PRO_CONVERSION_PREVIEW_SURFACES = [
   "features",
   "compare_hub",
   "use_cases_hub",
+  "advertising",
   "blog_alternatives_2026",
   "blog_linktree_vs_getatme",
   "blog_consultants",
@@ -115,6 +116,7 @@ interface ProConversionPreviewPreset {
     | "features-pro-preview"
     | "compare-hub-handle-preview"
     | "use-cases-hub-pro-preview"
+    | "advertising-pro-preview"
     | "blog-pro-preview";
   readonly layout: "features" | "blog";
   readonly eyebrow: string;
@@ -207,6 +209,31 @@ const PRO_CONVERSION_PREVIEW_PRESETS: readonly ProConversionPreviewPreset[] = [
       "Core Services & Offers",
       "Client Reviews & Ratings",
       "Social Channels & Contact",
+    ],
+  },
+  {
+    surface: "advertising",
+    anchorId: "advertising-pro-preview",
+    layout: "features",
+    eyebrow: `Interactive ${PLAN_CATALOG.pro.name} Preview · For Creators & Pros`,
+    heading: "Building Your Own Audience? Preview GetAt.Me Pro",
+    subheading: `Evaluating GetAt.Me for your creator brand or service business? Test your getat.me handle and toggle shipped ${PLAN_CATALOG.pro.name} bookings, client reviews, analytics & custom domains — zero sign-up required.`,
+    defaultCapability: "booking",
+    defaultSampleHandle: "sample_brand",
+    bookingHeading: "30-Min Brand & Client Call",
+    reviewQuote:
+      "Explored the offers, read client reviews, and booked an intro call in under a minute.",
+    reviewAttribution: "Sample Creator Partner · Illustrative review",
+    sampleMetrics: [
+      { label: "30-Day Views", value: "1,620", barPercent: 89 },
+      { label: "Link Clicks", value: "594", barPercent: 73 },
+      { label: "Intro Requests", value: "22", barPercent: 55 },
+    ],
+    sampleLinks: [
+      "Book a 30-Min Intro Call",
+      "Services & Partnership Deck",
+      "Client Reviews & Live Chat",
+      "Social Channels & Portfolio",
     ],
   },
   {

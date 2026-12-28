@@ -65,7 +65,8 @@ const UNSELECTED_CONTROL_CLASS =
 /**
  * Pure-client, zero-network, strictly zero-PII interactive Pro capability preview and handle-claim
  * conversion strip for `/features` (`#features-pro-preview`), `/compare` (`#compare-hub-handle-preview`),
- * `/use-cases` (`#use-cases-hub-pro-preview`), and all 3 `/blog/*` pillar posts (`#blog-pro-preview`).
+ * `/use-cases` (`#use-cases-hub-pro-preview`), `/advertising` (`#advertising-pro-preview`),
+ * and all 3 `/blog/*` pillar posts (`#blog-pro-preview`).
  *
  * - Grounded strictly in `PLAN_CATALOG` with zero hardcoded currency literals or unshipped features.
  * - Uses fixed responsive `min-h` stage, handle status, and cadence slots for `0.0px` toggle CLS.
@@ -857,7 +858,7 @@ export function ProConversionPreviewStrip({ surface }: ProConversionPreviewStrip
       aria-labelledby={headingId}
       className={cn(
         "w-full overflow-x-clip scroll-mt-[84px] border-border/40 bg-card/20 py-14 sm:py-16 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
-        surface === "use_cases_hub" ? "border-t" : "border-y",
+        surface === "use_cases_hub" || surface === "advertising" ? "border-t" : "border-y",
       )}
     >
       {authLoaded && !isSignedIn ? <SignedOutReferralSync onRefChange={setActiveRef} /> : null}

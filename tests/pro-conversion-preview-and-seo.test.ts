@@ -59,6 +59,8 @@ const FORBIDDEN_PREVIEW_COPY_TOKENS = [
   "withkoji",
   "hoo.be",
   "hoobe",
+  "lnk.bio",
+  "lnkbio",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -73,11 +75,12 @@ afterEach(() => {
 });
 
 describe("lib/seo/pro-conversion-preview.ts pure logic, PLAN_CATALOG parity & prototype-pollution safety", () => {
-  test("evaluates all 6 surfaces x 4 capabilities x 2 billing intervals with live PLAN_CATALOG rates", () => {
+  test("evaluates all 7 surfaces x 4 capabilities x 2 billing intervals with live PLAN_CATALOG rates", () => {
     expect(PRO_CONVERSION_PREVIEW_SURFACES).toEqual([
       "features",
       "compare_hub",
       "use_cases_hub",
+      "advertising",
       "blog_alternatives_2026",
       "blog_linktree_vs_getatme",
       "blog_consultants",
@@ -106,10 +109,15 @@ describe("lib/seo/pro-conversion-preview.ts pure logic, PLAN_CATALOG parity & pr
             ? "compare-hub-handle-preview"
             : surface === "use_cases_hub"
               ? "use-cases-hub-pro-preview"
-              : "blog-pro-preview",
+              : surface === "advertising"
+                ? "advertising-pro-preview"
+                : "blog-pro-preview",
       );
       expect(preset.layout).toBe(
-        surface === "features" || surface === "compare_hub" || surface === "use_cases_hub"
+        surface === "features" ||
+          surface === "compare_hub" ||
+          surface === "use_cases_hub" ||
+          surface === "advertising"
           ? "features"
           : "blog",
       );
@@ -218,6 +226,17 @@ describe("lib/seo/pro-conversion-preview.ts pure logic, PLAN_CATALOG parity & pr
     expect(useCasesHubEval.preset.bookingHeading.length).toBeLessThanOrEqual(30);
     expect(useCasesHubEval.preset.reviewQuote.length).toBeLessThanOrEqual(105);
     for (const label of useCasesHubEval.preset.sampleLinks) {
+      expect(label.length).toBeLessThanOrEqual(32);
+    }
+    const advertisingEval = evaluateProConversionPreview({ surface: "advertising" });
+    expect(advertisingEval.preset.anchorId).toBe("advertising-pro-preview");
+    expect(advertisingEval.preset.bookingHeading.length).toBeLessThanOrEqual(30);
+    expect(advertisingEval.preset.reviewQuote.length).toBeLessThanOrEqual(105);
+    expect(advertisingEval.preset.reviewAttribution.length).toBeLessThanOrEqual(48);
+    for (const metric of advertisingEval.preset.sampleMetrics) {
+      expect(metric.label.length).toBeLessThanOrEqual(18);
+    }
+    for (const label of advertisingEval.preset.sampleLinks) {
       expect(label.length).toBeLessThanOrEqual(32);
     }
     expect(buildProConversionPreviewPricingHref("https://evil.com", "pricing")).toBe("/pricing");
@@ -400,11 +419,12 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
       );
     }
 
-    // All 6 host pages stay static-compatible (no Clerk/Convex/dynamic request hooks in RSC)
+    // All 7 host pages stay static-compatible (no Clerk/Convex/dynamic request hooks in RSC)
     for (const hostPath of [
       "app/features/page.tsx",
       "app/compare/page.tsx",
       "app/use-cases/page.tsx",
+      "app/advertising/page.tsx",
       "app/blog/best-link-in-bio-alternatives-2026/page.tsx",
       "app/blog/linktree-vs-getat-me/page.tsx",
       "app/blog/link-in-bio-for-consultants/page.tsx",
@@ -421,8 +441,8 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
   });
 
   test("milkshake & photographer-booking-portfolio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(13);
-    expect(TEMPLATE_PAGES).toHaveLength(11);
+    expect(COMPARISON_PAGES).toHaveLength(14);
+    expect(TEMPLATE_PAGES).toHaveLength(12);
     expect(compareOgParams().map((p) => p.slug)).toContain("milkshake");
     expect(templateOgParams().map((p) => p.slug)).toContain("photographer-booking-portfolio");
 
@@ -559,10 +579,11 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("34 static SEO");
+    expect(dashboard.dashboard.description).toContain("36 static SEO");
     expect(dashboard.dashboard.description).toContain("#features-pro-preview");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
+    expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
     expect(dashboard.dashboard.description).toContain("#blog-pro-preview");
     expect(dashboard.interactiveToolEvents.proConversionPreview).toEqual([
       PRO_CONVERSION_PREVIEW_INTERACTED_EVENT,
@@ -604,17 +625,20 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "34 static",
-      "(34 Pages)",
-      "Compare silo (14)",
+      "36 static",
+      "(36 Pages)",
+      "Compare silo (15)",
       "compare_milkshake",
       "compare_hoo_be",
-      "Template silo (12)",
+      "compare_lnk_bio",
+      "Template silo (13)",
       "template_photographer_booking",
       "template_hair_stylist_salon_booking",
+      "template_tattoo_artist_booking",
       "#features-pro-preview",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
+      "#advertising-pro-preview",
       "#blog-pro-preview",
       PRO_CONVERSION_PREVIEW_INTERACTED_EVENT,
       PRO_CONVERSION_PREVIEW_CTA_CLICKED_EVENT,

@@ -21,7 +21,12 @@ export {
   resolvePreviewDisplayHandle,
 };
 
-export const FREE_VS_PRO_MATRIX_SURFACES = ["faq", "blog_index", "templates_hub"] as const;
+export const FREE_VS_PRO_MATRIX_SURFACES = [
+  "faq",
+  "blog_index",
+  "templates_hub",
+  "contact",
+] as const;
 export type FreeVsProMatrixSurface = (typeof FREE_VS_PRO_MATRIX_SURFACES)[number];
 
 export const FREE_VS_PRO_MATRIX_FOCUSES = ["all", "free", "pro"] as const;
@@ -102,8 +107,12 @@ export const FREE_VS_PRO_MATRIX_FOCUS_OPTIONS: readonly {
 
 export interface FreeVsProMatrixPreset {
   readonly surface: FreeVsProMatrixSurface;
-  readonly anchorId: "faq-pro-matrix" | "blog-index-pro-matrix" | "templates-hub-pro-matrix";
-  readonly layout: "faq" | "blog_index" | "templates_hub";
+  readonly anchorId:
+    | "faq-pro-matrix"
+    | "blog-index-pro-matrix"
+    | "templates-hub-pro-matrix"
+    | "contact-pro-matrix";
+  readonly layout: "faq" | "blog_index" | "templates_hub" | "contact";
   readonly eyebrow: string;
   readonly heading: string;
   readonly subheading: string;
@@ -136,6 +145,15 @@ const FREE_VS_PRO_MATRIX_PRESETS: readonly FreeVsProMatrixPreset[] = [
     eyebrow: `Interactive Plan Matrix · ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name}`,
     heading: `Compare ${formatPlanDisplayName("free")} Themes vs ${PLAN_CATALOG.pro.name} Conversion Tools`,
     subheading: `Every blueprint starts ${formatPlanDisplayName("free")} forever with all ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates — toggle Annual vs Monthly live Clerk Billing rates and carry your handle into free sign-up.`,
+    defaultSampleHandle: "sample_creator",
+  },
+  {
+    surface: "contact",
+    anchorId: "contact-pro-matrix",
+    layout: "contact",
+    eyebrow: `Self-Serve Plan Matrix · ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name}`,
+    heading: `Evaluating ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name}? Compare Plans Right Here`,
+    subheading: `No need to wait for an email reply — toggle Annual vs Monthly live Clerk Billing rates, compare ${formatPlanDisplayName("free")} and ${PLAN_CATALOG.pro.name} features, and carry your handle straight into free sign-up.`,
     defaultSampleHandle: "sample_creator",
   },
 ] as const;

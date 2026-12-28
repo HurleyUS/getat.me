@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactPageClient } from "@/components/contact/contact-page-client";
+import { FreeVsProMatrixStrip } from "@/components/seo/free-vs-pro-matrix-strip";
 import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "@/lib/structured-data";
 
 const contactUrl = toCanonicalUrl("/contact");
@@ -39,5 +40,10 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactPageClient />;
+  return (
+    <div className="w-full overflow-x-clip">
+      <ContactPageClient />
+      <FreeVsProMatrixStrip surface="contact" />
+    </div>
+  );
 }
