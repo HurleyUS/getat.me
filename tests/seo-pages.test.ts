@@ -148,8 +148,10 @@ import CompetitorComparisonPage, {
 import ContactPage from "../app/contact/page";
 import FAQPage from "../app/faq/page";
 import FeaturesPage from "../app/features/page";
+import PrivacyPage from "../app/privacy/page";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
+import TermsPage from "../app/terms/page";
 import TemplatesHubPage, {
   dynamic as templatesHubDynamic,
   metadata as templatesHubMetadata,
@@ -247,9 +249,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 14;
+const EXPECTED_COMPARISON_COUNT = 15;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 12;
+const EXPECTED_TEMPLATE_COUNT = 13;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -719,6 +721,17 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
     expect(kojiRendered?.html).not.toContain("February 13, 2026");
     expect(kojiRendered?.html).not.toContain("Dedicated Grid Builder");
 
+    const tapBioRendered = renderedPages.find((entry) => entry.page.path === "/compare/tap-bio");
+    expect(tapBioRendered).toBeDefined();
+    expect(tapBioRendered?.html).toContain("October 31, 2026");
+    expect(tapBioRendered?.html).toContain("Moving On After Tap Bio");
+    expect(tapBioRendered?.html).toContain(
+      "Consider a Swipeable Card or Instagram-Grid Tool Instead When",
+    );
+    expect(tapBioRendered?.html).not.toContain("Choose Tap Bio when");
+    expect(tapBioRendered?.html).not.toContain("February 13, 2026");
+    expect(tapBioRendered?.html).not.toContain("January 31, 2024");
+
     for (const { page, html } of renderedPages) {
       const h1Matches = html.match(/<h1\b/g) ?? [];
       expect(h1Matches, `${page.path} must render exactly one <h1>`).toHaveLength(1);
@@ -774,6 +787,9 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "hoobe",
         "lnk.bio",
         "lnkbio",
+        "tap.bio",
+        "tap bio",
+        "tapbio",
         "jennings",
         "mack's shack",
         "king's roofing",
@@ -2278,6 +2294,10 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
         if (comp.slug === "koji") {
           expect(checklistHtml).not.toContain("February 13, 2026");
         }
+        if (comp.slug === "tap-bio") {
+          expect(checklistHtml).not.toContain("February 13, 2026");
+          expect(checklistHtml).not.toContain("January 31, 2024");
+        }
       }
     }
 
@@ -2653,6 +2673,109 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
       expect(
         allowedMatrixDollars.has(m[0]),
         `/contact #contact-pro-matrix rendered unexpected dollar figure ${m[0]}`,
+      ).toBe(true);
+    }
+
+    // 10. /privacy (#privacy-pro-preview) & /terms (#terms-pro-matrix) SSR rendering + legal-clause & zero-?ref= guards
+    resetSsrMocks();
+    mockSearchParamsString = "ref=alice";
+    const privacyHtml = renderToStaticMarkup(createElement(PrivacyPage));
+    expect(privacyHtml.match(/<h1\b/g) ?? []).toHaveLength(1);
+    expect(privacyHtml).toContain("Last updated: January 27, 2025");
+    expect(privacyHtml).toContain('aria-labelledby="privacy-toc-heading"');
+    for (const legalId of [
+      "info-we-collect",
+      "how-we-use",
+      "cookies",
+      "sharing",
+      "retention",
+      "security",
+      "rights",
+      "children",
+      "changes",
+      "contact",
+    ]) {
+      expect(privacyHtml).toContain(`id="${legalId}"`);
+    }
+    expect(privacyHtml).toContain('href="/terms"');
+    expect(privacyHtml).toContain('href="mailto:contact@getatme.com"');
+    expect(privacyHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    const privacyPreviewMatches =
+      privacyHtml.match(/<section[^>]*\bid="privacy-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+    expect(privacyPreviewMatches).toHaveLength(1);
+    const privacyPreviewHtml = privacyPreviewMatches[0]!;
+    const privacyPreviewInner = privacyPreviewHtml.slice(
+      privacyPreviewHtml.indexOf(">") + 1,
+      privacyPreviewHtml.lastIndexOf("</section>"),
+    );
+    expect(privacyPreviewInner).not.toContain("<section");
+    expect(privacyPreviewHtml).toContain('role="tablist"');
+    expect(privacyPreviewHtml).toContain('role="tabpanel"');
+    expect(privacyPreviewHtml).toContain('href="/register"');
+    expect(privacyPreviewHtml).toContain('href="/pricing?source=privacy"');
+    expect(privacyPreviewHtml).toContain('href="/pricing?source=privacy#plan-fit-estimator"');
+    const privacyOutsideStrip = privacyHtml.replace(privacyPreviewHtml, "");
+    expect(privacyOutsideStrip).not.toMatch(/\$[0-9]/);
+    const privacyDefaultEval = evaluateProConversionPreview({ surface: "privacy" });
+    const allowedPrivacyDollars = new Set<string>([
+      ...PAID_PLAN_ORDER.flatMap((key) => [
+        `$${PLAN_CATALOG[key].annualMonthlyPrice.toFixed(2)}`,
+        `$${PLAN_CATALOG[key].monthlyPrice.toFixed(2)}`,
+      ]),
+      privacyDefaultEval.proSavings.annualSavingsDisplay,
+      privacyDefaultEval.proSavings.annualBilledTotalDisplay,
+      privacyDefaultEval.proSavings.monthlyYearTotalDisplay,
+    ]);
+    for (const m of privacyPreviewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+      expect(
+        allowedPrivacyDollars.has(m[0]),
+        `/privacy #privacy-pro-preview rendered unexpected dollar figure ${m[0]}`,
+      ).toBe(true);
+    }
+
+    resetSsrMocks();
+    mockSearchParamsString = "ref=alice";
+    const termsHtml = renderToStaticMarkup(createElement(TermsPage));
+    expect(termsHtml.match(/<h1\b/g) ?? []).toHaveLength(1);
+    expect(termsHtml).toContain("Last updated: January 27, 2025");
+    expect(termsHtml).toContain('aria-labelledby="terms-toc-heading"');
+    for (const legalId of [
+      "acceptance",
+      "accounts",
+      "content",
+      "acceptable-use",
+      "billing",
+      "ip",
+      "liability",
+      "termination",
+      "governing-law",
+      "changes",
+      "contact",
+    ]) {
+      expect(termsHtml).toContain(`id="${legalId}"`);
+    }
+    expect(termsHtml).toContain('href="/privacy"');
+    expect(termsHtml).toContain('href="mailto:contact@getatme.com"');
+    expect(termsHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+    const termsMatrixMatches =
+      termsHtml.match(/<section[^>]*\bid="terms-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+    expect(termsMatrixMatches).toHaveLength(1);
+    const termsMatrixHtml = termsMatrixMatches[0]!;
+    const termsMatrixInner = termsMatrixHtml.slice(
+      termsMatrixHtml.indexOf(">") + 1,
+      termsMatrixHtml.lastIndexOf("</section>"),
+    );
+    expect(termsMatrixInner).not.toContain("<section");
+    expect(termsMatrixHtml).toContain("<table");
+    expect(termsMatrixHtml).toContain('href="/register"');
+    expect(termsMatrixHtml).toContain('href="/pricing?source=terms"');
+    expect(termsMatrixHtml).toContain('href="/pricing?source=terms#plan-fit-estimator"');
+    const termsOutsideStrip = termsHtml.replace(termsMatrixHtml, "");
+    expect(termsOutsideStrip).not.toMatch(/\$[0-9]/);
+    for (const m of termsMatrixHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+      expect(
+        allowedMatrixDollars.has(m[0]),
+        `/terms #terms-pro-matrix rendered unexpected dollar figure ${m[0]}`,
       ).toBe(true);
     }
   });

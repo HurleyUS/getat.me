@@ -21,6 +21,7 @@ export const PRO_CONVERSION_PREVIEW_SURFACES = [
   "compare_hub",
   "use_cases_hub",
   "advertising",
+  "privacy",
   "blog_alternatives_2026",
   "blog_linktree_vs_getatme",
   "blog_consultants",
@@ -117,6 +118,7 @@ interface ProConversionPreviewPreset {
     | "compare-hub-handle-preview"
     | "use-cases-hub-pro-preview"
     | "advertising-pro-preview"
+    | "privacy-pro-preview"
     | "blog-pro-preview";
   readonly layout: "features" | "blog";
   readonly eyebrow: string;
@@ -234,6 +236,31 @@ const PRO_CONVERSION_PREVIEW_PRESETS: readonly ProConversionPreviewPreset[] = [
       "Services & Partnership Deck",
       "Client Reviews & Live Chat",
       "Social Channels & Portfolio",
+    ],
+  },
+  {
+    surface: "privacy",
+    anchorId: "privacy-pro-preview",
+    layout: "features",
+    eyebrow: `Interactive ${PLAN_CATALOG.pro.name} Preview · Try Your Handle`,
+    heading: "Ready to Claim Your Handle? Preview GetAt.Me Pro",
+    subheading: `No sign-up or live handle lookup while typing — explore shipped ${PLAN_CATALOG.pro.name} bookings, client reviews, analytics & custom domains; your typed handle stays in your browser unless you click Claim to carry it into sign-up.`,
+    defaultCapability: "booking",
+    defaultSampleHandle: "sample_owner",
+    bookingHeading: "30-Min Client & Intro Call",
+    reviewQuote:
+      "Checked the portfolio, read client reviews, and booked a weekday intro slot in one minute.",
+    reviewAttribution: "Sample Client · Illustrative review",
+    sampleMetrics: [
+      { label: "30-Day Views", value: "1,480", barPercent: 86 },
+      { label: "Link Clicks", value: "532", barPercent: 69 },
+      { label: "Booked Calls", value: "18", barPercent: 52 },
+    ],
+    sampleLinks: [
+      "Book a 30-Min Intro Call",
+      "Services & Portfolio Links",
+      "Client Reviews & Live Chat",
+      "Social Channels & Contact",
     ],
   },
   {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PiFileTextLight } from "react-icons/pi";
+import { FreeVsProMatrixStrip } from "@/components/seo/free-vs-pro-matrix-strip";
 import { TWITTER_CREATOR, buildRouteOgImage, toCanonicalUrl } from "@/lib/structured-data";
 
 const termsUrl = toCanonicalUrl("/terms");
@@ -55,7 +56,7 @@ export default function TermsPage() {
   ];
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-clip">
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-border/40 py-28 pt-36">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
@@ -63,7 +64,7 @@ export default function TermsPage() {
 
         <div className="relative mx-auto max-w-3xl px-4 text-center space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-            <PiFileTextLight className="h-4 w-4" />
+            <PiFileTextLight className="h-4 w-4" aria-hidden="true" />
             <span>Legal</span>
           </div>
           <h1 className="text-5xl md:text-6xl font-bold tracking-tight">Terms of Service</h1>
@@ -78,8 +79,14 @@ export default function TermsPage() {
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-4xl px-4 grid gap-12 md:grid-cols-[220px_1fr]">
           {/* Sidebar Navigation */}
-          <nav className="sticky top-24 self-start hidden md:block">
-            <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-4">
+          <nav
+            aria-labelledby="terms-toc-heading"
+            className="sticky top-24 self-start hidden md:block"
+          >
+            <p
+              id="terms-toc-heading"
+              className="text-xs font-semibold text-primary uppercase tracking-wider mb-4"
+            >
               On This Page
             </p>
             <ul className="space-y-1">
@@ -87,7 +94,7 @@ export default function TermsPage() {
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="block rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground hover:bg-card/50"
+                    className="block rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground hover:bg-card/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {section.label}
                   </a>
@@ -236,6 +243,9 @@ export default function TermsPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Free vs Pro Plan Comparison Matrix */}
+      <FreeVsProMatrixStrip surface="terms" />
     </div>
   );
 }

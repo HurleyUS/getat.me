@@ -66,6 +66,9 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "hoobe",
   "lnk.bio",
   "lnkbio",
+  "tap.bio",
+  "tap bio",
+  "tapbio",
   "mailchimp",
   "substack",
 ];
@@ -529,7 +532,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     const subtitleMatch = compareOgSrc.match(/subtitle:\s*\n?\s*"([^"]+)"/);
     expect(subtitleMatch?.[1]?.length ?? 999).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(14);
-    expect(TEMPLATE_PAGES).toHaveLength(12);
+    expect(COMPARISON_PAGES).toHaveLength(15);
+    expect(TEMPLATE_PAGES).toHaveLength(13);
   });
 });

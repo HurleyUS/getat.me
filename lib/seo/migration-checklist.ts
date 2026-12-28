@@ -228,6 +228,9 @@ const ANALYTICS_SOURCE_REGEX = /^[a-z0-9_-]{1,64}$/i;
  * the hosting comparison page's allowlisted source slug.
  */
 export function buildMigrationPricingHref(source: string): string {
+  if (typeof source !== "string") {
+    return "/pricing#plan-fit-estimator";
+  }
   const trimmed = source.trim().toLowerCase();
   if (!ANALYTICS_SOURCE_REGEX.test(trimmed)) {
     return "/pricing#plan-fit-estimator";

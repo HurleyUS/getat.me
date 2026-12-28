@@ -205,6 +205,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "beacons",
       "hoo-be",
       "lnk-bio",
+      "tap-bio",
       "koji",
       "later-linkinbio",
       "milkshake",
@@ -407,9 +408,13 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. GetAt.Me Pro (${PRO_PRICE_LABEL}) adds a native booking request form with owner .ics calendar export, live messaging, 30-day click analytics, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "beacons", "bio-link"],
+    relatedComparisonSlugs: ["linktree", "tap-bio", "beacons", "bio-link"],
     relatedUseCaseSlugs: ["musicians-and-artists", "creators", "freelancers"],
-    relatedTemplateSlugs: ["creator-media-kit-bio", "freelancer-portfolio-hub"],
+    relatedTemplateSlugs: [
+      "dj-event-booking-bio",
+      "creator-media-kit-bio",
+      "freelancer-portfolio-hub",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -605,6 +610,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "hair-stylist-salon-booking-bio",
       "real-estate-agent-bio-hub",
+      "dj-event-booking-bio",
       "coach-discovery-call-bio",
       "consultant-booking-page",
     ],
@@ -1222,6 +1228,115 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["linktree", "lnk-bio", "taplink"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: ["hair-stylist-salon-booking-bio", "local-service-booking-hub"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "dj-event-booking-bio",
+    path: "/templates/dj-event-booking-bio",
+    source: "template_dj_event_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "DJ & Event Performer Booking Bio Blueprint",
+    description:
+      "Build a DJ & live event performer link-in-bio on GetAt.Me with live mixes, EPK, scheduled gig links, 30-min inquiry bookings, reviews & deposit URLs.",
+    eyebrow: "Setup Blueprint · DJs & Event Performers",
+    h1: "DJ & Live Event Performer Booking, Mixes & EPK Blueprint",
+    lead: `Turn club crowds, wedding planners, and talent buyers into booked sets on one fast dark-mode hub. Launch Free forever with Tokyo or Dracula themes, SoundCloud/Spotify live mixes, scheduled upcoming gig links, collapsible EPK sections, zero-commission deposit URLs, and a booth QR code — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute event booking inquiries, client star ratings & written testimonials, live visitor chat, 30-day click analytics, and concierge custom domain setup.`,
+    shortName: "DJ & Event Booking Blueprint",
+    shortSummary:
+      "Tokyo / Dracula layout recipe pairing live mixes, press kit EPK, scheduled gig dates, deposit links, 30-min consult bookings & client star ratings.",
+    bestFor: "Club DJs, wedding & corporate event DJs, and live performers",
+    primaryTheme: "tokyo",
+    alternateTheme: "dracula",
+    mockHandle: "@pulse_decks",
+    mockHeadline: "Pulse Decks · Live Event DJ",
+    mockBio: "Club sets, weddings & corporate events · Live mixes & EPK.",
+    mockLinks: [
+      "Live Mixes on SoundCloud",
+      "DJ Press Kit & Tech Rider EPK",
+      "Upcoming Gigs & Event Deposits",
+    ],
+    mockHighlightPill: "Live Mixes · Event Bookings",
+    recommendedLinkTemplateIds: [
+      "soundcloud",
+      "spotify",
+      "instagram",
+      "youtube",
+      "website",
+      "venmo",
+    ],
+    blueprintBlocks: [
+      {
+        title: "Nightlife Cover Art, Booth QR Code & Tokyo / Dracula Theme",
+        description: `Pair live-set photography with the Tokyo or Dracula dark theme (from ${THEME_COUNT} built-in themes Free) and print your built-in QR code for DJ booths, flyers, and event signage.`,
+        tier: "free",
+      },
+      {
+        title: "Live Mixes, Press Kit EPK & Scheduled Upcoming Gig Links",
+        description:
+          "Drop in SoundCloud, Spotify, YouTube, Instagram, and Website EPK links, organize Press Kit, Tech Rider, and Mixes inside collapsible sections, and use scheduled link publish/unpublish windows for upcoming gig tickets.",
+        tier: "free",
+      },
+      {
+        title: "Unlimited Gig Dates, Mix Archives & Deposit Links",
+        description: `Move beyond the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — including outbound Venmo, Cash App, or PayPal event deposit links with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Event & Wedding Booking Consults",
+        description:
+          "Let couples, venues, and event planners request a 30-minute booking inquiry call right on your bio page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Live Chat, 30-Day Analytics & Domain",
+        description:
+          "Showcase client star ratings & written testimonials from past events, answer date-availability questions in live visitor chat, track 30-day mix and booking clicks, and connect your DJ domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening/Weekend Consult Hours, Payment Settings & Badges",
+        description:
+          "Configure evening or weekend custom weekly consultation availability, set up appointment payment settings, publish rich live-set recap posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your DJ handle free and apply Tokyo or Dracula",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload a live-set banner photo, and select Tokyo or Dracula from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Live Mixes, Press Kit EPK, Scheduled Gigs & Deposit Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to feature SoundCloud/Spotify mixes, your press kit/EPK URL, upcoming gig tickets, and zero-commission Venmo/Cash App deposit links — plus print your free QR code for gigs.`,
+      },
+      {
+        title: "Activate Pro booking inquiries, client ratings & custom domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute event inquiry calls with .ics export, showcase client star ratings & written testimonials, chat live with planners, and launch on your branded DJ domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can DJs schedule upcoming gig ticket links to expire automatically after a show?",
+        answer: `Yes. Every Free GetAt.Me account includes scheduled link publish and unpublish windows alongside ${THEME_COUNT} built-in dark themes, collapsible sections, and printable QR codes — so each club night or ticket link goes live and retires on schedule.`,
+      },
+      {
+        question:
+          "How do DJs handle multi-hour event bookings and deposits alongside GetAt.Me bookings?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking form (default Mon–Fri 9–5) with owner .ics calendar export ideal for wedding, corporate, or promoter scoping calls, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly consultation hours and appointment payment settings. For full-event retainers or deposits, link directly to Venmo, Cash App, PayPal, or your contract portal with zero GetAt.Me commission.`,
+      },
+      {
+        question:
+          "Does GetAt.Me take a commission on outbound DJ deposit links, tips, or ticket URLs?",
+        answer:
+          "No. Outbound links to Venmo, Cash App, PayPal, Buy Me a Coffee, ticketing platforms, and external booking portals carry zero GetAt.Me commissions on Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: ["linktree", "tap-bio", "beacons"],
+    relatedUseCaseSlugs: ["musicians-and-artists", "local-businesses"],
+    relatedTemplateSlugs: ["musician-artist-epk", "local-service-booking-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

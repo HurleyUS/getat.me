@@ -215,6 +215,9 @@ export function evaluatePreviewerPlanSummary(modules: PreviewerModulesState): Pr
  * the hosting SEO page's allowlisted source slug.
  */
 export function buildPreviewerPricingHref(source: string): string {
+  if (typeof source !== "string") {
+    return "/pricing#plan-fit-estimator";
+  }
   const trimmed = source.trim().toLowerCase();
   if (!ANALYTICS_SOURCE_REGEX.test(trimmed)) {
     return "/pricing#plan-fit-estimator";

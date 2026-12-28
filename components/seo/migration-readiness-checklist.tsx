@@ -345,18 +345,18 @@ export function MigrationReadinessChecklist({
                     {evaluation.priceHeadline}
                   </p>
                 </div>
-                <p className="mb-0 min-h-[128px] text-sm leading-snug text-muted-foreground sm:min-h-[76px]">
+                <p className="mb-0 min-h-[128px] text-sm leading-snug text-muted-foreground sm:min-h-[76px] lg:min-h-[96px]">
                   {evaluation.priceSubline}
                 </p>
               </div>
 
-              <div className="flex min-h-[144px] items-center rounded-lg border border-primary/25 bg-primary/10 px-3.5 py-2.5 sm:min-h-[84px]">
+              <div className="flex min-h-[144px] items-center rounded-lg border border-primary/25 bg-primary/10 px-3.5 py-2.5 sm:min-h-[84px] lg:min-h-[104px]">
                 <p className="mb-0 text-xs font-medium leading-snug text-foreground tabular-nums sm:text-sm">
                   {evaluation.savingsNote}
                 </p>
               </div>
 
-              <div className="flex min-h-[136px] items-center rounded-lg border border-border/60 bg-popover/50 px-3.5 py-2.5 sm:min-h-[76px]">
+              <div className="flex min-h-[136px] items-center rounded-lg border border-border/60 bg-popover/50 px-3.5 py-2.5 sm:min-h-[76px] lg:min-h-[112px]">
                 <p className="mb-0 text-xs leading-relaxed text-muted-foreground">
                   {evaluation.isAllStepsComplete
                     ? isDiscontinued

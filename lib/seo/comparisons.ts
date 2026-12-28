@@ -132,7 +132,11 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: ["beacons", "stan-store", "bio-link"],
     relatedUseCaseSlugs: ["consultants", "creators", "musicians-and-artists"],
-    relatedTemplateSlugs: ["consultant-booking-page", "creator-media-kit-bio"],
+    relatedTemplateSlugs: [
+      "consultant-booking-page",
+      "creator-media-kit-bio",
+      "dj-event-booking-bio",
+    ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
   {
@@ -250,7 +254,11 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: ["linktree", "hoo-be", "later-linkinbio", "campsite"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "musicians-and-artists"],
-    relatedTemplateSlugs: ["creator-media-kit-bio", "podcast-newsletter-bio"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "podcast-newsletter-bio",
+      "dj-event-booking-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -936,7 +944,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} dark themes, custom branding, and QR code sharing, with optional upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) or ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}).`,
       },
     ],
-    relatedComparisonSlugs: ["koji", "linktree", "carrd"],
+    relatedComparisonSlugs: ["tap-bio", "koji", "linktree", "carrd"],
     relatedUseCaseSlugs: ["freelancers", "creators"],
     relatedTemplateSlugs: ["freelancer-portfolio-hub", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
@@ -1285,7 +1293,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `No. Concierge custom domain DNS setup is included on GetAt.Me Pro (${PRO_PRICE_LABEL}) as well as ProMax (${PROMAX_PRICE_LABEL}), so you do not have to upgrade to a top-tier plan just to host your hub on your own domain.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "beacons", "carrd"],
+    relatedComparisonSlugs: ["tap-bio", "linktree", "beacons", "carrd"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: [
       "photographer-booking-portfolio",
@@ -1409,7 +1417,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, scheduled links, custom branding, and QR sharing — with optional upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) or ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}).`,
       },
     ],
-    relatedComparisonSlugs: ["bento", "beacons", "linktree"],
+    relatedComparisonSlugs: ["bento", "tap-bio", "beacons", "linktree"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
@@ -1680,6 +1688,138 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "tattoo-artist-booking-bio",
       "local-service-booking-hub",
     ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "tap-bio",
+    path: "/compare/tap-bio",
+    source: "compare_tap_bio",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    isDiscontinued: true,
+    discontinuedDateLabel: "October 31, 2026",
+    discontinuedAlternativeHeading:
+      "Consider a Swipeable Card or Instagram-Grid Tool Instead When…",
+    title: "Best Tap Bio Alternative (2026): Migrate to GetAt.Me",
+    description:
+      "Tap Bio shut down October 31, 2026. Rebuild on GetAt.Me Free forever with 9 dark themes, native bookings, client reviews, live chat & custom domains.",
+    eyebrow: "Discontinued Platform Migration",
+    h1: "Best Tap Bio Alternative After the Shutdown: Durable Bio Hub on GetAt.Me",
+    lead: `Tap Bio officially shut down on October 31, 2026, taking all hosted tap.bio profiles offline and directing visitors to Link in Profile. Rebuild a lasting bio hub on GetAt.Me Free forever with ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} one-click templates — then add native 30-minute bookings, client star ratings & written testimonials, live visitor chat, 30-day analytics, and your own custom domain on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Tap Bio",
+    competitorCategory: "Discontinued Card Bio Tool (Shut Down Oct 2026)",
+    shortSummary:
+      "Tap Bio shut down Oct 31, 2026 and tap.bio profiles went offline. Rebuild on GetAt.Me Free forever or Pro with bookings, reviews & custom domains.",
+    verdictHeadline:
+      "Best Tap Bio alternative for a durable bio hub with bookings & your own domain",
+    verdictBody: `Tap Bio was known for Instagram Story-style swipeable cards on tap.bio URLs before permanently shutting down on October 31, 2026 with all user profiles taken offline. If you are replacing broken tap.bio links across Instagram, TikTok, or YouTube, GetAt.Me lets creators, DJs, and service pros launch Free forever in minutes — and upgrade to GetAt.Me Pro (${PRO_PRICE_LABEL}) for unlimited links, native 30-minute bookings with owner .ics export, client star ratings & written testimonials, live visitor chat, 30-day analytics, and concierge custom domain DNS setup so you own your bio URL long-term.`,
+    competitorFreeTier:
+      "Discontinued October 31, 2026 (all tap.bio profiles offline; site directs visitors to Link in Profile)",
+    competitorPaidSummary:
+      "No active plans — Tap Bio permanently shut down October 31, 2026 (previously offered tiered card-limit plans)",
+    competitorCustomDomain:
+      "Discontinued (historically hosted on tap.bio URLs without native concierge custom domain setup)",
+    competitorBooking:
+      "Discontinued (previously relied on outbound external scheduling links rather than native slot booking)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Platform status (2026)",
+        getAtMe: "Active, independently operated platform with Free forever & Clerk Billing plans",
+        competitor:
+          "Permanently shut down October 31, 2026; tap.bio displays a static shutdown notice pointing to Link in Profile",
+      },
+      {
+        feature: "Free tier",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} built-in dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Discontinued — no longer accepting sign-ups or hosting tap.bio profiles (historically capped Free to a single card)",
+      },
+      {
+        feature: "Paid plans",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor: "No active plans — historical card-tier subscriptions ended with the shutdown",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you own your bio URL",
+        competitor:
+          "Discontinued — legacy tap.bio profile links are offline and no longer serve creator pages",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom schedules on ProMax",
+        competitor:
+          "Not available — Tap Bio relied on outbound links and is now permanently offline",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe:
+          "Built-in client star ratings, written testimonials, referral network & real-time visitor chat on GetAt.Me Pro",
+        competitor:
+          "Discontinued — focused on swipeable link/media cards without native client reviews or live chat",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections, scheduled links & ${LINK_TEMPLATE_COUNT} one-click templates on Free`,
+        competitor: "Previously used horizontal Instagram Story-style swipeable cards; now offline",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view & click totals + printable QR code Free; 30-day trends & 14-day daily breakdown on Pro",
+        competitor: "Discontinued — historical Tap Bio dashboards and stats are offline",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "Tap Bio itself permanently shut down on October 31, 2026 — if you specifically want an Instagram-post grid companion, Tap Bio's shutdown notice points former users toward its sister product Link in Profile.",
+      "If you strictly prefer designing swipeable card stacks on a phone app rather than managing links, bookings, and reviews from both desktop and mobile browsers, review mobile card builders like Milkshake.",
+      "If you only want a static outbound link directory without native bookings, client reviews, live visitor messaging, or concierge custom domain setup.",
+    ],
+    chooseGetAtMePoints: [
+      `You want to replace broken tap.bio links in minutes with a fast, desktop + mobile hub that starts Free forever (${THEME_COUNT} dark themes, collapsible sections & ${LINK_TEMPLATE_COUNT} one-click templates).`,
+      `You want to own your branded URL via Pro concierge custom domain DNS setup (${PRO_PRICE_LABEL}) so a future bio-tool shutdown never breaks your social profiles.`,
+      "You want native 30-minute bookings with owner .ics export, client star ratings & written testimonials, live visitor chat, 30-day analytics, and zero GetAt.Me cut on outbound tip or deposit links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and select from ${THEME_COUNT} built-in dark themes (such as Tokyo, Dracula, or Mocha).`,
+      },
+      {
+        title: `Rebuild your links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Re-add your social, music, portfolio, press kit, and zero-commission payment links using collapsible sections and scheduled links (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Replace broken tap.bio links and lock in your own custom domain",
+        description: `Update every outdated tap.bio URL across Instagram, TikTok, YouTube, and X — and activate Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client reviews, live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "What happened to Tap Bio and why do old tap.bio links no longer work?",
+        answer:
+          "Tap Bio officially shut down on October 31, 2026. All Tap Bio accounts and hosted tap.bio profile pages were taken offline, and visiting tap.bio now shows a shutdown notice directing users to Link in Profile.",
+      },
+      {
+        question: "Can former Tap Bio users migrate links and start on GetAt.Me for free?",
+        answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, ${LINK_TEMPLATE_COUNT} one-click link templates, and printable QR sharing — with optional upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) or ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}).`,
+      },
+      {
+        question: "How can former Tap Bio creators prevent broken bio links in the future?",
+        answer: `Host your bio hub on a domain you own. GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}) include hands-on concierge custom domain DNS setup so your audience always visits your own branded domain instead of a third-party link.`,
+      },
+      {
+        question: "What does GetAt.Me Pro include that Tap Bio did not offer?",
+        answer: `Beyond fast mobile links, GetAt.Me Pro (${PRO_PRICE_LABEL}) adds unlimited links, a native 30-minute booking form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a referral network, live visitor chat, 30-day daily analytics, and concierge custom domain setup.`,
+      },
+    ],
+    relatedComparisonSlugs: ["milkshake", "bento", "koji"],
+    relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
+    relatedTemplateSlugs: ["dj-event-booking-bio", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

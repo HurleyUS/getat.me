@@ -2473,14 +2473,14 @@ export function trackUseCaseProPreviewCtaClicked(params: {
   return true;
 }
 
-// ── Features, Compare, Use Cases, Advertising & Blog Pro Preview Events ──────
+// ── Features, Compare, Use Cases, Advertising, Privacy & Blog Pro Preview ────
 
 /**
  * Emits `pro_conversion_preview_interacted` when a visitor switches Pro capability tabs,
  * toggles billing cadence, or picks a sample booking slot inside `#features-pro-preview`,
  * `#compare-hub-handle-preview`, `#use-cases-hub-pro-preview`, `#advertising-pro-preview`,
- * or `#blog-pro-preview`. Strictly zero PII: closed allowlists on all enums, strict
- * booleans `has_custom_handle` and `has_ref`, and never transmits typed handle text.
+ * `#privacy-pro-preview`, or `#blog-pro-preview`. Strictly zero PII: closed allowlists on
+ * all enums, strict booleans `has_custom_handle` and `has_ref`, and never transmits typed handle text.
  */
 export function trackProConversionPreviewInteracted(params: {
   surface: ProConversionPreviewSurface | string;
@@ -2536,7 +2536,8 @@ export function trackProConversionPreviewInteracted(params: {
 /**
  * Emits `pro_conversion_preview_cta_clicked` when a visitor clicks a Register, Pricing,
  * Plan-Fit, or Dashboard CTA inside `#features-pro-preview`, `#compare-hub-handle-preview`,
- * `#use-cases-hub-pro-preview`, `#advertising-pro-preview`, or `#blog-pro-preview`.
+ * `#use-cases-hub-pro-preview`, `#advertising-pro-preview`, `#privacy-pro-preview`,
+ * or `#blog-pro-preview`.
  * Strictly zero PII: closed allowlists, disjoint CTA actions, and never transmits typed handles.
  */
 export function trackProConversionPreviewCtaClicked(params: {
@@ -2590,12 +2591,12 @@ export function trackProConversionPreviewCtaClicked(params: {
   return true;
 }
 
-// ── FAQ, Blog Index, Templates Hub & Contact Free-vs-Pro Matrix Strip Events ──
+// ── FAQ, Blog Index, Templates Hub, Contact & Terms Free-vs-Pro Matrix ───────
 
 /**
  * Emits `free_vs_pro_matrix_interacted` when a visitor toggles Annual/Monthly billing
  * or switches the plan focus filter inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
- * `#templates-hub-pro-matrix`, or `#contact-pro-matrix`.
+ * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, or `#terms-pro-matrix`.
  * Strictly zero PII: closed allowlists on all enums, strict booleans `has_custom_handle`
  * and `has_ref`, and never transmits typed handle text.
  */
@@ -2653,7 +2654,7 @@ export function trackFreeVsProMatrixInteracted(params: {
 /**
  * Emits `free_vs_pro_matrix_cta_clicked` when a visitor clicks a Register, Pricing,
  * Plan-Fit, or Dashboard CTA inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
- * `#templates-hub-pro-matrix`, or `#contact-pro-matrix`.
+ * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, or `#terms-pro-matrix`.
  * Strictly zero PII: closed allowlists, disjoint CTA actions, and never transmits typed handles.
  */
 export function trackFreeVsProMatrixCtaClicked(params: {

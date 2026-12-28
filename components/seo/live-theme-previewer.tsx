@@ -740,7 +740,7 @@ export function LiveThemePreviewer({ mode, source, initialTemplateSlug }: LiveTh
                   placeholder={activeTemplate.mockHandle.replace(/^@/, "")}
                   aria-describedby={handleStatusId}
                   aria-invalid={showValidationError || undefined}
-                  className="min-w-0 w-full flex-1 bg-transparent py-2 font-mono text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden"
+                  className="min-h-11 min-w-0 w-full flex-1 bg-transparent py-2 font-mono text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden"
                 />
               </div>
               <p

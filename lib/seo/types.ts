@@ -17,6 +17,7 @@ export const COMPARISON_SLUGS = [
   "koji",
   "hoo-be",
   "lnk-bio",
+  "tap-bio",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -46,6 +47,7 @@ export const TEMPLATE_SLUGS = [
   "real-estate-agent-bio-hub",
   "hair-stylist-salon-booking-bio",
   "tattoo-artist-booking-bio",
+  "dj-event-booking-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
