@@ -29,6 +29,7 @@ export const FREE_VS_PRO_MATRIX_SURFACES = [
   "terms",
   "compare_detail",
   "template_detail",
+  "use_case_detail",
 ] as const;
 export type FreeVsProMatrixSurface = (typeof FREE_VS_PRO_MATRIX_SURFACES)[number];
 
@@ -117,7 +118,8 @@ export interface FreeVsProMatrixPreset {
     | "contact-pro-matrix"
     | "terms-pro-matrix"
     | "compare-detail-pro-matrix"
-    | "template-detail-pro-matrix";
+    | "template-detail-pro-matrix"
+    | "use-case-detail-pro-matrix";
   readonly layout:
     | "faq"
     | "blog_index"
@@ -125,7 +127,8 @@ export interface FreeVsProMatrixPreset {
     | "contact"
     | "terms"
     | "compare_detail"
-    | "template_detail";
+    | "template_detail"
+    | "use_case_detail";
   readonly eyebrow: string;
   readonly heading: string;
   readonly subheading: string;
@@ -194,6 +197,15 @@ const FREE_VS_PRO_MATRIX_PRESETS: readonly FreeVsProMatrixPreset[] = [
     eyebrow: `Blueprint Plan Matrix · ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name}`,
     heading: `Compare ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name} for This Blueprint`,
     subheading: `Launch this blueprint ${formatPlanDisplayName("free")} forever with all ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates — toggle Annual vs Monthly live Clerk Billing rates and carry your handle straight into free sign-up.`,
+    defaultSampleHandle: "sample_creator",
+  },
+  {
+    surface: "use_case_detail",
+    anchorId: "use-case-detail-pro-matrix",
+    layout: "use_case_detail",
+    eyebrow: `Playbook Plan Matrix · ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name}`,
+    heading: `Compare ${formatPlanDisplayName("free")} vs ${PLAN_CATALOG.pro.name} for This Workflow`,
+    subheading: `Start this workflow ${formatPlanDisplayName("free")} forever and scale when ready — toggle Annual vs Monthly live Clerk Billing rates and carry your handle straight into free sign-up.`,
     defaultSampleHandle: "sample_creator",
   },
 ] as const;

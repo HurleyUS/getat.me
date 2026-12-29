@@ -473,10 +473,10 @@ describe("PostHog SEO conversion funnel dashboard definition", () => {
     const regex = new RegExp(dashboard.sourcePattern);
     expect(dashboard.sourcePattern.startsWith("^")).toBe(true);
 
-    const EXPECTED_SEO_PAGE_COUNT = 44;
-    expect(COMPARISON_PAGES).toHaveLength(18);
+    const EXPECTED_SEO_PAGE_COUNT = 46;
+    expect(COMPARISON_PAGES).toHaveLength(19);
     expect(USE_CASE_PAGES).toHaveLength(7);
-    expect(TEMPLATE_PAGES).toHaveLength(16);
+    expect(TEMPLATE_PAGES).toHaveLength(17);
 
     const allSeoSources = [
       SEO_HUB_PAGES.compare.source,
@@ -493,9 +493,10 @@ describe("PostHog SEO conversion funnel dashboard definition", () => {
         `SEO source "${source}" must match ${dashboard.sourcePattern}`,
       ).toBe(true);
     }
-    // Aggregate #compare-detail-pro-matrix & #template-detail-pro-matrix pricing-entry sources roll into their silos
+    // Aggregate detail-matrix pricing-entry sources roll into their silos
     expect(regex.test("compare_detail")).toBe(true);
     expect(regex.test("template_detail")).toBe(true);
+    expect(regex.test("use_case_detail")).toBe(true);
 
     // Adversarial & non-SEO sources must be rejected
     for (const nonSeo of [

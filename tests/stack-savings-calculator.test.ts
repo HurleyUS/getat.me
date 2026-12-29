@@ -80,6 +80,8 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "planoly",
   "planoly.store",
   "pillar.io",
+  "pensight",
+  "pensight.com",
   "mailchimp",
   "substack",
 ];
@@ -543,7 +545,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(18);
-    expect(TEMPLATE_PAGES).toHaveLength(16);
+    expect(COMPARISON_PAGES).toHaveLength(19);
+    expect(TEMPLATE_PAGES).toHaveLength(17);
   });
 });

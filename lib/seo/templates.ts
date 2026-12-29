@@ -104,7 +104,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks the native booking form with owner .ics export, client ratings and reviews, live messaging, referrals, 30-day analytics, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "stan-store", "carrd"],
+    relatedComparisonSlugs: ["linktree", "pensight", "stan-store", "carrd"],
     relatedUseCaseSlugs: ["consultants", "coaches", "local-businesses"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "freelancer-portfolio-hub"],
     relatedBlogSlugs: ["link-in-bio-for-consultants"],
@@ -203,6 +203,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "pensight",
       "pillar",
       "snipfeed",
       "hoo-be",
@@ -510,7 +511,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. Launch free forever with your handle, Tomorrow or Macchiato theme, QR sharing, and ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), then upgrade to Pro when ready.`,
       },
     ],
-    relatedComparisonSlugs: ["stan-store", "shorby", "taplink"],
+    relatedComparisonSlugs: ["pensight", "stan-store", "shorby", "taplink"],
     relatedUseCaseSlugs: ["coaches", "consultants"],
     relatedTemplateSlugs: ["fitness-trainer-booking-bio", "consultant-booking-page"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
@@ -613,6 +614,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "wedding-planner-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
+      "barber-shop-booking-bio",
       "hair-stylist-salon-booking-bio",
       "real-estate-agent-bio-hub",
       "dj-event-booking-bio",
@@ -1131,6 +1133,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["linktree", "milkshake", "taplink"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "barber-shop-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "esthetician-medspa-booking-bio",
       "tattoo-artist-booking-bio",
@@ -1238,7 +1241,11 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: ["linktree", "lnk-bio", "taplink"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
-    relatedTemplateSlugs: ["hair-stylist-salon-booking-bio", "local-service-booking-hub"],
+    relatedTemplateSlugs: [
+      "barber-shop-booking-bio",
+      "hair-stylist-salon-booking-bio",
+      "local-service-booking-hub",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
   {
@@ -1661,8 +1668,114 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["pillar", "linktree", "milkshake"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "barber-shop-booking-bio",
       "esthetician-medspa-booking-bio",
       "hair-stylist-salon-booking-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "barber-shop-booking-bio",
+    path: "/templates/barber-shop-booking-bio",
+    source: "template_barber_shop_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Barber Shop & Grooming Booking Bio Blueprint",
+    description:
+      "Build a barber shop or grooming studio link-in-bio on GetAt.Me with Monokai or Tomorrow themes, cut menus, walk-in hours & chair booking.",
+    eyebrow: "Setup Blueprint · Barbers & Grooming",
+    h1: "Barber Shop & Independent Barber Chair Booking Bio Blueprint",
+    lead: `Turn Instagram fade reels, Maps taps, and mirror QR scans into booked chairs with walk-in hours and deposit rules clear upfront. Launch Free forever with Monokai or Tomorrow dark themes, collapsible cut-and-beard menu and cancellation-policy sections, zero-commission Venmo/Cash App deposit links, scheduled same-day chair openings, and a printable station QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute chair-booking requests, client star ratings & written testimonials, neighborhood partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Barber Shop Booking Blueprint",
+    shortSummary:
+      "Monokai / Tomorrow recipe pairing cut & beard menus, walk-in hours, deposit policies, 30-min chair bookings, reviews & mirror QR cards.",
+    bestFor: "Independent barbers, fade specialists & grooming studios",
+    primaryTheme: "monokai",
+    alternateTheme: "tomorrow",
+    mockHandle: "@blade_studio",
+    mockHeadline: "Blade Studio · Cuts & Fades",
+    mockBio: "Skin fades, beard trims & walk-in hours — grab your chair.",
+    mockLinks: [
+      "Book a 30-Min Cut or Trim",
+      "Cut, Fade & Beard Service Menu",
+      "Walk-In Hours & Deposit Policy",
+    ],
+    mockHighlightPill: "Barbers · Chair Bookings",
+    recommendedLinkTemplateIds: ["instagram", "location", "phone", "venmo", "cashapp", "calendly"],
+    blueprintBlocks: [
+      {
+        title: "Shop Header, Mirror QR Card & Monokai / Tomorrow Theme",
+        description: `Pair a crisp fade or barbershop cover banner and specialty tagline with Monokai or Tomorrow (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR card for your barber station mirror, front counter, and shop window.`,
+        tier: "free",
+      },
+      {
+        title: "Cut Portfolio, Walk-In Hours, Deposit & Review Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, Location (Google Maps), tap-to-call Phone, Venmo, Cash App, and Calendly / Booking templates — with zero GetAt.Me commission on deposit URLs and scheduled link windows for holiday or same-day chair openings.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Cut & Beard Menus + Collapsible Policy Sections",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Skin Fades & Scissor Cuts, Beard Trims & Hot Towel Shaves, Walk-In Hours, Deposit & Cancellation Policies, and outbound Google or Yelp client review links.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Chair Booking & Beard-Trim Slot Requests",
+        description:
+          "Capture 30-minute haircut, lineup, beard-trim, or new-client consult requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while linking multi-barber shop rosters or hour-long grooming combos to your existing shop scheduler with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Local Referrals, Live Chat & Shop Domain",
+        description:
+          "Feature native client star ratings & written testimonials right beside your cut menu, cross-refer neighboring hair stylists, tattoo artists, or tailors via the client referral network, answer walk-in or hair-type questions in live visitor chat, track 30-day clicks, and launch your shop domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Barber Hours, Payment Settings & Badges",
+        description:
+          "Open evening or Saturday and Sunday chair windows with custom weekly availability, configure appointment payment settings, publish rich fresh-cut portfolio posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your barber handle free and apply Monokai or Tomorrow",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload a sharp shop or fade-work cover banner, and choose Monokai or Tomorrow from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Cut Menu, Walk-In Hours, Deposit Policy & Portfolio Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to share Instagram cut reels, Google Maps directions, tap-to-call Phone, walk-in hours, deposit/cancellation rules, and zero-commission Venmo or Cash App links — and print your free QR card for your mirror.`,
+      },
+      {
+        title: "Activate Pro chair bookings, client star ratings, chat & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute chair-booking requests with .ics export, showcase native client star ratings & written testimonials, cross-refer local pros, answer quick walk-in questions in live chat, and launch on your branded shop domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can independent barbers share walk-in hours, cut menus, and deposit rules with zero fees?",
+        answer:
+          "Yes. Outbound links to Venmo, Cash App, PayPal, or your existing barbershop deposit and booking system carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — and collapsible sections keep cut/beard menus, walk-in hours, and no-show cancellation policies organized right beside your chair booking link.",
+      },
+      {
+        question:
+          "How should a barber studio promote same-day chair openings or holiday hours on GetAt.Me?",
+        answer: `Every Free GetAt.Me account includes scheduled link publish and unpublish windows alongside ${THEME_COUNT} built-in dark themes, collapsible sections, and a printable mirror QR code — so same-day squeeze-in slots, holiday cut hours, or grooming promos appear and expire automatically.`,
+      },
+      {
+        question: "Can a barbershop open evening or Saturday chair bookings alongside GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking form (default Mon–Fri 9–5) with owner .ics calendar export that fits standard haircuts, lineups, and beard trims, plus native client star ratings, live chat, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and weekend chair availability, appointment payment settings, rich portfolio posts, and Verified & Vetted badge applications — or you can link multi-barber calendars straight out with zero fees.`,
+      },
+    ],
+    relatedComparisonSlugs: ["pensight", "linktree", "bio-site"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "hair-stylist-salon-booking-bio",
+      "nail-tech-lash-studio-booking-bio",
+      "tattoo-artist-booking-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

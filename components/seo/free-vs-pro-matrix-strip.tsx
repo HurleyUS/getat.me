@@ -28,24 +28,36 @@ import {
   type FreeVsProMatrixFocus,
   type FreeVsProMatrixSurface,
 } from "@/lib/seo/free-vs-pro-matrix";
-import type { ComparisonSlug, TemplateSlug } from "@/lib/seo/types";
+import type { ComparisonSlug, TemplateSlug, UseCaseSlug } from "@/lib/seo/types";
 import { cn } from "@/lib/utils";
 
 type FreeVsProMatrixStripProps =
   | {
-      readonly surface: Exclude<FreeVsProMatrixSurface, "compare_detail" | "template_detail">;
+      readonly surface: Exclude<
+        FreeVsProMatrixSurface,
+        "compare_detail" | "template_detail" | "use_case_detail"
+      >;
       readonly comparisonSlug?: never;
       readonly templateSlug?: never;
+      readonly useCaseSlug?: never;
     }
   | {
       readonly surface: "compare_detail";
       readonly comparisonSlug: ComparisonSlug;
       readonly templateSlug?: never;
+      readonly useCaseSlug?: never;
     }
   | {
       readonly surface: "template_detail";
       readonly templateSlug: TemplateSlug;
       readonly comparisonSlug?: never;
+      readonly useCaseSlug?: never;
+    }
+  | {
+      readonly surface: "use_case_detail";
+      readonly useCaseSlug: UseCaseSlug;
+      readonly comparisonSlug?: never;
+      readonly templateSlug?: never;
     };
 
 const BUTTON_FOCUS_CLASS =
@@ -62,8 +74,9 @@ const UNSELECTED_CONTROL_CLASS =
  * handle-claim conversion strip for `/faq` (`#faq-pro-matrix`), `/blog` index
  * (`#blog-index-pro-matrix`), `/templates` hub (`#templates-hub-pro-matrix`),
  * `/contact` (`#contact-pro-matrix`), `/terms` (`#terms-pro-matrix`), all
- * `/compare/[slug]` switcher detail pages (`#compare-detail-pro-matrix`), and all
- * `/templates/[slug]` blueprint detail pages (`#template-detail-pro-matrix`).
+ * `/compare/[slug]` switcher detail pages (`#compare-detail-pro-matrix`), all
+ * `/templates/[slug]` blueprint detail pages (`#template-detail-pro-matrix`), and all
+ * `/use-cases/[slug]` workflow detail pages (`#use-case-detail-pro-matrix`).
  *
  * - Grounded strictly in `PLAN_CATALOG` with zero hardcoded dollar literals or unshipped features.
  * - Full-opacity WCAG AA contrast on all focus states (never opacity-dimmed cells).
@@ -76,6 +89,7 @@ export function FreeVsProMatrixStrip({
   surface,
   comparisonSlug,
   templateSlug,
+  useCaseSlug,
 }: FreeVsProMatrixStripProps) {
   const initialPreset = getFreeVsProMatrixPreset(surface);
   const isBlogIndexLayout = initialPreset.layout === "blog_index";
@@ -154,6 +168,7 @@ export function FreeVsProMatrixStrip({
       surface,
       ...(surface === "compare_detail" ? { comparisonSlug } : {}),
       ...(surface === "template_detail" ? { templateSlug } : {}),
+      ...(surface === "use_case_detail" ? { useCaseSlug } : {}),
       focus: nextFocus,
       billingInterval: nextInterval,
       action,
@@ -167,6 +182,7 @@ export function FreeVsProMatrixStrip({
       surface,
       ...(surface === "compare_detail" ? { comparisonSlug } : {}),
       ...(surface === "template_detail" ? { templateSlug } : {}),
+      ...(surface === "use_case_detail" ? { useCaseSlug } : {}),
       focus: evaluation.focus,
       billingInterval: evaluation.billingInterval,
       action,
@@ -346,7 +362,7 @@ export function FreeVsProMatrixStrip({
               <span>Monthly</span>
             </button>
           </div>
-          <p className="mb-0 min-h-[68px] sm:min-h-[44px] text-xs leading-relaxed text-muted-foreground tabular-nums">
+          <p className="mb-0 min-h-[68px] sm:min-h-[44px] md:min-h-[64px] lg:min-h-[44px] text-xs leading-relaxed text-muted-foreground tabular-nums">
             {evaluation.cadenceDetailText}
           </p>
         </fieldset>
@@ -380,7 +396,7 @@ export function FreeVsProMatrixStrip({
           </div>
           <div
             className={cn(
-              "flex items-center rounded-lg border border-primary/30 bg-primary/10 px-3 py-2",
+              "flex items-start rounded-lg border border-primary/30 bg-primary/10 px-3 py-2",
               isBlogIndexLayout
                 ? "min-h-[104px] sm:min-h-[76px]"
                 : "min-h-[96px] sm:min-h-[76px] md:min-h-[88px] lg:min-h-[76px]",

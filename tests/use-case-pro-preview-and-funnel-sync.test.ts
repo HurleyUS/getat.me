@@ -88,6 +88,8 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "planoly",
   "planoly.store",
   "pillar.io",
+  "pensight",
+  "pensight.com",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -377,8 +379,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(18);
-    expect(TEMPLATE_PAGES).toHaveLength(16);
+    expect(COMPARISON_PAGES).toHaveLength(19);
+    expect(TEMPLATE_PAGES).toHaveLength(17);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -504,7 +506,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("44 static SEO");
+    expect(dashboard.dashboard.description).toContain("46 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -582,7 +584,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "44 static",
+      "46 static",
       "compare_shorby",
       "template_fitness_trainer_booking",
       STACK_SAVINGS_INTERACTED_EVENT,

@@ -45,6 +45,8 @@ export const metadata = buildSeoPageMetadata({
     "planoly creator store alternative",
     "pillar alternative",
     "pillar.io alternative",
+    "pensight alternative",
+    "pensight.com alternative",
     "link in bio comparison 2026",
   ],
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Sparkles } from "lucide-react";
+import { FreeVsProMatrixStrip } from "@/components/seo/free-vs-pro-matrix-strip";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
 import { SeoJsonLd } from "@/components/seo/seo-json-ld";
@@ -229,6 +230,8 @@ export default async function UseCaseDetailPage({ params }: Props) {
         heading={`3-Step Setup Playbook for ${page.audienceName}`}
         steps={page.launchSteps}
       />
+
+      <FreeVsProMatrixStrip surface="use_case_detail" useCaseSlug={page.slug} />
 
       <SeoConversionCta
         variant="full"

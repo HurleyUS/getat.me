@@ -130,7 +130,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. Keep your Linktree live while you build your GetAt.Me page, then update the single bio URL in Instagram, TikTok, LinkedIn, and YouTube once you preview your new page.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "stan-store", "pillar", "bio-site", "bio-link"],
+    relatedComparisonSlugs: ["beacons", "stan-store", "pensight", "pillar", "bio-site", "bio-link"],
     relatedUseCaseSlugs: ["consultants", "creators", "musicians-and-artists"],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -254,6 +254,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "pensight",
       "pillar",
       "snipfeed",
       "hoo-be",
@@ -381,7 +382,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me lets you add outbound payment links (Venmo, Cash App, PayPal, Buy Me a Coffee, or any checkout URL) on Free, and lets ProMax (${PROMAX_PRICE_LABEL}) users configure appointment payment settings (currency and default pricing) alongside custom booking availability.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "pillar", "snipfeed", "beacons", "carrd"],
+    relatedComparisonSlugs: ["linktree", "pensight", "pillar", "snipfeed", "beacons", "carrd"],
     relatedUseCaseSlugs: ["coaches", "consultants"],
     relatedTemplateSlugs: ["consultant-booking-page", "freelancer-portfolio-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
@@ -2098,7 +2099,14 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external storefront URLs across Free, Premium, Pro, and ProMax — while Pro adds native 30-minute bookings, client star ratings & written testimonials, partner referrals, live visitor chat, and 30-day analytics.",
       },
     ],
-    relatedComparisonSlugs: ["pillar", "stan-store", "beacons", "later-linkinbio", "linktree"],
+    relatedComparisonSlugs: [
+      "pensight",
+      "pillar",
+      "stan-store",
+      "beacons",
+      "later-linkinbio",
+      "linktree",
+    ],
     relatedUseCaseSlugs: ["creators", "coaches", "consultants"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -2233,7 +2241,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform sales commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external storefront links across Free, Premium, Pro, and ProMax — while ProMax also adds appointment payment settings and custom weekly booking availability.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "stan-store", "snipfeed", "linktree"],
+    relatedComparisonSlugs: ["pensight", "beacons", "stan-store", "snipfeed", "linktree"],
     relatedUseCaseSlugs: ["creators", "coaches", "consultants"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -2241,6 +2249,142 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "nail-tech-lash-studio-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "pensight",
+    path: "/compare/pensight",
+    source: "compare_pensight",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Pensight (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Pensight (pensight.com) on custom domains, native bookings, client star ratings, referrals, live chat & pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Pensight: Flat-Rate Conversion Hub vs Coaching Storefront",
+    lead: `Pensight (pensight.com) combines a creator and coaching link-in-bio with 1:1 and group coaching sessions, built-in video calling, paid Video Q&A, hosted courses, digital downloads, and memberships. GetAt.Me keeps your bio hub lightweight and relationship-first — starting Free forever with ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates, and bringing native 30-minute bookings, client star ratings & written testimonials, an on-page client referral network, open visitor live chat, 30-day analytics, and concierge custom domain DNS setup into Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Pensight",
+    competitorCategory: "Coaching & Creator Storefront",
+    shortSummary:
+      "Compare Pensight's coaching & digital-product storefront against GetAt.Me Pro's concierge domains, bookings, client reviews & live chat.",
+    verdictHeadline: "Choose GetAt.Me for flat Pro pricing, concierge DNS & on-page trust tools",
+    verdictBody: `Pensight (pensight.com) is purpose-built for coaches, educators, and knowledge creators who want hosted courses, multi-session coaching bundles, group workshops, built-in video calling with recording, paid Video Q&A, memberships, and email marketing automations in one storefront (check pensight.com for current Free vs paid tier limits and published transaction-fee terms). GetAt.Me wins when you want a permanent Free link-in-bio with all ${THEME_COUNT} dark themes and custom avatar & cover branding, flat Pro pricing (${PRO_PRICE_LABEL}) with hands-on concierge custom domain DNS setup, native 30-minute bookings with owner .ics calendar export, an on-page client/partner referral network, open visitor live chat without forcing prospects into a storefront account, and zero GetAt.Me commission on outbound payment or store links.`,
+    competitorFreeTier:
+      "Free starter tier for basic bio links, digital products & 1:1 sessions (Pensight branding; advanced commerce locked — check pensight.com)",
+    competitorPaidSummary:
+      "Higher-priced Pro & business subscription tiers plus published transaction-fee policy on storefront sales (check pensight.com)",
+    competitorCustomDomain:
+      "Gated to higher paid tiers (not on Free) with self-managed DNS setup (check pensight.com)",
+    competitorBooking:
+      "Native 1:1 & group coaching sessions, multi-session bundles, built-in video calling & paid Video Q&A",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Free starter tier with basic bio links, digital downloads & 1:1 booking; Pensight branding and locked advanced features (check pensight.com)",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Higher-priced Pro and business subscription tiers for full commerce, memberships, courses & automations (check pensight.com)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you own your bio URL",
+        competitor:
+          "Unlocked only on higher paid Pensight tiers with self-managed DNS configuration (check pensight.com)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & payment settings on ProMax",
+        competitor:
+          "Native 1:1 sessions, coaching bundles, group events, built-in video calling & call recording on Pensight",
+      },
+      {
+        feature: "Payments & digital storefront",
+        getAtMe:
+          "Zero GetAt.Me platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external store & checkout links across all tiers",
+        competitor:
+          "Hosted courses, digital downloads, memberships, upsells & built-in checkout under Pensight's published transaction-fee policy (check pensight.com)",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "On-page client star ratings & written testimonials, client/partner referral network & open live visitor chat right on GetAt.Me Pro",
+        competitor:
+          "Post-session/purchase client reviews, in-platform client messaging & creator affiliate tools tied to Pensight storefront accounts",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections, scheduled links & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Mobile-first creator & coaching storefront layouts tailored to product cards and session checkout",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor:
+          "Storefront sales, conversion pixel integrations & email marketing automation analytics across Pensight plans",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You sell hosted multi-module online courses, recurring paid memberships, or digital downloads and want checkout upsells and email automations built directly into your bio storefront.",
+      "You run paid 1:1 coaching bundles, live group workshops, or paid Video Q&A and want built-in video calling with automatic call recording inside one platform.",
+      "You prefer an all-in-one knowledge-commerce suite over a lean, lower-cost link-in-bio hub with concierge custom domain setup and an on-page partner referral network.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free link-in-bio today with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click link templates.`,
+      `You want flat, lower-cost Pro pricing (${PRO_PRICE_LABEL}) that includes hands-on concierge custom domain DNS setup instead of paying for a full course-and-membership storefront tier just to own your URL.`,
+      "You convert clients and local leads through fast personal trust — combining native 30-minute bookings (with owner .ics calendar export), on-page client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, 30-day daily analytics, and zero GetAt.Me commission on outbound payment or checkout links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Tomorrow, Mocha, or Monokai).`,
+      },
+      {
+        title: `Add your coaching, booking & payment links with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Organize your top offers, social channels, external course or checkout URLs, and zero-commission PayPal, Venmo, or Cash App links inside collapsible sections (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your Pensight bio URL and activate Pro on your domain",
+        description: `Replace your pensight.com bio link across Instagram, TikTok, LinkedIn, and YouTube — and turn on GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, partner referrals, open live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me Pro pricing compare to Pensight's paid storefront plans?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} link templates) and prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, referrals, live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Check pensight.com for Pensight's current Free vs paid storefront subscription rates and transaction-fee terms.`,
+      },
+      {
+        question: "Does GetAt.Me include built-in video calling or hosted courses like Pensight?",
+        answer:
+          "No. Pensight specializes in hosted courses, memberships, digital-download checkout, and built-in video calling for coaching calls. GetAt.Me focuses on fast, relationship-first link-in-bio conversion — letting you book 30-minute sessions with owner .ics export, collect client star ratings, answer pre-booking questions in open live chat, cross-refer trusted partners, and link to any external course, Zoom/Meet room, or payment URL with zero GetAt.Me commission.",
+      },
+      {
+        question: "How does custom domain setup compare between GetAt.Me Pro and Pensight?",
+        answer: `GetAt.Me includes native custom domain hosting with hands-on concierge DNS setup starting on Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), whereas Pensight gates custom domain support to higher-priced paid tiers with self-managed DNS configuration (check pensight.com for current tier eligibility).`,
+      },
+      {
+        question: "Does GetAt.Me take a percentage fee on outbound coaching or payment links?",
+        answer:
+          "No. GetAt.Me charges zero platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external checkout and course URLs across Free, Premium, Pro, and ProMax — while ProMax also adds appointment payment settings, custom weekly booking availability, rich posts, and Verified & Vetted badge applications.",
+      },
+    ],
+    relatedComparisonSlugs: ["stan-store", "pillar", "beacons", "snipfeed", "linktree"],
+    relatedUseCaseSlugs: ["coaches", "consultants", "creators"],
+    relatedTemplateSlugs: [
+      "coach-discovery-call-bio",
+      "consultant-booking-page",
+      "barber-shop-booking-bio",
+    ],
+    relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
 ] as const;
 

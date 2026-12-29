@@ -254,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 18;
+const EXPECTED_COMPARISON_COUNT = 19;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 16;
+const EXPECTED_TEMPLATE_COUNT = 17;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -784,6 +784,9 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
       const templateDetailMatrixMatches =
         html.match(/<section[^>]*\bid="template-detail-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ??
         [];
+      const useCaseDetailMatrixMatches =
+        html.match(/<section[^>]*\bid="use-case-detail-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ??
+        [];
       const useCasePreviewMatches =
         html.match(/<section[^>]*\bid="use-case-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
 
@@ -820,6 +823,8 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "planoly",
         "planoly.store",
         "pillar.io",
+        "pensight",
+        "pensight.com",
         "jennings",
         "mack's shack",
         "king's roofing",
@@ -834,6 +839,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(templateDetailMatrixMatches).toHaveLength(0);
+        expect(useCaseDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const calcHtml = calcSectionMatches[0]!;
@@ -915,6 +921,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(templateDetailMatrixMatches).toHaveLength(0);
+        expect(useCaseDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const useCasesHubPreviewHtml = useCasesHubPreviewMatches[0]!;
@@ -960,6 +967,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(templatesHubMatrixMatches).toHaveLength(1);
         expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(templateDetailMatrixMatches).toHaveLength(0);
+        expect(useCaseDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const templatesMatrixHtml = templatesHubMatrixMatches[0]!;
@@ -1019,6 +1027,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(compareDetailMatrixMatches).toHaveLength(1);
         expect(templateDetailMatrixMatches).toHaveLength(0);
+        expect(useCaseDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const compareMatrixHtml = compareDetailMatrixMatches[0]!;
@@ -1074,6 +1083,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(templateDetailMatrixMatches).toHaveLength(1);
+        expect(useCaseDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const templateMatrixHtml = templateDetailMatrixMatches[0]!;
@@ -1128,6 +1138,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(templateDetailMatrixMatches).toHaveLength(0);
+        expect(useCaseDetailMatrixMatches).toHaveLength(1);
         expect(useCasePreviewMatches).toHaveLength(1);
         const previewHtml = useCasePreviewMatches[0]!;
         const innerBody = previewHtml.slice(
@@ -1148,19 +1159,50 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
           ).toBe(true);
         }
 
-        const outsidePreviewHtml = html.replace(previewHtml, "");
-        // Ensure JSON-LD & all core /use-cases/[slug] sections stayed outside the extracted preview block
-        expect(outsidePreviewHtml).toContain('<script type="application/ld+json">');
-        expect(outsidePreviewHtml).toContain('id="outcome-heading"');
-        expect(outsidePreviewHtml).toContain('id="workflow-features-heading"');
-        expect(outsidePreviewHtml).toContain('id="tier-mapping-heading"');
-        expect(outsidePreviewHtml).toContain('id="launch-steps-heading"');
-        expect(outsidePreviewHtml).toContain('id="use-case-faq-heading"');
-        expect(outsidePreviewHtml).toContain('id="use-case-related-heading"');
-        for (const match of outsidePreviewHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+        const useCaseMatrixHtml = useCaseDetailMatrixMatches[0]!;
+        const innerMatrixBody = useCaseMatrixHtml.slice(
+          useCaseMatrixHtml.indexOf(">") + 1,
+          useCaseMatrixHtml.lastIndexOf("</section>"),
+        );
+        expect(innerMatrixBody).not.toContain("<section");
+        expect(useCaseMatrixHtml).toContain("<table");
+        expect(useCaseMatrixHtml).toContain('id="use-case-detail-pro-matrix-heading"');
+        expect(useCaseMatrixHtml).toContain('href="/register"');
+        expect(useCaseMatrixHtml).toContain('href="/pricing?source=use_case_detail"');
+        expect(useCaseMatrixHtml).toContain(
+          'href="/pricing?source=use_case_detail#plan-fit-estimator"',
+        );
+        expect(useCaseMatrixHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+        for (const forbidden of forbiddenInteractiveBrands) {
+          expect(useCaseMatrixHtml.toLowerCase()).not.toContain(forbidden);
+        }
+        for (const match of useCaseMatrixHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedTemplatesMatrixDollars.has(match[0]),
+            `${page.path} #use-case-detail-pro-matrix rendered unexpected dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
+
+        // Verify zero duplicate id="..." attributes across the complete /use-cases/[slug] HTML
+        const idMatches = Array.from(html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]!);
+        expect(
+          new Set(idMatches).size,
+          `${page.path} must have zero duplicate DOM id attributes`,
+        ).toBe(idMatches.length);
+
+        const outsideInteractiveHtml = html.replace(previewHtml, "").replace(useCaseMatrixHtml, "");
+        // Ensure JSON-LD & all core /use-cases/[slug] sections stayed outside both interactive strips
+        expect(outsideInteractiveHtml).toContain('<script type="application/ld+json">');
+        expect(outsideInteractiveHtml).toContain('id="outcome-heading"');
+        expect(outsideInteractiveHtml).toContain('id="workflow-features-heading"');
+        expect(outsideInteractiveHtml).toContain('id="tier-mapping-heading"');
+        expect(outsideInteractiveHtml).toContain('id="launch-steps-heading"');
+        expect(outsideInteractiveHtml).toContain('id="use-case-faq-heading"');
+        expect(outsideInteractiveHtml).toContain('id="use-case-related-heading"');
+        for (const match of outsideInteractiveHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
             allowedCatalogDollars.has(match[0]),
-            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #use-case-pro-preview`,
+            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside interactive strips`,
           ).toBe(true);
         }
       } else {
@@ -1170,6 +1212,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(templatesHubMatrixMatches).toHaveLength(0);
         expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(templateDetailMatrixMatches).toHaveLength(0);
+        expect(useCaseDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
         for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
@@ -2774,13 +2817,18 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     for (const surface of FREE_VS_PRO_MATRIX_SURFACES) {
       const signedInMatrixHtml = renderToStaticMarkup(
         surface === "compare_detail"
-          ? createElement(FreeVsProMatrixStrip, { surface, comparisonSlug: "pillar" })
+          ? createElement(FreeVsProMatrixStrip, { surface, comparisonSlug: "pensight" })
           : surface === "template_detail"
             ? createElement(FreeVsProMatrixStrip, {
                 surface,
-                templateSlug: "nail-tech-lash-studio-booking-bio",
+                templateSlug: "barber-shop-booking-bio",
               })
-            : createElement(FreeVsProMatrixStrip, { surface }),
+            : surface === "use_case_detail"
+              ? createElement(FreeVsProMatrixStrip, {
+                  surface,
+                  useCaseSlug: "consultants",
+                })
+              : createElement(FreeVsProMatrixStrip, { surface }),
       );
       expect(signedInMatrixHtml).not.toContain('href="/register"');
       expect(signedInMatrixHtml).toContain('href="/onboarding"');

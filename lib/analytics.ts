@@ -2597,17 +2597,19 @@ export function trackProConversionPreviewCtaClicked(params: {
  * Emits `free_vs_pro_matrix_interacted` when a visitor toggles Annual/Monthly billing
  * or switches the plan focus filter inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
  * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, `#terms-pro-matrix`,
- * `#compare-detail-pro-matrix` (on `/compare/[slug]`), or `#template-detail-pro-matrix`
- * (on `/templates/[slug]`).
+ * `#compare-detail-pro-matrix` (on `/compare/[slug]`), `#template-detail-pro-matrix`
+ * (on `/templates/[slug]`), or `#use-case-detail-pro-matrix` (on `/use-cases/[slug]`).
  * Strictly zero PII: closed allowlists on all enums (including required `comparisonSlug`
  * strictly on `compare_detail`, required `templateSlug` strictly on `template_detail`,
- * and mutual rejection on other surfaces), strict booleans `has_custom_handle` and
- * `has_ref`, and never transmits typed handle text.
+ * required `useCaseSlug` strictly on `use_case_detail`, and 3-way mutual rejection on
+ * other surfaces), strict booleans `has_custom_handle` and `has_ref`, and never transmits
+ * typed handle text.
  */
 export function trackFreeVsProMatrixInteracted(params: {
   surface: FreeVsProMatrixSurface | string;
   comparisonSlug?: ComparisonSlug | string;
   templateSlug?: TemplateSlug | string;
+  useCaseSlug?: UseCaseSlug | string;
   focus: FreeVsProMatrixFocus | string;
   billingInterval: PlanPeriod | string;
   action: FreeVsProMatrixAction | string;
@@ -2622,6 +2624,7 @@ export function trackFreeVsProMatrixInteracted(params: {
   );
   const rawComparisonSlug = readOwnValue(params, "comparisonSlug");
   const rawTemplateSlug = readOwnValue(params, "templateSlug");
+  const rawUseCaseSlug = readOwnValue(params, "useCaseSlug");
   const focus = resolveAllowlistedString<FreeVsProMatrixFocus>(
     readOwnValue(params, "focus"),
     ALLOWED_FREE_VS_PRO_MATRIX_FOCUSES,
@@ -2650,18 +2653,27 @@ export function trackFreeVsProMatrixInteracted(params: {
 
   let comparisonSlug: ComparisonSlug | null = null;
   let templateSlug: TemplateSlug | null = null;
+  let useCaseSlug: UseCaseSlug | null = null;
   if (surface === "compare_detail") {
-    if (rawTemplateSlug !== undefined) return false;
+    if (rawTemplateSlug !== undefined || rawUseCaseSlug !== undefined) return false;
     comparisonSlug = resolveAllowlistedString<ComparisonSlug>(
       rawComparisonSlug,
       ALLOWED_COMPARISON_SLUGS,
     );
     if (!comparisonSlug) return false;
   } else if (surface === "template_detail") {
-    if (rawComparisonSlug !== undefined) return false;
+    if (rawComparisonSlug !== undefined || rawUseCaseSlug !== undefined) return false;
     templateSlug = resolveAllowlistedString<TemplateSlug>(rawTemplateSlug, ALLOWED_TEMPLATE_SLUGS);
     if (!templateSlug) return false;
-  } else if (rawComparisonSlug !== undefined || rawTemplateSlug !== undefined) {
+  } else if (surface === "use_case_detail") {
+    if (rawComparisonSlug !== undefined || rawTemplateSlug !== undefined) return false;
+    useCaseSlug = resolveAllowlistedString<UseCaseSlug>(rawUseCaseSlug, ALLOWED_USE_CASE_SLUGS);
+    if (!useCaseSlug) return false;
+  } else if (
+    rawComparisonSlug !== undefined ||
+    rawTemplateSlug !== undefined ||
+    rawUseCaseSlug !== undefined
+  ) {
     return false;
   }
 
@@ -2669,6 +2681,7 @@ export function trackFreeVsProMatrixInteracted(params: {
     surface,
     ...(comparisonSlug ? { comparison_slug: comparisonSlug } : {}),
     ...(templateSlug ? { template_slug: templateSlug } : {}),
+    ...(useCaseSlug ? { use_case_slug: useCaseSlug } : {}),
     focus,
     billing_interval: billingInterval,
     action,
@@ -2682,16 +2695,18 @@ export function trackFreeVsProMatrixInteracted(params: {
  * Emits `free_vs_pro_matrix_cta_clicked` when a visitor clicks a Register, Pricing,
  * Plan-Fit, or Dashboard CTA inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
  * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, `#terms-pro-matrix`,
- * `#compare-detail-pro-matrix` (on `/compare/[slug]`), or `#template-detail-pro-matrix`
- * (on `/templates/[slug]`).
+ * `#compare-detail-pro-matrix` (on `/compare/[slug]`), `#template-detail-pro-matrix`
+ * (on `/templates/[slug]`), or `#use-case-detail-pro-matrix` (on `/use-cases/[slug]`).
  * Strictly zero PII: closed allowlists (including required `comparisonSlug` strictly on
- * `compare_detail`, required `templateSlug` strictly on `template_detail`, and mutual
- * rejection on other surfaces), disjoint CTA actions, and never transmits typed handles.
+ * `compare_detail`, required `templateSlug` strictly on `template_detail`, required
+ * `useCaseSlug` strictly on `use_case_detail`, and 3-way mutual rejection on other
+ * surfaces), disjoint CTA actions, and never transmits typed handles.
  */
 export function trackFreeVsProMatrixCtaClicked(params: {
   surface: FreeVsProMatrixSurface | string;
   comparisonSlug?: ComparisonSlug | string;
   templateSlug?: TemplateSlug | string;
+  useCaseSlug?: UseCaseSlug | string;
   focus: FreeVsProMatrixFocus | string;
   billingInterval: PlanPeriod | string;
   action: FreeVsProMatrixCtaAction | string;
@@ -2706,6 +2721,7 @@ export function trackFreeVsProMatrixCtaClicked(params: {
   );
   const rawComparisonSlug = readOwnValue(params, "comparisonSlug");
   const rawTemplateSlug = readOwnValue(params, "templateSlug");
+  const rawUseCaseSlug = readOwnValue(params, "useCaseSlug");
   const focus = resolveAllowlistedString<FreeVsProMatrixFocus>(
     readOwnValue(params, "focus"),
     ALLOWED_FREE_VS_PRO_MATRIX_FOCUSES,
@@ -2734,18 +2750,27 @@ export function trackFreeVsProMatrixCtaClicked(params: {
 
   let comparisonSlug: ComparisonSlug | null = null;
   let templateSlug: TemplateSlug | null = null;
+  let useCaseSlug: UseCaseSlug | null = null;
   if (surface === "compare_detail") {
-    if (rawTemplateSlug !== undefined) return false;
+    if (rawTemplateSlug !== undefined || rawUseCaseSlug !== undefined) return false;
     comparisonSlug = resolveAllowlistedString<ComparisonSlug>(
       rawComparisonSlug,
       ALLOWED_COMPARISON_SLUGS,
     );
     if (!comparisonSlug) return false;
   } else if (surface === "template_detail") {
-    if (rawComparisonSlug !== undefined) return false;
+    if (rawComparisonSlug !== undefined || rawUseCaseSlug !== undefined) return false;
     templateSlug = resolveAllowlistedString<TemplateSlug>(rawTemplateSlug, ALLOWED_TEMPLATE_SLUGS);
     if (!templateSlug) return false;
-  } else if (rawComparisonSlug !== undefined || rawTemplateSlug !== undefined) {
+  } else if (surface === "use_case_detail") {
+    if (rawComparisonSlug !== undefined || rawTemplateSlug !== undefined) return false;
+    useCaseSlug = resolveAllowlistedString<UseCaseSlug>(rawUseCaseSlug, ALLOWED_USE_CASE_SLUGS);
+    if (!useCaseSlug) return false;
+  } else if (
+    rawComparisonSlug !== undefined ||
+    rawTemplateSlug !== undefined ||
+    rawUseCaseSlug !== undefined
+  ) {
     return false;
   }
 
@@ -2753,6 +2778,7 @@ export function trackFreeVsProMatrixCtaClicked(params: {
     surface,
     ...(comparisonSlug ? { comparison_slug: comparisonSlug } : {}),
     ...(templateSlug ? { template_slug: templateSlug } : {}),
+    ...(useCaseSlug ? { use_case_slug: useCaseSlug } : {}),
     focus,
     billing_interval: billingInterval,
     action,
