@@ -74,6 +74,7 @@ const FORBIDDEN_PREVIEW_COPY_TOKENS = [
   "snipfeed.co",
   "planoly",
   "planoly.store",
+  "pillar.io",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -479,8 +480,8 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
   });
 
   test("milkshake & photographer-booking-portfolio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(17);
-    expect(TEMPLATE_PAGES).toHaveLength(15);
+    expect(COMPARISON_PAGES).toHaveLength(18);
+    expect(TEMPLATE_PAGES).toHaveLength(16);
     expect(compareOgParams().map((p) => p.slug)).toContain("milkshake");
     expect(templateOgParams().map((p) => p.slug)).toContain("photographer-booking-portfolio");
 
@@ -615,7 +616,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("42 static SEO");
+    expect(dashboard.dashboard.description).toContain("44 static SEO");
     expect(dashboard.dashboard.description).toContain("#features-pro-preview");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
@@ -662,22 +663,24 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "42 static",
-      "(42 Pages)",
-      "Compare silo (18)",
+      "44 static",
+      "(44 Pages)",
+      "Compare silo (19)",
       "compare_milkshake",
       "compare_hoo_be",
       "compare_lnk_bio",
       "compare_tap_bio",
       "compare_bio_site",
       "compare_snipfeed",
-      "Template silo (16)",
+      "compare_pillar",
+      "Template silo (17)",
       "template_photographer_booking",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
       "template_dj_event_booking",
       "template_wedding_planner_booking",
       "template_esthetician_medspa_booking",
+      "template_nail_tech_lash_studio_booking",
       "#features-pro-preview",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",

@@ -17,7 +17,7 @@
   },
   "dashboard": {
     "name": "GetAt.Me SEO Conversion Funnel",
-    "description": "Tracks conversion across all 42 static SEO landing pages (compare_*, use_case_*, template_*), interactive pre-signup conversion tools (#stack-savings-calculator, #use-case-pro-preview, #features-pro-preview, #compare-hub-handle-preview, #use-cases-hub-pro-preview, #advertising-pro-preview, #privacy-pro-preview, #blog-pro-preview, #faq-pro-matrix, #blog-index-pro-matrix, #templates-hub-pro-matrix, #contact-pro-matrix, #terms-pro-matrix, and #compare-detail-pro-matrix), and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from impression/interaction through Clerk Billing subscription.",
+    "description": "Tracks conversion across all 44 static SEO landing pages (compare_*, use_case_*, template_*), interactive pre-signup conversion tools (#stack-savings-calculator, #use-case-pro-preview, #features-pro-preview, #compare-hub-handle-preview, #use-cases-hub-pro-preview, #advertising-pro-preview, #privacy-pro-preview, #blog-pro-preview, #faq-pro-matrix, #blog-index-pro-matrix, #templates-hub-pro-matrix, #contact-pro-matrix, #terms-pro-matrix, #compare-detail-pro-matrix, and #template-detail-pro-matrix), and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from impression/interaction through Clerk Billing subscription.",
     "pinned": true,
     "tags": ["seo", "limit-upsells", "conversion", "funnel", "billing"]
   },
@@ -728,8 +728,8 @@
     },
     {
       "slug": "free-vs-pro-matrix-conversion-funnel",
-      "name": "FAQ, Blog Index, Templates Hub, Contact, Terms & Compare Detail Free-vs-Pro Matrix Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
-      "description": "Ordered 4-step funnel measuring visitors who toggle billing cadence or plan focus inside #faq-pro-matrix on /faq, #blog-index-pro-matrix on /blog, #templates-hub-pro-matrix on /templates, #contact-pro-matrix on /contact, #terms-pro-matrix on /terms, or #compare-detail-pro-matrix on all 17 /compare/[slug] switcher pages (sliceable by closed-allowlist comparison_slug when surface = 'compare_detail'), click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
+      "name": "FAQ, Blog Index, Templates Hub, Contact, Terms, Compare Detail & Template Detail Free-vs-Pro Matrix Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
+      "description": "Ordered 4-step funnel measuring visitors who toggle billing cadence or plan focus inside #faq-pro-matrix on /faq, #blog-index-pro-matrix on /blog, #templates-hub-pro-matrix on /templates, #contact-pro-matrix on /contact, #terms-pro-matrix on /terms, #compare-detail-pro-matrix on all 18 /compare/[slug] switcher pages (sliceable by closed-allowlist comparison_slug when surface = 'compare_detail'), or #template-detail-pro-matrix on all 16 /templates/[slug] blueprint pages (sliceable by closed-allowlist template_slug when surface = 'template_detail'), click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
       "query": {
         "kind": "InsightVizNode",
         "source": {
@@ -753,7 +753,8 @@
                     "templates_hub",
                     "contact",
                     "terms",
-                    "compare_detail"
+                    "compare_detail",
+                    "template_detail"
                   ]
                 }
               ]
@@ -791,8 +792,8 @@
     },
     {
       "slug": "free-vs-pro-matrix-engagement-trend",
-      "name": "FAQ, Blog Index, Templates Hub, Contact, Terms & Compare Detail Free-vs-Pro Matrix Weekly Unique Engagement by Focus",
-      "description": "Weekly unique visitors (dau) interacting with #faq-pro-matrix, #blog-index-pro-matrix, #templates-hub-pro-matrix, #contact-pro-matrix, #terms-pro-matrix, and #compare-detail-pro-matrix (sliceable by comparison_slug on /compare/[slug]) and clicking CTAs, segmented by closed-enum focus (all, free, pro).",
+      "name": "FAQ, Blog Index, Templates Hub, Contact, Terms, Compare Detail & Template Detail Free-vs-Pro Matrix Weekly Unique Engagement by Focus",
+      "description": "Weekly unique visitors (dau) interacting with #faq-pro-matrix, #blog-index-pro-matrix, #templates-hub-pro-matrix, #contact-pro-matrix, #terms-pro-matrix, #compare-detail-pro-matrix (sliceable by comparison_slug on /compare/[slug]), and #template-detail-pro-matrix (sliceable by template_slug on /templates/[slug]) and clicking CTAs, segmented by closed-enum focus (all, free, pro).",
       "query": {
         "kind": "InsightVizNode",
         "source": {

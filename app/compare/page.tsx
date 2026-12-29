@@ -43,6 +43,8 @@ export const metadata = buildSeoPageMetadata({
     "squarespace bio sites alternative",
     "snipfeed alternative",
     "planoly creator store alternative",
+    "pillar alternative",
+    "pillar.io alternative",
     "link in bio comparison 2026",
   ],
 });

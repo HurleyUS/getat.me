@@ -130,7 +130,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. Keep your Linktree live while you build your GetAt.Me page, then update the single bio URL in Instagram, TikTok, LinkedIn, and YouTube once you preview your new page.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "stan-store", "bio-site", "bio-link"],
+    relatedComparisonSlugs: ["beacons", "stan-store", "pillar", "bio-site", "bio-link"],
     relatedUseCaseSlugs: ["consultants", "creators", "musicians-and-artists"],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -252,7 +252,14 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. You can link any external store or checkout URL plus use built-in templates for PayPal, Venmo, Cash App, and Buy Me a Coffee directly on your page.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "snipfeed", "hoo-be", "later-linkinbio", "campsite"],
+    relatedComparisonSlugs: [
+      "linktree",
+      "pillar",
+      "snipfeed",
+      "hoo-be",
+      "later-linkinbio",
+      "campsite",
+    ],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "musicians-and-artists"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -374,7 +381,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me lets you add outbound payment links (Venmo, Cash App, PayPal, Buy Me a Coffee, or any checkout URL) on Free, and lets ProMax (${PROMAX_PRICE_LABEL}) users configure appointment payment settings (currency and default pricing) alongside custom booking availability.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "snipfeed", "beacons", "carrd"],
+    relatedComparisonSlugs: ["linktree", "pillar", "snipfeed", "beacons", "carrd"],
     relatedUseCaseSlugs: ["coaches", "consultants"],
     relatedTemplateSlugs: ["consultant-booking-page", "freelancer-portfolio-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
@@ -2091,12 +2098,147 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external storefront URLs across Free, Premium, Pro, and ProMax — while Pro adds native 30-minute bookings, client star ratings & written testimonials, partner referrals, live visitor chat, and 30-day analytics.",
       },
     ],
-    relatedComparisonSlugs: ["stan-store", "beacons", "later-linkinbio", "linktree"],
+    relatedComparisonSlugs: ["pillar", "stan-store", "beacons", "later-linkinbio", "linktree"],
     relatedUseCaseSlugs: ["creators", "coaches", "consultants"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
       "coach-discovery-call-bio",
       "esthetician-medspa-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "pillar",
+    path: "/compare/pillar",
+    source: "compare_pillar",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Pillar (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Pillar (pillar.io) on permanent Free plans, concierge custom domains, native bookings, client star ratings & live chat.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Pillar: Free-Forever Hub vs Paid Creator Store Suite",
+    lead: `Pillar (pillar.io) bundles a creator link-in-bio, auto-updating sponsor media kit, digital product & course storefront, and calendar bookings into paid subscription tiers after a trial. GetAt.Me gives creators, coaches, consultants, and service pros a permanent Free plan and puts native 30-minute bookings, client star ratings & written testimonials, a client referral network, live visitor chat, 30-day analytics, and concierge custom domain DNS setup into Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Pillar",
+    competitorCategory: "Media-Kit & Creator Store",
+    shortSummary:
+      "Compare Pillar's creator store & media kit suite against GetAt.Me Free forever, concierge custom domains, bookings, client reviews & live chat.",
+    verdictHeadline: "Choose GetAt.Me for a permanent Free plan & flat-rate client-conversion hub",
+    verdictBody: `Pillar (pillar.io) is built for influencers and digital-product creators who want an auto-updating social media kit, native digital download and course storefront, and email/funnel tools inside a paid subscription suite (check pillar.io for current tiers, custom domain eligibility, and transaction fee terms). GetAt.Me wins when you want a permanent Free link-in-bio without a trial clock, flat Pro pricing (${PRO_PRICE_LABEL}) with hands-on concierge custom domain DNS setup, native 30-minute bookings with owner .ics export, client star ratings & written testimonials, an on-page client referral network, live visitor chat, and zero GetAt.Me commission on outbound payment or store links.`,
+    competitorFreeTier:
+      "Trial-oriented entry (no permanent full-featured free link-in-bio tier — check pillar.io)",
+    competitorPaidSummary:
+      "Paid Creator, Entrepreneur & Professional subscription tiers (entry tier carries platform sales fee; removed on upper tiers — check pillar.io)",
+    competitorCustomDomain:
+      "Gated to upper paid tiers (Entrepreneur & above) with self-managed DNS (check pillar.io)",
+    competitorBooking: "Built-in 1:1 calendar & coaching appointment bookings on paid Pillar plans",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Trial-oriented creator suite focused on paid subscription tiers rather than a permanent Free link-in-bio (check pillar.io)",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Creator, Entrepreneur, and Professional paid tiers (check pillar.io for current subscription rates and platform fee terms)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you own your bio URL",
+        competitor:
+          "Requires stepping up to upper paid tiers (Entrepreneur+) with self-managed DNS setup (check pillar.io)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & payment settings on ProMax",
+        competitor:
+          "Native 1:1 calendar bookings and video-call integrations included on paid Pillar plans",
+      },
+      {
+        feature: "Media kit & digital storefront",
+        getAtMe:
+          "Zero GetAt.Me platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external store & media-kit URLs across all tiers",
+        competitor:
+          "Auto-updating social media kit, native digital download/course storefront, and sales funnels (platform sales fee applies on entry Creator tier; check pillar.io)",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe:
+          "Built-in client star ratings, written testimonials, on-page client/partner referral network & real-time visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focused on creator commerce, media kits & SaaS affiliate links; no native on-page client star-rating showcase, partner referral network, or live visitor chat",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections, scheduled links & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Mobile-first creator storefront and media-kit templates tied to paid Pillar plans",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor:
+          "Social media-kit analytics (update frequency varies by tier), storefront reporting & QR business card on paid tiers",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You actively pitch brand sponsorships and want Pillar's auto-updating live media kit with synced social audience metrics.",
+      "You sell hosted digital downloads, online courses, or event tickets directly inside an all-in-one creator storefront and email funnel.",
+      "You are ready to budget for paid creator-commerce tiers and do not need a permanent Free plan, on-page client star ratings, a partner referral network, or live visitor chat.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free link-in-bio today with zero trial clock (${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing & ${LINK_TEMPLATE_COUNT} one-click templates).`,
+      `You want flat, predictable pricing on GetAt.Me Pro (${PRO_PRICE_LABEL}) with hands-on concierge custom domain DNS setup instead of upgrading to an upper-tier creator-commerce plan for custom domains.`,
+      "You convert clients through trust and direct conversation — combining native 30-minute bookings (with owner .ics calendar export), client star ratings & written testimonials, an on-page client referral network, live visitor chat, 30-day daily analytics, and zero GetAt.Me commission on outbound payment links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Rosepine, Mocha, or Dracula).`,
+      },
+      {
+        title: `Rebuild your priority links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your social profiles, press/media-kit link, service menu, booking URL, and zero-commission payment or external store links inside collapsible sections (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your Pillar bio URL and activate Pro on your own domain",
+        description: `Replace your pillar.io bio link across Instagram, TikTok, YouTube, and LinkedIn — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, partner referrals, live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Does GetAt.Me offer a permanent Free tier compared to Pillar?",
+        answer: `Yes. Unlike Pillar's trial-oriented creator-commerce model, GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, ${LINK_TEMPLATE_COUNT} one-click link templates, and printable QR sharing — with standalone upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}), or ${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL}).`,
+      },
+      {
+        question: "How does custom domain access compare between GetAt.Me Pro and Pillar?",
+        answer: `GetAt.Me includes native custom domain hosting with hands-on concierge DNS setup starting on Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), whereas Pillar gates custom domain storefronts to upper paid tiers (such as Entrepreneur and above) with self-managed DNS (check pillar.io for current plan terms).`,
+      },
+      {
+        question: "Does GetAt.Me include an auto-updating sponsor media kit like Pillar?",
+        answer:
+          "No. Pillar specializes in auto-synced social media kits and hosted digital-product/course storefronts. GetAt.Me focuses on relationship-first client conversion — pairing clean dark-mode bio pages with native 30-minute bookings, client star ratings & written testimonials, an on-page client referral network, live visitor chat, 30-day analytics, and concierge custom domains, while letting you link out to any media kit or store URL with zero GetAt.Me commission.",
+      },
+      {
+        question: "Does GetAt.Me charge a transaction fee on outbound payment or store links?",
+        answer:
+          "No. GetAt.Me charges zero platform sales commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external storefront links across Free, Premium, Pro, and ProMax — while ProMax also adds appointment payment settings and custom weekly booking availability.",
+      },
+    ],
+    relatedComparisonSlugs: ["beacons", "stan-store", "snipfeed", "linktree"],
+    relatedUseCaseSlugs: ["creators", "coaches", "consultants"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "coach-discovery-call-bio",
+      "nail-tech-lash-studio-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

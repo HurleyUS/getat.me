@@ -28,17 +28,24 @@ import {
   type FreeVsProMatrixFocus,
   type FreeVsProMatrixSurface,
 } from "@/lib/seo/free-vs-pro-matrix";
-import type { ComparisonSlug } from "@/lib/seo/types";
+import type { ComparisonSlug, TemplateSlug } from "@/lib/seo/types";
 import { cn } from "@/lib/utils";
 
 type FreeVsProMatrixStripProps =
   | {
-      readonly surface: Exclude<FreeVsProMatrixSurface, "compare_detail">;
+      readonly surface: Exclude<FreeVsProMatrixSurface, "compare_detail" | "template_detail">;
       readonly comparisonSlug?: never;
+      readonly templateSlug?: never;
     }
   | {
       readonly surface: "compare_detail";
       readonly comparisonSlug: ComparisonSlug;
+      readonly templateSlug?: never;
+    }
+  | {
+      readonly surface: "template_detail";
+      readonly templateSlug: TemplateSlug;
+      readonly comparisonSlug?: never;
     };
 
 const BUTTON_FOCUS_CLASS =
@@ -54,8 +61,9 @@ const UNSELECTED_CONTROL_CLASS =
  * Pure-client, zero-network, strictly zero-PII compact Free vs. Pro feature matrix and
  * handle-claim conversion strip for `/faq` (`#faq-pro-matrix`), `/blog` index
  * (`#blog-index-pro-matrix`), `/templates` hub (`#templates-hub-pro-matrix`),
- * `/contact` (`#contact-pro-matrix`), `/terms` (`#terms-pro-matrix`), and all
- * `/compare/[slug]` switcher detail pages (`#compare-detail-pro-matrix`).
+ * `/contact` (`#contact-pro-matrix`), `/terms` (`#terms-pro-matrix`), all
+ * `/compare/[slug]` switcher detail pages (`#compare-detail-pro-matrix`), and all
+ * `/templates/[slug]` blueprint detail pages (`#template-detail-pro-matrix`).
  *
  * - Grounded strictly in `PLAN_CATALOG` with zero hardcoded dollar literals or unshipped features.
  * - Full-opacity WCAG AA contrast on all focus states (never opacity-dimmed cells).
@@ -64,7 +72,11 @@ const UNSELECTED_CONTROL_CLASS =
  * - Keeps host pages statically prerendered (zero Convex or dynamic search-param hooks), while
  *   `SignedOutReferralSync` preserves `?ref=` strictly for signed-out visitors.
  */
-export function FreeVsProMatrixStrip({ surface, comparisonSlug }: FreeVsProMatrixStripProps) {
+export function FreeVsProMatrixStrip({
+  surface,
+  comparisonSlug,
+  templateSlug,
+}: FreeVsProMatrixStripProps) {
   const initialPreset = getFreeVsProMatrixPreset(surface);
   const isBlogIndexLayout = initialPreset.layout === "blog_index";
   const isCompareDetailLayout = initialPreset.layout === "compare_detail";
@@ -141,6 +153,7 @@ export function FreeVsProMatrixStrip({ surface, comparisonSlug }: FreeVsProMatri
     trackFreeVsProMatrixInteracted({
       surface,
       ...(surface === "compare_detail" ? { comparisonSlug } : {}),
+      ...(surface === "template_detail" ? { templateSlug } : {}),
       focus: nextFocus,
       billingInterval: nextInterval,
       action,
@@ -153,6 +166,7 @@ export function FreeVsProMatrixStrip({ surface, comparisonSlug }: FreeVsProMatri
     trackFreeVsProMatrixCtaClicked({
       surface,
       ...(surface === "compare_detail" ? { comparisonSlug } : {}),
+      ...(surface === "template_detail" ? { templateSlug } : {}),
       focus: evaluation.focus,
       billingInterval: evaluation.billingInterval,
       action,

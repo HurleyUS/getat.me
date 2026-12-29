@@ -203,6 +203,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "pillar",
       "snipfeed",
       "hoo-be",
       "lnk-bio",
@@ -611,6 +612,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "esthetician-medspa-booking-bio",
+      "nail-tech-lash-studio-booking-bio",
       "hair-stylist-salon-booking-bio",
       "real-estate-agent-bio-hub",
       "dj-event-booking-bio",
@@ -1129,6 +1131,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["linktree", "milkshake", "taplink"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "nail-tech-lash-studio-booking-bio",
       "esthetician-medspa-booking-bio",
       "tattoo-artist-booking-bio",
       "local-service-booking-hub",
@@ -1553,9 +1556,114 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["snipfeed", "linktree", "bio-site"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "nail-tech-lash-studio-booking-bio",
       "hair-stylist-salon-booking-bio",
       "local-service-booking-hub",
       "tattoo-artist-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "nail-tech-lash-studio-booking-bio",
+    path: "/templates/nail-tech-lash-studio-booking-bio",
+    source: "template_nail_tech_lash_studio_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Nail Tech & Lash Studio Booking Bio Blueprint",
+    description:
+      "Build a nail tech or lash studio link-in-bio on GetAt.Me with Rosepine or Dracula themes, service menus, deposit & aftercare links & booking.",
+    eyebrow: "Setup Blueprint · Nails & Lashes",
+    h1: "Nail Tech & Lash Studio Booking, Menu & Aftercare Bio Blueprint",
+    lead: `Turn Instagram nail-art reels, lash-set galleries, and station QR scans into booked seats with clear deposit and aftercare rules upfront. Launch Free forever with Rosepine or Dracula dark themes, collapsible service-menu and aftercare sections, zero-commission Venmo/Cash App deposit links, scheduled last-minute squeeze-in slots, and a printable station QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute consultation/fill-intro booking requests, client star ratings & written testimonials, beauty-partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Nail & Lash Studio Blueprint",
+    shortSummary:
+      "Rosepine / Dracula recipe pairing service menus, deposit & aftercare links, 30-min consults, client star ratings & station QR cards.",
+    bestFor: "Independent nail technicians, Gel-X artists & lash extension studios",
+    primaryTheme: "rosepine",
+    alternateTheme: "dracula",
+    mockHandle: "@gloss_lash",
+    mockHeadline: "Gloss Studio · Nails & Lashes",
+    mockBio: "Gel-X sets, lash extensions & studio bookings — book today.",
+    mockLinks: [
+      "Book a 30-Min Set Consult",
+      "Nail & Lash Service Menu",
+      "Deposit & Aftercare Guide",
+    ],
+    mockHighlightPill: "Nails & Lashes · Reviews",
+    recommendedLinkTemplateIds: ["instagram", "tiktok", "location", "venmo", "cashapp", "calendly"],
+    blueprintBlocks: [
+      {
+        title: "Studio Header, Station QR Card & Rosepine / Dracula Theme",
+        description: `Pair your nail-art or lash-studio cover photo and specialty tagline with Rosepine or Dracula (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR card for your manicure table, lash bed, or mirror stand.`,
+        tier: "free",
+      },
+      {
+        title: "Portfolio, Deposit & Scheduled Squeeze-In Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, TikTok, Location (Google Maps), Venmo, Cash App, and Calendly / Booking templates — with zero GetAt.Me commission on deposit URLs and scheduled link windows for flash openings or seasonal nail sets.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Service Menus & Collapsible Aftercare Policies",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Gel-X & Acrylic Menus, Classic/Volume Lash Sets, Deposit & Cancellation Policies, and Lash/Nail Aftercare Guides.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Consultation & New-Client Slot Requests",
+        description:
+          "Capture 30-minute bridal-nail consults, lash patch-test visits, or quick fill-intro slot requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while linking full 2-hour set calendars straight to your existing salon scheduler.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Beauty Referrals, Live Chat & Domain",
+        description:
+          "Showcase client star ratings & written testimonials right beside your nail and lash menu, cross-refer neighboring brow artists, estheticians, and hair stylists via the client referral network, answer shade or fill-timing questions in live chat, track 30-day clicks, and launch your studio domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Studio Hours, Payment Settings & Badges",
+        description:
+          "Open evening or Saturday consultation windows with custom weekly availability, configure appointment payment settings, publish rich nail-set & lash-reveal posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your studio handle free and apply Rosepine or Dracula",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload a close-up nail or lash cover banner, and choose Rosepine or Dracula from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Service Menu, Deposit, Aftercare & Portfolio Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to share Instagram, TikTok, Maps directions, your booking link, aftercare rules, and zero-commission Venmo or Cash App deposit URLs — and print your free QR code for your station.`,
+      },
+      {
+        title: "Activate Pro bookings, star ratings, chat & studio domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute consult requests with .ics export, display client star ratings & written testimonials, cross-refer local beauty pros, answer quick client questions in live chat, and launch on your branded studio domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can nail techs and lash artists link deposits and booking policies with zero fees?",
+        answer:
+          "Yes. Outbound links to Venmo, Cash App, PayPal, or your existing salon deposit and booking portal carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — and collapsible sections keep deposit, late-arrival, and lash/nail aftercare policies tidy right beside your booking link.",
+      },
+      {
+        question:
+          "How should independent nail techs schedule last-minute openings or seasonal flash sets?",
+        answer: `Every Free GetAt.Me account includes scheduled link publish and unpublish windows alongside ${THEME_COUNT} built-in dark themes, collapsible sections, and a printable station QR code — so holiday nail specials or same-week squeeze-in links go live and expire automatically.`,
+      },
+      {
+        question: "Can a lash studio book full 2-hour sets or weekend hours alongside GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking form (default Mon–Fri 9–5) with owner .ics calendar export ideal for bridal consultations, lash patch tests, or quick fill intros, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening/weekend hours, appointment payment settings, rich posts, and Verified & Vetted badge applications. For multi-hour full sets, link straight to your dedicated salon scheduler with zero commission.`,
+      },
+    ],
+    relatedComparisonSlugs: ["pillar", "linktree", "milkshake"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "esthetician-medspa-booking-bio",
+      "hair-stylist-salon-booking-bio",
+      "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

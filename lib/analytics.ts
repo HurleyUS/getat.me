@@ -2591,20 +2591,23 @@ export function trackProConversionPreviewCtaClicked(params: {
   return true;
 }
 
-// ── FAQ, Blog Index, Templates Hub, Contact, Terms & Compare Detail Matrix ───
+// ── FAQ, Blog Index, Templates Hub, Contact, Terms, Compare & Template Matrix ─
 
 /**
  * Emits `free_vs_pro_matrix_interacted` when a visitor toggles Annual/Monthly billing
  * or switches the plan focus filter inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
- * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, `#terms-pro-matrix`, or
- * `#compare-detail-pro-matrix` (on `/compare/[slug]`).
+ * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, `#terms-pro-matrix`,
+ * `#compare-detail-pro-matrix` (on `/compare/[slug]`), or `#template-detail-pro-matrix`
+ * (on `/templates/[slug]`).
  * Strictly zero PII: closed allowlists on all enums (including required `comparisonSlug`
- * strictly on `compare_detail` and rejected on other surfaces), strict booleans
- * `has_custom_handle` and `has_ref`, and never transmits typed handle text.
+ * strictly on `compare_detail`, required `templateSlug` strictly on `template_detail`,
+ * and mutual rejection on other surfaces), strict booleans `has_custom_handle` and
+ * `has_ref`, and never transmits typed handle text.
  */
 export function trackFreeVsProMatrixInteracted(params: {
   surface: FreeVsProMatrixSurface | string;
   comparisonSlug?: ComparisonSlug | string;
+  templateSlug?: TemplateSlug | string;
   focus: FreeVsProMatrixFocus | string;
   billingInterval: PlanPeriod | string;
   action: FreeVsProMatrixAction | string;
@@ -2618,6 +2621,7 @@ export function trackFreeVsProMatrixInteracted(params: {
     ALLOWED_FREE_VS_PRO_MATRIX_SURFACES,
   );
   const rawComparisonSlug = readOwnValue(params, "comparisonSlug");
+  const rawTemplateSlug = readOwnValue(params, "templateSlug");
   const focus = resolveAllowlistedString<FreeVsProMatrixFocus>(
     readOwnValue(params, "focus"),
     ALLOWED_FREE_VS_PRO_MATRIX_FOCUSES,
@@ -2645,19 +2649,26 @@ export function trackFreeVsProMatrixInteracted(params: {
   }
 
   let comparisonSlug: ComparisonSlug | null = null;
+  let templateSlug: TemplateSlug | null = null;
   if (surface === "compare_detail") {
+    if (rawTemplateSlug !== undefined) return false;
     comparisonSlug = resolveAllowlistedString<ComparisonSlug>(
       rawComparisonSlug,
       ALLOWED_COMPARISON_SLUGS,
     );
     if (!comparisonSlug) return false;
-  } else if (rawComparisonSlug !== undefined) {
+  } else if (surface === "template_detail") {
+    if (rawComparisonSlug !== undefined) return false;
+    templateSlug = resolveAllowlistedString<TemplateSlug>(rawTemplateSlug, ALLOWED_TEMPLATE_SLUGS);
+    if (!templateSlug) return false;
+  } else if (rawComparisonSlug !== undefined || rawTemplateSlug !== undefined) {
     return false;
   }
 
   safeCapture(FREE_VS_PRO_MATRIX_INTERACTED_EVENT, {
     surface,
     ...(comparisonSlug ? { comparison_slug: comparisonSlug } : {}),
+    ...(templateSlug ? { template_slug: templateSlug } : {}),
     focus,
     billing_interval: billingInterval,
     action,
@@ -2670,15 +2681,17 @@ export function trackFreeVsProMatrixInteracted(params: {
 /**
  * Emits `free_vs_pro_matrix_cta_clicked` when a visitor clicks a Register, Pricing,
  * Plan-Fit, or Dashboard CTA inside `#faq-pro-matrix`, `#blog-index-pro-matrix`,
- * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, `#terms-pro-matrix`, or
- * `#compare-detail-pro-matrix` (on `/compare/[slug]`).
+ * `#templates-hub-pro-matrix`, `#contact-pro-matrix`, `#terms-pro-matrix`,
+ * `#compare-detail-pro-matrix` (on `/compare/[slug]`), or `#template-detail-pro-matrix`
+ * (on `/templates/[slug]`).
  * Strictly zero PII: closed allowlists (including required `comparisonSlug` strictly on
- * `compare_detail` and rejected on other surfaces), disjoint CTA actions, and never
- * transmits typed handles.
+ * `compare_detail`, required `templateSlug` strictly on `template_detail`, and mutual
+ * rejection on other surfaces), disjoint CTA actions, and never transmits typed handles.
  */
 export function trackFreeVsProMatrixCtaClicked(params: {
   surface: FreeVsProMatrixSurface | string;
   comparisonSlug?: ComparisonSlug | string;
+  templateSlug?: TemplateSlug | string;
   focus: FreeVsProMatrixFocus | string;
   billingInterval: PlanPeriod | string;
   action: FreeVsProMatrixCtaAction | string;
@@ -2692,6 +2705,7 @@ export function trackFreeVsProMatrixCtaClicked(params: {
     ALLOWED_FREE_VS_PRO_MATRIX_SURFACES,
   );
   const rawComparisonSlug = readOwnValue(params, "comparisonSlug");
+  const rawTemplateSlug = readOwnValue(params, "templateSlug");
   const focus = resolveAllowlistedString<FreeVsProMatrixFocus>(
     readOwnValue(params, "focus"),
     ALLOWED_FREE_VS_PRO_MATRIX_FOCUSES,
@@ -2719,19 +2733,26 @@ export function trackFreeVsProMatrixCtaClicked(params: {
   }
 
   let comparisonSlug: ComparisonSlug | null = null;
+  let templateSlug: TemplateSlug | null = null;
   if (surface === "compare_detail") {
+    if (rawTemplateSlug !== undefined) return false;
     comparisonSlug = resolveAllowlistedString<ComparisonSlug>(
       rawComparisonSlug,
       ALLOWED_COMPARISON_SLUGS,
     );
     if (!comparisonSlug) return false;
-  } else if (rawComparisonSlug !== undefined) {
+  } else if (surface === "template_detail") {
+    if (rawComparisonSlug !== undefined) return false;
+    templateSlug = resolveAllowlistedString<TemplateSlug>(rawTemplateSlug, ALLOWED_TEMPLATE_SLUGS);
+    if (!templateSlug) return false;
+  } else if (rawComparisonSlug !== undefined || rawTemplateSlug !== undefined) {
     return false;
   }
 
   safeCapture(FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT, {
     surface,
     ...(comparisonSlug ? { comparison_slug: comparisonSlug } : {}),
+    ...(templateSlug ? { template_slug: templateSlug } : {}),
     focus,
     billing_interval: billingInterval,
     action,

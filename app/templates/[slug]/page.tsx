@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FreeVsProMatrixStrip } from "@/components/seo/free-vs-pro-matrix-strip";
 import { LiveThemePreviewer } from "@/components/seo/live-theme-previewer";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
 import { SeoFaqSection } from "@/components/seo/seo-faq-section";
@@ -192,6 +193,8 @@ export default async function TemplateDetailPage({ params }: Props) {
         heading="How to Build This Page in 3 Steps"
         steps={page.setupSteps}
       />
+
+      <FreeVsProMatrixStrip surface="template_detail" templateSlug={page.slug} />
 
       <SeoConversionCta
         variant="full"
