@@ -254,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 16;
+const EXPECTED_COMPARISON_COUNT = 17;
 const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 14;
+const EXPECTED_TEMPLATE_COUNT = 15;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -779,6 +779,8 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         html.match(/<section[^>]*\bid="use-cases-hub-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
       const templatesHubMatrixMatches =
         html.match(/<section[^>]*\bid="templates-hub-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+      const compareDetailMatrixMatches =
+        html.match(/<section[^>]*\bid="compare-detail-pro-matrix"[^>]*>[\s\S]*?<\/section>/g) ?? [];
       const useCasePreviewMatches =
         html.match(/<section[^>]*\bid="use-case-pro-preview"[^>]*>[\s\S]*?<\/section>/g) ?? [];
 
@@ -810,6 +812,10 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "biosite",
         "biosites",
         "squarespace",
+        "snipfeed",
+        "snipfeed.co",
+        "planoly",
+        "planoly.store",
         "jennings",
         "mack's shack",
         "king's roofing",
@@ -822,6 +828,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(comparePreviewMatches).toHaveLength(1);
         expect(useCasesHubPreviewMatches).toHaveLength(0);
         expect(templatesHubMatrixMatches).toHaveLength(0);
+        expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const calcHtml = calcSectionMatches[0]!;
@@ -901,6 +908,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(comparePreviewMatches).toHaveLength(0);
         expect(useCasesHubPreviewMatches).toHaveLength(1);
         expect(templatesHubMatrixMatches).toHaveLength(0);
+        expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const useCasesHubPreviewHtml = useCasesHubPreviewMatches[0]!;
@@ -944,6 +952,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(comparePreviewMatches).toHaveLength(0);
         expect(useCasesHubPreviewMatches).toHaveLength(0);
         expect(templatesHubMatrixMatches).toHaveLength(1);
+        expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
 
         const templatesMatrixHtml = templatesHubMatrixMatches[0]!;
@@ -996,11 +1005,66 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
             `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #templates-hub-pro-matrix`,
           ).toBe(true);
         }
+      } else if (page.path.startsWith("/compare/")) {
+        expect(calcSectionMatches).toHaveLength(0);
+        expect(comparePreviewMatches).toHaveLength(0);
+        expect(useCasesHubPreviewMatches).toHaveLength(0);
+        expect(templatesHubMatrixMatches).toHaveLength(0);
+        expect(compareDetailMatrixMatches).toHaveLength(1);
+        expect(useCasePreviewMatches).toHaveLength(0);
+
+        const compareMatrixHtml = compareDetailMatrixMatches[0]!;
+        const innerMatrixBody = compareMatrixHtml.slice(
+          compareMatrixHtml.indexOf(">") + 1,
+          compareMatrixHtml.lastIndexOf("</section>"),
+        );
+        expect(innerMatrixBody).not.toContain("<section");
+        expect(compareMatrixHtml).toContain("<table");
+        expect(compareMatrixHtml).toContain('id="compare-detail-pro-matrix-heading"');
+        expect(compareMatrixHtml).toContain('href="/register"');
+        expect(compareMatrixHtml).toContain('href="/pricing?source=compare_detail"');
+        expect(compareMatrixHtml).toContain(
+          'href="/pricing?source=compare_detail#plan-fit-estimator"',
+        );
+        expect(compareMatrixHtml).not.toMatch(/href="\/(?:register|pricing)[^"]*ref=/);
+        for (const brand of forbiddenInteractiveBrands) {
+          expect(compareMatrixHtml.toLowerCase()).not.toContain(brand);
+        }
+        for (const match of compareMatrixHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedTemplatesMatrixDollars.has(match[0]),
+            `${page.path} #compare-detail-pro-matrix rendered unexpected dollar figure ${match[0]}`,
+          ).toBe(true);
+        }
+
+        // Verify zero duplicate id="..." attributes across the complete /compare/[slug] HTML
+        const idMatches = Array.from(html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]!);
+        expect(
+          new Set(idMatches).size,
+          `${page.path} must have zero duplicate DOM id attributes`,
+        ).toBe(idMatches.length);
+
+        const outsideInteractiveHtml = html.replace(compareMatrixHtml, "");
+        expect(outsideInteractiveHtml).toContain('<script type="application/ld+json">');
+        expect(outsideInteractiveHtml).toContain('id="verdict-heading"');
+        expect(outsideInteractiveHtml).toContain('id="feature-comparison-heading"');
+        expect(outsideInteractiveHtml).toContain('id="who-should-choose-heading"');
+        expect(outsideInteractiveHtml).toContain('id="migration-steps-heading"');
+        expect(outsideInteractiveHtml).toContain('id="migration-checklist"');
+        expect(outsideInteractiveHtml).toContain('id="comparison-faq-heading"');
+        expect(outsideInteractiveHtml).toContain('id="comparison-related-heading"');
+        for (const match of outsideInteractiveHtml.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
+          expect(
+            allowedCatalogDollars.has(match[0]),
+            `${page.path} rendered non-Clerk dollar figure ${match[0]} outside #compare-detail-pro-matrix`,
+          ).toBe(true);
+        }
       } else if (page.path.startsWith("/use-cases/")) {
         expect(calcSectionMatches).toHaveLength(0);
         expect(comparePreviewMatches).toHaveLength(0);
         expect(useCasesHubPreviewMatches).toHaveLength(0);
         expect(templatesHubMatrixMatches).toHaveLength(0);
+        expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(1);
         const previewHtml = useCasePreviewMatches[0]!;
         const innerBody = previewHtml.slice(
@@ -1041,6 +1105,7 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         expect(comparePreviewMatches).toHaveLength(0);
         expect(useCasesHubPreviewMatches).toHaveLength(0);
         expect(templatesHubMatrixMatches).toHaveLength(0);
+        expect(compareDetailMatrixMatches).toHaveLength(0);
         expect(useCasePreviewMatches).toHaveLength(0);
         for (const match of html.matchAll(/\$[0-9]+(?:\.[0-9]+)?/g)) {
           expect(
@@ -2644,7 +2709,9 @@ describe("Sitemap resilience, robots crawlability, and accessibility structural 
     };
     for (const surface of FREE_VS_PRO_MATRIX_SURFACES) {
       const signedInMatrixHtml = renderToStaticMarkup(
-        createElement(FreeVsProMatrixStrip, { surface }),
+        surface === "compare_detail"
+          ? createElement(FreeVsProMatrixStrip, { surface, comparisonSlug: "snipfeed" })
+          : createElement(FreeVsProMatrixStrip, { surface }),
       );
       expect(signedInMatrixHtml).not.toContain('href="/register"');
       expect(signedInMatrixHtml).toContain('href="/onboarding"');

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Scale } from "lucide-react";
+import { FreeVsProMatrixStrip } from "@/components/seo/free-vs-pro-matrix-strip";
 import { MigrationReadinessChecklist } from "@/components/seo/migration-readiness-checklist";
 import { SeoComparisonTable } from "@/components/seo/seo-comparison-table";
 import { SeoConversionCta } from "@/components/seo/seo-conversion-cta";
@@ -217,6 +218,8 @@ export default async function CompetitorComparisonPage({ params }: Props) {
         discontinuedDateLabel={page.discontinuedDateLabel}
         migrationSteps={page.migrationSteps}
       />
+
+      <FreeVsProMatrixStrip surface="compare_detail" comparisonSlug={page.slug} />
 
       <SeoConversionCta
         variant="full"

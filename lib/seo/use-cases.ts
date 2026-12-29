@@ -253,7 +253,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `On Free, add outbound links to your PayPal, Venmo, Cash App, Buy Me a Coffee, or Stripe checkout link using GetAt.Me's ${LINK_TEMPLATE_COUNT} link templates. On ProMax, you can also configure appointment payment settings directly.`,
       },
     ],
-    relatedComparisonSlugs: ["stan-store", "shorby", "taplink"],
+    relatedComparisonSlugs: ["stan-store", "snipfeed", "shorby", "taplink"],
     relatedUseCaseSlugs: ["consultants", "creators"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "fitness-trainer-booking-bio"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
@@ -374,6 +374,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "freelancer-portfolio-hub",
       "photographer-booking-portfolio",
       "wedding-planner-booking-bio",
+      "esthetician-medspa-booking-bio",
       "tattoo-artist-booking-bio",
       "consultant-booking-page",
     ],
@@ -492,6 +493,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "snipfeed",
       "bio-site",
       "hoo-be",
       "lnk-bio",
@@ -634,6 +636,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "wedding-planner-booking-bio",
+      "esthetician-medspa-booking-bio",
       "hair-stylist-salon-booking-bio",
       "tattoo-artist-booking-bio",
       "dj-event-booking-bio",

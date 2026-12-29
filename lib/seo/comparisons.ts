@@ -252,7 +252,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. You can link any external store or checkout URL plus use built-in templates for PayPal, Venmo, Cash App, and Buy Me a Coffee directly on your page.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "hoo-be", "later-linkinbio", "campsite"],
+    relatedComparisonSlugs: ["linktree", "snipfeed", "hoo-be", "later-linkinbio", "campsite"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers", "musicians-and-artists"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -374,7 +374,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me lets you add outbound payment links (Venmo, Cash App, PayPal, Buy Me a Coffee, or any checkout URL) on Free, and lets ProMax (${PROMAX_PRICE_LABEL}) users configure appointment payment settings (currency and default pricing) alongside custom booking availability.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "beacons", "carrd"],
+    relatedComparisonSlugs: ["linktree", "snipfeed", "beacons", "carrd"],
     relatedUseCaseSlugs: ["coaches", "consultants"],
     relatedTemplateSlugs: ["consultant-booking-page", "freelancer-portfolio-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
@@ -1063,7 +1063,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) brings a native 30-minute booking form with owner .ics calendar export, client ratings and reviews, a referral network, live visitor messaging, 30-day click/view analytics, and concierge custom domain setup directly into your bio page.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "shorby", "beacons"],
+    relatedComparisonSlugs: ["linktree", "snipfeed", "shorby", "beacons"],
     relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "podcast-newsletter-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
@@ -1961,6 +1961,142 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "wedding-planner-booking-bio",
       "photographer-booking-portfolio",
       "creator-media-kit-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "snipfeed",
+    path: "/compare/snipfeed",
+    source: "compare_snipfeed",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Snipfeed (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Snipfeed (Planoly Creator Store) on Free forever plans, concierge custom domains, native bookings, client reviews & live chat.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Snipfeed: Standalone Free Hub vs Planoly Creator Store",
+    lead: `Snipfeed was acquired by Planoly in April 2024 and folded into Planoly's Creator Store ecosystem (with snipfeed.co redirecting to Planoly), bundling storefront tools inside Planoly's social-planning plans. GetAt.Me gives creators, coaches, consultants, and service pros a standalone permanent Free plan and scales to Pro (${PRO_PRICE_LABEL}) with native 30-minute bookings, client star ratings & written testimonials, referrals, live visitor chat, 30-day analytics, and concierge custom domain DNS setup.`,
+    competitorName: "Snipfeed",
+    competitorCategory: "Planoly Creator Store",
+    shortSummary:
+      "Compare Snipfeed (now Planoly Creator Store) against GetAt.Me Free forever, concierge custom domains, bookings, client reviews & live chat.",
+    verdictHeadline: "Choose GetAt.Me for a standalone Free forever plan & client-relationship hub",
+    verdictBody: `Snipfeed no longer runs as a standalone free link-in-bio service — following Planoly's April 2024 acquisition, its storefront lives inside Planoly's Creator Store alongside social scheduling, digital downloads, courses, and paid-tier custom domains (check planoly.com for current plans and fee terms). GetAt.Me wins when you want a standalone link-in-bio that starts Free forever without a trial clock or social-scheduler bundle, and brings native 30-minute bookings with owner .ics export, client star ratings & written testimonials, a client referral network, live visitor chat, and concierge custom domain DNS setup into Pro (${PRO_PRICE_LABEL}).`,
+    competitorFreeTier:
+      "Merged into Planoly Creator Store (no standalone Snipfeed free tier; limited Planoly free access / trial — check planoly.com)",
+    competitorPaidSummary:
+      "Bundled inside paid Planoly Creator Store / social-planning subscription tiers (0% Planoly platform fee advertised; processor fees apply — check planoly.com)",
+    competitorCustomDomain:
+      "Supported on higher paid Planoly Creator Store tiers with self-managed DNS (check planoly.com)",
+    competitorBooking:
+      "Native 1:1 consultation & coaching bookings inside paid Planoly Creator Store plans",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Free tier & standalone access",
+        getAtMe: `Standalone Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Standalone Snipfeed merged into Planoly Creator Store (snipfeed.co redirects to Planoly); Creator Store features sit inside Planoly plans (check planoly.com)",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered Planoly social-planning + Creator Store subscriptions after free trial (check planoly.com for current rates)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you own your bio URL",
+        competitor:
+          "Available on upper paid Planoly Creator Store tiers with self-managed DNS setup (check planoly.com)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & payment settings on ProMax",
+        competitor:
+          "Built-in 1:1 coaching and consultation booking inside paid Planoly Creator Store plans",
+      },
+      {
+        feature: "Ratings, referrals & live chat",
+        getAtMe:
+          "Built-in client star ratings, written testimonials, client referral network & real-time visitor chat on GetAt.Me Pro",
+        competitor:
+          "Storefront checkout & paid Q&A blocks focused on digital commerce; no native service review showcase, referral network, or live visitor chat",
+      },
+      {
+        feature: "Digital products & payment links",
+        getAtMe:
+          "Zero GetAt.Me platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or store URLs across all tiers",
+        competitor:
+          "Native digital downloads, courses, memberships & print-on-demand via Planoly Creator Store (0% platform fee advertised; processor fees apply — check planoly.com)",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections, scheduled links & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Storefront-first mobile page templates bundled with Planoly visual social-planning tools",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor: "Storefront sales and link analytics tied to Planoly workspace tiers",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You already plan and schedule social posts inside Planoly and want an all-in-one Creator Store for digital downloads, courses, memberships, or print-on-demand merch.",
+      "You need native in-page digital product checkout funnels rather than linking out to your existing store or payment portals.",
+      "You do not need a permanent standalone Free link-in-bio tier, client star ratings & written testimonials, a client referral network, or live visitor chat.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a standalone bio hub that starts Free forever without subscribing to a social-scheduling suite (${THEME_COUNT} dark themes, collapsible sections, scheduled links, QR sharing & ${LINK_TEMPLATE_COUNT} one-click templates).`,
+      `You want transparent flat pricing on GetAt.Me Pro (${PRO_PRICE_LABEL}) with hands-on concierge custom domain DNS setup instead of stepping up to higher bundled suite tiers.`,
+      "You convert clients through trust — combining native 30-minute bookings (with owner .ics calendar export), client star ratings & written testimonials, partner referrals, live visitor chat, 30-day daily analytics, and zero GetAt.Me commission on outbound payment links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Mocha, Rosepine, or Tokyo).`,
+      },
+      {
+        title: `Rebuild your priority links with ${LINK_TEMPLATE_COUNT} one-click templates`,
+        description: `Add your social profiles, portfolio, service menu, booking URL, and zero-commission payment or storefront links inside collapsible sections (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Replace legacy snipfeed.co links and launch Pro on your own domain",
+        description: `Swap every snipfeed.co or Planoly bio URL across Instagram, TikTok, YouTube, and LinkedIn — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, referrals, live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "What happened to Snipfeed and how does it relate to Planoly Creator Store?",
+        answer:
+          "Planoly acquired Snipfeed in April 2024 and integrated its monetization and link-in-bio features into Planoly's Creator Store ecosystem, with snipfeed.co redirecting to Planoly. Creators looking for a standalone link-in-bio without bundling a social-media scheduling suite often evaluate GetAt.Me as a clean alternative.",
+      },
+      {
+        question: "Does GetAt.Me offer a permanent Free tier without a social-scheduler bundle?",
+        answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, ${LINK_TEMPLATE_COUNT} one-click link templates, and printable QR sharing — with standalone upgrades to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}), or ${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL}).`,
+      },
+      {
+        question:
+          "How does custom domain setup compare between GetAt.Me Pro and Planoly Creator Store?",
+        answer: `GetAt.Me includes native custom domain hosting with hands-on concierge DNS setup starting on Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), whereas Planoly gates custom domain support to higher paid tiers with self-managed DNS (check planoly.com for current tier eligibility).`,
+      },
+      {
+        question: "Does GetAt.Me take a commission on outbound payment, tip, or product links?",
+        answer:
+          "No. GetAt.Me charges zero platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external storefront URLs across Free, Premium, Pro, and ProMax — while Pro adds native 30-minute bookings, client star ratings & written testimonials, partner referrals, live visitor chat, and 30-day analytics.",
+      },
+    ],
+    relatedComparisonSlugs: ["stan-store", "beacons", "later-linkinbio", "linktree"],
+    relatedUseCaseSlugs: ["creators", "coaches", "consultants"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "coach-discovery-call-bio",
+      "esthetician-medspa-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

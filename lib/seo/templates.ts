@@ -203,6 +203,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "snipfeed",
       "hoo-be",
       "lnk-bio",
       "tap-bio",
@@ -609,6 +610,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
+      "esthetician-medspa-booking-bio",
       "hair-stylist-salon-booking-bio",
       "real-estate-agent-bio-hub",
       "dj-event-booking-bio",
@@ -1127,6 +1129,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedComparisonSlugs: ["linktree", "milkshake", "taplink"],
     relatedUseCaseSlugs: ["local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "esthetician-medspa-booking-bio",
       "tattoo-artist-booking-bio",
       "local-service-booking-hub",
       "fitness-trainer-booking-bio",
@@ -1449,6 +1452,110 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "photographer-booking-portfolio",
       "dj-event-booking-bio",
       "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "esthetician-medspa-booking-bio",
+    path: "/templates/esthetician-medspa-booking-bio",
+    source: "template_esthetician_medspa_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Esthetician & Med-Spa Booking Bio Blueprint",
+    description:
+      "Build an esthetician or med-spa link-in-bio on GetAt.Me with Rosepine or Macchiato themes, treatment menus, pre-/post-care guides & consult booking.",
+    eyebrow: "Setup Blueprint · Skincare & Esthetics",
+    h1: "Esthetician & Boutique Med-Spa Booking Bio Blueprint",
+    lead: `Turn Instagram skincare reels, client referrals, and treatment-room QR scans into booked initial skin consultations. Launch Free forever with Rosepine or Macchiato dark themes, collapsible facial & peel menu sections, pre-/post-care prep links, Maps directions, and a printable treatment-room QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute skin-consultation booking requests, client star ratings & written testimonials, partner referrals, live visitor chat for general service questions, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Esthetician Med-Spa Blueprint",
+    shortSummary:
+      "Rosepine / Macchiato recipe pairing facial menus, collapsible pre-/post-care guides, 30-min skin consults, client star ratings & room QR cards.",
+    bestFor: "Solo estheticians, licensed facialists & boutique med-spa providers",
+    primaryTheme: "rosepine",
+    alternateTheme: "macchiato",
+    mockHandle: "@lumen_skin",
+    mockHeadline: "Lumen Skin · Esthetics Studio",
+    mockBio: "Custom facials, peels & skin consults — book your visit.",
+    mockLinks: [
+      "Book a 30-Min Skin Consult",
+      "Facial & Peel Treatment Menu",
+      "Pre- & Post-Care Prep Guide",
+    ],
+    mockHighlightPill: "Skin Consults · Client Reviews",
+    recommendedLinkTemplateIds: ["instagram", "tiktok", "location", "phone", "website", "calendly"],
+    blueprintBlocks: [
+      {
+        title: "Studio Header, Treatment-Room QR Card & Rosepine / Macchiato Theme",
+        description: `Pair your serene studio cover banner and service specialty with Rosepine or Macchiato (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR card for treatment rooms, front desks, and aftercare bags.`,
+        tier: "free",
+      },
+      {
+        title: "Treatment Menu, Clinical Portal & Seasonal Promo Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, TikTok, Location (Google Maps), Phone, Website, and Calendly / Booking templates — plus scheduled link publish/unpublish windows for seasonal facial specials.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Facial Menus & Collapsible Pre-/Post-Care Guides",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Facials & Peels, Pre- & Post-Care Guides, Homecare Links, and your external clinical intake portal.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min General Skin-Consultation Slot Requests",
+        description:
+          "Capture 30-minute initial skin-consultation and service-intro requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro, while routing any clinical health-history or consent forms to your practice's dedicated portal.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Live Service Q&A, Analytics & Custom Domain",
+        description:
+          "Showcase client star ratings & written testimonials beside your service menu, answer general booking or prep questions in live visitor chat (no medical records collected), track 30-day clicks, and connect your studio domain via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Saturday Consult Hours, Payment Settings & Badges",
+        description:
+          "Open evening or Saturday consultation windows with custom weekly availability, configure appointment payment settings, publish rich studio update posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your studio handle free and apply Rosepine or Macchiato",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your studio cover banner, and choose Rosepine or Macchiato from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Treatment Menu, Pre-/Post-Care Guides & Booking Portal Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to share your facial & peel menu, pre-/post-care prep links, Maps directions, tap-to-call line, and external clinical booking/intake URL — and print your free QR card for treatment rooms.`,
+      },
+      {
+        title: "Activate Pro skin-consult bookings, ratings, chat & studio domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute general skin-consultation requests with .ics export, feature client star ratings & written testimonials, answer general service questions in live chat, and launch on your branded studio domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should estheticians and med-spas handle clinical intake forms or health histories alongside GetAt.Me?",
+        answer:
+          "Use GetAt.Me's native 30-minute booking form and live visitor chat strictly for general skincare service inquiries and initial consultation scheduling — never for collecting protected health information (PHI) or medical histories. Link straight to your clinic's dedicated EMR, consent, or med-spa intake portal with zero GetAt.Me commission.",
+      },
+      {
+        question:
+          "Can estheticians organize treatment menus and pre-/post-care guides cleanly on GetAt.Me?",
+        answer: `Yes. Every Free account includes collapsible sections, scheduled link windows for seasonal promotions, all ${THEME_COUNT} built-in dark themes, and a printable treatment-room QR card. Upgrade to ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) or ${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL}) for unlimited links across every facial, peel, and prep guide.`,
+      },
+      {
+        question: "Can solo facialists open evening or Saturday consultation slots on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics calendar export, client star ratings & written testimonials, live visitor chat, 30-day analytics, and concierge custom domain setup — while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening/weekend hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["snipfeed", "linktree", "bio-site"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "hair-stylist-salon-booking-bio",
+      "local-service-booking-hub",
+      "tattoo-artist-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

@@ -75,6 +75,10 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "biosite",
   "biosites",
   "squarespace",
+  "snipfeed",
+  "snipfeed.co",
+  "planoly",
+  "planoly.store",
   "mailchimp",
   "substack",
 ];
@@ -538,7 +542,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(16);
-    expect(TEMPLATE_PAGES).toHaveLength(14);
+    expect(COMPARISON_PAGES).toHaveLength(17);
+    expect(TEMPLATE_PAGES).toHaveLength(15);
   });
 });

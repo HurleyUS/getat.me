@@ -28,11 +28,18 @@ import {
   type FreeVsProMatrixFocus,
   type FreeVsProMatrixSurface,
 } from "@/lib/seo/free-vs-pro-matrix";
+import type { ComparisonSlug } from "@/lib/seo/types";
 import { cn } from "@/lib/utils";
 
-interface FreeVsProMatrixStripProps {
-  readonly surface: FreeVsProMatrixSurface;
-}
+type FreeVsProMatrixStripProps =
+  | {
+      readonly surface: Exclude<FreeVsProMatrixSurface, "compare_detail">;
+      readonly comparisonSlug?: never;
+    }
+  | {
+      readonly surface: "compare_detail";
+      readonly comparisonSlug: ComparisonSlug;
+    };
 
 const BUTTON_FOCUS_CLASS =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card";
@@ -47,7 +54,8 @@ const UNSELECTED_CONTROL_CLASS =
  * Pure-client, zero-network, strictly zero-PII compact Free vs. Pro feature matrix and
  * handle-claim conversion strip for `/faq` (`#faq-pro-matrix`), `/blog` index
  * (`#blog-index-pro-matrix`), `/templates` hub (`#templates-hub-pro-matrix`),
- * `/contact` (`#contact-pro-matrix`), and `/terms` (`#terms-pro-matrix`).
+ * `/contact` (`#contact-pro-matrix`), `/terms` (`#terms-pro-matrix`), and all
+ * `/compare/[slug]` switcher detail pages (`#compare-detail-pro-matrix`).
  *
  * - Grounded strictly in `PLAN_CATALOG` with zero hardcoded dollar literals or unshipped features.
  * - Full-opacity WCAG AA contrast on all focus states (never opacity-dimmed cells).
@@ -56,9 +64,10 @@ const UNSELECTED_CONTROL_CLASS =
  * - Keeps host pages statically prerendered (zero Convex or dynamic search-param hooks), while
  *   `SignedOutReferralSync` preserves `?ref=` strictly for signed-out visitors.
  */
-export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
+export function FreeVsProMatrixStrip({ surface, comparisonSlug }: FreeVsProMatrixStripProps) {
   const initialPreset = getFreeVsProMatrixPreset(surface);
   const isBlogIndexLayout = initialPreset.layout === "blog_index";
+  const isCompareDetailLayout = initialPreset.layout === "compare_detail";
   const headingId = `${initialPreset.anchorId}-heading`;
 
   const billingLegendId = useId();
@@ -131,6 +140,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
     setLiveAnnouncement(announcement);
     trackFreeVsProMatrixInteracted({
       surface,
+      ...(surface === "compare_detail" ? { comparisonSlug } : {}),
       focus: nextFocus,
       billingInterval: nextInterval,
       action,
@@ -142,6 +152,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
   const emitCtaClick = (action: FreeVsProMatrixCtaAction) => {
     trackFreeVsProMatrixCtaClicked({
       surface,
+      ...(surface === "compare_detail" ? { comparisonSlug } : {}),
       focus: evaluation.focus,
       billingInterval: evaluation.billingInterval,
       action,
@@ -304,7 +315,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
                   : UNSELECTED_CONTROL_CLASS,
               )}
             >
-              <span className="min-w-0 truncate">{evaluation.annualToggleLabel}</span>
+              <span className="block min-w-0 truncate">{evaluation.annualToggleLabel}</span>
             </button>
             <button
               type="button"
@@ -348,7 +359,7 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
                     isSelected ? SELECTED_CONTROL_CLASS : UNSELECTED_CONTROL_CLASS,
                   )}
                 >
-                  <span className="min-w-0 truncate">{option.label}</span>
+                  <span className="block min-w-0 truncate">{option.label}</span>
                 </button>
               );
             })}
@@ -356,7 +367,9 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
           <div
             className={cn(
               "flex items-center rounded-lg border border-primary/30 bg-primary/10 px-3 py-2",
-              isBlogIndexLayout ? "min-h-[104px] sm:min-h-[76px]" : "min-h-[96px] sm:min-h-[76px]",
+              isBlogIndexLayout
+                ? "min-h-[104px] sm:min-h-[76px]"
+                : "min-h-[96px] sm:min-h-[76px] md:min-h-[88px] lg:min-h-[76px]",
             )}
           >
             <p className="mb-0 text-xs leading-snug text-foreground tabular-nums">
@@ -661,7 +674,12 @@ export function FreeVsProMatrixStrip({ surface }: FreeVsProMatrixStripProps) {
       id={evaluation.preset.anchorId}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className="w-full overflow-x-clip scroll-mt-[84px] border-t border-border/40 bg-card/20 py-14 sm:py-16 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+      className={cn(
+        "w-full overflow-x-clip scroll-mt-[84px] py-14 sm:py-16 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
+        isCompareDetailLayout
+          ? "border-t border-border/50 bg-background"
+          : "border-t border-border/40 bg-card/20",
+      )}
     >
       {authLoaded && !isSignedIn ? <SignedOutReferralSync onRefChange={setActiveRef} /> : null}
 

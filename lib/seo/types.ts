@@ -19,6 +19,7 @@ export const COMPARISON_SLUGS = [
   "lnk-bio",
   "tap-bio",
   "bio-site",
+  "snipfeed",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -50,6 +51,7 @@ export const TEMPLATE_SLUGS = [
   "tattoo-artist-booking-bio",
   "dj-event-booking-bio",
   "wedding-planner-booking-bio",
+  "esthetician-medspa-booking-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
