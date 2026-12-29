@@ -47,6 +47,8 @@ export const metadata = buildSeoPageMetadata({
     "pillar.io alternative",
     "pensight alternative",
     "pensight.com alternative",
+    "zaap alternative",
+    "zaap.ai alternative",
     "link in bio comparison 2026",
   ],
 });

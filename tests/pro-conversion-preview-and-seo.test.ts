@@ -77,6 +77,8 @@ const FORBIDDEN_PREVIEW_COPY_TOKENS = [
   "pillar.io",
   "pensight",
   "pensight.com",
+  "zaap",
+  "zaap.ai",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -482,8 +484,8 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
   });
 
   test("milkshake & photographer-booking-portfolio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(19);
-    expect(TEMPLATE_PAGES).toHaveLength(17);
+    expect(COMPARISON_PAGES).toHaveLength(20);
+    expect(TEMPLATE_PAGES).toHaveLength(18);
     expect(compareOgParams().map((p) => p.slug)).toContain("milkshake");
     expect(templateOgParams().map((p) => p.slug)).toContain("photographer-booking-portfolio");
 
@@ -618,7 +620,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("46 static SEO");
+    expect(dashboard.dashboard.description).toContain("49 static SEO");
     expect(dashboard.dashboard.description).toContain("#features-pro-preview");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
@@ -665,9 +667,9 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "46 static",
-      "(46 Pages)",
-      "Compare silo (20)",
+      "49 static",
+      "(49 Pages)",
+      "Compare silo (21)",
       "compare_milkshake",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -676,7 +678,10 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "compare_snipfeed",
       "compare_pillar",
       "compare_pensight",
-      "Template silo (18)",
+      "compare_zaap",
+      "Use-case silo (9)",
+      "use_case_beauty_and_grooming_pros",
+      "Template silo (19)",
       "template_photographer_booking",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -685,6 +690,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "template_esthetician_medspa_booking",
       "template_nail_tech_lash_studio_booking",
       "template_barber_shop_booking",
+      "template_massage_therapist_wellness_booking",
       "#features-pro-preview",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",

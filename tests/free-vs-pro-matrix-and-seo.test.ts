@@ -8,6 +8,9 @@ import * as TemplatesHubOgModule from "../app/templates/opengraph-image";
 import TemplateOgImage, {
   generateStaticParams as templateOgParams,
 } from "../app/templates/[slug]/opengraph-image";
+import UseCaseOgImage, {
+  generateStaticParams as useCaseOgParams,
+} from "../app/use-cases/[slug]/opengraph-image";
 import {
   resetAnalyticsStateForTesting,
   setAnalyticsClientForTesting,
@@ -53,7 +56,7 @@ import { SEO_HUB_OG_SUBTITLES, SEO_HUB_PAGES } from "../lib/seo/registry";
 import { TEMPLATE_PAGES, getTemplateBySlug } from "../lib/seo/templates";
 import { buildPreviewerPricingHref } from "../lib/seo/theme-previewer";
 import { COMPARISON_SLUGS, TEMPLATE_SLUGS, USE_CASE_SLUGS } from "../lib/seo/types";
-import { getUseCaseBySlug } from "../lib/seo/use-cases";
+import { USE_CASE_PAGES, getUseCaseBySlug } from "../lib/seo/use-cases";
 import { BUILT_IN_THEMES } from "../lib/themes";
 
 const rootDir = `${import.meta.dir}/..`;
@@ -95,6 +98,8 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "pillar.io",
   "pensight",
   "pensight.com",
+  "zaap",
+  "zaap.ai",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1063,7 +1068,9 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "unknown-use-case",
       "consultants?email=bad@example.com",
       "pensight",
+      "zaap",
       "barber-shop-booking-bio",
+      "massage-therapist-wellness-booking-bio",
       "__proto__",
       "constructor",
       "",
@@ -1148,6 +1155,166 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
         ).toBe(false);
       }
     }
+
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "zaap",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ handle: "zaap_matrix_secret", email: "zaap-switcher@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "zaap",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@zaap_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "massage-therapist-wellness-booking-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "massage_matrix_secret", email: "massage@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "massage-therapist-wellness-booking-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@massage_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "beauty-and-grooming-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "beauty_matrix_secret", email: "beauty@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "beauty-and-grooming-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@beauty_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across new slugs
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "zaap",
+        useCaseSlug: "beauty-and-grooming-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "massage-therapist-wellness-booking-bio",
+        comparisonSlug: "zaap",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "beauty-and-grooming-pros",
+        templateSlug: "massage-therapist-wellness-booking-bio",
+        focus: "all",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "zaap",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "zaap_checklist_secret",
+          email: "zaap-creator@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "zaap",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@zaap_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "massage-therapist-wellness-booking-bio",
+        themeSlug: "macchiato",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "massage_studio_secret_handle",
+          email: "bodywork@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "massage-therapist-wellness-booking-bio",
+        themeSlug: "frappe",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@massage_private_draft", domain: "secret-haven.example" } as object),
+      }),
+    ).toBe(true);
 
     expect(
       trackMigrationChecklistInteracted({
@@ -1468,6 +1635,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: true,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "zaap",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "zaap",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "massage-therapist-wellness-booking-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "massage-therapist-wellness-booking-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "beauty-and-grooming-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "beauty-and-grooming-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -1536,6 +1775,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("barber@example.com");
     expect(serialized).not.toContain("barber_private_draft");
     expect(serialized).not.toContain("secret-blade.example");
+    expect(serialized).not.toContain("zaap_matrix_secret");
+    expect(serialized).not.toContain("zaap-switcher@example.com");
+    expect(serialized).not.toContain("zaap_matrix_draft");
+    expect(serialized).not.toContain("massage_matrix_secret");
+    expect(serialized).not.toContain("massage@example.com");
+    expect(serialized).not.toContain("massage_matrix_draft");
+    expect(serialized).not.toContain("beauty_matrix_secret");
+    expect(serialized).not.toContain("beauty@example.com");
+    expect(serialized).not.toContain("beauty_matrix_draft");
+    expect(serialized).not.toContain("zaap_checklist_secret");
+    expect(serialized).not.toContain("zaap-creator@example.com");
+    expect(serialized).not.toContain("zaap_draft");
+    expect(serialized).not.toContain("massage_studio_secret_handle");
+    expect(serialized).not.toContain("bodywork@example.com");
+    expect(serialized).not.toContain("massage_private_draft");
+    expect(serialized).not.toContain("secret-haven.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -1719,9 +1974,10 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(useCaseDetailSrc).not.toContain("useSearchParams");
   });
 
-  test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(19);
-    expect(TEMPLATE_PAGES).toHaveLength(17);
+  test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
+    expect(COMPARISON_PAGES).toHaveLength(20);
+    expect(USE_CASE_PAGES).toHaveLength(8);
+    expect(TEMPLATE_PAGES).toHaveLength(18);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -1730,6 +1986,8 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("snipfeed");
     expect(compareOgParams().map((p) => p.slug)).toContain("pillar");
     expect(compareOgParams().map((p) => p.slug)).toContain("pensight");
+    expect(compareOgParams().map((p) => p.slug)).toContain("zaap");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain("hair-stylist-salon-booking-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("tattoo-artist-booking-bio");
@@ -1738,6 +1996,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(templateOgParams().map((p) => p.slug)).toContain("esthetician-medspa-booking-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("nail-tech-lash-studio-booking-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("barber-shop-booking-bio");
+    expect(templateOgParams().map((p) => p.slug)).toContain(
+      "massage-therapist-wellness-booking-bio",
+    );
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -2384,6 +2645,131 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(tattooTpl?.relatedTemplateSlugs).toContain("barber-shop-booking-bio");
     expect(localTpl?.relatedTemplateSlugs).toContain("barber-shop-booking-bio");
 
+    // /compare/zaap truthfulness, budgets & bidirectional cross-links
+    const zaap = getComparisonBySlug("zaap");
+    expect(zaap).not.toBeNull();
+    expect(zaap?.source).toBe("compare_zaap");
+    expect(zaap?.isDiscontinued).toBeUndefined();
+    expect(zaap?.migrationSteps).toHaveLength(3);
+    expect(zaap?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(zaap?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(zaap?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${zaap?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const zaapLower = JSON.stringify(zaap).toLowerCase();
+    expect(zaapLower).toContain("zaap.ai");
+    expect(zaapLower).toContain("free starter tier");
+    expect(zaapLower).toContain("digital");
+    expect(zaapLower).toContain("email");
+    expect(zaapLower).not.toContain("verified client reviews");
+    expect(zaap?.relatedComparisonSlugs).toContain("pensight");
+    expect(zaap?.relatedUseCaseSlugs).toContain("beauty-and-grooming-pros");
+    expect(zaap?.relatedTemplateSlugs).toContain("massage-therapist-wellness-booking-bio");
+
+    // /templates/massage-therapist-wellness-booking-bio budgets, domain & PHI/HIPAA boundaries
+    const massageTpl = getTemplateBySlug("massage-therapist-wellness-booking-bio");
+    expect(massageTpl).not.toBeNull();
+    expect(massageTpl?.source).toBe("template_massage_therapist_wellness_booking");
+    expect(massageTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(massageTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(massageTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(massageTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(massageTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(massageTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(massageTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of massageTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(massageTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(massageTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${massageTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(massageTpl?.primaryTheme).toBe("macchiato");
+    expect(massageTpl?.alternateTheme).toBe("frappe");
+    expect(massageTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of massageTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const massagePreviewDomain = formatPreviewCustomDomain(massageTpl?.mockHandle ?? "");
+    expect(massagePreviewDomain).toBe("haven-massage.example");
+    expect(validateCustomDomain(massagePreviewDomain)).toEqual({
+      valid: true,
+      normalized: "haven-massage.example",
+    });
+
+    const massageRaw = JSON.stringify(massageTpl);
+    const massageLower = massageRaw.toLowerCase();
+    for (const forbidden of [
+      "hipaa-compliant",
+      "hipaa compliant",
+      "business associate agreement",
+      "soap notes",
+      "cures",
+      "diagnoses",
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(massageLower).not.toContain(forbidden);
+    }
+    expect(massageLower).not.toMatch(/\bbaa\b/);
+    expect(massageRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(massageRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(massageLower).toContain("protected health information");
+    expect(massageLower).toContain("live visitor chat");
+    expect(massageLower).toContain("outbound gift-certificate");
+    expect(massageLower).toContain("modality");
+    expect(massageLower).toContain("waiver");
+    expect(massageLower).toContain("cancellation");
+    expect(massageLower).toContain("badge applications");
+
+    // /use-cases/beauty-and-grooming-pros vertical hub cross-links & budgets
+    const beautyUc = getUseCaseBySlug("beauty-and-grooming-pros");
+    expect(beautyUc).not.toBeNull();
+    expect(beautyUc?.source).toBe("use_case_beauty_and_grooming_pros");
+    expect(beautyUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(beautyUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${beautyUc?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const beautyLower = JSON.stringify(beautyUc).toLowerCase();
+    expect(beautyLower).not.toContain("verified client reviews");
+    expect(beautyLower).not.toContain("hipaa-compliant");
+    expect(beautyLower).not.toContain("hipaa compliant");
+    expect(beautyLower).toContain("protected health information");
+
+    const expectedBeautyTemplates = [
+      "hair-stylist-salon-booking-bio",
+      "barber-shop-booking-bio",
+      "nail-tech-lash-studio-booking-bio",
+      "esthetician-medspa-booking-bio",
+      "tattoo-artist-booking-bio",
+      "massage-therapist-wellness-booking-bio",
+    ] as const;
+    for (const tplSlug of expectedBeautyTemplates) {
+      expect(beautyUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain("beauty-and-grooming-pros");
+    }
+
+    expect(pensight?.relatedComparisonSlugs).toContain("zaap");
+    expect(stanStore?.relatedComparisonSlugs).toContain("zaap");
+    expect(pillar?.relatedComparisonSlugs).toContain("zaap");
+    expect(beacons?.relatedComparisonSlugs).toContain("zaap");
+    expect(snipfeed?.relatedComparisonSlugs).toContain("zaap");
+    expect(linktree?.relatedComparisonSlugs).toContain("zaap");
+    expect(coachesUc?.relatedComparisonSlugs).toContain("zaap");
+    expect(consultantsUc?.relatedComparisonSlugs).toContain("zaap");
+    expect(creatorsUc?.relatedComparisonSlugs).toContain("zaap");
+    expect(localUc?.relatedUseCaseSlugs).toContain("beauty-and-grooming-pros");
+    expect(freelancersUc?.relatedUseCaseSlugs).toContain("beauty-and-grooming-pros");
+    expect(localUc?.relatedTemplateSlugs).toContain("massage-therapist-wellness-booking-bio");
+    expect(freelancersUc?.relatedTemplateSlugs).toContain("massage-therapist-wellness-booking-bio");
+    expect(salonTpl?.relatedTemplateSlugs).toContain("massage-therapist-wellness-booking-bio");
+    expect(nailLashTpl?.relatedTemplateSlugs).toContain("massage-therapist-wellness-booking-bio");
+    expect(barberTpl?.relatedTemplateSlugs).toContain("massage-therapist-wellness-booking-bio");
+    expect(localTpl?.relatedTemplateSlugs).toContain("massage-therapist-wellness-booking-bio");
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -2396,6 +2782,8 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "snipfeed" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "pillar" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "pensight" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "zaap" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
       }),
@@ -2419,6 +2807,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "barber-shop-booking-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "massage-therapist-wellness-booking-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -2446,6 +2837,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await TemplateOgImage({ params: Promise.resolve({ slug: "nonexistent-real-estate" }) }),
       await TemplateOgImage({ params: Promise.resolve({ slug: "__proto__" }) }),
       await TemplateOgImage({ params: Promise.resolve({ slug: "constructor" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "nonexistent-beauty" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "__proto__" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "constructor" }) }),
     ]) {
       expect(response.status).toBe(404);
       expect(response.headers.get("cache-control")).toContain("no-store");
@@ -2506,7 +2900,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("46 static SEO");
+    expect(dashboard.dashboard.description).toContain("49 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -2550,7 +2944,15 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#advertising-pro-preview");
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
+    const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
+    expect(useCasePreviewFunnel?.description).toContain("8 /use-cases/[slug]");
+    const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
+    expect(useCasePreviewTrend?.description).toContain("all 8 use-case pages");
+
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
+    expect(matrixFunnel?.description).toContain("all 20 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 18 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 8 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -2615,9 +3017,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "46 static",
-      "(46 Pages)",
-      "Compare silo (20)",
+      "49 static",
+      "(49 Pages)",
+      "Compare silo (21)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -2626,7 +3028,10 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_snipfeed",
       "compare_pillar",
       "compare_pensight",
-      "Template silo (18)",
+      "compare_zaap",
+      "Use-case silo (9)",
+      "use_case_beauty_and_grooming_pros",
+      "Template silo (19)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -2635,6 +3040,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_esthetician_medspa_booking",
       "template_nail_tech_lash_studio_booking",
       "template_barber_shop_booking",
+      "template_massage_therapist_wellness_booking",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -2691,5 +3097,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
+    expect(section2c).toContain("all 20 `/compare/[slug]`");
+    expect(section2c).toContain("all 18 `/templates/[slug]`");
+    expect(section2c).toContain("all 8 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 8 use-case pages");
   });
 });

@@ -494,12 +494,16 @@ describe("Closed-allowlist zero-PII PostHog telemetry for Theme Previewer & Migr
 });
 
 describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, and source hygiene", () => {
-  test("musicians-and-artists & podcasters-and-newsletter-writers generate 1200x630 PNGs with un-truncated routeLabels", async () => {
-    expect(USE_CASE_SLUGS).toHaveLength(7);
-    expect(USE_CASE_PAGES).toHaveLength(7);
+  test("musicians-and-artists, podcasters-and-newsletter-writers & beauty-and-grooming-pros generate 1200x630 PNGs with un-truncated routeLabels", async () => {
+    expect(USE_CASE_SLUGS).toHaveLength(8);
+    expect(USE_CASE_PAGES).toHaveLength(8);
     expect(useCaseOgParams().map((p) => p.slug)).toEqual(USE_CASE_PAGES.map((p) => p.slug));
 
-    const newSlugs = ["musicians-and-artists", "podcasters-and-newsletter-writers"] as const;
+    const newSlugs = [
+      "musicians-and-artists",
+      "podcasters-and-newsletter-writers",
+      "beauty-and-grooming-pros",
+    ] as const;
     for (const slug of newSlugs) {
       const page = getUseCaseBySlug(slug);
       expect(page).not.toBeNull();
@@ -509,6 +513,8 @@ describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, a
       const response = await UseCaseOgImage({ params: Promise.resolve({ slug }) });
       expect(response.status).toBe(200);
       expect(response.headers.get("content-type")).toBe("image/png");
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(response.headers.get("cache-control")).not.toContain("immutable");
       const bytes = new Uint8Array(await response.arrayBuffer());
       // PNG magic header + IHDR 1200x630 dimensions
       expect(Array.from(bytes.slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -518,6 +524,13 @@ describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, a
         ((bytes[20]! << 24) | (bytes[21]! << 16) | (bytes[22]! << 8) | bytes[23]!) >>> 0;
       expect(width).toBe(1200);
       expect(height).toBe(630);
+    }
+
+    for (const badSlug of ["nonexistent-beauty", "__proto__", "constructor"]) {
+      const notFoundRes = await UseCaseOgImage({ params: Promise.resolve({ slug: badSlug }) });
+      expect(notFoundRes.status).toBe(404);
+      expect(notFoundRes.headers.get("cache-control")).toContain("no-store");
+      expect(notFoundRes.headers.get("x-content-type-options")).toBe("nosniff");
     }
   });
 

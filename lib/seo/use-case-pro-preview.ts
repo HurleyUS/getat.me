@@ -13,6 +13,7 @@ export const USE_CASE_PRO_PREVIEW_SLUGS = [
   "local-businesses",
   "musicians-and-artists",
   "podcasters-and-newsletter-writers",
+  "beauty-and-grooming-pros",
 ] as const;
 
 export type UseCaseProPreviewSlug = (typeof USE_CASE_PRO_PREVIEW_SLUGS)[number];
@@ -196,7 +197,28 @@ const USE_CASE_PRO_PREVIEW_PROFILES: Readonly<
     trustSignalNote:
       "Unites episode links, 30-day click trends, listener/sponsor reviews & guest booking on your show domain.",
   },
+  "beauty-and-grooming-pros": {
+    slug: "beauty-and-grooming-pros",
+    audienceLabel: "Beauty & Grooming Pros",
+    sampleHandle: "getat.me/sample_beauty",
+    sampleCustomDomain: "beauty-booking.example",
+    bookingHeading: "30-Min Chair or Consult Slot",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "24 sample reviews",
+    reviewQuote:
+      "Scanned the mirror QR card, read client ratings, and booked a consult slot in seconds.",
+    reviewAttribution: "Sample Salon Client · Illustrative review",
+    inquiryUnitSingular: "client booking",
+    inquiryUnitPlural: "client bookings",
+    trustSignalNote:
+      "Pairs station QR cards and menus with native 30-min bookings, star ratings, live chat & custom domain.",
+  },
 };
+
+const USE_CASE_PRO_PREVIEW_PROFILE_BY_SLUG: ReadonlyMap<string, UseCaseProPreviewProfile> = new Map(
+  Object.entries(USE_CASE_PRO_PREVIEW_PROFILES),
+);
 
 export interface UseCaseProPreviewState {
   readonly mode: UseCaseProPreviewMode;
@@ -237,10 +259,14 @@ export interface UseCaseProPreviewEvaluation {
 }
 
 /**
- * Resolves the tailored illustrative sample profile for any of the 7 use-case slugs.
+ * Resolves the tailored illustrative sample profile for any of the 8 use-case slugs.
+ * Uses a `ReadonlyMap` lookup so prototype keys (`__proto__`, `constructor`, `toString`)
+ * safely fall back to the default `consultants` profile.
  */
 export function getUseCaseProPreviewProfile(slug: UseCaseProPreviewSlug): UseCaseProPreviewProfile {
-  return USE_CASE_PRO_PREVIEW_PROFILES[slug] ?? USE_CASE_PRO_PREVIEW_PROFILES.consultants;
+  return (
+    USE_CASE_PRO_PREVIEW_PROFILE_BY_SLUG.get(slug) ?? USE_CASE_PRO_PREVIEW_PROFILES.consultants
+  );
 }
 
 /**
@@ -375,6 +401,9 @@ export function buildUseCaseProPreviewPricingHref(
 ): string {
   const hash =
     target === "stack-savings-calculator" ? "stack-savings-calculator" : "plan-fit-estimator";
+  if (typeof source !== "string") {
+    return `/pricing#${hash}`;
+  }
   const trimmed = source.trim().toLowerCase();
   if (!ANALYTICS_SOURCE_REGEX.test(trimmed)) {
     return `/pricing#${hash}`;

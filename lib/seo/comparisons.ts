@@ -130,8 +130,21 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. Keep your Linktree live while you build your GetAt.Me page, then update the single bio URL in Instagram, TikTok, LinkedIn, and YouTube once you preview your new page.",
       },
     ],
-    relatedComparisonSlugs: ["beacons", "stan-store", "pensight", "pillar", "bio-site", "bio-link"],
-    relatedUseCaseSlugs: ["consultants", "creators", "musicians-and-artists"],
+    relatedComparisonSlugs: [
+      "beacons",
+      "stan-store",
+      "zaap",
+      "pensight",
+      "pillar",
+      "bio-site",
+      "bio-link",
+    ],
+    relatedUseCaseSlugs: [
+      "consultants",
+      "creators",
+      "musicians-and-artists",
+      "beauty-and-grooming-pros",
+    ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "creator-media-kit-bio",
@@ -254,6 +267,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "zaap",
       "pensight",
       "pillar",
       "snipfeed",
@@ -382,7 +396,15 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me lets you add outbound payment links (Venmo, Cash App, PayPal, Buy Me a Coffee, or any checkout URL) on Free, and lets ProMax (${PROMAX_PRICE_LABEL}) users configure appointment payment settings (currency and default pricing) alongside custom booking availability.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "pensight", "pillar", "snipfeed", "beacons", "carrd"],
+    relatedComparisonSlugs: [
+      "linktree",
+      "zaap",
+      "pensight",
+      "pillar",
+      "snipfeed",
+      "beacons",
+      "carrd",
+    ],
     relatedUseCaseSlugs: ["coaches", "consultants"],
     relatedTemplateSlugs: ["consultant-booking-page", "freelancer-portfolio-hub"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
@@ -1306,7 +1328,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "tap-bio", "linktree", "beacons", "carrd"],
-    relatedUseCaseSlugs: ["creators", "freelancers"],
+    relatedUseCaseSlugs: ["creators", "freelancers", "beauty-and-grooming-pros"],
     relatedTemplateSlugs: [
       "photographer-booking-portfolio",
       "hair-stylist-salon-booking-bio",
@@ -1964,7 +1986,12 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["carrd", "linktree", "milkshake", "bio-link"],
-    relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses"],
+    relatedUseCaseSlugs: [
+      "creators",
+      "freelancers",
+      "local-businesses",
+      "beauty-and-grooming-pros",
+    ],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "photographer-booking-portfolio",
@@ -2100,6 +2127,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "zaap",
       "pensight",
       "pillar",
       "stan-store",
@@ -2241,7 +2269,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform sales commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external storefront links across Free, Premium, Pro, and ProMax — while ProMax also adds appointment payment settings and custom weekly booking availability.",
       },
     ],
-    relatedComparisonSlugs: ["pensight", "beacons", "stan-store", "snipfeed", "linktree"],
+    relatedComparisonSlugs: ["zaap", "pensight", "beacons", "stan-store", "snipfeed", "linktree"],
     relatedUseCaseSlugs: ["creators", "coaches", "consultants"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -2377,7 +2405,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external checkout and course URLs across Free, Premium, Pro, and ProMax — while ProMax also adds appointment payment settings, custom weekly booking availability, rich posts, and Verified & Vetted badge applications.",
       },
     ],
-    relatedComparisonSlugs: ["stan-store", "pillar", "beacons", "snipfeed", "linktree"],
+    relatedComparisonSlugs: ["zaap", "stan-store", "pillar", "beacons", "snipfeed", "linktree"],
     relatedUseCaseSlugs: ["coaches", "consultants", "creators"],
     relatedTemplateSlugs: [
       "coach-discovery-call-bio",
@@ -2385,6 +2413,142 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "barber-shop-booking-bio",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
+  },
+  {
+    slug: "zaap",
+    path: "/compare/zaap",
+    source: "compare_zaap",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Zaap (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Zaap (zaap.ai) on custom domains, native bookings, client star ratings, referrals, live chat & flat Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Zaap: Flat-Rate Conversion Hub vs Creator Storefront",
+    lead: `Zaap (zaap.ai) combines a creator link-in-bio with digital-product downloads, 1:1 coaching offers, social media embeds, and built-in email list collection. GetAt.Me keeps your bio hub fast and relationship-first — starting Free forever with ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates, and bringing native 30-minute bookings, client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup into Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Zaap",
+    competitorCategory: "Creator Storefront & Email Bio",
+    shortSummary:
+      "Compare Zaap's digital-product, coaching & email storefront against GetAt.Me Pro's concierge domains, bookings, client reviews & live chat.",
+    verdictHeadline: "Choose GetAt.Me for flat Pro pricing, concierge DNS & on-page trust tools",
+    verdictBody: `Zaap (zaap.ai) is a strong fit for creators and educators who want hosted digital downloads, lead-magnet email capture, built-in newsletter broadcasts, social feed auto-sync, and 1:1 coaching checkout inside one creator storefront (check zaap.ai for current Free vs paid plan limits, subscription rates, and storefront transaction-fee terms). GetAt.Me wins when you want a permanent Free link-in-bio with all ${THEME_COUNT} dark themes and custom avatar & cover branding, flat Pro pricing (${PRO_PRICE_LABEL}) with hands-on concierge custom domain DNS setup, native 30-minute bookings with owner .ics calendar export, on-page client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, and zero GetAt.Me commission on outbound store or payment links.`,
+    competitorFreeTier:
+      "Free starter tier for basic bio links, digital offers & email capture (Zaap branding and plan limits apply — check zaap.ai)",
+    competitorPaidSummary:
+      "Paid creator subscription tiers unlocking expanded storefront, email & domain features (check zaap.ai for current rates & fee terms)",
+    competitorCustomDomain:
+      "Gated to paid Zaap plans (not on Free) with self-managed DNS setup (check zaap.ai)",
+    competitorBooking:
+      "Native 1:1 coaching & consulting call booking paired with Stripe/PayPal storefront checkout",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Free starter tier with core bio links, starter storefront & lead capture; Zaap branding and tier limits apply (check zaap.ai)",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Paid creator subscription tiers for expanded digital products, email broadcasts & domain features (check zaap.ai)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you own your bio URL",
+        competitor: "Gated to paid Zaap tiers with self-managed DNS configuration (check zaap.ai)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & payment settings on ProMax",
+        competitor:
+          "1:1 coaching & consulting call booking integrated into Zaap's creator storefront",
+      },
+      {
+        feature: "Digital products & email marketing",
+        getAtMe:
+          "Zero GetAt.Me platform commission on outbound store, newsletter signup, Venmo, Cash App, PayPal, or Buy Me a Coffee links across all tiers",
+        competitor:
+          "Hosted digital downloads, lead-magnet email capture & built-in email newsletter broadcasts inside Zaap (check zaap.ai for fee/send limits)",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "On-page client star ratings & written testimonials, client/partner referral network & open live visitor chat right on GetAt.Me Pro",
+        competitor:
+          "Focused on creator product cards, coaching checkout & email list growth rather than an on-page partner referral network or open visitor live chat",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections, scheduled links & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Foldered link blocks, thumbnail cards, social embeds & auto-synced feed widgets geared toward creator storefronts",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor:
+          "Storefront sales, subscriber list & link click reporting across Zaap tiers (check zaap.ai)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want to host digital downloads (e-books, templates, presets) and collect payouts directly inside your link-in-bio without connecting an external storefront.",
+      "You want lead-magnet email capture and built-in newsletter broadcasts bundled into the same creator tool instead of linking to a dedicated email platform.",
+      "You prioritize foldered media embeds and social content auto-sync over on-page client star ratings, a partner referral network, open live visitor chat, and concierge custom domain DNS setup.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free link-in-bio today with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click link templates.`,
+      `You want flat, predictable Pro pricing (${PRO_PRICE_LABEL}) that includes hands-on concierge custom domain DNS setup instead of configuring DNS yourself on a creator-commerce tier.`,
+      "You convert clients and local service leads through personal trust — combining native 30-minute bookings (with owner .ics export), client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound store or payment URLs.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Mocha, Macchiato, or Dracula).`,
+      },
+      {
+        title: `Organize your offers, newsletter & payment links with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Add your social profiles, external digital store or newsletter signup URL, service menu, and zero-commission PayPal, Venmo, or Cash App links inside collapsible sections (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your Zaap bio URL and activate Pro on your domain",
+        description: `Replace your zaap.ai bio link across Instagram, TikTok, YouTube, and LinkedIn — and turn on GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, partner referrals, open live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me compare to Zaap's Free and paid creator plans?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} link templates) and prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Zaap also offers a Free starter tier alongside paid creator plans — check zaap.ai for its current rates, feature limits, and transaction-fee terms.`,
+      },
+      {
+        question: "Does GetAt.Me host digital downloads or send email newsletters like Zaap?",
+        answer:
+          "No. Zaap bundles digital-download hosting, lead-magnet email capture, and built-in email newsletter broadcasts inside its creator storefront. GetAt.Me focuses on fast, relationship-first conversion — pairing native 30-minute bookings, client star ratings & written testimonials, partner referrals, and open live visitor chat with zero-commission outbound links to whatever digital store or email platform you already use.",
+      },
+      {
+        question: "How does custom domain setup compare between GetAt.Me Pro and Zaap?",
+        answer: `GetAt.Me includes native custom domain hosting with hands-on concierge DNS setup starting on Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), whereas Zaap reserves custom domain connections for paid plans with self-managed DNS setup (check zaap.ai for current plan eligibility).`,
+      },
+      {
+        question:
+          "Does GetAt.Me charge a fee on outbound digital-product or coaching payment links?",
+        answer:
+          "No. GetAt.Me charges zero platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external storefront and checkout URLs across Free, Premium, Pro, and ProMax — while ProMax also unlocks appointment payment settings, custom weekly booking availability, rich posts, and Verified & Vetted badge applications.",
+      },
+    ],
+    relatedComparisonSlugs: ["pensight", "stan-store", "beacons", "pillar", "snipfeed", "linktree"],
+    relatedUseCaseSlugs: ["creators", "coaches", "consultants", "beauty-and-grooming-pros"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "coach-discovery-call-bio",
+      "massage-therapist-wellness-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

@@ -28,6 +28,8 @@ export const metadata = buildSeoPageMetadata({
     "link in bio for local businesses",
     "link in bio for musicians and artists",
     "link in bio for podcasters and newsletter writers",
+    "link in bio for beauty and grooming pros",
+    "salon and wellness booking link in bio",
   ],
 });
 

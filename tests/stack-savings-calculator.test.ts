@@ -82,6 +82,8 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "pillar.io",
   "pensight",
   "pensight.com",
+  "zaap",
+  "zaap.ai",
   "mailchimp",
   "substack",
 ];
@@ -545,7 +547,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(19);
-    expect(TEMPLATE_PAGES).toHaveLength(17);
+    expect(COMPARISON_PAGES).toHaveLength(20);
+    expect(TEMPLATE_PAGES).toHaveLength(18);
   });
 });

@@ -44,11 +44,11 @@ describe("public/llms.txt AI/AEO route parity, truthfulness, security, and next.
       }
     }
 
-    // 12 core/blog/legal static routes + 3 SEO hubs + 19 comparisons + 7 use cases + 17 templates = 58
-    expect(COMPARISON_PAGES).toHaveLength(19);
-    expect(USE_CASE_PAGES).toHaveLength(7);
-    expect(TEMPLATE_PAGES).toHaveLength(17);
-    expect(staticSitemapUrls).toHaveLength(58);
+    // 12 core/blog/legal static routes + 3 SEO hubs + 20 comparisons + 8 use cases + 18 templates = 61
+    expect(COMPARISON_PAGES).toHaveLength(20);
+    expect(USE_CASE_PAGES).toHaveLength(8);
+    expect(TEMPLATE_PAGES).toHaveLength(18);
+    expect(staticSitemapUrls).toHaveLength(61);
 
     const expectedAllowedUrls = new Set<string>([
       ...staticSitemapUrls,
@@ -59,8 +59,8 @@ describe("public/llms.txt AI/AEO route parity, truthfulness, security, and next.
     const extractedUrls = extractCanonicalGetAtMeUrls(content);
     const extractedSet = new Set(extractedUrls);
 
-    // Zero duplicate URLs & exact 60 allowlisted URLs (58 static sitemap + sitemap.xml + robots.txt)
-    expect(extractedUrls).toHaveLength(60);
+    // Zero duplicate URLs & exact 63 allowlisted URLs (61 static sitemap + sitemap.xml + robots.txt)
+    expect(extractedUrls).toHaveLength(63);
     expect(extractedSet.size).toBe(extractedUrls.length);
 
     // 100% coverage of every static sitemap URL + /sitemap.xml + /robots.txt

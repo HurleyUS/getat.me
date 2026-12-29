@@ -132,7 +132,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "Yes. Concierge custom domain DNS setup is included on both Pro and ProMax so your bio link matches your brand domain.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "pensight", "stan-store", "carrd"],
+    relatedComparisonSlugs: ["linktree", "zaap", "pensight", "stan-store", "carrd"],
     relatedUseCaseSlugs: ["coaches", "freelancers"],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -253,7 +253,15 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `On Free, add outbound links to your PayPal, Venmo, Cash App, Buy Me a Coffee, or Stripe checkout link using GetAt.Me's ${LINK_TEMPLATE_COUNT} link templates. On ProMax, you can also configure appointment payment settings directly.`,
       },
     ],
-    relatedComparisonSlugs: ["pensight", "stan-store", "pillar", "snipfeed", "shorby", "taplink"],
+    relatedComparisonSlugs: [
+      "zaap",
+      "pensight",
+      "stan-store",
+      "pillar",
+      "snipfeed",
+      "shorby",
+      "taplink",
+    ],
     relatedUseCaseSlugs: ["consultants", "creators"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "fitness-trainer-booking-bio"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
@@ -369,11 +377,12 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "carrd", "milkshake", "bento", "linktree"],
-    relatedUseCaseSlugs: ["consultants", "creators"],
+    relatedUseCaseSlugs: ["consultants", "creators", "beauty-and-grooming-pros"],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
       "photographer-booking-portfolio",
       "wedding-planner-booking-bio",
+      "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "barber-shop-booking-bio",
@@ -495,6 +504,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "zaap",
       "pensight",
       "pillar",
       "snipfeed",
@@ -636,10 +646,11 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "taplink", "shorby", "linktree"],
-    relatedUseCaseSlugs: ["consultants", "freelancers"],
+    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "consultants", "freelancers"],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "wedding-planner-booking-bio",
+      "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "barber-shop-booking-bio",
@@ -884,6 +895,135 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedComparisonSlugs: ["later-linkinbio", "beacons", "linktree"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
     relatedTemplateSlugs: ["podcast-newsletter-bio", "creator-media-kit-bio"],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "beauty-and-grooming-pros",
+    path: "/use-cases/beauty-and-grooming-pros",
+    source: "use_case_beauty_and_grooming_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Beauty & Grooming Pros",
+    description:
+      "Turn Instagram transformations and station QR codes into booked chairs and studio visits for salons, barbers, lash, med-spa, tattoo & massage pros.",
+    eyebrow: "Use Case · Beauty & Grooming",
+    h1: "A Booking Bio Hub Built for Beauty, Grooming & Wellness Pros",
+    lead: `Hair stylists, barbers, nail techs, lash artists, estheticians, tattoo artists, and licensed massage therapists live on visual social proof and repeat referrals. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible service menus and deposit/aftercare policies, scheduled squeeze-in openings, and printable mirror QR cards — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute consultation or chair bookings, native client star ratings & written testimonials, studio partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Beauty & Grooming Pros",
+    shortSummary:
+      "Unite salon, barber, nail, lash, med-spa, tattoo, and wellness menus with station QR codes, native 30-min bookings, star ratings & live chat.",
+    problemStatement:
+      "Clients watching your fade reel, lash set, color reveal, or studio tour drop off when service menus, deposit rules, aftercare prep, and booking links are buried across scattered DMs and slow link pages.",
+    outcomeHeadline: "One dark-mode booking bio for every chair, studio room, and mirror QR card",
+    outcomeBody:
+      "Put your specialty portfolio, collapsible service menu, deposit and cancellation rules, native 30-minute consultation or chair bookings, client star ratings, and live Q&A chat on one fast mobile URL — while linking out to dedicated multi-hour salon schedulers or clinical intake portals with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Printable mirror, station & treatment-room QR cards",
+        description: `Launch Free forever with a built-in QR code and ${THEME_COUNT} dark themes (Rosepine, Monokai, Macchiato, Dracula, and more) so walk-in clients and seated guests rebook or leave feedback straight from your mirror or front desk.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible service menus, policies & scheduled squeeze-ins",
+        description: `Group cut, color, nail, lash, facial, flash-tattoo, or bodywork menus alongside deposit, aftercare, and arrival/cancellation rules — plus scheduled publish/unpublish windows for same-day chair openings or seasonal gift-card promos using GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited menu sections & zero-commission outbound links",
+        description: `Expand beyond ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to Venmo, Cash App, PayPal, outbound gift-certificate checkouts, external salon calendars, or dedicated med-spa/bodywork intake portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute chair & consultation booking form",
+        description:
+          "Capture 30-minute haircuts, color consults, skin/lash consults, tattoo consultations, or new-client wellness intros right on your bio page (default Mon–Fri 9–5) with owner .ics calendar export on Pro — keeping health waivers and protected health information (PHI) on your external clinical portal.",
+        tier: "pro",
+      },
+      {
+        title: "Client star ratings, studio referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials next to your menu, cross-refer trusted neighborhood stylists, barbers, lash techs, estheticians, and bodyworkers, answer general booking questions in live chat (never collecting medical records), track 30-day clicks, and connect your domain (such as beauty-booking.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & weekend hours, payment settings & badges",
+        description:
+          "Unlock custom weekly evening and Saturday/Sunday booking schedules, appointment payment settings, rich visual transformation posts, and Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Studio handle, ${THEME_COUNT} dark themes, station QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability: "Unlimited service menus, aftercare guides, deposit & external booking links",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound booking or payment URLs",
+      },
+      {
+        capability:
+          "Native 30-min bookings, client star ratings, partner referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for independent beauty, grooming & wellness pros booking weekly clients",
+      },
+      {
+        capability:
+          "Custom evening/weekend booking hours, appointment payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy chairs and boutique studios needing custom schedules & rich visual posts",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your studio handle free and pick your vertical theme",
+        description:
+          "Choose Rosepine for salons, lash studios, or med-spas, Monokai for barbershops, Dracula for tattoo studios, or Macchiato for massage & bodywork — then upload your cover banner and print your station QR code.",
+      },
+      {
+        title: "Organize menus, policies, deposits & external booking links",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} templates to pair Maps directions, tap-to-call phone, deposit/aftercare policies, zero-commission Venmo/Cash App links, and any dedicated multi-hour salon or clinical intake portal — plus scheduled links for flash drops or same-day openings.`,
+      },
+      {
+        title: "Turn on Pro 30-min bookings, client ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute consultation or chair requests with .ics export, feature native client star ratings, cross-refer local beauty pros, answer general service questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can beauty, grooming, and wellness pros link existing salon schedulers or deposit apps with zero fees?",
+        answer:
+          "Yes. Outbound links to dedicated multi-hour salon booking calendars, Venmo, Cash App, PayPal, outbound gift-certificate pages, or retail shops carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute consultation/chair booking requests with owner .ics export right on your bio page.",
+      },
+      {
+        question:
+          "How should estheticians and massage therapists keep health intake forms separate from GetAt.Me?",
+        answer:
+          "Keep GetAt.Me's native 30-minute booking form and live visitor chat strictly for general appointment scheduling, hours, and service questions — never for collecting protected health information (PHI), medical histories, or signed health/liability waivers. Link directly to your dedicated clinical intake or EHR waiver portal inside your collapsible New-Client section with zero commission.",
+      },
+      {
+        question:
+          "Can independent stylists, barbers, and studios open evening or weekend booking hours on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, studio partner referrals, live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and Saturday/Sunday booking schedules, appointment payment settings, rich visual posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["bio-site", "milkshake", "zaap", "linktree"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "hair-stylist-salon-booking-bio",
+      "barber-shop-booking-bio",
+      "nail-tech-lash-studio-booking-bio",
+      "esthetician-medspa-booking-bio",
+      "tattoo-artist-booking-bio",
+      "massage-therapist-wellness-booking-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;

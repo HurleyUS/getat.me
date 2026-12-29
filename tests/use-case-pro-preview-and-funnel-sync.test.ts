@@ -90,6 +90,8 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "pillar.io",
   "pensight",
   "pensight.com",
+  "zaap",
+  "zaap.ai",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -103,8 +105,8 @@ afterEach(() => {
   resetAnalyticsStateForTesting();
 });
 
-describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 7 use-case profiles", () => {
-  test("covers all 7 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
+describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 8 use-case profiles", () => {
+  test("covers all 8 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
     expect([...USE_CASE_PRO_PREVIEW_SLUGS]).toEqual([...USE_CASE_SLUGS]);
     expect(USE_CASE_PRO_PREVIEW_MODES).toEqual(["combined", "booking", "reviews"]);
     expect(USE_CASE_PRO_PREVIEW_MODE_TABS.map((t) => t.id)).toEqual([
@@ -197,6 +199,35 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 7 
     expect(buildUseCaseProPreviewPricingHref("", "plan-fit-estimator")).toBe(
       "/pricing#plan-fit-estimator",
     );
+    expect(
+      buildUseCaseProPreviewPricingHref(null as unknown as string, "stack-savings-calculator"),
+    ).toBe("/pricing#stack-savings-calculator");
+    expect(buildUseCaseProPreviewPricingHref(42 as unknown as string, "plan-fit-estimator")).toBe(
+      "/pricing#plan-fit-estimator",
+    );
+
+    // Prototype-pollution keys fall back cleanly to the default consultants profile
+    for (const badSlug of [
+      "__proto__",
+      "constructor",
+      "prototype",
+      "toString",
+      "valueOf",
+      "hasOwnProperty",
+      "unknown-use-case",
+    ]) {
+      expect(getUseCaseProPreviewProfile(badSlug as never).slug).toBe("consultants");
+    }
+
+    // Beauty & grooming vertical profile checks
+    const beautyProfile = getUseCaseProPreviewProfile("beauty-and-grooming-pros");
+    expect(beautyProfile.slug).toBe("beauty-and-grooming-pros");
+    expect(beautyProfile.sampleHandle).toBe("getat.me/sample_beauty");
+    expect(beautyProfile.sampleCustomDomain).toBe("beauty-booking.example");
+    expect(beautyProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(beautyProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(beautyProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(beautyProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
@@ -244,6 +275,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         volumeTier: "high",
         action: "cta_stack_calculator",
         hasRef: false,
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "beauty-and-grooming-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ clientEmail: "salon@example.com", phone: "555-0100" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "beauty-and-grooming-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_salon_handle" } as object),
       }),
     ).toBe(true);
 
@@ -326,6 +381,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: false,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "beauty-and-grooming-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "beauty-and-grooming-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -379,8 +456,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(19);
-    expect(TEMPLATE_PAGES).toHaveLength(17);
+    expect(COMPARISON_PAGES).toHaveLength(20);
+    expect(TEMPLATE_PAGES).toHaveLength(18);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -506,7 +583,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("46 static SEO");
+    expect(dashboard.dashboard.description).toContain("49 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -584,9 +661,13 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "46 static",
+      "49 static",
+      "Use-case silo (9)",
+      "use_case_beauty_and_grooming_pros",
       "compare_shorby",
+      "compare_zaap",
       "template_fitness_trainer_booking",
+      "template_massage_therapist_wellness_booking",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

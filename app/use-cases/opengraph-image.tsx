@@ -11,7 +11,7 @@ export default async function Image() {
     eyebrow: "Built for Relationships",
     title: "Link-in-Bio Workflows for Client Growth",
     subtitle:
-      "See how consultants, coaches, freelancers, creators, and local businesses turn social traffic into booked calls, reviews, and referrals.",
+      "See how consultants, coaches, freelancers, creators, beauty pros, and local studios turn social traffic into bookings, reviews, and referrals.",
     pills: [
       "Free Forever",
       `Pro ${PLAN_CATALOG.pro.price.annual} Annual`,

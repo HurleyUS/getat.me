@@ -254,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 19;
-const EXPECTED_USE_CASE_COUNT = 7;
-const EXPECTED_TEMPLATE_COUNT = 17;
+const EXPECTED_COMPARISON_COUNT = 20;
+const EXPECTED_USE_CASE_COUNT = 8;
+const EXPECTED_TEMPLATE_COUNT = 18;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -825,6 +825,8 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "pillar.io",
         "pensight",
         "pensight.com",
+        "zaap",
+        "zaap.ai",
         "jennings",
         "mack's shack",
         "king's roofing",

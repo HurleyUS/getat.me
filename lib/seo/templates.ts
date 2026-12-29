@@ -104,7 +104,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks the native booking form with owner .ics export, client ratings and reviews, live messaging, referrals, 30-day analytics, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "pensight", "stan-store", "carrd"],
+    relatedComparisonSlugs: ["linktree", "zaap", "pensight", "stan-store", "carrd"],
     relatedUseCaseSlugs: ["consultants", "coaches", "local-businesses"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "freelancer-portfolio-hub"],
     relatedBlogSlugs: ["link-in-bio-for-consultants"],
@@ -203,6 +203,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "zaap",
       "pensight",
       "pillar",
       "snipfeed",
@@ -511,7 +512,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. Launch free forever with your handle, Tomorrow or Macchiato theme, QR sharing, and ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), then upgrade to Pro when ready.`,
       },
     ],
-    relatedComparisonSlugs: ["pensight", "stan-store", "shorby", "taplink"],
+    relatedComparisonSlugs: ["zaap", "pensight", "stan-store", "shorby", "taplink"],
     relatedUseCaseSlugs: ["coaches", "consultants"],
     relatedTemplateSlugs: ["fitness-trainer-booking-bio", "consultant-booking-page"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
@@ -609,9 +610,10 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["local-businesses", "beauty-and-grooming-pros", "freelancers"],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
+      "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "barber-shop-booking-bio",
@@ -1131,9 +1133,10 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["linktree", "milkshake", "taplink"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
       "barber-shop-booking-bio",
+      "massage-therapist-wellness-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "esthetician-medspa-booking-bio",
       "tattoo-artist-booking-bio",
@@ -1240,7 +1243,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["linktree", "lnk-bio", "taplink"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
       "barber-shop-booking-bio",
       "hair-stylist-salon-booking-bio",
@@ -1561,8 +1564,9 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["snipfeed", "linktree", "bio-site"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "massage-therapist-wellness-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "hair-stylist-salon-booking-bio",
       "local-service-booking-hub",
@@ -1666,9 +1670,10 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["pillar", "linktree", "milkshake"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
       "barber-shop-booking-bio",
+      "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "hair-stylist-salon-booking-bio",
       "local-service-booking-hub",
@@ -1771,11 +1776,119 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["pensight", "linktree", "bio-site"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "massage-therapist-wellness-booking-bio",
       "hair-stylist-salon-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "tattoo-artist-booking-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "massage-therapist-wellness-booking-bio",
+    path: "/templates/massage-therapist-wellness-booking-bio",
+    source: "template_massage_therapist_wellness_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Massage Therapist & Wellness Booking Bio",
+    description:
+      "Build a massage therapist or wellness studio link-in-bio on GetAt.Me with Macchiato or Frappe themes, modality menus, waivers & bookings.",
+    eyebrow: "Setup Blueprint · Massage & Wellness",
+    h1: "Massage Therapist & Wellness Studio Booking Bio Blueprint",
+    lead: `Turn local searches, client referrals, and treatment-room QR scans into calm, well-prepared bodywork bookings. Launch Free forever with Macchiato or Frappe dark themes, collapsible modality menu and arrival/cancellation policy sections, zero-commission outbound links to your dedicated intake/health waiver portal and gift-certificate checkout, scheduled seasonal gift-voucher promos, and a printable studio QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute new-client consult or express-session requests, native client star ratings & written testimonials, local wellness referrals, live visitor chat for general service questions, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Massage & Wellness Blueprint",
+    shortSummary:
+      "Macchiato / Frappe recipe pairing modality menus, outbound waiver & gift-card links, 30-min intake bookings, star ratings & room QR cards.",
+    bestFor: "Licensed massage therapists, bodywork practitioners & wellness studios",
+    primaryTheme: "macchiato",
+    alternateTheme: "frappe",
+    mockHandle: "@haven_massage",
+    mockHeadline: "Haven Massage · Bodywork Spa",
+    mockBio: "Therapeutic bodywork, modality menu & calm studio booking.",
+    mockLinks: [
+      "Book a 30-Min Session Intro",
+      "Modality Menu & Gift Links",
+      "Intake Waiver & Studio Policy",
+    ],
+    mockHighlightPill: "Massage · Wellness Studio",
+    recommendedLinkTemplateIds: ["website", "calendly", "location", "phone", "instagram", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Calm Studio Header, Room QR Card & Macchiato / Frappe Theme",
+        description: `Pair a serene treatment-room cover banner and modality focus with Macchiato or Frappe (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR card for reception desks, treatment tables, and client aftercare cards.`,
+        tier: "free",
+      },
+      {
+        title: "Session Booking, Intake Waiver & Gift-Certificate Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Website, Calendly / Booking, Location (Google Maps), Phone, Instagram, and Venmo templates — pairing zero-commission outbound links to your dedicated health-intake/waiver portal, 60/90-minute bodywork scheduler, and gift-certificate checkout with scheduled holiday gift promo windows.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Modality Menus & Arrival / Cancellation Policies",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Deep Tissue, Swedish & Sports Recovery Modalities, Add-On Enhancements, Outbound Gift-Certificate Links, and Arrival, Late-Check-In & Cancellation Policies.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min General Intro & Express-Session Requests",
+        description:
+          "Capture 30-minute new-client intake calls, chair-massage event inquiries, or express bodywork slot requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping health-history forms, contraindication disclosures, and signed liability waivers on your dedicated external intake portal.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Wellness Referrals, Live Chat & Domain",
+        description:
+          "Display native client star ratings & written testimonials beside your modality menu, cross-refer local physical therapists, estheticians, or yoga studios via the client referral network, answer general parking or session-length questions in live visitor chat (never collecting medical records or PHI), track 30-day clicks, and launch your studio domain (such as haven-massage.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Studio Hours, Payment Settings & Badges",
+        description:
+          "Open evening or Saturday/Sunday session windows with custom weekly availability, configure appointment payment settings, publish rich studio seasonal announcements, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your studio handle free and apply Macchiato or Frappe",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload a calm treatment-room cover photo, and choose Macchiato or Frappe from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Modality Menu, Outbound Waiver, Gift & Policy Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to share your modality menu, arrival/cancellation policy, Google Maps parking directions, tap-to-call studio line, zero-commission outbound intake/health-waiver URL, and outbound gift-certificate link — and print your free studio QR card.`,
+      },
+      {
+        title: "Activate Pro bookings, star ratings, live chat & studio domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute general intake or express-session requests with .ics export, showcase native client star ratings & written testimonials, cross-refer local wellness pros, answer general service questions in live chat, and launch on your branded studio domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should massage therapists handle health intake forms and liability waivers alongside GetAt.Me?",
+        answer:
+          "Use GetAt.Me's native 30-minute booking form and live visitor chat strictly for general appointment inquiries, parking, and modality questions — never for collecting protected health information (PHI), medical or injury histories, contraindication disclosures, or signed health/liability waivers. Place a zero-commission outbound link straight to your dedicated intake or EHR waiver portal right inside your collapsible New-Client section.",
+      },
+      {
+        question:
+          "Can bodywork studios share modality menus, arrival policies, and outbound gift-certificate links with zero fees?",
+        answer: `Yes. Outbound links to your external gift-certificate checkout, 60/90-minute bodywork scheduler, Venmo, Cash App, or PayPal carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — and collapsible sections plus scheduled link windows keep modality menus, arrival/cancellation policies, and seasonal gift promos tidy on one dark hub with all ${THEME_COUNT} built-in themes and a printable studio QR card.`,
+      },
+      {
+        question:
+          "Can licensed massage therapists open evening or weekend booking slots alongside GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes a native 30-minute booking form (default Mon–Fri 9:00 AM–5:00 PM) with owner .ics calendar export, native client star ratings & written testimonials, wellness partner referrals, live visitor chat for general service questions, 30-day analytics, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and weekend booking hours, appointment payment settings, rich posts, and Verified & Vetted badge applications — or link out to your 60/90-minute bodywork calendar with zero commission.`,
+      },
+    ],
+    relatedComparisonSlugs: ["zaap", "bio-site", "linktree"],
+    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "esthetician-medspa-booking-bio",
+      "hair-stylist-salon-booking-bio",
+      "nail-tech-lash-studio-booking-bio",
+      "barber-shop-booking-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
