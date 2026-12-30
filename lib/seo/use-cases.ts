@@ -376,12 +376,18 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `Yes. ProMax (${PROMAX_PRICE_LABEL}) includes rich media posts so you can share project launches and announcements alongside your links and booking widget.`,
       },
     ],
-    relatedComparisonSlugs: ["bio-site", "carrd", "milkshake", "bento", "linktree"],
-    relatedUseCaseSlugs: ["consultants", "creators", "beauty-and-grooming-pros"],
+    relatedComparisonSlugs: ["bio-site", "komi", "carrd", "milkshake", "bento", "linktree"],
+    relatedUseCaseSlugs: [
+      "consultants",
+      "creators",
+      "beauty-and-grooming-pros",
+      "event-and-wedding-pros",
+    ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
       "photographer-booking-portfolio",
       "wedding-planner-booking-bio",
+      "florist-event-design-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
@@ -504,6 +510,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "komi",
       "zaap",
       "pensight",
       "pillar",
@@ -646,10 +653,16 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "taplink", "shorby", "linktree"],
-    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "consultants", "freelancers"],
+    relatedUseCaseSlugs: [
+      "beauty-and-grooming-pros",
+      "event-and-wedding-pros",
+      "consultants",
+      "freelancers",
+    ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "wedding-planner-booking-bio",
+      "florist-event-design-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
@@ -774,8 +787,12 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks unlimited tour and catalog links, 30-day daily click analytics to compare streaming platforms, a native booking request form with owner .ics calendar export, fan/venue reviews, live messaging, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "tap-bio", "beacons", "bio-link"],
-    relatedUseCaseSlugs: ["creators", "podcasters-and-newsletter-writers"],
+    relatedComparisonSlugs: ["komi", "linktree", "tap-bio", "beacons", "bio-link"],
+    relatedUseCaseSlugs: [
+      "creators",
+      "podcasters-and-newsletter-writers",
+      "event-and-wedding-pros",
+    ],
     relatedTemplateSlugs: ["musician-artist-epk", "dj-event-booking-bio", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
@@ -1023,6 +1040,134 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "esthetician-medspa-booking-bio",
       "tattoo-artist-booking-bio",
       "massage-therapist-wellness-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "event-and-wedding-pros",
+    path: "/use-cases/event-and-wedding-pros",
+    source: "use_case_event_and_wedding_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Event & Wedding Pros",
+    description:
+      "Turn bridal-expo QR scans, seasonal lookbooks, and venue referrals into booked consultations for wedding planners, florists, DJs & photo pros.",
+    eyebrow: "Use Case · Events & Weddings",
+    h1: "A Booking Bio Hub Built for Event & Wedding Pros",
+    lead: `Wedding planners, floral designers, event photographers, and live DJs win bookings through visual portfolios, seasonal availability, and trusted vendor referrals. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible package and preferred-venue sections, scheduled peak-season inquiry links, and printable bridal-expo QR cards — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute consultation bookings, native client star ratings & written testimonials, vendor partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Event & Wedding Pros",
+    shortSummary:
+      "Unite wedding planner, florist, photographer, and DJ portfolios with expo QR cards, 30-min consult bookings, star ratings & partner referrals.",
+    problemStatement:
+      "Engaged couples and corporate event organizers lose momentum when portfolios, seasonal lookbooks, live mixes, vendor guides, and booking links are scattered across Instagram DMs, PDFs, and slow directories.",
+    outcomeHeadline:
+      "One editorial booking bio for every bridal expo, venue tour, and social profile",
+    outcomeBody:
+      "Put your signature wedding portfolio, seasonal floral lookbook, live DJ mixes, preferred venue collaborations, native 30-minute consultation requests, native client star ratings, and live availability chat on one fast URL — while linking out to dedicated gallery proofing, proposal CRMs, or retainer links with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Printable bridal-expo, booth & showcase QR cards",
+        description: `Launch Free forever with a built-in QR code and ${THEME_COUNT} dark themes (Rosepine, Mocha, Macchiato, Tokyo, Dracula, and more) so couples and venue coordinators scan straight to your portfolio, packages, and booking form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible package guides, venue lists & seasonal drops",
+        description: `Group wedding planning tiers, floral packages, shoot guides, DJ EPKs, and delivery or setup FAQs into collapsible sections — plus scheduled publish/unpublish windows for peak-season booking openings or holiday mini-sessions using GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited portfolios, mixes & zero-commission retainer links",
+        description: `Expand beyond ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to Pixieset galleries, SoundCloud mixes, external wedding questionnaires, proposal CRMs, Venmo, or PayPal with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute couple & event consultation booking",
+        description:
+          "Capture 30-minute wedding planning, floral styling, photography, or DJ event discovery calls right on your bio page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client star ratings, vendor partner referrals & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from past couples and hosts, cross-refer trusted planners, florists, photographers, venues, and DJs via the client referral network, answer date questions in live visitor chat, track 30-day clicks, and connect your domain (such as event-booking.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening/weekend consult hours, payment settings & badges",
+        description:
+          "Unlock custom weekly evening or Sunday consultation schedules around weekend event setups, configure appointment payment settings, publish rich real-wedding recap posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Vendor handle, ${THEME_COUNT} dark themes, expo QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited lookbooks, packages, venue guides, mixes & external CRM/retainer links",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound booking, gallery, or retainer URLs",
+      },
+      {
+        capability:
+          "Native 30-min consults, client star ratings, partner referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for wedding planners, florists, photographers & DJs booking weekly consultations",
+      },
+      {
+        capability:
+          "Custom evening/weekend consult hours, appointment payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy event studios needing custom schedules around weekend installs & rich visual recaps",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your studio handle free and pick your editorial theme",
+        description:
+          "Choose Rosepine or Mocha for wedding planning, Rosepine or Macchiato for floral styling, Rosepine or Tokyo for photography, or Tokyo or Dracula for live event DJs — then upload your cover banner and print your expo QR card.",
+      },
+      {
+        title: "Organize lookbooks, packages, venue collabs & external CRM links",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} templates to pair Instagram and Pinterest galleries, SoundCloud mixes, delivery/setup FAQs, preferred venue collaborations, and zero-commission external inquiry questionnaires or retainer links — plus scheduled links for seasonal openings.`,
+      },
+      {
+        title: "Turn on Pro 30-min consults, client ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute couple and corporate consultation requests with .ics export, showcase native client star ratings, cross-refer local wedding pros, answer date questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can wedding planners, florists, photographers, and DJs link existing CRMs, galleries, or retainer apps with zero fees?",
+        answer:
+          "Yes. Outbound links to HoneyBook, Dubsado, Pixieset, SoundCloud, Venmo, Cash App, PayPal, or external multi-field wedding questionnaires carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute consultation booking requests with owner .ics calendar export directly on your bio page.",
+      },
+      {
+        question:
+          "How do event pros cross-refer preferred venues, planners, florists, photographers, and DJs on GetAt.Me?",
+        answer: `Group your preferred venue collaborations and trusted vendor guides inside collapsible sections (with unlimited links on ${PLAN_CATALOG.premium.name}+), and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) to pair your built-in client/partner referral network with native client star ratings & written testimonials, live visitor chat, and concierge custom domain DNS setup.`,
+      },
+      {
+        question:
+          "Can weekend-busy wedding and event pros customize consultation hours outside Monday–Friday 9–5?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute consultation slots with owner .ics export, native client star ratings, partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and Sunday consultation schedules, appointment payment settings, rich visual posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["komi", "bio-site", "carrd", "linktree"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers", "musicians-and-artists"],
+    relatedTemplateSlugs: [
+      "wedding-planner-booking-bio",
+      "florist-event-design-booking-bio",
+      "photographer-booking-portfolio",
+      "dj-event-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

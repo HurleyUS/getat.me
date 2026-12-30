@@ -49,6 +49,8 @@ export const metadata = buildSeoPageMetadata({
     "pensight.com alternative",
     "zaap alternative",
     "zaap.ai alternative",
+    "komi alternative",
+    "komi.io alternative",
     "link in bio comparison 2026",
   ],
 });

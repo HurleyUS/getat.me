@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "komi",
       "zaap",
       "pensight",
       "pillar",
@@ -144,6 +145,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "creators",
       "musicians-and-artists",
       "beauty-and-grooming-pros",
+      "event-and-wedding-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -267,6 +269,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "komi",
       "zaap",
       "pensight",
       "pillar",
@@ -398,6 +401,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "komi",
       "zaap",
       "pensight",
       "pillar",
@@ -522,7 +526,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "linktree", "taplink", "bento"],
-    relatedUseCaseSlugs: ["freelancers", "local-businesses"],
+    relatedUseCaseSlugs: ["freelancers", "local-businesses", "event-and-wedding-pros"],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
       "local-service-booking-hub",
@@ -1585,7 +1589,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) pairs unlimited links with a native 30-minute booking request form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, live visitor messaging, 30-day daily analytics, and concierge custom domain setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["beacons", "linktree", "koji"],
+    relatedComparisonSlugs: ["komi", "beacons", "linktree", "koji"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
@@ -1991,9 +1995,11 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "freelancers",
       "local-businesses",
       "beauty-and-grooming-pros",
+      "event-and-wedding-pros",
     ],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
+      "florist-event-design-booking-bio",
       "photographer-booking-portfolio",
       "creator-media-kit-bio",
     ],
@@ -2269,7 +2275,15 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform sales commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external storefront links across Free, Premium, Pro, and ProMax — while ProMax also adds appointment payment settings and custom weekly booking availability.",
       },
     ],
-    relatedComparisonSlugs: ["zaap", "pensight", "beacons", "stan-store", "snipfeed", "linktree"],
+    relatedComparisonSlugs: [
+      "komi",
+      "zaap",
+      "pensight",
+      "beacons",
+      "stan-store",
+      "snipfeed",
+      "linktree",
+    ],
     relatedUseCaseSlugs: ["creators", "coaches", "consultants"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -2541,12 +2555,163 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external storefront and checkout URLs across Free, Premium, Pro, and ProMax — while ProMax also unlocks appointment payment settings, custom weekly booking availability, rich posts, and Verified & Vetted badge applications.",
       },
     ],
-    relatedComparisonSlugs: ["pensight", "stan-store", "beacons", "pillar", "snipfeed", "linktree"],
+    relatedComparisonSlugs: [
+      "komi",
+      "pensight",
+      "stan-store",
+      "beacons",
+      "pillar",
+      "snipfeed",
+      "linktree",
+    ],
     relatedUseCaseSlugs: ["creators", "coaches", "consultants", "beauty-and-grooming-pros"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
       "coach-discovery-call-bio",
       "massage-therapist-wellness-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "komi",
+    path: "/compare/komi",
+    source: "compare_komi",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Komi (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Komi (komi.io) on custom domains, native bookings, client star ratings, referrals, live chat & flat Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Komi: Flat-Rate Conversion Hub vs Creator Talent Hub",
+    lead: `Komi (komi.io) is a creator and talent hub built for artists, influencers, and managed rosters — pairing visual mini-sites and native media embeds with brand partnerships, digital product sales, and fan contact capture. GetAt.Me focuses on fast, relationship-first client conversion — starting Free forever with ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates, and bringing native 30-minute bookings, client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup into Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Komi",
+    competitorCategory: "Creator & Talent Hub",
+    shortSummary:
+      "Compare Komi's creator & talent hub for artists and brand deals against GetAt.Me Pro's concierge domains, bookings, reviews & live chat.",
+    verdictHeadline: "Choose GetAt.Me for flat Pro pricing, concierge DNS & native booking",
+    verdictBody: `Komi (komi.io) is a strong fit for digital creators, recording artists, and talent teams that want a media-kit mini-site with native YouTube, Spotify, TikTok, and Shopify embeds, brand-partnership workflows, digital-product checkout, and fan email/SMS capture across its Starter free tier and paid Pro/Enterprise plans (check komi.io for current plan limits, trial terms, and transaction-fee details). GetAt.Me wins when you want a permanent Free link-in-bio with all ${THEME_COUNT} dark themes and custom avatar & cover branding, flat Pro pricing (${PRO_PRICE_LABEL}) with hands-on concierge custom domain DNS setup, native 30-minute bookings with owner .ics calendar export, on-page client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, and zero GetAt.Me commission on outbound store, booking, or payment URLs.`,
+    competitorFreeTier:
+      "Starter free tier with mini-site, links, Brand Hub access & fan contact capture (Komi branding and tier limits apply — check komi.io)",
+    competitorPaidSummary:
+      "Paid Pro and enterprise talent subscription tiers unlocking custom domains, expanded campaigns & digital-product tools (check komi.io)",
+    competitorCustomDomain:
+      "Gated to paid Komi plans (not on Starter/Free), with support-assisted domain setup on eligible paid tiers (check komi.io)",
+    competitorBooking:
+      "Primarily outbound booking links or commerce/request modules inside creator mini-sites rather than a built-in Mon–Fri consultation calendar (check komi.io)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Starter free tier with creator mini-site, links, Brand Hub access & fan capture; Komi branding and feature limits apply (check komi.io)",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Paid Pro and enterprise creator/talent plans with optional trials for custom domains, campaigns & lower sales fees (check komi.io)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup at flat transparent pricing",
+        competitor:
+          "Gated to paid Komi tiers (not on Starter/Free) with domain mapping assistance on eligible plans (check komi.io)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & payment settings on ProMax",
+        competitor:
+          "Built around media embeds, brand-deal workflows & outbound booking or commerce links rather than native 30-min consultation slots (check komi.io)",
+      },
+      {
+        feature: "Brand partnerships & monetization",
+        getAtMe:
+          "Zero GetAt.Me platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, merch, or external checkout links across all tiers",
+        competitor:
+          "Built-in Brand Hub partnership workflows, affiliate networks, on-page digital product checkout & fan email/SMS tools (check komi.io for fee terms)",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "On-page client star ratings & written testimonials, client/partner referral network & open live visitor chat right on GetAt.Me Pro",
+        competitor:
+          "Focused on fan-list CRM, talent roster management & brand campaigns rather than native client star ratings, partner referral lists & open live chat",
+      },
+      {
+        feature: "Themes & link templates",
+        getAtMe: `${THEME_COUNT} curated dark themes, collapsible sections, scheduled links & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Media-kit mini-site modules with native YouTube, Spotify, TikTok & Shopify embeds tailored to entertainment and creator talent",
+      },
+      {
+        feature: "Analytics & QR sharing",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro",
+        competitor:
+          "Audience engagement, campaign reporting & tracking-pixel support across Komi tiers (check komi.io)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You are a recording artist, influencer, or managed talent roster prioritizing native Spotify/YouTube/Shopify embeds and built-in brand-partnership marketplace workflows.",
+      "You want on-page digital-product checkout, affiliate networks, and fan email/SMS capture bundled directly into one creator mini-site.",
+      "You prefer a talent-roster and campaign-management suite over a lean, flat-rate link-in-bio built around native client bookings, star ratings, partner referrals, and open live chat.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free link-in-bio today with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click link templates.`,
+      `You want flat, lower-cost Pro pricing (${PRO_PRICE_LABEL}) that includes hands-on concierge custom domain DNS setup without upgrading into a higher-priced creator/talent suite.`,
+      "You convert clients, couples, sponsors, and local leads through personal trust — combining native 30-minute bookings (with owner .ics calendar export), on-page client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, 30-day daily analytics, and zero GetAt.Me commission on outbound store or payment URLs.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Dracula, Rosepine, or Tokyo).`,
+      },
+      {
+        title: `Organize your media, portfolio & payment links with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Add your Spotify, YouTube, Instagram, TikTok, media-kit, merch store, and zero-commission Venmo, Cash App, or PayPal URLs inside collapsible sections (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your Komi bio URL and activate Pro on your domain",
+        description: `Replace your komi.io bio link across Instagram, TikTok, YouTube, and X — and turn on GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, partner referrals, open live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me Pro pricing compare to Komi's Starter and paid plans?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} link templates) and prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Komi also offers a Starter free tier alongside paid Pro and enterprise talent tiers — check komi.io for its current subscription rates, trial terms, and transaction-fee details.`,
+      },
+      {
+        question:
+          "Does GetAt.Me include a brand-partnership marketplace or fan email CRM like Komi?",
+        answer:
+          "No. Komi focuses on creator and talent ecosystems with Brand Hub campaign workflows, native media embeds, affiliate networks, and fan contact campaigns. GetAt.Me focuses on fast, relationship-first conversion — giving you native 30-minute booking requests (with owner .ics export), client star ratings & written testimonials, an on-page partner referral network, open live visitor chat, and zero-commission outbound links to your existing merch store, press kit, or email platform.",
+      },
+      {
+        question: "How does custom domain access compare between GetAt.Me Pro and Komi?",
+        answer: `GetAt.Me includes native custom domain hosting with hands-on concierge DNS setup starting on flat-rate Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), whereas Komi gates custom domains to its paid Pro and enterprise plans rather than its Starter free tier (check komi.io for current plan eligibility and setup details).`,
+      },
+      {
+        question:
+          "Does GetAt.Me take a percentage fee on outbound merch, booking, or payment links?",
+        answer:
+          "No. GetAt.Me charges zero platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, Shopify merch, or external booking and checkout URLs across Free, Premium, Pro, and ProMax — while ProMax also adds appointment payment settings, custom weekly booking availability, rich posts, and Verified & Vetted badge applications.",
+      },
+    ],
+    relatedComparisonSlugs: ["hoo-be", "beacons", "pillar", "zaap", "stan-store", "linktree"],
+    relatedUseCaseSlugs: [
+      "creators",
+      "musicians-and-artists",
+      "freelancers",
+      "event-and-wedding-pros",
+    ],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "musician-artist-epk",
+      "florist-event-design-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

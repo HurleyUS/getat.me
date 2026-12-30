@@ -92,6 +92,8 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "pensight.com",
   "zaap",
   "zaap.ai",
+  "komi",
+  "komi.io",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -105,8 +107,8 @@ afterEach(() => {
   resetAnalyticsStateForTesting();
 });
 
-describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 8 use-case profiles", () => {
-  test("covers all 8 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
+describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 9 use-case profiles", () => {
+  test("covers all 9 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
     expect([...USE_CASE_PRO_PREVIEW_SLUGS]).toEqual([...USE_CASE_SLUGS]);
     expect(USE_CASE_PRO_PREVIEW_MODES).toEqual(["combined", "booking", "reviews"]);
     expect(USE_CASE_PRO_PREVIEW_MODE_TABS.map((t) => t.id)).toEqual([
@@ -229,6 +231,22 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 8 
     expect(beautyProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(beautyProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
+    // Event & wedding pros vertical profile checks
+    const eventsProfile = getUseCaseProPreviewProfile("event-and-wedding-pros");
+    expect(eventsProfile.slug).toBe("event-and-wedding-pros");
+    expect(eventsProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(eventsProfile.sampleHandle).toBe("getat.me/sample_events");
+    expect(eventsProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(eventsProfile.sampleCustomDomain).toBe("event-booking.example");
+    expect(eventsProfile.sampleCustomDomain.length).toBeLessThanOrEqual(22);
+    expect(eventsProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(eventsProfile.reviewQuote.length).toBeLessThanOrEqual(95);
+    expect(eventsProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(eventsProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(eventsProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(eventsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(eventsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
       useCaseSlug: "consultants",
@@ -299,6 +317,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_salon_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "event-and-wedding-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ clientEmail: "events-pro@example.com", phone: "555-0144" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "event-and-wedding-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_events_handle" } as object),
       }),
     ).toBe(true);
 
@@ -403,6 +445,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "event-and-wedding-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "event-and-wedding-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -456,8 +520,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(20);
-    expect(TEMPLATE_PAGES).toHaveLength(18);
+    expect(COMPARISON_PAGES).toHaveLength(21);
+    expect(TEMPLATE_PAGES).toHaveLength(19);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -583,7 +647,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("49 static SEO");
+    expect(dashboard.dashboard.description).toContain("52 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -661,13 +725,16 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "49 static",
-      "Use-case silo (9)",
+      "52 static",
+      "Use-case silo (10)",
       "use_case_beauty_and_grooming_pros",
+      "use_case_event_and_wedding_pros",
       "compare_shorby",
       "compare_zaap",
+      "compare_komi",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
+      "template_florist_event_design_booking",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

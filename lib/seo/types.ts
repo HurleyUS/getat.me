@@ -23,6 +23,7 @@ export const COMPARISON_SLUGS = [
   "pillar",
   "pensight",
   "zaap",
+  "komi",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -36,6 +37,7 @@ export const USE_CASE_SLUGS = [
   "musicians-and-artists",
   "podcasters-and-newsletter-writers",
   "beauty-and-grooming-pros",
+  "event-and-wedding-pros",
 ] as const;
 
 export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
@@ -59,6 +61,7 @@ export const TEMPLATE_SLUGS = [
   "nail-tech-lash-studio-booking-bio",
   "barber-shop-booking-bio",
   "massage-therapist-wellness-booking-bio",
+  "florist-event-design-booking-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];

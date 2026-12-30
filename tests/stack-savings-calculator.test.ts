@@ -84,6 +84,8 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "pensight.com",
   "zaap",
   "zaap.ai",
+  "komi",
+  "komi.io",
   "mailchimp",
   "substack",
 ];
@@ -547,7 +549,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(20);
-    expect(TEMPLATE_PAGES).toHaveLength(18);
+    expect(COMPARISON_PAGES).toHaveLength(21);
+    expect(TEMPLATE_PAGES).toHaveLength(19);
   });
 });

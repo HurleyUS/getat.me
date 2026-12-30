@@ -203,6 +203,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "komi",
       "zaap",
       "pensight",
       "pillar",
@@ -412,7 +413,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. GetAt.Me Pro (${PRO_PRICE_LABEL}) adds a native booking request form with owner .ics calendar export, live messaging, 30-day click analytics, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "tap-bio", "beacons", "bio-link"],
+    relatedComparisonSlugs: ["komi", "linktree", "tap-bio", "beacons", "bio-link"],
     relatedUseCaseSlugs: ["musicians-and-artists", "creators", "freelancers"],
     relatedTemplateSlugs: [
       "dj-event-booking-bio",
@@ -610,9 +611,15 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "beauty-and-grooming-pros", "freelancers"],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "beauty-and-grooming-pros",
+      "event-and-wedding-pros",
+      "freelancers",
+    ],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
+      "florist-event-design-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
@@ -925,9 +932,10 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "milkshake", "carrd", "linktree"],
-    relatedUseCaseSlugs: ["freelancers", "creators"],
+    relatedUseCaseSlugs: ["event-and-wedding-pros", "freelancers", "creators"],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
+      "florist-event-design-booking-bio",
       "freelancer-portfolio-hub",
       "creator-media-kit-bio",
     ],
@@ -1356,9 +1364,10 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["linktree", "tap-bio", "beacons"],
-    relatedUseCaseSlugs: ["musicians-and-artists", "local-businesses"],
+    relatedUseCaseSlugs: ["event-and-wedding-pros", "musicians-and-artists", "local-businesses"],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
+      "florist-event-design-booking-bio",
       "musician-artist-epk",
       "local-service-booking-hub",
     ],
@@ -1460,8 +1469,9 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "linktree", "carrd"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["event-and-wedding-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
+      "florist-event-design-booking-bio",
       "photographer-booking-portfolio",
       "dj-event-booking-bio",
       "local-service-booking-hub",
@@ -1889,6 +1899,112 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "hair-stylist-salon-booking-bio",
       "nail-tech-lash-studio-booking-bio",
       "barber-shop-booking-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "florist-event-design-booking-bio",
+    path: "/templates/florist-event-design-booking-bio",
+    source: "template_florist_event_design_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Florist & Event Design Booking Bio Blueprint",
+    description:
+      "Build a florist & event floral design link-in-bio on GetAt.Me with Rosepine or Macchiato themes, seasonal lookbooks, packages & bookings.",
+    eyebrow: "Setup Blueprint · Florists & Styling",
+    h1: "Florist & Event Floral Design Booking & Lookbook Bio Blueprint",
+    lead: `Turn Instagram stem reels, Pinterest floral boards, and venue-showcase QR scans into booked design consultations. Launch Free forever with Rosepine or Macchiato dark themes, seasonal lookbook galleries, collapsible wedding and event floral package sections, preferred venue collaborations, delivery and setup/strike FAQ links, zero-commission outbound proposal or retainer URLs, scheduled holiday bouquet drops, and a printable studio QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute floral consultation booking requests, native client star ratings & written testimonials, wedding-vendor referrals, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Florist & Event Blueprint",
+    shortSummary:
+      "Rosepine / Macchiato recipe pairing seasonal lookbooks, floral packages, venue collabs, delivery/setup FAQ, 30-min consults & star ratings.",
+    bestFor: "Independent florists, wedding floral designers & event-styling studios",
+    primaryTheme: "rosepine",
+    alternateTheme: "macchiato",
+    mockHandle: "@petal_studio",
+    mockHeadline: "Petal Studio · Floral Design",
+    mockBio: "Wedding florals, seasonal lookbooks & event styling studio.",
+    mockLinks: [
+      "Book a 30-Min Floral Consult",
+      "Seasonal Lookbook & Packages",
+      "Venue Collabs & Delivery FAQ",
+    ],
+    mockHighlightPill: "Floral Consults · Lookbook",
+    recommendedLinkTemplateIds: ["instagram", "pinterest", "website", "calendly", "email", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Floral Studio Header, Showcase QR Card & Rosepine / Macchiato Theme",
+        description: `Pair a signature installation or seasonal bouquet cover banner with Rosepine or Macchiato (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR card for bridal showcases, flower bars, venue open houses, and ribbon tags.`,
+        tier: "free",
+      },
+      {
+        title: "Seasonal Lookbook, Outbound Questionnaire & Holiday Drop Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, Pinterest, Website, Calendly / Booking, Email, and Venmo templates — linking directly to your seasonal portfolio, external multi-field wedding floral questionnaire, and zero-commission retainer URLs with scheduled link windows for Valentine's, Mother's Day, or seasonal bouquet pre-orders.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Floral Packages, Venue Collaborations & Delivery FAQ",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Wedding & Ceremony Florals, Reception & Tablescape Packages, Preferred Venue Collaborations, and Delivery, Setup, Strike & Stem-Seasonality FAQs.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Floral Design Consultation Booking Form",
+        description:
+          "Capture 30-minute couple or corporate floral consultation requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while routing detailed multi-field floral proposals, moodboards, and invoice contracts to your external event CRM with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Venue Referrals, Live Chat & Studio Domain",
+        description:
+          "Showcase native client star ratings & written testimonials next to your lookbook, cross-refer trusted wedding planners, photographers, and DJs via the client referral network, answer date-availability or delivery-minimum questions in live visitor chat, track 30-day lookbook clicks, and connect your studio domain (such as petal-studio.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Consult Hours, Payment Settings & Badges",
+        description:
+          "Open evening or Sunday consultation windows around weekend wedding installations with custom weekly availability, configure appointment payment settings, publish rich seasonal installation recap posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your floral studio handle free and apply Rosepine or Macchiato",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload an editorial centerpiece or ceremony-arch cover banner, and choose Rosepine or Macchiato from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Lookbook, Floral Packages, Venue Collabs & Delivery FAQ Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to share Instagram and Pinterest lookbooks, wedding & event floral package guides, preferred venue collaborations, delivery/setup/strike FAQ policies, and zero-commission external questionnaire or deposit links — and print your free studio QR card.`,
+      },
+      {
+        title: "Activate Pro floral consults, star ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute floral consultation booking requests with .ics export, feature native client star ratings & written testimonials, cross-refer local wedding planners and venues, answer quick date questions in live chat, and launch on your branded floral studio domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should florists handle detailed wedding inquiry questionnaires and proposals alongside GetAt.Me?",
+        answer:
+          "Use GetAt.Me Pro's native 30-minute booking form (with owner .ics calendar export) and live visitor chat to book initial floral design consultations and answer quick date or minimum-spend questions, while linking out with zero commission to your external multi-field wedding inquiry questionnaire, floral proposal software, or invoice portal inside a collapsible Inquiry section.",
+      },
+      {
+        question:
+          "Can event florists organize seasonal lookbooks, venue collaborations, and delivery/setup FAQs cleanly?",
+        answer: `Yes. Every Free GetAt.Me account includes all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link publish/unpublish windows for seasonal bouquet pre-orders or booking windows, and a printable showcase QR card — with unlimited links starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) so floral packages, preferred venue galleries, and delivery/setup/strike policies stay neatly structured.`,
+      },
+      {
+        question:
+          "Can wedding floral studios open evening or off-peak consultation hours around weekend installs?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, venue/planner partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly consultation schedules for evenings or Sundays, appointment payment settings, rich visual posts, and Verified & Vetted badge applications — while outbound Venmo, PayPal, or floral retainer links always carry zero GetAt.Me commission.`,
+      },
+    ],
+    relatedComparisonSlugs: ["komi", "bio-site", "linktree"],
+    relatedUseCaseSlugs: ["event-and-wedding-pros", "local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "wedding-planner-booking-bio",
+      "photographer-booking-portfolio",
+      "dj-event-booking-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

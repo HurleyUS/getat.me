@@ -254,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 20;
-const EXPECTED_USE_CASE_COUNT = 8;
-const EXPECTED_TEMPLATE_COUNT = 18;
+const EXPECTED_COMPARISON_COUNT = 21;
+const EXPECTED_USE_CASE_COUNT = 9;
+const EXPECTED_TEMPLATE_COUNT = 19;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -334,6 +334,7 @@ describe("SEO registries, route metadata, prototype pollution, and link graph", 
     expect(SEO_HUB_PAGES.templates.description.length).toBeLessThanOrEqual(150);
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
+    expect(SEO_HUB_OG_SUBTITLES.useCases.length).toBeLessThanOrEqual(148);
     expect(SEO_HUB_OG_SUBTITLES.templates).toContain(`${TEMPLATE_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.templates.length).toBeLessThanOrEqual(148);
   });
@@ -827,6 +828,8 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "pensight.com",
         "zaap",
         "zaap.ai",
+        "komi",
+        "komi.io",
         "jennings",
         "mack's shack",
         "king's roofing",

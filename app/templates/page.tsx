@@ -52,6 +52,8 @@ export const metadata = buildSeoPageMetadata({
     "barber booking link in bio",
     "massage therapist link in bio",
     "wellness studio booking link in bio",
+    "florist link in bio",
+    "event floral design booking link in bio",
   ],
 });
 
