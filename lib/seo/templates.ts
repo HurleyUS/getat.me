@@ -203,6 +203,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "solo-to",
       "komi",
       "zaap",
       "pensight",
@@ -315,7 +316,11 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: ["carrd", "linktree", "bio-link"],
     relatedUseCaseSlugs: ["freelancers", "consultants", "local-businesses"],
-    relatedTemplateSlugs: ["consultant-booking-page", "creator-media-kit-bio"],
+    relatedTemplateSlugs: [
+      "interior-designer-staging-booking-bio",
+      "consultant-booking-page",
+      "creator-media-kit-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -413,7 +418,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. GetAt.Me Pro (${PRO_PRICE_LABEL}) adds a native booking request form with owner .ics calendar export, live messaging, 30-day click analytics, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["komi", "linktree", "tap-bio", "beacons", "bio-link"],
+    relatedComparisonSlugs: ["solo-to", "komi", "linktree", "tap-bio", "beacons", "bio-link"],
     relatedUseCaseSlugs: ["musicians-and-artists", "creators", "freelancers"],
     relatedTemplateSlugs: [
       "dj-event-booking-bio",
@@ -514,7 +519,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["zaap", "pensight", "stan-store", "shorby", "taplink"],
-    relatedUseCaseSlugs: ["coaches", "consultants"],
+    relatedUseCaseSlugs: ["coaches", "fitness-and-wellness-coaches", "consultants"],
     relatedTemplateSlugs: ["fitness-trainer-booking-bio", "consultant-booking-page"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
@@ -620,6 +625,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
+      "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
       "nail-tech-lash-studio-booking-bio",
@@ -832,8 +838,12 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["shorby", "taplink", "stan-store"],
-    relatedUseCaseSlugs: ["coaches", "local-businesses"],
-    relatedTemplateSlugs: ["coach-discovery-call-bio", "local-service-booking-hub"],
+    relatedUseCaseSlugs: ["fitness-and-wellness-coaches", "coaches", "local-businesses"],
+    relatedTemplateSlugs: [
+      "coach-discovery-call-bio",
+      "massage-therapist-wellness-booking-bio",
+      "local-service-booking-hub",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
   {
@@ -936,6 +946,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
+      "interior-designer-staging-booking-bio",
       "freelancer-portfolio-hub",
       "creator-media-kit-bio",
     ],
@@ -1040,7 +1051,11 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: ["linktree", "carrd", "taplink"],
     relatedUseCaseSlugs: ["local-businesses", "consultants"],
-    relatedTemplateSlugs: ["local-service-booking-hub", "consultant-booking-page"],
+    relatedTemplateSlugs: [
+      "interior-designer-staging-booking-bio",
+      "local-service-booking-hub",
+      "consultant-booking-page",
+    ],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
   {
@@ -1574,7 +1589,12 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["snipfeed", "linktree", "bio-site"],
-    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
+    relatedUseCaseSlugs: [
+      "beauty-and-grooming-pros",
+      "fitness-and-wellness-coaches",
+      "local-businesses",
+      "freelancers",
+    ],
     relatedTemplateSlugs: [
       "massage-therapist-wellness-booking-bio",
       "nail-tech-lash-studio-booking-bio",
@@ -1893,7 +1913,12 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["zaap", "bio-site", "linktree"],
-    relatedUseCaseSlugs: ["beauty-and-grooming-pros", "local-businesses", "freelancers"],
+    relatedUseCaseSlugs: [
+      "beauty-and-grooming-pros",
+      "fitness-and-wellness-coaches",
+      "local-businesses",
+      "freelancers",
+    ],
     relatedTemplateSlugs: [
       "esthetician-medspa-booking-bio",
       "hair-stylist-salon-booking-bio",
@@ -2008,6 +2033,119 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "interior-designer-staging-booking-bio",
+    path: "/templates/interior-designer-staging-booking-bio",
+    source: "template_interior_designer_staging_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Interior Designer & Home Staging Bio Blueprint",
+    description:
+      "Build an interior designer or home stager link-in-bio on GetAt.Me with Mocha or Rosepine themes, room lookbooks, packages & consults.",
+    eyebrow: "Setup Blueprint · Interiors & Staging",
+    h1: "Interior Designer & Home Staging Booking & Lookbook Bio Blueprint",
+    lead: `Turn Instagram room reveals, Pinterest moodboards, and open-house or showhouse QR scans into booked residential design and home-staging discovery calls. Launch Free forever with Mocha or Rosepine dark themes, room-by-room portfolio lookbooks, collapsible staging vs full-service design package guides, trade and vendor moodboard links, process and timeline FAQs, zero-commission outbound inquiry questionnaires or retainer URLs, scheduled seasonal booking-window links, and a printable studio QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute project discovery calls, native client star ratings & written testimonials, partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Interior & Staging Blueprint",
+    shortSummary:
+      "Mocha / Rosepine recipe for room lookbooks, staging vs design packages, trade moodboards, process FAQ, 30-min consults & star ratings.",
+    bestFor: "Independent interior designers, home stagers & residential design studios",
+    primaryTheme: "mocha",
+    alternateTheme: "rosepine",
+    mockHandle: "@linen_design",
+    mockHeadline: "Linen Design · Interiors",
+    mockBio: "Residential interiors, staging packages & project consults.",
+    mockLinks: [
+      "Book a 30-Min Design Consult",
+      "Room Lookbook & Packages",
+      "Trade Moodboards & Process FAQ",
+    ],
+    mockHighlightPill: "Design Consults · Lookbook",
+    recommendedLinkTemplateIds: [
+      "instagram",
+      "pinterest",
+      "website",
+      "calendly",
+      "email",
+      "linkedin",
+    ],
+    blueprintBlocks: [
+      {
+        title: "Studio Header, Showhouse QR Card & Mocha / Rosepine Theme",
+        description: `Pair a signature room-reveal cover banner and studio focus with Mocha or Rosepine (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR card for staged homes, showroom visits, client welcome binders, and trade events.`,
+        tier: "free",
+      },
+      {
+        title: "Room-by-Room Lookbook, Project Questionnaire & Booking Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, Pinterest, Website, Calendly / Booking, Email, and LinkedIn templates — pairing room-by-room portfolio galleries with zero-commission outbound project-intake questionnaires and scheduled quarterly design-slot openings.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Staging vs Full-Service Packages, Trade & Process FAQ",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Occupied & Vacant Home Staging Packages, Full-Service Residential Design, Trade & Vendor Moodboard Links, and Design Process, Lead-Time & Procurement FAQs.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Project Inquiry & Discovery Call Form",
+        description:
+          "Capture 30-minute homeowner discovery calls or listing-agent staging walk-through requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while routing detailed floor plans, budgets, and proposals to your external studio CRM with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Trade Referrals, Live Chat & Studio Domain",
+        description:
+          "Showcase native client star ratings & written testimonials alongside your room lookbook, cross-refer trusted architects, listing agents, photographers, and remodelers via the client referral network, answer timeline or room-scope questions in live visitor chat, track 30-day lookbook clicks, and launch your studio domain (such as linen-design.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Walkthrough Hours, Payment Settings & Badges",
+        description:
+          "Open evening or Saturday consultation windows for homeowner walkthroughs with custom weekly availability, configure appointment payment settings, publish rich room-reveal project posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your studio handle free and apply Mocha or Rosepine",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload a hero living-room or staged-property cover banner, and choose Mocha or Rosepine from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Room Lookbooks, Staging vs Design Packages & Trade Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to organize room-by-room Instagram and Pinterest lookbooks, staging vs full-service design packages, trade and vendor moodboard links, process FAQs, and zero-commission external project questionnaires — and print your free studio QR card.`,
+      },
+      {
+        title: "Activate Pro discovery calls, star ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute project inquiry and discovery calls with .ics export, showcase native client star ratings & written testimonials, cross-refer listing agents and trade partners, answer scope questions in live chat, and launch on your branded design domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should interior designers and home stagers handle multi-field project questionnaires and proposals alongside GetAt.Me?",
+        answer:
+          "Use GetAt.Me Pro's native 30-minute booking form (with owner .ics calendar export) and live visitor chat to book initial homeowner discovery calls or staging walkthroughs and answer quick scope or lead-time questions, while linking out with zero commission to your external project questionnaire, studio design CRM, or retainer invoice portal inside a collapsible Project Inquiry section.",
+      },
+      {
+        question:
+          "Can design and staging studios separate staging packages, full-service interiors, and trade moodboards cleanly?",
+        answer: `Yes. Every Free GetAt.Me account includes all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link publish/unpublish windows for quarterly design availability, and a printable showhouse QR card — with unlimited links starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) so vacant/occupied staging tiers, full-service room packages, vendor moodboards, and process FAQs stay neatly organized.`,
+      },
+      {
+        question:
+          "Can residential designers open evening or weekend discovery-call slots for working homeowners?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, architect and agent partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and weekend consultation schedules, appointment payment settings, rich visual reveal posts, and Verified & Vetted badge applications — while outbound invoice or retainer links always carry zero GetAt.Me commission.`,
+      },
+    ],
+    relatedComparisonSlugs: ["solo-to", "bio-site", "carrd", "linktree"],
+    relatedUseCaseSlugs: ["freelancers", "consultants", "local-businesses"],
+    relatedTemplateSlugs: [
+      "real-estate-agent-bio-hub",
+      "freelancer-portfolio-hub",
+      "photographer-booking-portfolio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
 ] as const;
 

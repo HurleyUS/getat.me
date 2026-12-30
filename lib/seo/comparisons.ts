@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "solo-to",
       "komi",
       "zaap",
       "pensight",
@@ -146,6 +147,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "musicians-and-artists",
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
+      "fitness-and-wellness-coaches",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -525,10 +527,11 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Unlike Carrd's annual-only billing, GetAt.Me lets you pay monthly (${PLAN_CATALOG.pro.price.month} for Pro) or save with annual billing (${PLAN_CATALOG.pro.price.annual} for Pro), and switch or cancel anytime.`,
       },
     ],
-    relatedComparisonSlugs: ["bio-site", "linktree", "taplink", "bento"],
+    relatedComparisonSlugs: ["solo-to", "bio-site", "linktree", "taplink", "bento"],
     relatedUseCaseSlugs: ["freelancers", "local-businesses", "event-and-wedding-pros"],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
+      "interior-designer-staging-booking-bio",
       "local-service-booking-hub",
       "wedding-planner-booking-bio",
     ],
@@ -641,7 +644,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Choose GetAt.Me ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), which removes the ${FREE_LINK_LIMIT}-link Free cap without paying for full Pro conversion tools until you need them.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "lnk-bio", "bento", "campsite"],
+    relatedComparisonSlugs: ["solo-to", "linktree", "lnk-bio", "bento", "campsite"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -1212,7 +1215,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["linktree", "taplink", "later-linkinbio"],
-    relatedUseCaseSlugs: ["coaches", "local-businesses"],
+    relatedUseCaseSlugs: ["coaches", "fitness-and-wellness-coaches", "local-businesses"],
     relatedTemplateSlugs: ["fitness-trainer-booking-bio", "coach-discovery-call-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
@@ -1589,7 +1592,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) pairs unlimited links with a native 30-minute booking request form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, live visitor messaging, 30-day daily analytics, and concierge custom domain setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["komi", "beacons", "linktree", "koji"],
+    relatedComparisonSlugs: ["solo-to", "komi", "beacons", "linktree", "koji"],
     relatedUseCaseSlugs: ["creators", "musicians-and-artists"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
@@ -1719,7 +1722,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Beyond outbound link buttons, GetAt.Me Pro (${PRO_PRICE_LABEL}) gives service pros and creators a native 30-minute booking form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, and real-time visitor messaging on one mobile-first page.`,
       },
     ],
-    relatedComparisonSlugs: ["bio-link", "linktree", "taplink"],
+    relatedComparisonSlugs: ["solo-to", "bio-link", "linktree", "taplink"],
     relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -1989,7 +1992,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) bundles native custom domain hosting, a 30-minute booking form (default Mon–Fri 9–5 + owner .ics export), client star ratings & written testimonials, a client referral network, real-time visitor messaging, and 30-day daily analytics — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["carrd", "linktree", "milkshake", "bio-link"],
+    relatedComparisonSlugs: ["solo-to", "carrd", "linktree", "milkshake", "bio-link"],
     relatedUseCaseSlugs: [
       "creators",
       "freelancers",
@@ -2000,6 +2003,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
+      "interior-designer-staging-booking-bio",
       "photographer-booking-portfolio",
       "creator-media-kit-bio",
     ],
@@ -2420,7 +2424,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["zaap", "stan-store", "pillar", "beacons", "snipfeed", "linktree"],
-    relatedUseCaseSlugs: ["coaches", "consultants", "creators"],
+    relatedUseCaseSlugs: ["coaches", "fitness-and-wellness-coaches", "consultants", "creators"],
     relatedTemplateSlugs: [
       "coach-discovery-call-bio",
       "consultant-booking-page",
@@ -2712,6 +2716,148 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "creator-media-kit-bio",
       "musician-artist-epk",
       "florist-event-design-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "solo-to",
+    path: "/compare/solo-to",
+    source: "compare_solo_to",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Solo.to (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Solo.to on custom domains, native bookings, client star ratings, referrals, live chat, embeds & flat Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Solo.to: Client Conversion Hub vs Bio Page Builder",
+    lead: `Solo.to (solo.to) is a lightweight link-in-bio page builder known for clean visual layouts, social and music/video embeds, custom domains, analytics, and social ad-pixel tools. GetAt.Me focuses on relationship-first client conversion — starting Free forever with ${THEME_COUNT} built-in dark themes and ${LINK_TEMPLATE_COUNT} one-click templates, and bringing native 30-minute bookings, client star ratings & written testimonials, an on-page client/partner referral network, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup into Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Solo.to",
+    competitorCategory: "Link-in-Bio & Media Embeds",
+    shortSummary:
+      "Compare Solo.to's bio page builder with media embeds & ad pixels against GetAt.Me Pro's bookings, reviews, live chat & concierge DNS.",
+    verdictHeadline: "Choose GetAt.Me for native bookings, client reviews & concierge DNS",
+    verdictBody: `Solo.to (solo.to) is a solid choice if you prioritize a larger free outbound link allowance, inline YouTube/Spotify/SoundCloud embeds, or Meta and TikTok ad-pixel retargeting across its Free Beginner tier and paid subscription tiers (check solo.to for current rates, embed limits, and pixel availability). GetAt.Me wins when your bio link needs to convert visitors into booked clients — combining a permanent Free tier (all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} link templates) with flat Pro pricing (${PRO_PRICE_LABEL}) that bundles hands-on concierge custom domain DNS setup, native 30-minute bookings with owner .ics export, on-page client star ratings & written testimonials, partner referrals, open live visitor chat, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free Beginner tier with generous outbound links, contact buttons & basic analytics (solo.to branding and plan limits apply — check solo.to)",
+    competitorPaidSummary:
+      "Tiered paid subscription plans unlocking richer media embeds, extended analytics, ad pixels, branding removal & custom domains (check solo.to)",
+    competitorCustomDomain:
+      "Available on higher paid Solo.to plans with self-managed DNS setup (not on the Free Beginner tier — check solo.to)",
+    competitorBooking:
+      "Outbound booking links and quick email/phone/SMS contact buttons rather than a built-in Mon–Fri consultation booking calendar (check solo.to)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Free Beginner tier with generous outbound links, social/contact buttons & basic analytics; solo.to branding and feature limits apply (check solo.to)",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered paid subscriptions unlocking expanded media embeds, extended analytics, Meta/TikTok ad pixels, custom domains & branding removal (check solo.to)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup at transparent flat pricing",
+        competitor:
+          "Gated to higher paid Solo.to plans with self-managed DNS configuration (check solo.to for current tier eligibility)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & payment settings on ProMax",
+        competitor:
+          "Centers on outbound booking URLs and quick email, phone, or SMS contact buttons rather than native 30-min consultation slots (check solo.to)",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "On-page client star ratings & written testimonials, client/partner referral network & open live visitor chat right on GetAt.Me Pro",
+        competitor:
+          "Focused on link layout, contact buttons & media embeds rather than native client star ratings, partner referral lists & open live chat",
+      },
+      {
+        feature: "Media embeds & link tools",
+        getAtMe: `${THEME_COUNT} built-in dark themes, collapsible sections, scheduled publish/unpublish windows & ${LINK_TEMPLATE_COUNT} one-click Social, Music, Business & Payment templates on Free`,
+        competitor:
+          "Inline social, music, and video embeds (YouTube, Spotify, SoundCloud, etc.) alongside link cards and contact buttons across Solo.to tiers (check solo.to)",
+      },
+      {
+        feature: "Analytics & ad pixels",
+        getAtMe:
+          "Basic view/click totals & printable QR code Free; 30-day trends & 14-day daily breakdown on GetAt.Me Pro (no built-in ad-pixel scripts)",
+        competitor:
+          "Built-in traffic analytics plus Meta/Facebook and TikTok ad-pixel integrations on higher paid Solo.to plans (check solo.to)",
+      },
+      {
+        feature: "Payments & outbound fees",
+        getAtMe:
+          "Zero GetAt.Me platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external checkout URLs across all tiers",
+        competitor:
+          "Supports outbound payment, tip, and storefront links across Solo.to pages (check solo.to for current monetization options)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want inline YouTube, Spotify, or SoundCloud media players embedded directly inside your bio page rather than fast outbound music and video link buttons.",
+      "You actively run paid Meta or TikTok ad campaigns and rely on built-in ad-pixel retargeting scripts on your bio URL.",
+      "You prefer a larger free outbound link allowance on a minimalist link directory and do not need native 30-minute bookings, client star ratings, partner referrals, or live visitor chat.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free link-in-bio today with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click link templates.`,
+      `You want flat, predictable Pro pricing (${PRO_PRICE_LABEL}) that includes hands-on concierge custom domain DNS setup instead of troubleshooting DNS records alone.`,
+      "You convert social, QR, and referral visitors into booked clients — combining native 30-minute bookings (with owner .ics calendar export), native client star ratings & written testimonials, an on-page partner referral network, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and pick a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and choose from ${THEME_COUNT} built-in dark themes (such as Mocha, Tokyo, or Rosepine).`,
+      },
+      {
+        title: `Recreate your top social, media & payment links with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Use GetAt.Me's one-click Social, Music, Business, and Payment templates plus collapsible sections and scheduled link windows (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your solo.to bio URL and activate Pro on your domain",
+        description: `Replace your solo.to link across Instagram, TikTok, YouTube, X, and LinkedIn — and turn on GetAt.Me Pro (${PRO_PRICE_LABEL}) for native 30-minute bookings, client star ratings, partner referrals, open live chat, 30-day analytics, and concierge custom domain DNS setup.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Solo.to's Free and paid plans?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, QR sharing, and ${LINK_TEMPLATE_COUNT} link templates) and prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Solo.to also offers a Free Beginner tier alongside paid subscription plans — check solo.to for its current rates and tier limits.`,
+      },
+      {
+        question:
+          "Does GetAt.Me support Meta/TikTok ad pixels or inline music/video embeds like Solo.to?",
+        answer:
+          "No. Solo.to emphasizes inline media embeds (YouTube, Spotify, SoundCloud) and paid-tier Meta/TikTok ad-pixel scripts for retargeting campaigns. GetAt.Me keeps pages lean and relationship-focused — pairing fast one-click Social, Music, Business, and Payment link buttons with native 30-minute bookings, native client star ratings & written testimonials, partner referrals, open live visitor chat, and 30-day click analytics on Pro.",
+      },
+      {
+        question: "How does custom domain setup compare between GetAt.Me Pro and Solo.to?",
+        answer: `GetAt.Me includes native custom domain hosting with hands-on concierge DNS setup on Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}), whereas Solo.to reserves custom domain connections for higher paid tiers with self-managed DNS configuration (check solo.to for current plan eligibility).`,
+      },
+      {
+        question: "Does GetAt.Me charge commission on outbound payment, tip, or booking links?",
+        answer:
+          "No. GetAt.Me charges zero platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external booking and checkout URLs across Free, Premium, Pro, and ProMax — while ProMax also unlocks custom weekly booking availability, appointment payment settings, rich posts, and Verified & Vetted badge applications.",
+      },
+    ],
+    relatedComparisonSlugs: ["bio-link", "lnk-bio", "carrd", "hoo-be", "bio-site", "linktree"],
+    relatedUseCaseSlugs: [
+      "creators",
+      "freelancers",
+      "musicians-and-artists",
+      "fitness-and-wellness-coaches",
+    ],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "musician-artist-epk",
+      "interior-designer-staging-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

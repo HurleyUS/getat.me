@@ -137,6 +137,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "real-estate-agent-bio-hub",
+      "interior-designer-staging-booking-bio",
       "freelancer-portfolio-hub",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "linktree-vs-getat-me"],
@@ -262,7 +263,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "shorby",
       "taplink",
     ],
-    relatedUseCaseSlugs: ["consultants", "creators"],
+    relatedUseCaseSlugs: ["fitness-and-wellness-coaches", "consultants", "creators"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "fitness-trainer-booking-bio"],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
@@ -376,7 +377,15 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `Yes. ProMax (${PROMAX_PRICE_LABEL}) includes rich media posts so you can share project launches and announcements alongside your links and booking widget.`,
       },
     ],
-    relatedComparisonSlugs: ["bio-site", "komi", "carrd", "milkshake", "bento", "linktree"],
+    relatedComparisonSlugs: [
+      "solo-to",
+      "bio-site",
+      "komi",
+      "carrd",
+      "milkshake",
+      "bento",
+      "linktree",
+    ],
     relatedUseCaseSlugs: [
       "consultants",
       "creators",
@@ -385,6 +394,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
+      "interior-designer-staging-booking-bio",
       "photographer-booking-portfolio",
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
@@ -510,6 +520,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "solo-to",
       "komi",
       "zaap",
       "pensight",
@@ -656,11 +667,13 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedUseCaseSlugs: [
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
+      "fitness-and-wellness-coaches",
       "consultants",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
+      "interior-designer-staging-booking-bio",
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
       "massage-therapist-wellness-booking-bio",
@@ -787,7 +800,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks unlimited tour and catalog links, 30-day daily click analytics to compare streaming platforms, a native booking request form with owner .ics calendar export, fan/venue reviews, live messaging, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["komi", "linktree", "tap-bio", "beacons", "bio-link"],
+    relatedComparisonSlugs: ["solo-to", "komi", "linktree", "tap-bio", "beacons", "bio-link"],
     relatedUseCaseSlugs: [
       "creators",
       "podcasters-and-newsletter-writers",
@@ -1032,7 +1045,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "milkshake", "zaap", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers"],
+    relatedUseCaseSlugs: ["fitness-and-wellness-coaches", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
       "hair-stylist-salon-booking-bio",
       "barber-shop-booking-bio",
@@ -1170,6 +1183,134 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "dj-event-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "fitness-and-wellness-coaches",
+    path: "/use-cases/fitness-and-wellness-coaches",
+    source: "use_case_fitness_and_wellness_coaches",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Fitness & Wellness Coaches",
+    description:
+      "Turn social reels and gym QR codes into booked consults for personal trainers, wellness coaches, bodywork & holistic skincare studios.",
+    eyebrow: "Use Case · Fitness & Wellness",
+    h1: "A Booking Bio Hub Built for Fitness & Wellness Coaches",
+    lead: `Personal trainers, strength and mobility coaches, Pilates or yoga instructors, wellness advisors, licensed massage therapists, and holistic skincare studios turn workout reels and studio QR scans into recurring clients when offers, social proof, and intro booking live in one place. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible coaching-program and modality sections, scheduled seasonal challenge windows, and printable gym or studio QR cards — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute intro consultation bookings, native client star ratings & written testimonials, local wellness partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Fitness & Wellness Coaches",
+    shortSummary:
+      "Unite personal training, coaching, massage, and skincare studios with gym QR cards, 30-min intro bookings, star ratings & live chat.",
+    problemStatement:
+      "Prospective clients watching your form tutorial, nutrition tip, or studio tour drop off when coaching packages, gym directions, external intake waivers, and intro-call booking links are scattered across Instagram DMs and generic link lists.",
+    outcomeHeadline: "One fast booking bio for every gym floor, wellness room, and coaching funnel",
+    outcomeBody:
+      "Put your 1:1 coaching programs, modality or treatment menus, printable studio QR card, native 30-minute intro consultation booking form, native client star ratings & written testimonials, and open live Q&A chat on one URL — while linking out to your dedicated external PAR-Q, clinical intake/waiver portal, or coaching checkout with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Printable gym-floor, studio & treatment-room QR cards",
+        description: `Launch Free forever with a built-in QR code and ${THEME_COUNT} dark themes (Monokai, Macchiato, Tomorrow, Rosepine, and more) so gym members, studio visitors, and referral prospects scan straight to your offers, ratings, and intro booking form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible program menus, schedules & challenge drops",
+        description: `Organize 1:1 training tiers, online wellness coaching, bodywork modalities, and holistic skincare menus into collapsible sections — plus scheduled publish/unpublish windows for seasonal 6-week challenges or gift-voucher promos using GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited links & zero-commission external intake portals",
+        description: `Expand beyond ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to your dedicated external PAR-Q or health-waiver portal, training app, Venmo, Cash App, or PayPal with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute fitness & wellness intro call booking",
+        description:
+          "Capture 30-minute fitness assessments, wellness discovery calls, bodywork intros, or general skincare consults right on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping PAR-Q questionnaires, injury histories, and protected health information (PHI) strictly on your dedicated external intake portal.",
+        tier: "pro",
+      },
+      {
+        title: "Client star ratings, wellness referrals, live chat & domain",
+        description:
+          "Display native client star ratings & written testimonials beside your coaching offers, cross-refer local physical therapists, nutritionists, massage therapists, and estheticians via the client referral network, answer general program or parking questions in live chat (never collecting medical records or PHI), track 30-day clicks, and launch your domain (such as fit-wellness.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-morning & weekend slots, payment settings & badges",
+        description:
+          "Open 6:00 AM, evening, or Saturday consultation windows with custom weekly availability, configure appointment payment settings, publish rich workout or studio announcement posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Coach handle, ${THEME_COUNT} dark themes, gym/studio QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited coaching menus, challenge promos, external PAR-Q/waiver & payment links",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound coaching, waiver, or payment URLs",
+      },
+      {
+        capability:
+          "Native 30-min intro bookings, client star ratings, partner referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for in-person & hybrid trainers, wellness coaches & recovery studios booking weekly consults",
+      },
+      {
+        capability:
+          "Early-morning/weekend custom booking hours, appointment payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy coaches and boutique studios running early-morning or weekend intro windows & rich updates",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your studio or coach handle free and pick your theme",
+        description:
+          "Choose Monokai or Macchiato for personal training, Tomorrow or Macchiato for 1:1 wellness coaching, Macchiato or Frappe for massage & recovery, or Rosepine for holistic skincare — then upload your cover banner and print your gym or studio QR card.",
+      },
+      {
+        title: "Organize offers, studio directions, external waivers & payment links",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair Instagram and YouTube clips, Maps studio directions, tap-to-call phone, zero-commission Venmo/Cash App links, and your dedicated external PAR-Q or health-waiver portal — plus scheduled links for seasonal challenges.`,
+      },
+      {
+        title: "Activate Pro 30-min intro bookings, star ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute fitness or wellness intro calls with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local wellness pros, answer general service questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should fitness trainers and wellness studios handle PAR-Q forms, injury histories, and health waivers alongside GetAt.Me?",
+        answer:
+          "Use GetAt.Me's native 30-minute booking form and open live visitor chat strictly for general intro-call scheduling, program details, and studio logistics — never for collecting protected health information (PHI), medical diagnoses, injury histories, PAR-Q forms, or signed liability waivers. Link straight to your dedicated external intake, PAR-Q, or clinical EHR waiver portal inside your collapsible New-Client section with zero GetAt.Me commission.",
+      },
+      {
+        question:
+          "Can trainers and wellness coaches link external training apps, multi-session calendars, or Venmo with zero fees?",
+        answer:
+          "Yes. Outbound links to coaching apps, 60/90-minute bodywork or training calendars, Venmo, Cash App, PayPal, or gift-certificate checkouts carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute intro consultation bookings with owner .ics calendar export directly on your hub.",
+      },
+      {
+        question:
+          "Can personal trainers and wellness practitioners open 6:00 AM, evening, or Saturday booking hours?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local wellness referrals, live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and weekend booking schedules, appointment payment settings, rich visual posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["solo-to", "shorby", "pensight", "linktree"],
+    relatedUseCaseSlugs: ["coaches", "beauty-and-grooming-pros", "local-businesses"],
+    relatedTemplateSlugs: [
+      "fitness-trainer-booking-bio",
+      "massage-therapist-wellness-booking-bio",
+      "coach-discovery-call-bio",
+      "esthetician-medspa-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
 ] as const;
 

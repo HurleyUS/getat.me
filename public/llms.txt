@@ -22,7 +22,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 ## Platform Comparisons
 
-- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix across 21 link-in-bio platforms, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
+- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix across 22 link-in-bio platforms, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
 - [GetAt.Me vs Linktree](https://getat.me/compare/linktree): Native bookings, concierge custom domains, reviews, live messaging, and Pro pricing vs Linktree.
 - [GetAt.Me vs Beacons](https://getat.me/compare/beacons): Flat Pro pricing with no platform seller cut vs Beacons' tiered creator suite.
 - [GetAt.Me vs Stan Store](https://getat.me/compare/stan-store): Permanent Free plan and accessible custom domain vs Stan Store's trial-only storefront.
@@ -44,6 +44,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Pensight](https://getat.me/compare/pensight): Comparing Pensight's coaching and digital-product storefront against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 - [GetAt.Me vs Zaap](https://getat.me/compare/zaap): Comparing Zaap's digital-product, coaching, and email-collection storefront against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 - [GetAt.Me vs Komi](https://getat.me/compare/komi): Comparing Komi's creator and talent hub for artists, media embeds, and brand partnerships against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
+- [GetAt.Me vs Solo.to](https://getat.me/compare/solo-to): Comparing Solo.to's link-in-bio page builder with media embeds, analytics, and ad-pixel tools against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 
 ## Use Cases
 
@@ -57,10 +58,11 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [For Podcasters & Newsletter Writers](https://getat.me/use-cases/podcasters-and-newsletter-writers): Pair scheduled episode and newsletter links with sponsor booking requests, audience reviews, 30-day click analytics, and a custom domain.
 - [For Beauty & Grooming Pros](https://getat.me/use-cases/beauty-and-grooming-pros): Unite salon, barber, nail, lash, med-spa, tattoo, and wellness menus with printable station QR cards, native 30-minute bookings, client star ratings, partner referrals, and live chat.
 - [For Event & Wedding Pros](https://getat.me/use-cases/event-and-wedding-pros): Unite wedding planner, florist, photographer, and DJ portfolios with bridal-expo QR cards, native 30-minute consult bookings, client star ratings, vendor partner referrals, and live chat.
+- [For Fitness & Wellness Coaches](https://getat.me/use-cases/fitness-and-wellness-coaches): Unite personal trainer, wellness coach, massage, and holistic skincare menus with gym and studio QR cards, native 30-minute intro bookings, client star ratings, partner referrals, and live chat.
 
 ## Templates & Setup Blueprints
 
-- [Templates Hub](https://getat.me/templates): 19 curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
+- [Templates Hub](https://getat.me/templates): 20 curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
 - [Consultant Booking Blueprint](https://getat.me/templates/consultant-booking-page): Mocha / Tokyo layout recipe for discovery-call booking, client reviews, and custom domain.
 - [Creator Bio Hub Blueprint](https://getat.me/templates/creator-media-kit-bio): Dracula / Frappe layout recipe for social channels, tip jars, scheduled drops, and 30-day analytics.
 - [Freelancer Portfolio Blueprint](https://getat.me/templates/freelancer-portfolio-hub): One / Macchiato layout recipe for case studies, reviews, live project chat, and scoping calls.
@@ -80,6 +82,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Barber Shop Booking Blueprint](https://getat.me/templates/barber-shop-booking-bio): Monokai / Tomorrow layout recipe pairing cut and beard menus, walk-in hours, zero-commission deposit and cancellation policy links, 30-minute chair bookings, native client star ratings, live chat, and mirror QR cards.
 - [Massage & Wellness Blueprint](https://getat.me/templates/massage-therapist-wellness-booking-bio): Macchiato / Frappe layout recipe pairing modality menus, arrival and cancellation policies, zero-commission outbound intake waiver and gift-certificate links, 30-minute general session-intro bookings, native client star ratings, live chat, and studio QR cards.
 - [Florist & Event Blueprint](https://getat.me/templates/florist-event-design-booking-bio): Rosepine / Macchiato layout recipe pairing seasonal floral lookbooks, collapsible wedding and event package sections, preferred venue collaborations, delivery and setup FAQs, 30-minute floral consultation bookings, native client star ratings, live chat, and showcase QR cards.
+- [Interior & Staging Blueprint](https://getat.me/templates/interior-designer-staging-booking-bio): Mocha / Rosepine layout recipe pairing room-by-room portfolio lookbooks, collapsible home-staging vs full-service interior design packages, trade and vendor moodboard links, process FAQs, 30-minute project discovery bookings, native client star ratings, live chat, and showhouse QR cards.
 
 ## Editorial Blog
 

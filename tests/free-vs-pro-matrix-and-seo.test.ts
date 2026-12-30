@@ -103,6 +103,9 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "zaap.ai",
   "komi",
   "komi.io",
+  "solo.to",
+  "solo-to",
+  "soloto",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1073,9 +1076,11 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "pensight",
       "zaap",
       "komi",
+      "solo-to",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
+      "interior-designer-staging-booking-bio",
       "__proto__",
       "constructor",
       "",
@@ -1478,6 +1483,166 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
         hasCustomHandle: true,
         hasRef: true,
         ...({ draft: "@florist_private_draft", domain: "secret-petal.example" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "solo-to",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ handle: "soloto_matrix_secret", email: "soloto-switcher@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "solo-to",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@soloto_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "interior-designer-staging-booking-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "interior_matrix_secret", email: "interiors@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "interior-designer-staging-booking-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@interior_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "fitness-and-wellness-coaches",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "fitness_matrix_secret", email: "fitness@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "fitness-and-wellness-coaches",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@fitness_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across solo-to / interior-designer / fitness-and-wellness-coaches
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "solo-to",
+        useCaseSlug: "fitness-and-wellness-coaches",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "interior-designer-staging-booking-bio",
+        comparisonSlug: "solo-to",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "fitness-and-wellness-coaches",
+        templateSlug: "interior-designer-staging-booking-bio",
+        focus: "all",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "solo-to",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "soloto_checklist_secret",
+          email: "soloto-creator@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "solo-to",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@soloto_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "interior-designer-staging-booking-bio",
+        themeSlug: "mocha",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "interior_studio_secret_handle",
+          email: "staging@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "interior-designer-staging-booking-bio",
+        themeSlug: "rosepine",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@interior_private_draft", domain: "secret-linen.example" } as object),
       }),
     ).toBe(true);
 
@@ -1944,6 +2109,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "solo-to",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "solo-to",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "interior-designer-staging-booking-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "interior-designer-staging-booking-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "fitness-and-wellness-coaches",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "fitness-and-wellness-coaches",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -2044,6 +2281,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("stems@example.com");
     expect(serialized).not.toContain("florist_private_draft");
     expect(serialized).not.toContain("secret-petal.example");
+    expect(serialized).not.toContain("soloto_matrix_secret");
+    expect(serialized).not.toContain("soloto-switcher@example.com");
+    expect(serialized).not.toContain("soloto_matrix_draft");
+    expect(serialized).not.toContain("interior_matrix_secret");
+    expect(serialized).not.toContain("interiors@example.com");
+    expect(serialized).not.toContain("interior_matrix_draft");
+    expect(serialized).not.toContain("fitness_matrix_secret");
+    expect(serialized).not.toContain("fitness@example.com");
+    expect(serialized).not.toContain("fitness_matrix_draft");
+    expect(serialized).not.toContain("soloto_checklist_secret");
+    expect(serialized).not.toContain("soloto-creator@example.com");
+    expect(serialized).not.toContain("soloto_draft");
+    expect(serialized).not.toContain("interior_studio_secret_handle");
+    expect(serialized).not.toContain("staging@example.com");
+    expect(serialized).not.toContain("interior_private_draft");
+    expect(serialized).not.toContain("secret-linen.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -2228,9 +2481,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(21);
-    expect(USE_CASE_PAGES).toHaveLength(9);
-    expect(TEMPLATE_PAGES).toHaveLength(19);
+    expect(COMPARISON_PAGES).toHaveLength(22);
+    expect(USE_CASE_PAGES).toHaveLength(10);
+    expect(TEMPLATE_PAGES).toHaveLength(20);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -2240,8 +2493,15 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("pillar");
     expect(compareOgParams().map((p) => p.slug)).toContain("pensight");
     expect(compareOgParams().map((p) => p.slug)).toContain("zaap");
+    expect(compareOgParams().map((p) => p.slug)).toContain("komi");
+    expect(compareOgParams().map((p) => p.slug)).toContain("solo-to");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
+    expect(templateOgParams().map((p) => p.slug)).toContain(
+      "interior-designer-staging-booking-bio",
+    );
     expect(templateOgParams().map((p) => p.slug)).toContain("hair-stylist-salon-booking-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("tattoo-artist-booking-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("dj-event-booking-bio");
@@ -3197,6 +3457,175 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     );
     expect(localTpl?.relatedTemplateSlugs).toContain("florist-event-design-booking-bio");
 
+    // /compare/solo-to truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const soloTo = getComparisonBySlug("solo-to");
+    expect(soloTo).not.toBeNull();
+    expect(soloTo?.source).toBe("compare_solo_to");
+    expect(soloTo?.competitorName).toBe("Solo.to");
+    expect(soloTo?.isDiscontinued).toBeUndefined();
+    expect(soloTo?.migrationSteps).toHaveLength(3);
+    expect(soloTo?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(soloTo?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(soloTo?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${soloTo?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const soloToRaw = JSON.stringify(soloTo);
+    const soloToLower = soloToRaw.toLowerCase();
+    expect(soloTo?.verdictBody).toContain("solo.to");
+    expect(soloToLower).toContain("embed");
+    expect(soloToLower).toContain("pixel");
+    expect(soloToLower).not.toContain("verified client reviews");
+    expect(soloToRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(soloToRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(soloToLower).not.toContain(excluded);
+    }
+    for (const match of soloToRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in solo-to`,
+      ).toBe(true);
+    }
+    expect(soloTo?.relatedComparisonSlugs).toContain("bio-link");
+    expect(soloTo?.relatedComparisonSlugs).toContain("lnk-bio");
+    expect(soloTo?.relatedComparisonSlugs).toContain("carrd");
+    expect(soloTo?.relatedComparisonSlugs).toContain("hoo-be");
+    expect(soloTo?.relatedComparisonSlugs).toContain("bio-site");
+    expect(soloTo?.relatedComparisonSlugs).toContain("linktree");
+    expect(soloTo?.relatedUseCaseSlugs).toContain("fitness-and-wellness-coaches");
+    expect(soloTo?.relatedTemplateSlugs).toContain("interior-designer-staging-booking-bio");
+    expect(getComparisonBySlug("bio-link")?.relatedComparisonSlugs).toContain("solo-to");
+    expect(lnkBio?.relatedComparisonSlugs).toContain("solo-to");
+    expect(getComparisonBySlug("carrd")?.relatedComparisonSlugs).toContain("solo-to");
+    expect(hoobe?.relatedComparisonSlugs).toContain("solo-to");
+    expect(bioSite?.relatedComparisonSlugs).toContain("solo-to");
+    expect(linktree?.relatedComparisonSlugs).toContain("solo-to");
+    expect(creatorsUc?.relatedComparisonSlugs).toContain("solo-to");
+    expect(freelancersUc?.relatedComparisonSlugs).toContain("solo-to");
+    expect(getUseCaseBySlug("musicians-and-artists")?.relatedComparisonSlugs).toContain("solo-to");
+    expect(getTemplateBySlug("creator-media-kit-bio")?.relatedComparisonSlugs).toContain("solo-to");
+    expect(getTemplateBySlug("musician-artist-epk")?.relatedComparisonSlugs).toContain("solo-to");
+
+    // /templates/interior-designer-staging-booking-bio budgets, domain, PII & distinct positioning
+    const interiorTpl = getTemplateBySlug("interior-designer-staging-booking-bio");
+    expect(interiorTpl).not.toBeNull();
+    expect(interiorTpl?.source).toBe("template_interior_designer_staging_booking");
+    expect(interiorTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(interiorTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(interiorTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(interiorTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(interiorTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(interiorTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(interiorTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of interiorTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(interiorTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(interiorTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${interiorTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(interiorTpl?.primaryTheme).toBe("mocha");
+    expect(interiorTpl?.alternateTheme).toBe("rosepine");
+    expect(interiorTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of interiorTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const interiorPreviewDomain = formatPreviewCustomDomain(interiorTpl?.mockHandle ?? "");
+    expect(interiorPreviewDomain).toBe("linen-design.example");
+    expect(validateCustomDomain(interiorPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "linen-design.example",
+    });
+
+    const interiorRaw = JSON.stringify(interiorTpl);
+    const interiorLower = interiorRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(interiorLower).not.toContain(forbidden);
+    }
+    expect(interiorRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(interiorRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(interiorLower).toContain("lookbook");
+    expect(interiorLower).toContain("staging");
+    expect(interiorLower).toContain("moodboard");
+    expect(interiorLower).toContain("linen-design.example");
+    expect(interiorLower).toContain("badge applications");
+    expect(realEstateTpl?.relatedTemplateSlugs).toContain("interior-designer-staging-booking-bio");
+    expect(getTemplateBySlug("freelancer-portfolio-hub")?.relatedTemplateSlugs).toContain(
+      "interior-designer-staging-booking-bio",
+    );
+    expect(getTemplateBySlug("photographer-booking-portfolio")?.relatedTemplateSlugs).toContain(
+      "interior-designer-staging-booking-bio",
+    );
+    expect(localTpl?.relatedTemplateSlugs).toContain("interior-designer-staging-booking-bio");
+    expect(freelancersUc?.relatedTemplateSlugs).toContain("interior-designer-staging-booking-bio");
+    expect(consultantsUc?.relatedTemplateSlugs).toContain("interior-designer-staging-booking-bio");
+    expect(localUc?.relatedTemplateSlugs).toContain("interior-designer-staging-booking-bio");
+
+    // /use-cases/fitness-and-wellness-coaches vertical hub cross-links, PHI/PII hygiene & budgets
+    const fitnessUc = getUseCaseBySlug("fitness-and-wellness-coaches");
+    expect(fitnessUc).not.toBeNull();
+    expect(fitnessUc?.source).toBe("use_case_fitness_and_wellness_coaches");
+    expect(fitnessUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(fitnessUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(fitnessUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${fitnessUc?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const fitnessUcRaw = JSON.stringify(fitnessUc);
+    const fitnessUcLower = fitnessUcRaw.toLowerCase();
+    expect(fitnessUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(fitnessUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "hipaa-compliant",
+      "hipaa compliant",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(fitnessUcLower).not.toContain(forbidden);
+    }
+    expect(fitnessUcLower).toContain("protected health information");
+    expect(fitnessUcLower).toContain("fit-wellness.example");
+
+    const expectedFitnessTemplates = [
+      "fitness-trainer-booking-bio",
+      "massage-therapist-wellness-booking-bio",
+      "coach-discovery-call-bio",
+      "esthetician-medspa-booking-bio",
+    ] as const;
+    for (const tplSlug of expectedFitnessTemplates) {
+      expect(fitnessUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain(
+        "fitness-and-wellness-coaches",
+      );
+    }
+    expect(coachesUc?.relatedUseCaseSlugs).toContain("fitness-and-wellness-coaches");
+    expect(beautyUc?.relatedUseCaseSlugs).toContain("fitness-and-wellness-coaches");
+    expect(localUc?.relatedUseCaseSlugs).toContain("fitness-and-wellness-coaches");
+    expect(linktree?.relatedUseCaseSlugs).toContain("fitness-and-wellness-coaches");
+    expect(getComparisonBySlug("shorby")?.relatedUseCaseSlugs).toContain(
+      "fitness-and-wellness-coaches",
+    );
+    expect(pensight?.relatedUseCaseSlugs).toContain("fitness-and-wellness-coaches");
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -3212,8 +3641,10 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "pensight" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "zaap" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "komi" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "solo-to" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
       }),
@@ -3243,6 +3674,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "florist-event-design-booking-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "interior-designer-staging-booking-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -3333,7 +3767,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("52 static SEO");
+    expect(dashboard.dashboard.description).toContain("55 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -3378,14 +3812,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("9 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("10 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 9 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 10 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 21 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 19 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 9 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 22 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 20 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 10 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -3450,9 +3884,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "52 static",
-      "(52 Pages)",
-      "Compare silo (22)",
+      "55 static",
+      "(55 Pages)",
+      "Compare silo (23)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -3463,10 +3897,12 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_pensight",
       "compare_zaap",
       "compare_komi",
-      "Use-case silo (10)",
+      "compare_solo_to",
+      "Use-case silo (11)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
-      "Template silo (20)",
+      "use_case_fitness_and_wellness_coaches",
+      "Template silo (21)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -3477,6 +3913,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_barber_shop_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
+      "template_interior_designer_staging_booking",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -3533,9 +3970,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 21 `/compare/[slug]`");
-    expect(section2c).toContain("all 19 `/templates/[slug]`");
-    expect(section2c).toContain("all 9 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 9 use-case pages");
+    expect(section2c).toContain("all 22 `/compare/[slug]`");
+    expect(section2c).toContain("all 20 `/templates/[slug]`");
+    expect(section2c).toContain("all 10 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 10 use-case pages");
   });
 });

@@ -51,6 +51,8 @@ export const metadata = buildSeoPageMetadata({
     "zaap.ai alternative",
     "komi alternative",
     "komi.io alternative",
+    "solo.to alternative",
+    "solo to link in bio alternative",
     "link in bio comparison 2026",
   ],
 });
