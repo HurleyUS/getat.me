@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "hopp",
       "solo-to",
       "komi",
       "zaap",
@@ -148,11 +149,13 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
       "fitness-and-wellness-coaches",
+      "home-and-design-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "creator-media-kit-bio",
       "dj-event-booking-bio",
+      "personal-chef-catering-booking-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -271,6 +274,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "hopp",
       "komi",
       "zaap",
       "pensight",
@@ -527,8 +531,13 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Unlike Carrd's annual-only billing, GetAt.Me lets you pay monthly (${PLAN_CATALOG.pro.price.month} for Pro) or save with annual billing (${PLAN_CATALOG.pro.price.annual} for Pro), and switch or cancel anytime.`,
       },
     ],
-    relatedComparisonSlugs: ["solo-to", "bio-site", "linktree", "taplink", "bento"],
-    relatedUseCaseSlugs: ["freelancers", "local-businesses", "event-and-wedding-pros"],
+    relatedComparisonSlugs: ["hopp", "solo-to", "bio-site", "linktree", "taplink", "bento"],
+    relatedUseCaseSlugs: [
+      "freelancers",
+      "local-businesses",
+      "event-and-wedding-pros",
+      "home-and-design-pros",
+    ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
       "interior-designer-staging-booking-bio",
@@ -1722,7 +1731,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Beyond outbound link buttons, GetAt.Me Pro (${PRO_PRICE_LABEL}) gives service pros and creators a native 30-minute booking form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, and real-time visitor messaging on one mobile-first page.`,
       },
     ],
-    relatedComparisonSlugs: ["solo-to", "bio-link", "linktree", "taplink"],
+    relatedComparisonSlugs: ["hopp", "solo-to", "bio-link", "linktree", "taplink"],
     relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -1992,17 +2001,19 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) bundles native custom domain hosting, a 30-minute booking form (default Mon–Fri 9–5 + owner .ics export), client star ratings & written testimonials, a client referral network, real-time visitor messaging, and 30-day daily analytics — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["solo-to", "carrd", "linktree", "milkshake", "bio-link"],
+    relatedComparisonSlugs: ["hopp", "solo-to", "carrd", "linktree", "milkshake", "bio-link"],
     relatedUseCaseSlugs: [
       "creators",
       "freelancers",
       "local-businesses",
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
+      "home-and-design-pros",
     ],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
+      "personal-chef-catering-booking-bio",
       "interior-designer-staging-booking-bio",
       "photographer-booking-portfolio",
       "creator-media-kit-bio",
@@ -2847,7 +2858,15 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform commission on outbound Venmo, Cash App, PayPal, Buy Me a Coffee, or external booking and checkout URLs across Free, Premium, Pro, and ProMax — while ProMax also unlocks custom weekly booking availability, appointment payment settings, rich posts, and Verified & Vetted badge applications.",
       },
     ],
-    relatedComparisonSlugs: ["bio-link", "lnk-bio", "carrd", "hoo-be", "bio-site", "linktree"],
+    relatedComparisonSlugs: [
+      "hopp",
+      "bio-link",
+      "lnk-bio",
+      "carrd",
+      "hoo-be",
+      "bio-site",
+      "linktree",
+    ],
     relatedUseCaseSlugs: [
       "creators",
       "freelancers",
@@ -2858,6 +2877,145 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "creator-media-kit-bio",
       "musician-artist-epk",
       "interior-designer-staging-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "hopp",
+    path: "/compare/hopp",
+    source: "compare_hopp",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Hopp by Wix (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Hopp by Wix on custom domains, URL shortener, promos, pre-rolls, native bookings, reviews, live chat & flat Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Hopp by Wix: Durable Client Hub vs Wix Link-in-Bio",
+    lead: `Hopp by Wix (hopp.co / hopp.bio) paired a link-in-bio microsite builder with a branded URL shortener, custom domain options, search and promo banners, and pre-roll link redirects — and Wix has announced plans to wind down Hopp on January 13, 2027 and direct users to Base44. GetAt.Me is an independent, relationship-first link-in-bio built to last: start Free forever with ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates, and unlock native 30-minute bookings, client star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Hopp",
+    competitorCategory: "Wix Link-in-Bio & URL Shortener",
+    shortSummary:
+      "Compare Hopp by Wix's link-in-bio, URL shortener, promos & pre-roll tools against GetAt.Me Pro's bookings, reviews, live chat & concierge DNS.",
+    verdictHeadline: "Choose GetAt.Me for a durable domain, native bookings, reviews & live chat",
+    verdictBody: `Hopp by Wix (hopp.co / hopp.bio) combined a link-in-bio page builder, branded URL shortener, custom domain/microsite features, promotional banners, and pre-roll interstitial redirects under the Wix ecosystem. Because Wix has announced Hopp's closure on January 13, 2027 — guiding users toward Base44 while leaving short links, analytics history, and historical bookings or inbox messages behind for manual backup (check hopp.co and Wix Support for current plan availability and transition terms) — creators and service pros looking for a dedicated, long-term link-in-bio choose GetAt.Me. Start Free forever with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to flat Pro pricing (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings with owner .ics export, on-page client star ratings & written testimonials, partner referrals, open live visitor chat, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Historically offered a Free hopp.bio link-in-bio tier; Wix announced Hopp closes January 13, 2027 with migration directed to Base44 (check hopp.co / Wix Support)",
+    competitorPaidSummary:
+      "Previously offered tiered plans for branding removal, URL shortener, pre-rolls & custom domains; Wix announced closure January 13, 2027 (check hopp.co / Wix Support)",
+    competitorCustomDomain:
+      "Offered custom domain/microsite connections on paid tiers with self-managed DNS; custom domains must be reconnected elsewhere before Hopp's January 13, 2027 closure",
+    competitorBooking:
+      "Focused on link-in-bio microsites, promos, pre-rolls & Wix/outbound booking links; historical Hopp bookings do not auto-transfer to Base44 (check Wix Support)",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Platform outlook & continuity",
+        getAtMe:
+          "Active, independently operated link-in-bio platform with permanent Free forever and transparent Clerk Billing plans",
+        competitor:
+          "Wix announced Hopp by Wix (hopp.co / hopp.bio) closes January 13, 2027, directing users to Base44 while free hopp.bio links stop working (check Wix Support)",
+      },
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & QR sharing`,
+        competitor:
+          "Historically offered a Free link-in-bio tier on hopp.bio with Wix/Hopp branding; free hopp.bio URLs cease functioning upon closure (check hopp.co)",
+      },
+      {
+        feature: "Paid tiers",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Previously packaged paid tiers for branding removal, URL shortener, pre-rolls & custom domains; active plans do not transfer to Base44 (check Wix Support)",
+      },
+      {
+        feature: "Custom domain",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you own your bio URL long-term",
+        competitor:
+          "Supported custom domain/microsite connections with self-managed DNS; requires manually reconnecting DNS to a new host ahead of January 13, 2027",
+      },
+      {
+        feature: "URL shortener, promos & pre-rolls",
+        getAtMe:
+          "Focused single-hub architecture: fast personal handle or custom domain, collapsible sections, scheduled publish/unpublish link windows & printable QR sharing (no interstitial pre-rolls)",
+        competitor:
+          "Built around a branded URL shortener, searchable promo/code blocks, instant landing pages, and pre-roll interstitial banners before redirecting visitors (short links do not migrate to Base44)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Supported Wix ecosystem and outbound booking workflows; Wix Support notes historical Hopp bookings and inbox messages require manual backup before closure",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "On-page client star ratings & written testimonials, client/partner referral network & open live visitor chat right on GetAt.Me Pro",
+        competitor:
+          "Centered on promo cards, short-link redirects, and lead forms rather than native on-page client star ratings, partner referral lists & open live chat",
+      },
+      {
+        feature: "Analytics & outbound fees",
+        getAtMe:
+          "Basic view/click totals Free; 30-day trends & 14-day daily breakdown on Pro — with zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, or checkout links",
+        competitor:
+          "Provided link and promo click tracking inside Hopp (historical analytics do not auto-migrate to Base44; check hopp.co / Wix Support for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You already run active Hopp by Wix promos, pre-roll redirects, or branded short links during its remaining pre-closure window and want to follow Wix's guided in-dashboard migration to Base44 before January 13, 2027.",
+      "You specifically want an AI app-builder destination inside Wix's Base44 ecosystem rather than a dedicated link-in-bio hub built for client bookings and reviews.",
+      "You primarily need standalone short-link interstitial pre-rolls or promo-code search directories and plan to adopt a dedicated URL-shortener tool once Hopp closes.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a dedicated, independently operated link-in-bio that starts Free forever with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates.`,
+      `You want to move off hopp.bio URLs onto your own domain with hands-on concierge DNS setup included on flat Pro pricing (${PRO_PRICE_LABEL}) so a vendor sunset never breaks your social profiles or printed QR codes.`,
+      "You want native 30-minute bookings (with owner .ics calendar export), native client star ratings & written testimonials, a partner referral network, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Back up Hopp links & claim your free getat.me handle",
+        description: `Export or copy your active Hopp links, bios, and any bookings or messages before January 13, 2027, then create a permanent Free GetAt.Me account in under 2 minutes with no credit card required and pick from ${THEME_COUNT} dark themes.`,
+      },
+      {
+        title: `Rebuild your links & promos with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Use GetAt.Me's one-click Social, Music, Business, and Payment templates plus collapsible sections and scheduled publish/unpublish link windows (${FREE_LINK_LIMIT} base links on Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Replace hopp.bio URLs and launch on your custom domain",
+        description: `Swap every hopp.bio bio link and printed QR code across Instagram, TikTok, YouTube, X, and LinkedIn — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "What is happening to Hopp by Wix and why are users migrating to GetAt.Me?",
+        answer:
+          "Wix announced that Hopp by Wix (hopp.co / hopp.bio) is scheduled to close on January 13, 2027, with free hopp.bio links stopping once the service closes and Wix guiding users toward Base44 (where short links, analytics history, and past bookings or inbox messages do not automatically transfer). Creators and service pros who want a dedicated, independently operated link-in-bio hub — rather than rebuilding inside an AI app builder — switch to GetAt.Me Free forever or Pro. Always check hopp.co and Wix Support for the latest transition notices.",
+      },
+      {
+        question: "How does GetAt.Me pricing compare to Hopp by Wix?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, QR sharing, and ${LINK_TEMPLATE_COUNT} link templates) and prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Hopp subscriptions do not transfer to Base44 — check hopp.co and Wix Support for Wix's current refund and Base44 transition terms.`,
+      },
+      {
+        question:
+          "Does GetAt.Me include a standalone URL shortener or pre-roll interstitials like Hopp by Wix?",
+        answer:
+          "No. Hopp by Wix emphasized branded short links, promo search blocks, and pre-roll interstitial banners that pause visitors before forwarding them elsewhere. GetAt.Me sends visitors straight into one fast mobile-first conversion hub — replacing pre-roll detours with collapsible offer sections, scheduled promo link windows, native 30-minute bookings with owner .ics export, client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question:
+          "Can I reconnect my custom domain from Hopp by Wix to GetAt.Me without fighting DNS alone?",
+        answer: `Yes. Instead of manually reconfiguring DNS records by yourself before Hopp's closure, GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}) include hands-on concierge custom domain DNS setup so your existing domain stays live across social bios, business cards, and QR codes — with zero GetAt.Me commission on outbound payment or booking links.`,
+      },
+    ],
+    relatedComparisonSlugs: ["bio-site", "carrd", "solo-to", "linktree", "beacons", "lnk-bio"],
+    relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses", "home-and-design-pros"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "local-service-booking-hub",
+      "personal-chef-catering-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

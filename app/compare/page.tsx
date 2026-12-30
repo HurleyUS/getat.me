@@ -53,6 +53,8 @@ export const metadata = buildSeoPageMetadata({
     "komi.io alternative",
     "solo.to alternative",
     "solo to link in bio alternative",
+    "hopp alternative",
+    "hopp by wix alternative",
     "link in bio comparison 2026",
   ],
 });

@@ -97,6 +97,10 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "solo.to",
   "solo-to",
   "soloto",
+  "hopp.co",
+  "hopp.bio",
+  "hopp by wix",
+  "base44",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -110,8 +114,8 @@ afterEach(() => {
   resetAnalyticsStateForTesting();
 });
 
-describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 10 use-case profiles", () => {
-  test("covers all 10 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
+describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 11 use-case profiles", () => {
+  test("covers all 11 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
     expect([...USE_CASE_PRO_PREVIEW_SLUGS]).toEqual([...USE_CASE_SLUGS]);
     expect(USE_CASE_PRO_PREVIEW_MODES).toEqual(["combined", "booking", "reviews"]);
     expect(USE_CASE_PRO_PREVIEW_MODE_TABS.map((t) => t.id)).toEqual([
@@ -266,6 +270,22 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 10
     expect(fitnessProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(fitnessProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
+    // Home & design pros vertical profile checks
+    const homeDesignProfile = getUseCaseProPreviewProfile("home-and-design-pros");
+    expect(homeDesignProfile.slug).toBe("home-and-design-pros");
+    expect(homeDesignProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(homeDesignProfile.sampleHandle).toBe("getat.me/sample_home");
+    expect(homeDesignProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(homeDesignProfile.sampleCustomDomain).toBe("home-design.example");
+    expect(homeDesignProfile.sampleCustomDomain.length).toBeLessThanOrEqual(22);
+    expect(homeDesignProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(homeDesignProfile.reviewQuote.length).toBeLessThanOrEqual(95);
+    expect(homeDesignProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(homeDesignProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(homeDesignProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(homeDesignProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(homeDesignProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
       useCaseSlug: "consultants",
@@ -384,6 +404,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_fitness_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "home-and-design-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ clientEmail: "home-designer@example.com", phone: "555-0192" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "home-and-design-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_home_design_handle" } as object),
       }),
     ).toBe(true);
 
@@ -532,6 +576,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "home-and-design-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "home-and-design-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -585,8 +651,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(22);
-    expect(TEMPLATE_PAGES).toHaveLength(20);
+    expect(COMPARISON_PAGES).toHaveLength(23);
+    expect(TEMPLATE_PAGES).toHaveLength(21);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -712,7 +778,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("55 static SEO");
+    expect(dashboard.dashboard.description).toContain("58 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -790,19 +856,22 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "55 static",
-      "Use-case silo (11)",
+      "58 static",
+      "Use-case silo (12)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
+      "use_case_home_and_design_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
       "compare_solo_to",
+      "compare_hopp",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
       "template_interior_designer_staging_booking",
+      "template_personal_chef_catering_booking",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

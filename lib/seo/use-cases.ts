@@ -133,7 +133,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["linktree", "zaap", "pensight", "stan-store", "carrd"],
-    relatedUseCaseSlugs: ["coaches", "freelancers"],
+    relatedUseCaseSlugs: ["coaches", "freelancers", "home-and-design-pros"],
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "real-estate-agent-bio-hub",
@@ -378,6 +378,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hopp",
       "solo-to",
       "bio-site",
       "komi",
@@ -391,10 +392,12 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "creators",
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
+      "home-and-design-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
       "interior-designer-staging-booking-bio",
+      "personal-chef-catering-booking-bio",
       "photographer-booking-portfolio",
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
@@ -520,6 +523,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "hopp",
       "solo-to",
       "komi",
       "zaap",
@@ -663,17 +667,19 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "No. Pro and ProMax include concierge custom domain DNS setup — just enter your domain in your dashboard and our team guides the connection.",
       },
     ],
-    relatedComparisonSlugs: ["bio-site", "taplink", "shorby", "linktree"],
+    relatedComparisonSlugs: ["hopp", "bio-site", "taplink", "shorby", "linktree"],
     relatedUseCaseSlugs: [
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
       "fitness-and-wellness-coaches",
+      "home-and-design-pros",
       "consultants",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "interior-designer-staging-booking-bio",
+      "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
       "massage-therapist-wellness-booking-bio",
@@ -1179,6 +1185,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
+      "personal-chef-catering-booking-bio",
       "photographer-booking-portfolio",
       "dj-event-booking-bio",
     ],
@@ -1309,6 +1316,133 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "massage-therapist-wellness-booking-bio",
       "coach-discovery-call-bio",
       "esthetician-medspa-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "home-and-design-pros",
+    path: "/use-cases/home-and-design-pros",
+    source: "use_case_home_and_design_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Home & Design Pros",
+    description:
+      "Turn open-house QR scans and room reveals into booked consults for interior designers, home stagers, real estate agents & local home pros.",
+    eyebrow: "Use Case · Home & Design",
+    h1: "A Booking Bio Hub Built for Home & Design Pros",
+    lead: `Interior designers, home stagers, residential real estate agents, architectural and real-estate photographers, and local home-service specialists turn Instagram room reveals, yard-sign flyers, and open-house QR scans into booked walkthroughs when portfolios, proof, and scheduling live in one place. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible staging, listing, and service sections, scheduled seasonal booking windows, and printable showhouse or yard-sign QR cards — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute project and listing consultation bookings, native client star ratings & written testimonials, local trade and agent partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Home & Design Pros",
+    shortSummary:
+      "Unite interior design, home staging, real estate, architectural photo, and local home-service hubs with open-house QR cards & 30-min consults.",
+    problemStatement:
+      "Homeowners, sellers, and listing agents viewing your room reveal, twilight property shoot, or open-house flyer drop off when portfolios, active MLS links, trade moodboards, service areas, and consultation scheduling sit across disconnected tools and slow bio lists.",
+    outcomeHeadline: "One branded booking bio for every open house, showhouse & property reveal",
+    outcomeBody:
+      "Bring your room-by-room lookbooks, active listing or architectural photo galleries, local service menu, printable open-house QR card, native 30-minute discovery consultation form, native client star ratings & written testimonials, and open live visitor chat onto one fast URL — while linking out to your brokerage MLS search, studio design CRM, or invoicing portal with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Printable open-house, yard-sign & showhouse QR cards",
+        description: `Launch Free forever with a built-in QR code and ${THEME_COUNT} dark themes (Mocha, Rosepine, Tokyo, Frappe, and more) so open-house visitors, design clients, and neighbor referrals scan straight to your lookbooks, reviews, and consult form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible packages, room lookbooks & seasonal windows",
+        description: `Organize home-staging vs full-service interior packages, active listings, architectural photography tiers, and local service menus into collapsible sections — plus scheduled publish/unpublish links for quarterly design openings or open-house weekends using ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited links & zero-commission external CRMs or MLS portals",
+        description: `Expand beyond ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to brokerage MLS feeds, trade vendor moodboards, project questionnaires, Venmo, or invoice portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute project, staging & listing consult booking",
+        description:
+          "Capture 30-minute homeowner discovery calls, staging walkthrough intros, buyer/seller consultations, or property-shoot scoping calls right on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro.",
+        tier: "pro",
+      },
+      {
+        title: "Client star ratings, agent/trade referrals, live chat & domain",
+        description:
+          "Showcase native client star ratings & written testimonials beside your work, cross-refer trusted interior designers, listing agents, architectural photographers, and local home trades via the client referral network, answer timeline or service-radius questions in open live visitor chat, track 30-day clicks, and launch your domain (such as home-design.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & weekend walkthrough hours, payment settings & badges",
+        description:
+          "Open evening or Saturday/Sunday consultation windows for working homeowners and open-house traffic with custom weekly availability, configure appointment payment settings, publish rich room-reveal or listing posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Branded handle, ${THEME_COUNT} dark themes, open-house QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited lookbooks, staging & listing menus, trade moodboards, external CRM & invoice links",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound brokerage, studio CRM, or retainer URLs",
+      },
+      {
+        capability:
+          "Native 30-min consult bookings, client star ratings, partner referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for interior designers, home stagers, real estate agents, property photographers & local home pros",
+      },
+      {
+        capability:
+          "Evening/weekend custom booking hours, appointment payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy studios and listing teams booking weekend walkthroughs & publishing rich room or listing reveals",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your studio or agent handle free and pick your theme",
+        description:
+          "Choose Mocha or Rosepine for interior design & home staging, Mocha or Tokyo for real estate listings, Rosepine or Tokyo for architectural photography, or Frappe for local home services — then upload your cover banner and print your open-house or yard-sign QR card.",
+      },
+      {
+        title: "Organize lookbooks, active listings, trade links & service areas",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair Instagram and Pinterest galleries, brokerage listing portals, Google Maps service areas, tap-to-call phone, and zero-commission external project questionnaires or deposit links — plus scheduled links for quarterly availability.`,
+      },
+      {
+        title: "Activate Pro 30-min consults, star ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute project, staging, or buyer/seller consults with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local agents, designers, photographers, and trades, answer scope questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can interior designers, stagers, real estate agents, and home photographers link existing MLS feeds, CRMs, or galleries with zero fees?",
+        answer:
+          "Yes. Outbound links to brokerage MLS/IDX search pages, Pixieset architectural photo galleries, studio design CRMs, multi-field project questionnaires, Venmo, or retainer invoicing portals carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute consultation booking requests with owner .ics calendar export directly on your hub.",
+      },
+      {
+        question:
+          "How do home and design pros cross-refer listing agents, stagers, photographers, and local trades on GetAt.Me?",
+        answer: `Organize trusted trade moodboards and partner directories inside collapsible sections (with unlimited links starting on ${PLAN_CATALOG.premium.name}), and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) to pair your built-in client/partner referral network with native client star ratings & written testimonials, open live visitor chat, 30-day click analytics, and concierge custom domain DNS setup.`,
+      },
+      {
+        question:
+          "Can home and design pros open evening or Saturday/Sunday consultation hours for working homeowners?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, trade/agent referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and weekend consultation schedules, appointment payment settings, rich project or listing reveal posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["hopp", "bio-site", "carrd", "linktree"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers", "consultants"],
+    relatedTemplateSlugs: [
+      "interior-designer-staging-booking-bio",
+      "real-estate-agent-bio-hub",
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },

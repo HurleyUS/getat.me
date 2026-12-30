@@ -89,6 +89,10 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "solo.to",
   "solo-to",
   "soloto",
+  "hopp.co",
+  "hopp.bio",
+  "hopp by wix",
+  "base44",
   "mailchimp",
   "substack",
 ];
@@ -552,7 +556,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(22);
-    expect(TEMPLATE_PAGES).toHaveLength(20);
+    expect(COMPARISON_PAGES).toHaveLength(23);
+    expect(TEMPLATE_PAGES).toHaveLength(21);
   });
 });

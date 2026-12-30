@@ -203,6 +203,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "hopp",
       "solo-to",
       "komi",
       "zaap",
@@ -615,16 +616,18 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9–5 booking slots, and ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly booking schedules and appointment payment settings.`,
       },
     ],
-    relatedComparisonSlugs: ["taplink", "carrd", "linktree"],
+    relatedComparisonSlugs: ["hopp", "taplink", "carrd", "linktree"],
     relatedUseCaseSlugs: [
       "local-businesses",
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
+      "home-and-design-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
+      "personal-chef-catering-booking-bio",
       "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
@@ -942,7 +945,12 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["bio-site", "milkshake", "carrd", "linktree"],
-    relatedUseCaseSlugs: ["event-and-wedding-pros", "freelancers", "creators"],
+    relatedUseCaseSlugs: [
+      "event-and-wedding-pros",
+      "home-and-design-pros",
+      "freelancers",
+      "creators",
+    ],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
@@ -1050,7 +1058,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["linktree", "carrd", "taplink"],
-    relatedUseCaseSlugs: ["local-businesses", "consultants"],
+    relatedUseCaseSlugs: ["home-and-design-pros", "local-businesses", "consultants"],
     relatedTemplateSlugs: [
       "interior-designer-staging-booking-bio",
       "local-service-booking-hub",
@@ -1383,6 +1391,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
+      "personal-chef-catering-booking-bio",
       "musician-artist-epk",
       "local-service-booking-hub",
     ],
@@ -1487,6 +1496,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["event-and-wedding-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
       "florist-event-design-booking-bio",
+      "personal-chef-catering-booking-bio",
       "photographer-booking-portfolio",
       "dj-event-booking-bio",
       "local-service-booking-hub",
@@ -2028,6 +2038,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: ["event-and-wedding-pros", "local-businesses", "freelancers"],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
+      "personal-chef-catering-booking-bio",
       "photographer-booking-portfolio",
       "dj-event-booking-bio",
       "local-service-booking-hub",
@@ -2137,8 +2148,8 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, architect and agent partner referrals, live visitor chat, 30-day analytics, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and weekend consultation schedules, appointment payment settings, rich visual reveal posts, and Verified & Vetted badge applications — while outbound invoice or retainer links always carry zero GetAt.Me commission.`,
       },
     ],
-    relatedComparisonSlugs: ["solo-to", "bio-site", "carrd", "linktree"],
-    relatedUseCaseSlugs: ["freelancers", "consultants", "local-businesses"],
+    relatedComparisonSlugs: ["hopp", "solo-to", "bio-site", "carrd", "linktree"],
+    relatedUseCaseSlugs: ["home-and-design-pros", "freelancers", "consultants", "local-businesses"],
     relatedTemplateSlugs: [
       "real-estate-agent-bio-hub",
       "freelancer-portfolio-hub",
@@ -2146,6 +2157,113 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "personal-chef-catering-booking-bio",
+    path: "/templates/personal-chef-catering-booking-bio",
+    source: "template_personal_chef_catering_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    title: "Personal Chef & Catering Booking Bio Blueprint",
+    description:
+      "Build a personal chef or boutique catering link-in-bio on GetAt.Me with Rosepine or Tomorrow themes, sample menus, meal-prep packages & tastings.",
+    eyebrow: "Setup Blueprint · Chefs & Catering",
+    h1: "Personal Chef & Boutique Catering Booking & Menu Bio Blueprint",
+    lead: `Turn plated dinner reels, seasonal tasting highlights, and dinner-party table-card QR scans into booked private dining, weekly meal-prep, and boutique catering clients. Launch Free forever with Rosepine or Tomorrow dark themes, seasonal sample menus, collapsible weekly meal-prep vs private dinner packages, zero-commission outbound dietary & allergen intake or retainer links, scheduled holiday menu drops, and a printable menu QR card — then activate Pro (${PRO_PRICE_LABEL}) for native 30-minute tasting and event consultation bookings, native client star ratings & written testimonials, event-partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    shortName: "Chef & Catering Blueprint",
+    shortSummary:
+      "Rosepine / Tomorrow recipe for seasonal sample menus, meal-prep vs private dinner packages, external allergen intake, tasting calls & star ratings.",
+    bestFor:
+      "Independent personal chefs, private dining chefs, weekly meal-prep services & boutique caterers",
+    primaryTheme: "rosepine",
+    alternateTheme: "tomorrow",
+    mockHandle: "@hearth_chef",
+    mockHeadline: "Hearth Table · Private Chef",
+    mockBio: "Private dinners, weekly meal prep & boutique catering.",
+    mockLinks: [
+      "Book a 30-Min Tasting Call",
+      "Seasonal Menus & Meal Prep",
+      "Dietary Intake & Event FAQ",
+    ],
+    mockHighlightPill: "Tasting Calls · Menus",
+    recommendedLinkTemplateIds: ["instagram", "website", "calendly", "email", "phone", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Culinary Header, Table-Card QR & Rosepine / Tomorrow Theme",
+        description: `Pair a signature plated-course cover banner and culinary focus with Rosepine or Tomorrow (from ${THEME_COUNT} built-in dark themes Free), plus a printable QR code for dinner-party menus, meal-prep container cards, tasting booklets, and boutique event tables.`,
+        tier: "free",
+      },
+      {
+        title: "Seasonal Sample Menus, Tasting Booking & Dietary Intake Links",
+        description: `Lead with your top ${FREE_LINK_LIMIT} links on Free (up to ${FREE_MAX_LINKS} via friend invites) using Instagram, Website, Calendly / Booking, Email, Phone, and Venmo templates — pairing seasonal dish galleries with zero-commission outbound dietary & allergen intake forms and scheduled link windows for holiday dinner bookings.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Weekly Meal-Prep vs Private Dinner & Catering Menus",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Weekly In-Home Meal Prep, Multi-Course Private Dinners, Boutique Cocktail & Micro-Event Catering, and Service-Radius, Kitchen-Setup & Retainer Policies.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Tasting & Event Consultation Booking Form",
+        description:
+          "Capture 30-minute menu-planning, tasting, or private-event consultation requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping severe food allergies, anaphylactic restrictions, medical dietary histories, and signed allergen waivers strictly on your dedicated external intake portal.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Event Referrals, Live Chat & Chef Domain",
+        description:
+          "Showcase native client star ratings & written testimonials next to your seasonal menus, cross-refer trusted wedding planners, florists, venues, and sommeliers via the client referral network, answer general guest-count, service-area, or date-availability questions in open live visitor chat (never collecting severe allergy or medical records in chat), track 30-day menu clicks, and launch your culinary domain (such as hearth-chef.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Tasting Windows, Payment Settings & Badges",
+        description:
+          "Open weekday-evening or Sunday menu-tasting consultation windows around dinner service with custom weekly availability, configure appointment payment settings, publish rich seasonal menu-preview posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your chef handle free and apply Rosepine or Tomorrow",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload a hero plated-course or table-scape cover banner, and choose Rosepine or Tomorrow from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Seasonal Menus, Meal-Prep Packages & External Allergen Form",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled link windows to organize seasonal sample menus, weekly meal-prep vs private dinner packages, zero-commission Venmo or invoice deposit links, and your dedicated external dietary & allergen intake form — then print your free table-card QR code.`,
+      },
+      {
+        title: "Activate Pro tasting consults, star ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute tasting and event consultation requests with .ics export, feature native client star ratings & written testimonials, cross-refer local planners and venues, answer general booking questions in live chat, and launch on your branded culinary domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should personal chefs and caterers collect severe allergen disclosures and dietary intake forms alongside GetAt.Me?",
+        answer:
+          "Use GetAt.Me Pro's native 30-minute booking form (with owner .ics calendar export) and open live visitor chat strictly for initial tasting calls, event dates, guest counts, service radius, and general cuisine questions — never for collecting severe food allergies (such as anaphylactic restrictions), medical dietary histories, or signed allergen and catering liability waivers. Link directly to your dedicated external dietary intake form or catering CRM inside a collapsible Dietary & Event FAQ section with zero GetAt.Me commission.",
+      },
+      {
+        question:
+          "Can independent chefs separate weekly meal-prep subscriptions from private dinners and boutique catering?",
+        answer: `Yes. Every Free GetAt.Me account includes all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link publish/unpublish windows for holiday tasting menus or seasonal supper clubs, and a printable table-card QR code — with unlimited links starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) so weekly meal-prep tiers, private multi-course dinner packages, sample menus, and zero-commission Venmo or invoice retainer links stay cleanly separated.`,
+      },
+      {
+        question:
+          "Can private chefs open evening or weekend consultation hours around dinner prep and events?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, event-partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly evening and weekend consultation schedules, appointment payment settings, rich seasonal menu posts, and Verified & Vetted badge applications — while outbound deposit, Venmo, or catering invoice links always carry zero GetAt.Me commission.`,
+      },
+    ],
+    relatedComparisonSlugs: ["hopp", "bio-site", "linktree"],
+    relatedUseCaseSlugs: ["event-and-wedding-pros", "local-businesses", "freelancers"],
+    relatedTemplateSlugs: [
+      "florist-event-design-booking-bio",
+      "wedding-planner-booking-bio",
+      "local-service-booking-hub",
+      "dj-event-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

@@ -254,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 22;
-const EXPECTED_USE_CASE_COUNT = 10;
-const EXPECTED_TEMPLATE_COUNT = 20;
+const EXPECTED_COMPARISON_COUNT = 23;
+const EXPECTED_USE_CASE_COUNT = 11;
+const EXPECTED_TEMPLATE_COUNT = 21;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -833,6 +833,10 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "solo.to",
         "solo-to",
         "soloto",
+        "hopp.co",
+        "hopp.bio",
+        "hopp by wix",
+        "base44",
         "jennings",
         "mack's shack",
         "king's roofing",

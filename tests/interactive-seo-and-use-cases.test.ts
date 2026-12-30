@@ -494,9 +494,9 @@ describe("Closed-allowlist zero-PII PostHog telemetry for Theme Previewer & Migr
 });
 
 describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, and source hygiene", () => {
-  test("musicians-and-artists, podcasters-and-newsletter-writers, beauty-and-grooming-pros, event-and-wedding-pros & fitness-and-wellness-coaches generate 1200x630 PNGs with un-truncated routeLabels", async () => {
-    expect(USE_CASE_SLUGS).toHaveLength(10);
-    expect(USE_CASE_PAGES).toHaveLength(10);
+  test("musicians-and-artists, podcasters-and-newsletter-writers, beauty-and-grooming-pros, event-and-wedding-pros, fitness-and-wellness-coaches & home-and-design-pros generate 1200x630 PNGs with un-truncated routeLabels", async () => {
+    expect(USE_CASE_SLUGS).toHaveLength(11);
+    expect(USE_CASE_PAGES).toHaveLength(11);
     expect(useCaseOgParams().map((p) => p.slug)).toEqual(USE_CASE_PAGES.map((p) => p.slug));
 
     const newSlugs = [
@@ -505,6 +505,7 @@ describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, a
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
       "fitness-and-wellness-coaches",
+      "home-and-design-pros",
     ] as const;
     for (const slug of newSlugs) {
       const page = getUseCaseBySlug(slug);
