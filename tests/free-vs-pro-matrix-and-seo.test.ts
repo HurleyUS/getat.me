@@ -110,6 +110,9 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "hopp.bio",
   "hopp by wix",
   "base44",
+  "direct.me",
+  "direct-me",
+  "directme",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1082,11 +1085,13 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "komi",
       "solo-to",
       "hopp",
+      "direct-me",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
+      "tutor-music-teacher-booking-bio",
       "__proto__",
       "constructor",
       "",
@@ -1813,6 +1818,166 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     ).toBe(true);
 
     expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "direct-me",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ handle: "directme_matrix_secret", email: "directme-switcher@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "direct-me",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@directme_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "tutor-music-teacher-booking-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "tutor_matrix_secret", email: "tutor@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "tutor-music-teacher-booking-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@tutor_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "educators-and-tutors",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "educators_matrix_secret", email: "educators@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "educators-and-tutors",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@educators_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across direct-me / tutor-music-teacher / educators-and-tutors
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "direct-me",
+        useCaseSlug: "educators-and-tutors",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "tutor-music-teacher-booking-bio",
+        comparisonSlug: "direct-me",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "educators-and-tutors",
+        templateSlug: "tutor-music-teacher-booking-bio",
+        focus: "all",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "direct-me",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "directme_checklist_secret",
+          email: "directme-creator@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "direct-me",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@directme_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "tutor-music-teacher-booking-bio",
+        themeSlug: "tokyo",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "tutor_studio_secret_handle",
+          email: "lessons@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "tutor-music-teacher-booking-bio",
+        themeSlug: "frappe",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@tutor_private_draft", domain: "secret-cadence.example" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
       trackMigrationChecklistInteracted({
         competitor: "pensight",
         action: "step_toggled",
@@ -2419,6 +2584,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "direct-me",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "direct-me",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "tutor-music-teacher-booking-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "tutor-music-teacher-booking-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "educators-and-tutors",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "educators-and-tutors",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -2551,6 +2788,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("catering@example.com");
     expect(serialized).not.toContain("chef_private_draft");
     expect(serialized).not.toContain("secret-hearth.example");
+    expect(serialized).not.toContain("directme_matrix_secret");
+    expect(serialized).not.toContain("directme-switcher@example.com");
+    expect(serialized).not.toContain("directme_matrix_draft");
+    expect(serialized).not.toContain("tutor_matrix_secret");
+    expect(serialized).not.toContain("tutor@example.com");
+    expect(serialized).not.toContain("tutor_matrix_draft");
+    expect(serialized).not.toContain("educators_matrix_secret");
+    expect(serialized).not.toContain("educators@example.com");
+    expect(serialized).not.toContain("educators_matrix_draft");
+    expect(serialized).not.toContain("directme_checklist_secret");
+    expect(serialized).not.toContain("directme-creator@example.com");
+    expect(serialized).not.toContain("directme_draft");
+    expect(serialized).not.toContain("tutor_studio_secret_handle");
+    expect(serialized).not.toContain("lessons@example.com");
+    expect(serialized).not.toContain("tutor_private_draft");
+    expect(serialized).not.toContain("secret-cadence.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -2735,9 +2988,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(23);
-    expect(USE_CASE_PAGES).toHaveLength(11);
-    expect(TEMPLATE_PAGES).toHaveLength(21);
+    expect(COMPARISON_PAGES).toHaveLength(24);
+    expect(USE_CASE_PAGES).toHaveLength(12);
+    expect(TEMPLATE_PAGES).toHaveLength(22);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -4048,6 +4301,197 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(bioSite?.relatedUseCaseSlugs).toContain("home-and-design-pros");
     expect(getComparisonBySlug("carrd")?.relatedUseCaseSlugs).toContain("home-and-design-pros");
 
+    // /compare/direct-me truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const directMe = getComparisonBySlug("direct-me");
+    expect(directMe).not.toBeNull();
+    expect(directMe?.source).toBe("compare_direct_me");
+    expect(directMe?.competitorName).toBe("Direct.me");
+    expect(directMe?.isDiscontinued).toBeUndefined();
+    expect(directMe?.migrationSteps).toHaveLength(3);
+    expect(directMe?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(directMe?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(directMe?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${directMe?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const directMeRaw = JSON.stringify(directMe);
+    const directMeLower = directMeRaw.toLowerCase();
+    expect(directMeLower).toContain("link tiles");
+    expect(directMeLower).toContain("tag");
+    expect(directMeLower).toContain("deep linking");
+    expect(directMeLower).toContain("short links");
+    expect(directMeLower).toContain("media kit");
+    expect(directMeLower).toContain("starter, pro, business, and specialist");
+    expect(directMeLower).not.toContain("verified client reviews");
+    expect(directMeRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(directMeRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(directMeLower).not.toContain(excluded);
+    }
+    for (const match of directMeRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in direct-me`,
+      ).toBe(true);
+    }
+    expect(directMe?.relatedComparisonSlugs).toContain("bio-link");
+    expect(directMe?.relatedComparisonSlugs).toContain("solo-to");
+    expect(directMe?.relatedComparisonSlugs).toContain("hopp");
+    expect(directMe?.relatedComparisonSlugs).toContain("lnk-bio");
+    expect(directMe?.relatedComparisonSlugs).toContain("linktree");
+    expect(directMe?.relatedComparisonSlugs).toContain("beacons");
+    expect(directMe?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+    expect(directMe?.relatedTemplateSlugs).toContain("tutor-music-teacher-booking-bio");
+    expect(getComparisonBySlug("bio-link")?.relatedComparisonSlugs).toContain("direct-me");
+    expect(soloTo?.relatedComparisonSlugs).toContain("direct-me");
+    expect(hopp?.relatedComparisonSlugs).toContain("direct-me");
+    expect(lnkBio?.relatedComparisonSlugs).toContain("direct-me");
+    expect(linktree?.relatedComparisonSlugs).toContain("direct-me");
+    expect(beacons?.relatedComparisonSlugs).toContain("direct-me");
+    expect(creatorsUc?.relatedComparisonSlugs).toContain("direct-me");
+    expect(freelancersUc?.relatedComparisonSlugs).toContain("direct-me");
+    expect(getUseCaseBySlug("musicians-and-artists")?.relatedComparisonSlugs).toContain(
+      "direct-me",
+    );
+    expect(getTemplateBySlug("creator-media-kit-bio")?.relatedComparisonSlugs).toContain(
+      "direct-me",
+    );
+    expect(getTemplateBySlug("musician-artist-epk")?.relatedComparisonSlugs).toContain("direct-me");
+
+    // /templates/tutor-music-teacher-booking-bio budgets, domain, COPPA/FERPA parent boundary & distinct positioning
+    const tutorTpl = getTemplateBySlug("tutor-music-teacher-booking-bio");
+    expect(tutorTpl).not.toBeNull();
+    expect(tutorTpl?.source).toBe("template_tutor_music_teacher_booking");
+    expect(tutorTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(tutorTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(tutorTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(tutorTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(tutorTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(tutorTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(tutorTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of tutorTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(tutorTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(tutorTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${tutorTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(tutorTpl?.primaryTheme).toBe("tokyo");
+    expect(tutorTpl?.alternateTheme).toBe("frappe");
+    expect(tutorTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of tutorTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const tutorPreviewDomain = formatPreviewCustomDomain(tutorTpl?.mockHandle ?? "");
+    expect(tutorPreviewDomain).toBe("cadence-tutor.example");
+    expect(validateCustomDomain(tutorPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "cadence-tutor.example",
+    });
+
+    const tutorRaw = JSON.stringify(tutorTpl);
+    const tutorLower = tutorRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "coppa-compliant",
+      "coppa compliant",
+      "ferpa-compliant",
+      "ferpa compliant",
+      "hipaa-compliant",
+      "hipaa compliant",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(tutorLower).not.toContain(forbidden);
+    }
+    expect(tutorRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(tutorRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(tutorLower).toContain("trial-lesson");
+    expect(tutorLower).toContain("semester");
+    expect(tutorLower).toContain("practice-sheet");
+    expect(tutorLower).toContain("parents, legal guardians, or adult learners (18+)");
+    expect(tutorLower).toContain("live visitor chat");
+    expect(tutorLower).toContain("cadence-tutor.example");
+    expect(tutorLower).toContain("badge applications");
+    expect(getTemplateBySlug("coach-discovery-call-bio")?.relatedTemplateSlugs).toContain(
+      "tutor-music-teacher-booking-bio",
+    );
+    expect(getTemplateBySlug("consultant-booking-page")?.relatedTemplateSlugs).toContain(
+      "tutor-music-teacher-booking-bio",
+    );
+    expect(getTemplateBySlug("musician-artist-epk")?.relatedTemplateSlugs).toContain(
+      "tutor-music-teacher-booking-bio",
+    );
+    expect(localTpl?.relatedTemplateSlugs).toContain("tutor-music-teacher-booking-bio");
+    expect(coachesUc?.relatedTemplateSlugs).toContain("tutor-music-teacher-booking-bio");
+    expect(getUseCaseBySlug("musicians-and-artists")?.relatedTemplateSlugs).toContain(
+      "tutor-music-teacher-booking-bio",
+    );
+    expect(localUc?.relatedTemplateSlugs).toContain("tutor-music-teacher-booking-bio");
+
+    // /use-cases/educators-and-tutors vertical hub cross-links, COPPA/FERPA parent boundary & budgets
+    const educatorsUc = getUseCaseBySlug("educators-and-tutors");
+    expect(educatorsUc).not.toBeNull();
+    expect(educatorsUc?.source).toBe("use_case_educators_and_tutors");
+    expect(educatorsUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(educatorsUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(educatorsUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${educatorsUc?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const educatorsUcRaw = JSON.stringify(educatorsUc);
+    const educatorsUcLower = educatorsUcRaw.toLowerCase();
+    expect(educatorsUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(educatorsUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "coppa-compliant",
+      "coppa compliant",
+      "ferpa-compliant",
+      "ferpa compliant",
+      "hipaa-compliant",
+      "hipaa compliant",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+    ]) {
+      expect(educatorsUcLower).not.toContain(forbidden);
+    }
+    expect(educatorsUcLower).toContain("educators-tutors.example");
+    expect(educatorsUcLower).toContain("parents, legal guardians, or adult learners (18+)");
+
+    const expectedEducatorTemplates = [
+      "tutor-music-teacher-booking-bio",
+      "coach-discovery-call-bio",
+      "consultant-booking-page",
+      "musician-artist-epk",
+    ] as const;
+    for (const tplSlug of expectedEducatorTemplates) {
+      expect(educatorsUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+    }
+    expect(coachesUc?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+    expect(consultantsUc?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+    expect(getUseCaseBySlug("musicians-and-artists")?.relatedUseCaseSlugs).toContain(
+      "educators-and-tutors",
+    );
+    expect(localUc?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+    expect(linktree?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+    expect(pensight?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+    expect(getComparisonBySlug("zaap")?.relatedUseCaseSlugs).toContain("educators-and-tutors");
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -4065,10 +4509,12 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "komi" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "solo-to" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "hopp" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "direct-me" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "home-and-design-pros" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "educators-and-tutors" }) }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
       }),
@@ -4104,6 +4550,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "personal-chef-catering-booking-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "tutor-music-teacher-booking-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -4194,7 +4643,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("58 static SEO");
+    expect(dashboard.dashboard.description).toContain("61 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -4239,14 +4688,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("11 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("12 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 11 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 12 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 23 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 21 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 11 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 24 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 22 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 12 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -4311,9 +4760,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "58 static",
-      "(58 Pages)",
-      "Compare silo (24)",
+      "61 static",
+      "(61 Pages)",
+      "Compare silo (25)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -4326,12 +4775,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_komi",
       "compare_solo_to",
       "compare_hopp",
-      "Use-case silo (12)",
+      "compare_direct_me",
+      "Use-case silo (13)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
       "use_case_home_and_design_pros",
-      "Template silo (22)",
+      "use_case_educators_and_tutors",
+      "Template silo (23)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -4344,6 +4795,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_florist_event_design_booking",
       "template_interior_designer_staging_booking",
       "template_personal_chef_catering_booking",
+      "template_tutor_music_teacher_booking",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -4400,9 +4852,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 23 `/compare/[slug]`");
-    expect(section2c).toContain("all 21 `/templates/[slug]`");
-    expect(section2c).toContain("all 11 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 11 use-case pages");
+    expect(section2c).toContain("all 24 `/compare/[slug]`");
+    expect(section2c).toContain("all 22 `/templates/[slug]`");
+    expect(section2c).toContain("all 12 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 12 use-case pages");
   });
 });

@@ -36,6 +36,8 @@ export const metadata = buildSeoPageMetadata({
     "personal trainer and wellness booking link in bio",
     "link in bio for home and design pros",
     "interior designer and real estate booking link in bio",
+    "link in bio for educators and tutors",
+    "private tutor and music teacher booking link in bio",
   ],
 });
 

@@ -133,7 +133,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["linktree", "zaap", "pensight", "stan-store", "carrd"],
-    relatedUseCaseSlugs: ["coaches", "freelancers", "home-and-design-pros"],
+    relatedUseCaseSlugs: ["coaches", "freelancers", "home-and-design-pros", "educators-and-tutors"],
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "real-estate-agent-bio-hub",
@@ -263,8 +263,17 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "shorby",
       "taplink",
     ],
-    relatedUseCaseSlugs: ["fitness-and-wellness-coaches", "consultants", "creators"],
-    relatedTemplateSlugs: ["coach-discovery-call-bio", "fitness-trainer-booking-bio"],
+    relatedUseCaseSlugs: [
+      "fitness-and-wellness-coaches",
+      "educators-and-tutors",
+      "consultants",
+      "creators",
+    ],
+    relatedTemplateSlugs: [
+      "coach-discovery-call-bio",
+      "tutor-music-teacher-booking-bio",
+      "fitness-trainer-booking-bio",
+    ],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
   },
   {
@@ -378,6 +387,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "direct-me",
       "hopp",
       "solo-to",
       "bio-site",
@@ -523,6 +533,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "direct-me",
       "hopp",
       "solo-to",
       "komi",
@@ -673,11 +684,13 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "event-and-wedding-pros",
       "fitness-and-wellness-coaches",
       "home-and-design-pros",
+      "educators-and-tutors",
       "consultants",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
+      "tutor-music-teacher-booking-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -806,13 +819,27 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks unlimited tour and catalog links, 30-day daily click analytics to compare streaming platforms, a native booking request form with owner .ics calendar export, fan/venue reviews, live messaging, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["solo-to", "komi", "linktree", "tap-bio", "beacons", "bio-link"],
+    relatedComparisonSlugs: [
+      "direct-me",
+      "solo-to",
+      "komi",
+      "linktree",
+      "tap-bio",
+      "beacons",
+      "bio-link",
+    ],
     relatedUseCaseSlugs: [
       "creators",
       "podcasters-and-newsletter-writers",
       "event-and-wedding-pros",
+      "educators-and-tutors",
     ],
-    relatedTemplateSlugs: ["musician-artist-epk", "dj-event-booking-bio", "creator-media-kit-bio"],
+    relatedTemplateSlugs: [
+      "musician-artist-epk",
+      "tutor-music-teacher-booking-bio",
+      "dj-event-booking-bio",
+      "creator-media-kit-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
   {
@@ -1443,6 +1470,135 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "real-estate-agent-bio-hub",
       "local-service-booking-hub",
       "photographer-booking-portfolio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "educators-and-tutors",
+    path: "/use-cases/educators-and-tutors",
+    source: "use_case_educators_and_tutors",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Educators & Tutors",
+    description:
+      "Turn parent flyers, recital QR cards, and social clips into booked trial lessons for private tutors, music teachers, and language coaches.",
+    eyebrow: "Use Case · Educators & Tutors",
+    h1: "A Booking Bio Hub Built for Educators, Tutors & Music Teachers",
+    lead: `Independent private tutors, SAT/ACT and test-prep instructors, language coaches, and private music teachers turn parent flyers, recital programs, and lesson clips into steady recurring students when offers, studio policies, social proof, and trial-lesson scheduling live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible 1-on-1 vs semester-package sections, scheduled enrollment windows, and printable recital or studio-door QR cards — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute parent or adult-learner trial-lesson bookings with owner .ics export, on-page client star ratings & written testimonials, parent and colleague referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Educators & Tutors",
+    shortSummary:
+      "Unite private tutoring, test-prep, language coaching & music-lesson hubs with studio QR cards, 30-min trial intros, reviews & live chat.",
+    problemStatement:
+      "Busy parents and adult learners scanning a recital program, community bulletin board, or lesson reel drop off when subject menus, studio vs Zoom logistics, practice-sheet links, tuition policies, and trial-lesson scheduling sit across scattered spreadsheets and generic bio lists.",
+    outcomeHeadline:
+      "One branded teaching hub for every recital card, study clip & parent referral",
+    outcomeBody:
+      "Bring your 1-on-1 vs semester lesson packages, studio and online logistics, practice-sheet and curriculum links, printable recital QR card, native 30-minute trial-lesson request form for parents or adult learners (18+), on-page client star ratings & written testimonials, and open live visitor chat onto one fast URL — while linking out to your dedicated external student portal, parent consent forms, and recurring tuition billing with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Printable recital, studio-door & parent-flyer QR cards",
+        description: `Launch Free forever with a built-in QR code and ${THEME_COUNT} dark themes (Tokyo, Frappe, Tomorrow, Mocha, and more) so parents and adult students scan straight from recital programs, music stands, or campus flyers to your subjects, policies, and trial-lesson booking form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible 1-on-1 vs semester packages & enrollment windows",
+        description: `Separate single trial sessions, recurring weekly music or tutoring tracks, SAT/ACT prep bootcamps, and studio vs online Zoom logistics into collapsible sections — plus scheduled publish/unpublish links for fall, spring, or summer studio openings using ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited practice sheets, external LMS & tuition links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to sheet-music folders, study guides, external student/parent portals, attendance policies, and Venmo or tuition invoicing with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute parent & adult-learner trial-lesson booking",
+        description:
+          "Capture 30-minute placement intros or trial-lesson requests directly from parents, legal guardians, or adult learners (18+) on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping minor student records, academic transcripts, IEP/504 plans, and signed parent consent forms strictly on your dedicated external portal.",
+        tier: "pro",
+      },
+      {
+        title: "Parent star ratings, colleague referrals, live chat & domain",
+        description:
+          "Showcase native client star ratings & written testimonials from parents and adult learners (never posting minor students' full names, ages, schools, or photos), cross-refer trusted accompanists, tutors, and coaches via the client referral network, answer general scheduling or instrument questions from parents/adults in live chat, track 30-day clicks, and launch your studio domain (such as educators-tutors.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "After-school evening & Saturday hours, payment settings & badges",
+        description:
+          "Open after-school weekday evening or Saturday trial-lesson windows with custom weekly availability, configure appointment payment settings, publish rich studio-update or recital posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Instructor handle, ${THEME_COUNT} dark themes, recital QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited subject & lesson menus, practice-sheet libraries, external LMS/consent & tuition links",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound student portals, policies, or tuition URLs",
+      },
+      {
+        capability:
+          "Native 30-min trial bookings, client star ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for private tutors, test-prep instructors, language coaches & private music teachers",
+      },
+      {
+        capability:
+          "After-school evening/Saturday booking hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy independent studios running after-school or weekend trial windows & studio announcements",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your studio or tutor handle free and choose your theme",
+        description:
+          "Pick Tokyo or Frappe for private tutoring & music studios, Tomorrow or Macchiato for academic & language coaching, Mocha or Tokyo for advisory/test-prep, or Rosepine for performing music teachers — then upload your cover banner and print your recital or studio QR card.",
+      },
+      {
+        title: "Organize lesson packages, studio vs online info & external portals",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair YouTube lesson demos, practice-sheet libraries, Google Maps studio directions, zero-commission Venmo or tuition portals, and dedicated external student/parent policy and consent forms — plus scheduled links for semester enrollment.`,
+      },
+      {
+        title: "Activate Pro trial bookings, parent reviews, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute parent or adult-learner trial-lesson bookings with .ics export, display native client star ratings & written testimonials, cross-refer trusted fellow educators and accompanists, answer parent inquiries in live chat, and launch on your branded studio domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should private tutors and music teachers handle minor student privacy, parent consent, and academic records alongside GetAt.Me?",
+        answer:
+          "GetAt.Me is not directed to children under 13, so instruct families clearly that only parents, legal guardians, or adult learners (18+) — never minor students — should submit GetAt.Me Pro's 30-minute trial-lesson booking form, leave public client star ratings/testimonials, or use open live visitor chat. Never collect or publish minor students' identifying details (full names, ages/DOBs, schools, or photos/videos), academic transcripts, IEP/504 learning plans, or verifiable parental consent waivers on your bio hub; link straight to your dedicated external LMS, tutoring portal, or signed studio policy form with zero GetAt.Me commission.",
+      },
+      {
+        question:
+          "Can tutors and music teachers link external practice sheets, semester schedulers, and tuition billing with zero fees?",
+        answer:
+          "Yes. Outbound links to shared practice-sheet folders, sheet-music libraries, recurring 45- or 60-minute semester scheduling calendars, studio attendance and makeup policies, Venmo, PayPal, or tuition invoicing portals carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute trial-lesson booking requests with owner .ics calendar export directly on your hub.",
+      },
+      {
+        question:
+          "Can private tutors and music teachers open after-school evening or Saturday trial-lesson hours?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, parent/colleague referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly after-school evening and Saturday consultation schedules, appointment payment settings, rich studio posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["direct-me", "pensight", "zaap", "linktree"],
+    relatedUseCaseSlugs: ["coaches", "consultants", "musicians-and-artists", "local-businesses"],
+    relatedTemplateSlugs: [
+      "tutor-music-teacher-booking-bio",
+      "coach-discovery-call-bio",
+      "consultant-booking-page",
+      "musician-artist-epk",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },

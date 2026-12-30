@@ -55,6 +55,8 @@ export const metadata = buildSeoPageMetadata({
     "solo to link in bio alternative",
     "hopp alternative",
     "hopp by wix alternative",
+    "direct.me alternative",
+    "direct me link in bio alternative",
     "link in bio comparison 2026",
   ],
 });

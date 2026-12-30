@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "direct-me",
       "hopp",
       "solo-to",
       "komi",
@@ -150,12 +151,14 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "event-and-wedding-pros",
       "fitness-and-wellness-coaches",
       "home-and-design-pros",
+      "educators-and-tutors",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "creator-media-kit-bio",
       "dj-event-booking-bio",
       "personal-chef-catering-booking-bio",
+      "tutor-music-teacher-booking-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -274,6 +277,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "direct-me",
       "hopp",
       "komi",
       "zaap",
@@ -653,7 +657,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Choose GetAt.Me ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), which removes the ${FREE_LINK_LIMIT}-link Free cap without paying for full Pro conversion tools until you need them.`,
       },
     ],
-    relatedComparisonSlugs: ["solo-to", "linktree", "lnk-bio", "bento", "campsite"],
+    relatedComparisonSlugs: ["direct-me", "solo-to", "linktree", "lnk-bio", "bento", "campsite"],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -1731,7 +1735,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Beyond outbound link buttons, GetAt.Me Pro (${PRO_PRICE_LABEL}) gives service pros and creators a native 30-minute booking form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, and real-time visitor messaging on one mobile-first page.`,
       },
     ],
-    relatedComparisonSlugs: ["hopp", "solo-to", "bio-link", "linktree", "taplink"],
+    relatedComparisonSlugs: ["direct-me", "hopp", "solo-to", "bio-link", "linktree", "taplink"],
     relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -2435,9 +2439,16 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["zaap", "stan-store", "pillar", "beacons", "snipfeed", "linktree"],
-    relatedUseCaseSlugs: ["coaches", "fitness-and-wellness-coaches", "consultants", "creators"],
+    relatedUseCaseSlugs: [
+      "coaches",
+      "fitness-and-wellness-coaches",
+      "educators-and-tutors",
+      "consultants",
+      "creators",
+    ],
     relatedTemplateSlugs: [
       "coach-discovery-call-bio",
+      "tutor-music-teacher-booking-bio",
       "consultant-booking-page",
       "barber-shop-booking-bio",
     ],
@@ -2579,7 +2590,13 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "snipfeed",
       "linktree",
     ],
-    relatedUseCaseSlugs: ["creators", "coaches", "consultants", "beauty-and-grooming-pros"],
+    relatedUseCaseSlugs: [
+      "creators",
+      "coaches",
+      "educators-and-tutors",
+      "consultants",
+      "beauty-and-grooming-pros",
+    ],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
       "coach-discovery-call-bio",
@@ -2859,6 +2876,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "direct-me",
       "hopp",
       "bio-link",
       "lnk-bio",
@@ -3010,12 +3028,164 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Instead of manually reconfiguring DNS records by yourself before Hopp's closure, GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}) include hands-on concierge custom domain DNS setup so your existing domain stays live across social bios, business cards, and QR codes — with zero GetAt.Me commission on outbound payment or booking links.`,
       },
     ],
-    relatedComparisonSlugs: ["bio-site", "carrd", "solo-to", "linktree", "beacons", "lnk-bio"],
+    relatedComparisonSlugs: [
+      "direct-me",
+      "bio-site",
+      "carrd",
+      "solo-to",
+      "linktree",
+      "beacons",
+      "lnk-bio",
+    ],
     relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses", "home-and-design-pros"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
       "local-service-booking-hub",
       "personal-chef-catering-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "direct-me",
+    path: "/compare/direct-me",
+    source: "compare_direct_me",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Direct.me (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Direct.me on link tiles, tags, deep links, QR codes, media kits, bookings, reviews, live chat & flat Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Direct.me: Client Booking Hub vs Minimalist Link Tiles",
+    lead: `Direct.me pairs a minimalist link-in-bio builder with auto-populated link tiles, clickable tag pills, link scheduling, native mobile app deep linking, dynamic QR codes, branded short links, and built-in creator media kits. GetAt.Me focuses on turning social clicks into booked clients: start Free forever with ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates, and unlock native 30-minute weekday bookings with owner .ics export, on-page client star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain DNS setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Direct.me",
+    competitorCategory: "Minimalist Link-in-Bio, Tags & Media Kit",
+    shortSummary:
+      "Compare Direct.me's link tiles, tags, scheduling, deep links, short links & media kit against GetAt.Me Pro's bookings, reviews & live chat.",
+    verdictHeadline:
+      "Choose GetAt.Me for native bookings, client reviews, live chat & concierge DNS",
+    verdictBody: `Direct.me gives creators a sleek tile-based bio hub featuring URL metadata auto-population, clickable topic and service tag pills, scheduled tile windows, automatic app-intent deep linking (YouTube, Instagram, TikTok, Spotify), companion QR codes, branded short links, built-in media kits, and optional inquiry or monetization tiles across a Free tier and paid tiers (Starter, Pro, Business, and Specialist — check direct.me for current rates, selling fees, and tier limits). Service pros, educators, freelancers, and creators who want a focused client-conversion stack choose GetAt.Me: start Free forever with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates, then scale into flat Pro pricing (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute time-slot bookings with owner .ics export, on-page client star ratings & written testimonials, partner referrals, open live visitor chat, 30-day daily analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free tier with auto-populated link tiles, tags, scheduling, deep links & QR sharing; Direct.me branding and tier limits apply (check direct.me)",
+    competitorPaidSummary:
+      "Multiple paid tiers (Starter, Pro, Business, Specialist; 7-day trials) unlocking branding removal, custom domains, short links & monetization (check direct.me)",
+    competitorCustomDomain:
+      "Available on paid plans (starting on Pro) via built-in purchase or self-managed registrar DNS records with automatic SSL (check direct.me)",
+    competitorBooking:
+      "Supports brand-inquiry or paid-request tiles and embedded external scheduling calendars rather than a bundled native slot picker with owner .ics export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & printable QR sharing`,
+        competitor:
+          "Free tier with minimalist link tiles, clickable tag pills, scheduling, app deep linking & QR code sharing (check direct.me for current limits)",
+      },
+      {
+        feature: "Paid tiers & pricing model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Multiple paid tiers (Starter, Pro, Business, and Specialist, with 7-day trials) layering branding removal, domains, automation & vertical tools (check direct.me)",
+      },
+      {
+        feature: "Link tiles, tags, deep links & short links",
+        getAtMe: `Fast personal handle or custom domain, ${LINK_TEMPLATE_COUNT} one-click templates, collapsible offer sections, scheduled publish/unpublish windows & printable QR sharing`,
+        competitor:
+          "Auto-populated URL metadata tiles, clickable skill/service tag pills, mobile app-intent deep linking (YouTube, Instagram, TikTok, Spotify) & branded short links",
+      },
+      {
+        feature: "Media kit & creator showcase",
+        getAtMe:
+          "Links out to your media kit or deck with zero commission while featuring on-page client star ratings, written testimonials & 30-day click trends on Pro",
+        competitor:
+          "Built-in Media Kit page and embeddable Media Kit tile displaying creator stats, past collaborations, and brand-inquiry blocks",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Supported on paid plans (starting on Pro) via direct domain purchase or manual third-party registrar DNS records (check direct.me)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Supports inquiry/paid-request tiles and third-party calendar embeds rather than a bundled native time-slot form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "On-page client star ratings & written testimonials, client/partner referral network & open live visitor chat right on GetAt.Me Pro",
+        competitor:
+          "Centered on link tiles, tag navigation, media kits, and inquiry blocks rather than native client star ratings, partner referral networks & open live chat",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external booking and checkout links across every tier",
+        competitor:
+          "Offers direct monetization tiles (downloads, tips, paid requests) with platform selling fees on applicable transactions (check direct.me for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You rely heavily on mobile app-intent deep linking (forcing YouTube, Instagram, TikTok, or Spotify links into native apps), clickable tag pills, and branded short links.",
+      "You actively pitch brand sponsorships and want Direct.me's built-in Media Kit page and Media Kit tile bundled directly into your bio link.",
+      "You prefer Direct.me's auto-populated tile cards and multi-page or vertical-module paid tiers (Business / Specialist) over a single relationship-first client hub.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free link-in-bio with all ${THEME_COUNT} built-in dark themes, collapsible offer sections, scheduled publish/unpublish link windows, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside native 30-minute bookings with owner .ics calendar export.`,
+      "You convert clients through trust — pairing native on-page client star ratings & written testimonials, a partner referral network, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound payment or booking links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and select a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, upload your avatar and cover banner, and choose from ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: `Organize your links & offers with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Group your Direct.me links and tag categories into clean collapsible sections using GetAt.Me's one-click Social, Music, Business, and Payment templates plus scheduled link windows (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your direct.me bio link and activate Pro conversion tools",
+        description: `Replace your direct.me URL across Instagram, TikTok, YouTube, X, and LinkedIn — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Direct.me's Free and paid tiers?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, QR sharing, and ${LINK_TEMPLATE_COUNT} link templates) and prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Direct.me offers a Free tier alongside multiple paid plans (Starter, Pro, Business, and Specialist) — check direct.me for its current rates and feature caps.`,
+      },
+      {
+        question:
+          "Does GetAt.Me include app-intent deep linking, branded short links, or a built-in Media Kit like Direct.me?",
+        answer:
+          "No. Direct.me specializes in auto-populated link tiles, clickable tag pills, mobile app-intent deep linking, branded short links, and a built-in creator Media Kit tile. GetAt.Me focuses on fast client conversion — pairing collapsible sections, scheduled link windows, and printable QR sharing with native 30-minute bookings (with owner .ics export), on-page client star ratings & written testimonials, partner referrals, open live visitor chat, and 30-day analytics on Pro.",
+      },
+      {
+        question:
+          "How do custom domains and booking tools compare between GetAt.Me Pro and Direct.me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) bundles native custom domain hosting with hands-on concierge DNS setup AND a built-in 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export), while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications. Direct.me unlocks custom domains via purchase or self-managed registrar DNS on paid plans and emphasizes inquiry tiles or embedded external calendars (check direct.me for current plan eligibility).`,
+      },
+      {
+        question: "Does GetAt.Me take a percentage fee on outbound tip, tuition, or booking links?",
+        answer:
+          "No. GetAt.Me charges zero platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external booking and checkout URLs across Free, Premium, Pro, and ProMax — so you keep 100% of every client payment beyond your external processor's standard fees.",
+      },
+    ],
+    relatedComparisonSlugs: ["bio-link", "solo-to", "hopp", "lnk-bio", "linktree", "beacons"],
+    relatedUseCaseSlugs: [
+      "creators",
+      "freelancers",
+      "musicians-and-artists",
+      "educators-and-tutors",
+    ],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "musician-artist-epk",
+      "tutor-music-teacher-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

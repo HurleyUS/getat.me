@@ -101,6 +101,9 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "hopp.bio",
   "hopp by wix",
   "base44",
+  "direct.me",
+  "direct-me",
+  "directme",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -114,8 +117,8 @@ afterEach(() => {
   resetAnalyticsStateForTesting();
 });
 
-describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 11 use-case profiles", () => {
-  test("covers all 11 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
+describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12 use-case profiles", () => {
+  test("covers all 12 USE_CASE_SLUGS with valid .example domains, bounded quote lengths, and exact integer-cent math", () => {
     expect([...USE_CASE_PRO_PREVIEW_SLUGS]).toEqual([...USE_CASE_SLUGS]);
     expect(USE_CASE_PRO_PREVIEW_MODES).toEqual(["combined", "booking", "reviews"]);
     expect(USE_CASE_PRO_PREVIEW_MODE_TABS.map((t) => t.id)).toEqual([
@@ -286,6 +289,23 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 11
     expect(homeDesignProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(homeDesignProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
+    // Educators & tutors vertical profile checks
+    const educatorsProfile = getUseCaseProPreviewProfile("educators-and-tutors");
+    expect(educatorsProfile.slug).toBe("educators-and-tutors");
+    expect(educatorsProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(educatorsProfile.sampleHandle).toBe("getat.me/sample_tutor");
+    expect(educatorsProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(educatorsProfile.sampleCustomDomain).toBe("educators-tutors.example");
+    expect(educatorsProfile.sampleCustomDomain.length).toBeLessThanOrEqual(24);
+    expect(educatorsProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(educatorsProfile.reviewQuote.length).toBeLessThanOrEqual(95);
+    expect(educatorsProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(educatorsProfile.reviewAttribution.toLowerCase()).toContain("parent");
+    expect(educatorsProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(educatorsProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(educatorsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(educatorsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
       useCaseSlug: "consultants",
@@ -428,6 +448,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_home_design_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "educators-and-tutors",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ parentEmail: "music-parent@example.com", phone: "555-0195" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "educators-and-tutors",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_tutor_studio_handle" } as object),
       }),
     ).toBe(true);
 
@@ -598,6 +642,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "educators-and-tutors",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "educators-and-tutors",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -651,8 +717,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(23);
-    expect(TEMPLATE_PAGES).toHaveLength(21);
+    expect(COMPARISON_PAGES).toHaveLength(24);
+    expect(TEMPLATE_PAGES).toHaveLength(22);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -778,7 +844,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("58 static SEO");
+    expect(dashboard.dashboard.description).toContain("61 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -856,22 +922,25 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "58 static",
-      "Use-case silo (12)",
+      "61 static",
+      "Use-case silo (13)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
       "use_case_home_and_design_pros",
+      "use_case_educators_and_tutors",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
       "compare_solo_to",
       "compare_hopp",
+      "compare_direct_me",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
       "template_interior_designer_staging_booking",
       "template_personal_chef_catering_booking",
+      "template_tutor_music_teacher_booking",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

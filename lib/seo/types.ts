@@ -26,6 +26,7 @@ export const COMPARISON_SLUGS = [
   "komi",
   "solo-to",
   "hopp",
+  "direct-me",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -42,6 +43,7 @@ export const USE_CASE_SLUGS = [
   "event-and-wedding-pros",
   "fitness-and-wellness-coaches",
   "home-and-design-pros",
+  "educators-and-tutors",
 ] as const;
 
 export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
@@ -68,6 +70,7 @@ export const TEMPLATE_SLUGS = [
   "florist-event-design-booking-bio",
   "interior-designer-staging-booking-bio",
   "personal-chef-catering-booking-bio",
+  "tutor-music-teacher-booking-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
