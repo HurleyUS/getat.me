@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "bitly",
       "flowcode",
       "liinks",
       "allmylinks",
@@ -158,6 +159,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pet-and-animal-pros",
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -168,6 +170,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pet-groomer-trainer-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -548,6 +551,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "bitly",
       "flowcode",
       "liinks",
       "hopp",
@@ -564,6 +568,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "home-and-design-pros",
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -917,12 +922,14 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pet-and-animal-pros",
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
     ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "pet-groomer-trainer-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
       "fitness-trainer-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -2057,6 +2064,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "bitly",
       "flowcode",
       "liinks",
       "hopp",
@@ -3091,6 +3099,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "bitly",
       "direct-me",
       "bio-site",
       "carrd",
@@ -3238,6 +3247,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "bitly",
       "allmylinks",
       "bio-link",
       "solo-to",
@@ -3671,17 +3681,169 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. Outbound links to external job-intake portals, photo-estimate forms, field-service schedulers, invoicing tools, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
       },
     ],
-    relatedComparisonSlugs: ["bio-site", "taplink", "carrd", "liinks", "linktree", "beacons"],
+    relatedComparisonSlugs: [
+      "bitly",
+      "bio-site",
+      "taplink",
+      "carrd",
+      "liinks",
+      "linktree",
+      "beacons",
+    ],
     relatedUseCaseSlugs: [
       "local-businesses",
       "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "bitly",
+    path: "/compare/bitly",
+    source: "compare_bitly",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Bitly (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Bitly & Bitly Pages on link shortening, dynamic QR codes, custom domains, native 30-min bookings, reviews & Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Bitly: Client Booking Hub vs URL Shortener & Bitly Pages",
+    lead: `Bitly (bitly.com) pairs URL shortening and branded short links with dynamic QR codes and Bitly Pages link-in-bio landing pages across marketing campaigns. GetAt.Me is an all-in-one personal hub built for solo pros and local service businesses — starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Bitly",
+    competitorCategory: "URL Shortener, QR Codes & Bitly Pages",
+    shortSummary:
+      "Compare Bitly's URL shortener, dynamic QR codes & Bitly Pages against GetAt.Me Pro's native bookings, reviews, live chat & concierge DNS.",
+    verdictHeadline: "Choose GetAt.Me for a client booking & review hub instead of link shortening",
+    verdictBody: `Bitly (bitly.com) shines when marketing teams need high-volume URL shortening, branded short redirect domains, custom-styled dynamic QR codes, Bitly Pages link-in-bio cards with embedded media blocks, and centralized link/scan analytics across campaigns (check bitly.com for current plan terms & pricing). Solo pros, local service businesses, consultants, and creators who want one fast mobile hub that actually books clients choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free tier with monthly caps on short links, QR codes, and Bitly Pages (check bitly.com for current plan terms & pricing)",
+    competitorPaidSummary:
+      "Tiered individual, growth, and enterprise subscriptions expanding link/QR allowances, branded domains, redirects, and analytics history (check bitly.com for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Branded short domains and custom Bitly Pages domains via self-managed DNS records on eligible paid tiers (check bitly.com for current plan terms & pricing)",
+    competitorBooking:
+      "Links out to external scheduling tools rather than bundling a native booking form with owner .ics calendar export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Free starter tier with monthly limits on short links, QR codes, and Bitly Pages plus Bitly branding (check bitly.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered paid plans scaling monthly short-link and QR creation allowances, custom domains, redirect editing, and team seats (check bitly.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Link management & page focus",
+        getAtMe: `Built-in downloadable profile QR code for yard signs, trucks, and counters paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Dedicated URL shortener, bulk link campaigns, custom-styled dynamic QR codes, and Bitly Pages with social icons, link scheduling & embedded media blocks",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Custom branded short domains and Bitly Pages domains via self-managed DNS setup on eligible paid plans (check bitly.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Routes visitors to external scheduling links rather than providing a built-in native booking form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focused on shortened redirects, QR scans, and outbound Bitly Pages buttons rather than native client ratings, referral networks, or live chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Click and QR scan reporting by date, geography, device, and referrer across shortened links and Bitly Pages (depth varies by paid tier)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, estimating, or external booking links across every tier",
+        competitor:
+          "Outbound short links and Bitly Pages buttons route to external tools without bundled native booking or review workflows (check bitly.com for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You need a dedicated URL shortener for high-volume SMS, email, print, or social campaigns with custom back-halves and bulk link redirects.",
+      "You manage multiple custom-styled dynamic QR codes across packaging or ads and want centralized click/scan geography and referrer analytics.",
+      "You already run separate booking, review, and chat apps and primarily want Bitly's link-shortening infrastructure paired with Bitly Pages.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, local service business, or creator who wants an all-in-one personal hub starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You convert yard-sign, truck-decal, door-hanger, and social visits into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, pick one of ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Move your Bitly Pages links into ${LINK_TEMPLATE_COUNT} templates & sections`,
+        description: `Group your social profiles, service menus, external quote forms, and tap-to-call buttons into collapsible sections with scheduled publish/unpublish windows (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap bio links & printed QR cards and activate Pro conversion tools",
+        description: `Point your social bios and new print collateral to GetAt.Me — and enable GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Bitly and Bitly Pages?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates) and transparently prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Bitly offers a monthly-capped free tier and tiered paid subscriptions scaling link/QR allowances, custom domains, and analytics history (check bitly.com for current plan terms & pricing).`,
+      },
+      {
+        question: "Does GetAt.Me replace Bitly's URL shortener or multi-code dynamic QR campaigns?",
+        answer:
+          "No. Bitly (bitly.com) is purpose-built for shortening many campaign URLs, customizing branded redirect slugs, and managing multiple styled dynamic QR codes with geo/referrer scan analytics. GetAt.Me gives every user one personal hub URL and built-in downloadable profile QR code Free forever — purpose-built for solo pros and local service businesses to convert visitors via native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Bitly and GetAt.Me Pro?",
+        answer: `Bitly supports branded short domains and custom Bitly Pages domains via self-managed DNS records on eligible paid tiers and sends visitors to external booking links (check bitly.com for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export), while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can local service businesses moving from Bitly Pages keep external quote and payment links fee-free?",
+        answer:
+          "Yes. Outbound links to external quote-intake portals, lawn or field-service schedulers, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: ["flowcode", "hopp", "direct-me", "linktree", "carrd", "bio-site"],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "lawn-care-and-landscaping-pros",
+      "trades-and-home-service-pros",
+      "creators",
+    ],
+    relatedTemplateSlugs: [
+      "lawn-care-landscaping-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

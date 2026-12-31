@@ -136,6 +136,14 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "flowcode.io",
   "flowcode.app",
   "flowpage.com",
+  "bitly",
+  "bitly.com",
+  "bit.ly",
+  "bitly.is",
+  "bitly.pro",
+  "bitly pages",
+  "bitly links",
+  "bitly codes",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1112,6 +1120,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "allmylinks",
       "liinks",
       "flowcode",
+      "bitly",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
@@ -1121,6 +1130,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "pet-groomer-trainer-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
       "__proto__",
       "constructor",
       "",
@@ -2496,6 +2506,169 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     ).toBe(true);
 
     expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "bitly",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "bitly_matrix_secret",
+          email: "bitly-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "bitly",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@bitly_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "lawn-care-landscaping-quote-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "lawncare_matrix_secret", email: "lawncare@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "lawn-care-landscaping-quote-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@lawncare_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "lawn-care-and-landscaping-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "lawnpros_matrix_secret", email: "lawnpros@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "lawn-care-and-landscaping-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@lawnpros_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across bitly / lawn-care-landscaping-quote-bio / lawn-care-and-landscaping-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "bitly",
+        useCaseSlug: "lawn-care-and-landscaping-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "lawn-care-landscaping-quote-bio",
+        comparisonSlug: "bitly",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "lawn-care-and-landscaping-pros",
+        templateSlug: "lawn-care-landscaping-quote-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "bitly",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "bitly_checklist_secret",
+          email: "bitly-short@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "bitly",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@bitly_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "lawn-care-landscaping-quote-bio",
+        themeSlug: "frappe",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "lawn_shop_secret_handle",
+          email: "lawn-pro@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "lawn-care-landscaping-quote-bio",
+        themeSlug: "macchiato",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@lawn_private_draft", domain: "secret-turfcraft.example" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
       trackMigrationChecklistInteracted({
         competitor: "pensight",
         action: "step_toggled",
@@ -3390,6 +3563,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "bitly",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "bitly",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "lawn-care-landscaping-quote-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "lawn-care-landscaping-quote-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "lawn-care-and-landscaping-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "lawn-care-and-landscaping-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -3586,6 +3831,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("trades-pro@example.com");
     expect(serialized).not.toContain("trades_private_draft");
     expect(serialized).not.toContain("secret-ridgetrades.example");
+    expect(serialized).not.toContain("bitly_matrix_secret");
+    expect(serialized).not.toContain("bitly-switcher@example.com");
+    expect(serialized).not.toContain("bitly_matrix_draft");
+    expect(serialized).not.toContain("lawncare_matrix_secret");
+    expect(serialized).not.toContain("lawncare@example.com");
+    expect(serialized).not.toContain("lawncare_matrix_draft");
+    expect(serialized).not.toContain("lawnpros_matrix_secret");
+    expect(serialized).not.toContain("lawnpros@example.com");
+    expect(serialized).not.toContain("lawnpros_matrix_draft");
+    expect(serialized).not.toContain("bitly_checklist_secret");
+    expect(serialized).not.toContain("bitly-short@example.com");
+    expect(serialized).not.toContain("bitly_draft");
+    expect(serialized).not.toContain("lawn_shop_secret_handle");
+    expect(serialized).not.toContain("lawn-pro@example.com");
+    expect(serialized).not.toContain("lawn_private_draft");
+    expect(serialized).not.toContain("secret-turfcraft.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -3770,9 +4031,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(27);
-    expect(USE_CASE_PAGES).toHaveLength(15);
-    expect(TEMPLATE_PAGES).toHaveLength(25);
+    expect(COMPARISON_PAGES).toHaveLength(28);
+    expect(USE_CASE_PAGES).toHaveLength(16);
+    expect(TEMPLATE_PAGES).toHaveLength(26);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -3787,12 +4048,14 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("allmylinks");
     expect(compareOgParams().map((p) => p.slug)).toContain("liinks");
     expect(compareOgParams().map((p) => p.slug)).toContain("flowcode");
+    expect(compareOgParams().map((p) => p.slug)).toContain("bitly");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("pet-and-animal-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("auto-and-mobile-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("trades-and-home-service-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("lawn-care-and-landscaping-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -3814,6 +4077,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "handyman-pressure-washing-booking-bio",
     );
+    expect(templateOgParams().map((p) => p.slug)).toContain("lawn-care-landscaping-quote-bio");
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -5944,6 +6208,226 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       );
     }
 
+    // /compare/bitly truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const bitly = getComparisonBySlug("bitly");
+    expect(bitly).not.toBeNull();
+    expect(bitly?.source).toBe("compare_bitly");
+    expect(bitly?.competitorName).toBe("Bitly");
+    expect(bitly?.isDiscontinued).toBeUndefined();
+    expect(bitly?.migrationSteps).toHaveLength(3);
+    expect(bitly?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(bitly?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(bitly?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${bitly?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const bitlyRaw = JSON.stringify(bitly);
+    const bitlyLower = bitlyRaw.toLowerCase();
+    expect(bitlyLower).toContain("bitly.com");
+    expect(bitlyLower).toContain("bitly pages");
+    expect(bitlyLower).toContain("url shortener");
+    expect(bitlyLower).toContain("dynamic qr");
+    expect(bitlyLower).not.toContain("verified client reviews");
+    expect(bitlyRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(bitlyRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(bitlyLower).not.toContain(excluded);
+    }
+    for (const match of bitlyRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in bitly`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "flowcode",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ] as const) {
+      expect(bitly?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("bitly");
+    }
+    for (const ucSlug of [
+      "local-businesses",
+      "lawn-care-and-landscaping-pros",
+      "trades-and-home-service-pros",
+      "creators",
+    ] as const) {
+      expect(bitly?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("bitly");
+    }
+    for (const tplSlug of [
+      "lawn-care-landscaping-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+    ] as const) {
+      expect(bitly?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("bitly");
+    }
+
+    // /templates/lawn-care-landscaping-quote-bio budgets, domain, safety boundaries & cross-links
+    const lawnTpl = getTemplateBySlug("lawn-care-landscaping-quote-bio");
+    expect(lawnTpl).not.toBeNull();
+    expect(lawnTpl?.source).toBe("template_lawn_care_landscaping_quote");
+    expect(lawnTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(lawnTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(lawnTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(lawnTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(lawnTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(lawnTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(lawnTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of lawnTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(lawnTpl?.mockHighlightPill).toBe("Pro · Yard Consults & Reviews");
+    expect(lawnTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(lawnTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${lawnTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(lawnTpl?.primaryTheme).toBe("frappe");
+    expect(lawnTpl?.alternateTheme).toBe("macchiato");
+    expect(lawnTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of lawnTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const lawnPreviewDomain = formatPreviewCustomDomain(lawnTpl?.mockHandle ?? "");
+    expect(lawnPreviewDomain).toBe("turf-craft.example");
+    expect(validateCustomDomain(lawnPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "turf-craft.example",
+    });
+
+    const lawnTplRaw = JSON.stringify(lawnTpl);
+    const lawnTplLower = lawnTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(lawnTplLower).not.toContain(forbidden);
+    }
+    expect(lawnTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(lawnTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(lawnTplLower).toContain("yard-photo");
+    expect(lawnTplLower).toContain("gate-access");
+    expect(lawnTplLower).toContain("service-radius");
+    expect(lawnTplLower).toContain("aeration");
+    expect(lawnTplLower).toContain("leaf-removal");
+    expect(lawnTplLower).toContain("gate/keypad/garage/hoa access codes");
+    expect(lawnTplLower).toContain("turf-craft.example");
+    expect(lawnTplLower).toContain("badge applications");
+    for (const compSlug of ["bitly", "flowcode", "taplink", "linktree"] as const) {
+      expect(lawnTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "lawn-care-landscaping-quote-bio",
+      );
+    }
+    for (const ucSlug of [
+      "lawn-care-and-landscaping-pros",
+      "trades-and-home-service-pros",
+      "local-businesses",
+      "home-and-design-pros",
+    ] as const) {
+      expect(lawnTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "lawn-care-landscaping-quote-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+      "auto-detailer-mobile-wash-booking-bio",
+      "interior-designer-staging-booking-bio",
+    ] as const) {
+      expect(lawnTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "lawn-care-landscaping-quote-bio",
+      );
+    }
+
+    // /use-cases/lawn-care-and-landscaping-pros vertical hub cross-links, safety boundaries & budgets
+    const lawnUc = getUseCaseBySlug("lawn-care-and-landscaping-pros");
+    expect(lawnUc).not.toBeNull();
+    expect(lawnUc?.source).toBe("use_case_lawn_care_and_landscaping_pros");
+    expect(lawnUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(lawnUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(lawnUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${lawnUc?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const lawnUcRaw = JSON.stringify(lawnUc);
+    const lawnUcLower = lawnUcRaw.toLowerCase();
+    expect(lawnUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(lawnUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(lawnUcLower).not.toContain(forbidden);
+    }
+    expect(lawnUcLower).toContain("lawn-pros.example");
+    expect(lawnUcLower).toContain("yard-photo");
+    expect(lawnUcLower).toContain("gate/keypad/garage/hoa access codes");
+
+    const expectedLawnTemplates = [
+      "lawn-care-landscaping-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+      "auto-detailer-mobile-wash-booking-bio",
+    ] as const;
+    for (const tplSlug of expectedLawnTemplates) {
+      expect(lawnUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain(
+        "lawn-care-and-landscaping-pros",
+      );
+    }
+    for (const relUcSlug of [
+      "trades-and-home-service-pros",
+      "local-businesses",
+      "home-and-design-pros",
+      "auto-and-mobile-pros",
+    ] as const) {
+      expect(lawnUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain(
+        "lawn-care-and-landscaping-pros",
+      );
+    }
+    for (const compSlug of ["bitly", "flowcode", "carrd", "taplink", "linktree"] as const) {
+      expect(lawnUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain(
+        "lawn-care-and-landscaping-pros",
+      );
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -5965,6 +6449,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "allmylinks" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "liinks" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "flowcode" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "bitly" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
@@ -5973,6 +6458,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await UseCaseOgImage({ params: Promise.resolve({ slug: "pet-and-animal-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "auto-and-mobile-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "trades-and-home-service-pros" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "lawn-care-and-landscaping-pros" }) }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
       }),
@@ -6020,6 +6506,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "handyman-pressure-washing-booking-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "lawn-care-landscaping-quote-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -6110,7 +6599,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("70 static SEO");
+    expect(dashboard.dashboard.description).toContain("73 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -6155,14 +6644,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("15 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("16 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 15 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 16 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 27 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 25 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 15 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 28 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 26 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 16 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -6227,9 +6716,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "70 static",
-      "(70 Pages)",
-      "Compare silo (28)",
+      "73 static",
+      "(73 Pages)",
+      "Compare silo (29)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -6246,7 +6735,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_allmylinks",
       "compare_liinks",
       "compare_flowcode",
-      "Use-case silo (16)",
+      "compare_bitly",
+      "Use-case silo (17)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -6255,7 +6745,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "use_case_pet_and_animal_pros",
       "use_case_auto_and_mobile_pros",
       "use_case_trades_and_home_service_pros",
-      "Template silo (26)",
+      "use_case_lawn_care_and_landscaping_pros",
+      "Template silo (27)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -6272,6 +6763,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_pet_groomer_trainer_booking",
       "template_auto_detailer_mobile_wash_booking",
       "template_handyman_pressure_washing_booking",
+      "template_lawn_care_landscaping_quote",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -6328,9 +6820,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 27 `/compare/[slug]`");
-    expect(section2c).toContain("all 25 `/templates/[slug]`");
-    expect(section2c).toContain("all 15 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 15 use-case pages");
+    expect(section2c).toContain("all 28 `/compare/[slug]`");
+    expect(section2c).toContain("all 26 `/templates/[slug]`");
+    expect(section2c).toContain("all 16 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 16 use-case pages");
   });
 });

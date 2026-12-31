@@ -119,6 +119,14 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "flowcode.io",
   "flowcode.app",
   "flowpage.com",
+  "bitly",
+  "bitly.com",
+  "bit.ly",
+  "bitly.is",
+  "bitly.pro",
+  "bitly pages",
+  "bitly links",
+  "bitly codes",
   "mailchimp",
   "substack",
 ];
@@ -582,7 +590,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(27);
-    expect(TEMPLATE_PAGES).toHaveLength(25);
+    expect(COMPARISON_PAGES).toHaveLength(28);
+    expect(TEMPLATE_PAGES).toHaveLength(26);
   });
 });

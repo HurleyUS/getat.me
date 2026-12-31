@@ -63,6 +63,8 @@ export const metadata = buildSeoPageMetadata({
     "liinks.co alternative",
     "flowcode alternative",
     "flowpage alternative",
+    "bitly alternative",
+    "bitly pages alternative",
     "link in bio comparison 2026",
   ],
 });

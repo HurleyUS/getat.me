@@ -17,7 +17,7 @@
   },
   "dashboard": {
     "name": "GetAt.Me SEO Conversion Funnel",
-    "description": "Tracks conversion across all 70 static SEO landing pages (compare_*, use_case_*, template_*), interactive pre-signup conversion tools (#stack-savings-calculator, #use-case-pro-preview, #features-pro-preview, #compare-hub-handle-preview, #use-cases-hub-pro-preview, #advertising-pro-preview, #privacy-pro-preview, #blog-pro-preview, #faq-pro-matrix, #blog-index-pro-matrix, #templates-hub-pro-matrix, #contact-pro-matrix, #terms-pro-matrix, #compare-detail-pro-matrix, #template-detail-pro-matrix, and #use-case-detail-pro-matrix), and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from impression/interaction through Clerk Billing subscription.",
+    "description": "Tracks conversion across all 73 static SEO landing pages (compare_*, use_case_*, template_*), interactive pre-signup conversion tools (#stack-savings-calculator, #use-case-pro-preview, #features-pro-preview, #compare-hub-handle-preview, #use-cases-hub-pro-preview, #advertising-pro-preview, #privacy-pro-preview, #blog-pro-preview, #faq-pro-matrix, #blog-index-pro-matrix, #templates-hub-pro-matrix, #contact-pro-matrix, #terms-pro-matrix, #compare-detail-pro-matrix, #template-detail-pro-matrix, and #use-case-detail-pro-matrix), and all 9 in-app Free-to-Pro limit upsells (links, analytics, custom domain, booking) from impression/interaction through Clerk Billing subscription.",
     "pinned": true,
     "tags": ["seo", "limit-upsells", "conversion", "funnel", "billing"]
   },
@@ -534,7 +534,7 @@
     {
       "slug": "use-case-pro-preview-conversion-funnel",
       "name": "Use-Case Pro Preview Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
-      "description": "Ordered 4-step funnel measuring visitors who explore #use-case-pro-preview on any of the 15 /use-cases/[slug] pages, click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 use_case_slug because downstream checkout_started and subscribed events do not carry use_case_slug.",
+      "description": "Ordered 4-step funnel measuring visitors who explore #use-case-pro-preview on any of the 16 /use-cases/[slug] pages, click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 use_case_slug because downstream checkout_started and subscribed events do not carry use_case_slug.",
       "query": {
         "kind": "InsightVizNode",
         "source": {
@@ -567,7 +567,8 @@
                     "educators-and-tutors",
                     "pet-and-animal-pros",
                     "auto-and-mobile-pros",
-                    "trades-and-home-service-pros"
+                    "trades-and-home-service-pros",
+                    "lawn-care-and-landscaping-pros"
                   ]
                 }
               ]
@@ -606,7 +607,7 @@
     {
       "slug": "use-case-pro-preview-engagement-trend",
       "name": "Use-Case Pro Preview Weekly Unique Engagement by Preview Mode",
-      "description": "Weekly unique visitors (dau) exploring #use-case-pro-preview and clicking CTAs across all 15 use-case pages, segmented by closed-enum preview mode (combined, booking, reviews).",
+      "description": "Weekly unique visitors (dau) exploring #use-case-pro-preview and clicking CTAs across all 16 use-case pages, segmented by closed-enum preview mode (combined, booking, reviews).",
       "query": {
         "kind": "InsightVizNode",
         "source": {
@@ -737,7 +738,7 @@
     {
       "slug": "free-vs-pro-matrix-conversion-funnel",
       "name": "FAQ, Blog Index, Templates Hub, Contact, Terms, Compare Detail, Template Detail & Use-Case Detail Free-vs-Pro Matrix Conversion Funnel (interacted -> cta_clicked -> checkout_started -> subscribed)",
-      "description": "Ordered 4-step funnel measuring visitors who toggle billing cadence or plan focus inside #faq-pro-matrix on /faq, #blog-index-pro-matrix on /blog, #templates-hub-pro-matrix on /templates, #contact-pro-matrix on /contact, #terms-pro-matrix on /terms, #compare-detail-pro-matrix on all 27 /compare/[slug] switcher pages (sliceable by closed-allowlist comparison_slug when surface = 'compare_detail'), #template-detail-pro-matrix on all 25 /templates/[slug] blueprint pages (sliceable by closed-allowlist template_slug when surface = 'template_detail'), or #use-case-detail-pro-matrix on all 15 /use-cases/[slug] workflow pages (sliceable by closed-allowlist use_case_slug when surface = 'use_case_detail'), click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
+      "description": "Ordered 4-step funnel measuring visitors who toggle billing cadence or plan focus inside #faq-pro-matrix on /faq, #blog-index-pro-matrix on /blog, #templates-hub-pro-matrix on /templates, #contact-pro-matrix on /contact, #terms-pro-matrix on /terms, #compare-detail-pro-matrix on all 28 /compare/[slug] switcher pages (sliceable by closed-allowlist comparison_slug when surface = 'compare_detail'), #template-detail-pro-matrix on all 26 /templates/[slug] blueprint pages (sliceable by closed-allowlist template_slug when surface = 'template_detail'), or #use-case-detail-pro-matrix on all 16 /use-cases/[slug] workflow pages (sliceable by closed-allowlist use_case_slug when surface = 'use_case_detail'), click a Register or Pricing CTA, start Clerk Billing checkout, and subscribe. Attributed to Step 0 surface because downstream checkout_started and subscribed events do not carry surface.",
       "query": {
         "kind": "InsightVizNode",
         "source": {

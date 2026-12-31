@@ -541,6 +541,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "bitly",
       "flowcode",
       "liinks",
       "allmylinks",
@@ -691,6 +692,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "bitly",
       "flowcode",
       "liinks",
       "allmylinks",
@@ -709,6 +711,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "pet-and-animal-pros",
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
       "consultants",
       "freelancers",
     ],
@@ -718,6 +721,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "pet-groomer-trainer-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -1503,6 +1507,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "consultants",
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
     ],
     relatedTemplateSlugs: [
       "interior-designer-staging-booking-bio",
@@ -1511,6 +1516,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "photographer-booking-portfolio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
@@ -1895,6 +1901,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "freelancers",
       "home-and-design-pros",
       "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
       "creators",
     ],
     relatedTemplateSlugs: [
@@ -2024,17 +2031,152 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local trade partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["flowcode", "carrd", "taplink", "linktree"],
+    relatedComparisonSlugs: ["bitly", "flowcode", "carrd", "taplink", "linktree"],
     relatedUseCaseSlugs: [
       "local-businesses",
       "home-and-design-pros",
       "auto-and-mobile-pros",
+      "lawn-care-and-landscaping-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
       "local-service-booking-hub",
       "interior-designer-staging-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "lawn-care-and-landscaping-pros",
+    path: "/use-cases/lawn-care-and-landscaping-pros",
+    source: "use_case_lawn_care_and_landscaping_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Lawn Care & Landscaping",
+    description:
+      "Turn yard signs, door hangers & truck decals into booked quotes for lawn-care crews, mowing pros, mulching & residential landscapers.",
+    eyebrow: "Use Case · Lawn Care & Landscaping",
+    h1: "A Booking Bio Hub Built for Lawn Care, Mowing & Landscaping Pros",
+    lead: `Independent lawn-care operators, mowing crews, mulching teams, and residential landscaping pros turn yard signs, neighborhood door hangers, truck decals, and striping reels into booked quotes when service menus, yard-photo intake, gate-access notes, social proof, and consult scheduling live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible mowing and mulching sections, scheduled seasonal aeration or leaf-removal windows, and built-in downloadable profile QR code sharing — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute yard consults with owner .ics export, native client star ratings & written testimonials, local outdoor-partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Lawn Care & Landscaping Pros",
+    shortSummary:
+      "Unite mowing, mulching & seasonal cleanup hubs with yard-sign QR codes, quote intake links, 30-min consults, ratings & live chat.",
+    problemStatement:
+      "Homeowners scanning a yard sign, door hanger, or mower-trailer QR decal drop off when weekly mowing menus, yard-photo quote intake, service-radius and backyard gate-access notes, seasonal cleanup availability, reviews, and consult scheduling sit across missed calls and plain link lists.",
+    outcomeHeadline: "One branded booking hub for every yard sign, door hanger & truck QR scan",
+    outcomeBody:
+      "Bring your weekly/bi-weekly mowing and mulching menus, outbound yard-photo and property-size quote intake links, service-radius and backyard gate-access notes, seasonal aeration and leaf-removal inquiries, built-in downloadable QR code, native 30-minute yard consult form, native client star ratings & written testimonials, and open live visitor chat onto one fast URL — while linking out to your dedicated external estimating, recurring-route, and invoicing tools with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Downloadable yard-sign, door-hanger & truck-decal QR sharing",
+        description: `Launch Free forever with a built-in downloadable profile QR code and ${THEME_COUNT} dark themes (Frappe, Macchiato, Tomorrow, Monokai, and more) so neighbors scan straight from yard signs, door hangers, and mowing trailers to your menus, ratings, and quote consult form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible mowing menus & seasonal aeration/leaf windows",
+        description: `Separate weekly/bi-weekly mowing, edging, bed mulching, and hedge trimming from spring/fall cleanups — plus backyard gate-access and service-radius notes and scheduled publish/unpublish links for core aeration, overseeding, or leaf-removal inquiries using ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited yard-photo quote, seasonal & recurring-invoice links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to external yard-photo and lot-size quote forms, lawn-CRM route calendars, seasonal signup sheets, and Venmo or external recurring-invoicing portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute yard-walkthrough & quote consult booking",
+        description:
+          "Capture 30-minute phone quotes, yard-walkthrough scoping calls, or seasonal cleanup consultations directly on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping recurring mowing route dispatch, multi-hour landscaping installs, written contracts, and external invoicing outbound with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Homeowner ratings, outdoor referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from neighborhood homeowners, cross-refer trusted local arborists, irrigation techs, pressure washers, and mobile pros via the client referral network, answer general route-day, service-radius, or backyard gate-width questions in open live visitor chat (keeping backyard gate/keypad/garage/HOA access codes, homeowner property/damage waivers, written landscape contracts, and payment card numbers strictly inside your external estimating or lawn-CRM portal), track 30-day clicks, and launch your custom domain (such as lawn-pros.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-morning & Saturday walkthrough hours, payments & badges",
+        description:
+          "Open early-morning, evening, or Saturday homeowner walkthrough windows with custom weekly availability, configure appointment payment settings, publish rich seasonal turf-care or mulching-prep posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Lawn-pro handle, ${THEME_COUNT} dark themes, downloadable QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited yard-photo quote links, mowing/mulch menus, gate-access notes & invoice URLs",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound lawn-CRM, estimating, or recurring-invoicing portals",
+      },
+      {
+        capability:
+          "Native 30-min yard consults, homeowner ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for independent lawn-care operators, mowing crews, mulching & residential landscaping pros",
+      },
+      {
+        capability:
+          "Early-morning/Saturday walkthrough hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy multi-route lawn crews, seasonal landscapers & pros offering weekend quote windows",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your lawn-care handle free and choose your blueprint theme",
+        description:
+          "Pick Frappe or Macchiato for lawn care & residential landscaping, Tomorrow for handyman & pressure-washing crossovers, Frappe or Tokyo for local neighborhood hubs, or Monokai for mobile rig operators — then upload your banner and download your yard-sign, door-hanger, or truck-decal QR code.",
+      },
+      {
+        title: "Organize yard-photo quote links, mowing menus & gate-access notes",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair Instagram striping reels, Facebook neighborhood updates, Google Maps route zones, backyard gate-access and service-radius notes, zero-commission Venmo or external recurring-invoice URLs, and your outbound yard-photo/property-size quote form — plus scheduled links for seasonal aeration and leaf removal.`,
+      },
+      {
+        title: "Activate Pro yard consults, homeowner ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute yard-walkthrough and quote-consult requests with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local outdoor-service partners, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should lawn-care and landscaping pros handle yard-photo uploads, backyard gate codes, waivers, and recurring invoicing?",
+        answer:
+          "Keep yard-photo and property-size quote uploads, backyard gate/keypad/garage/HOA access codes, homeowner property-damage waivers, written landscape contracts, recurring route dispatch, and external invoicing or card payments strictly inside your dedicated external estimating, lawn-CRM, or invoicing software — never inside GetAt.Me open live visitor chat or native booking notes. Outbound links to those portals carry zero GetAt.Me commission across every tier.",
+      },
+      {
+        question:
+          "Can lawn crews and landscapers link external route software, seasonal signup forms, and payment apps with zero fees?",
+        answer:
+          "Yes. Outbound links to recurring mowing route calendars, lawn-CRM software, seasonal aeration or leaf-removal inquiry forms, external recurring invoicing portals, Venmo, PayPal, or third-party payment links carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute yard-quote consult requests with owner .ics calendar export right on your hub.",
+      },
+      {
+        question:
+          "Can lawn-care and landscaping pros open early-morning or Saturday walkthrough consult slots on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local outdoor-partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["bitly", "flowcode", "carrd", "taplink", "linktree"],
+    relatedUseCaseSlugs: [
+      "trades-and-home-service-pros",
+      "local-businesses",
+      "home-and-design-pros",
+      "auto-and-mobile-pros",
+    ],
+    relatedTemplateSlugs: [
+      "lawn-care-landscaping-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

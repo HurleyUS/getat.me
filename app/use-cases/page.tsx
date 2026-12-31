@@ -44,6 +44,8 @@ export const metadata = buildSeoPageMetadata({
     "auto detailer and mobile wash booking link in bio",
     "link in bio for trades and home service pros",
     "handyman and pressure washing booking link in bio",
+    "link in bio for lawn care and landscaping pros",
+    "lawn care and landscaping quote link in bio",
   ],
 });
 

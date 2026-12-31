@@ -254,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 27;
-const EXPECTED_USE_CASE_COUNT = 15;
-const EXPECTED_TEMPLATE_COUNT = 25;
+const EXPECTED_COMPARISON_COUNT = 28;
+const EXPECTED_USE_CASE_COUNT = 16;
+const EXPECTED_TEMPLATE_COUNT = 26;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -863,6 +863,14 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "flowcode.io",
         "flowcode.app",
         "flowpage.com",
+        "bitly",
+        "bitly.com",
+        "bit.ly",
+        "bitly.is",
+        "bitly.pro",
+        "bitly pages",
+        "bitly links",
+        "bitly codes",
         "jennings",
         "mack's shack",
         "king's roofing",

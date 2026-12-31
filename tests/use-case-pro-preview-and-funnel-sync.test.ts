@@ -127,6 +127,14 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "flowcode.io",
   "flowcode.app",
   "flowpage.com",
+  "bitly",
+  "bitly.com",
+  "bit.ly",
+  "bitly.is",
+  "bitly.pro",
+  "bitly pages",
+  "bitly links",
+  "bitly codes",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -380,6 +388,23 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12
     expect(tradesProsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(tradesProsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
+    // Lawn care & landscaping pros vertical profile checks
+    const lawnProsProfile = getUseCaseProPreviewProfile("lawn-care-and-landscaping-pros");
+    expect(lawnProsProfile.slug).toBe("lawn-care-and-landscaping-pros");
+    expect(lawnProsProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(lawnProsProfile.sampleHandle).toBe("getat.me/sample_lawn");
+    expect(lawnProsProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(lawnProsProfile.sampleCustomDomain).toBe("lawn-pros.example");
+    expect(lawnProsProfile.sampleCustomDomain.length).toBeLessThanOrEqual(22);
+    expect(lawnProsProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(lawnProsProfile.reviewQuote.length).toBeLessThanOrEqual(93);
+    expect(lawnProsProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(lawnProsProfile.reviewAttribution.toLowerCase()).toContain("homeowner");
+    expect(lawnProsProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(lawnProsProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(lawnProsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(lawnProsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
       useCaseSlug: "consultants",
@@ -618,6 +643,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_trades_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "lawn-care-and-landscaping-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ gateCode: "4321#", hoaPin: "9988" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "lawn-care-and-landscaping-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_lawn_handle" } as object),
       }),
     ).toBe(true);
 
@@ -876,6 +925,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "lawn-care-and-landscaping-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "lawn-care-and-landscaping-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -929,8 +1000,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(27);
-    expect(TEMPLATE_PAGES).toHaveLength(25);
+    expect(COMPARISON_PAGES).toHaveLength(28);
+    expect(TEMPLATE_PAGES).toHaveLength(26);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -1056,7 +1127,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("70 static SEO");
+    expect(dashboard.dashboard.description).toContain("73 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -1134,8 +1205,8 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "70 static",
-      "Use-case silo (16)",
+      "73 static",
+      "Use-case silo (17)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -1144,6 +1215,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "use_case_pet_and_animal_pros",
       "use_case_auto_and_mobile_pros",
       "use_case_trades_and_home_service_pros",
+      "use_case_lawn_care_and_landscaping_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
@@ -1153,6 +1225,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "compare_allmylinks",
       "compare_liinks",
       "compare_flowcode",
+      "compare_bitly",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
@@ -1162,6 +1235,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "template_pet_groomer_trainer_booking",
       "template_auto_detailer_mobile_wash_booking",
       "template_handyman_pressure_washing_booking",
+      "template_lawn_care_landscaping_quote",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
