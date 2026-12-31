@@ -40,6 +40,8 @@ export const metadata = buildSeoPageMetadata({
     "private tutor and music teacher booking link in bio",
     "link in bio for pet and animal pros",
     "pet groomer and dog trainer booking link in bio",
+    "link in bio for auto and mobile pros",
+    "auto detailer and mobile wash booking link in bio",
   ],
 });
 

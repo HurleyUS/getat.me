@@ -59,6 +59,8 @@ export const metadata = buildSeoPageMetadata({
     "direct me link in bio alternative",
     "allmylinks alternative",
     "allmylinks link in bio alternative",
+    "liinks alternative",
+    "liinks.co alternative",
     "link in bio comparison 2026",
   ],
 });

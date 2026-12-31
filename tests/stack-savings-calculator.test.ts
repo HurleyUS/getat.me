@@ -103,6 +103,14 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "allmylinks.club",
   "getallmylinks",
   "getallmylinks.com",
+  "liinks",
+  "liinks.co",
+  "liinks app",
+  "liinks.bio",
+  "liink.is",
+  "liinks.com",
+  "liinks.app",
+  "liinks.io",
   "mailchimp",
   "substack",
 ];
@@ -566,7 +574,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(25);
-    expect(TEMPLATE_PAGES).toHaveLength(23);
+    expect(COMPARISON_PAGES).toHaveLength(26);
+    expect(TEMPLATE_PAGES).toHaveLength(24);
   });
 });

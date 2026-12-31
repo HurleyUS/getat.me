@@ -207,6 +207,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "liinks",
       "allmylinks",
       "direct-me",
       "hopp",
@@ -321,9 +322,10 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `ProMax (${PROMAX_PRICE_LABEL}) adds rich media posts alongside custom booking availability, appointment payment settings, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["carrd", "linktree", "bio-link"],
-    relatedUseCaseSlugs: ["freelancers", "consultants", "local-businesses"],
+    relatedComparisonSlugs: ["liinks", "carrd", "linktree", "bio-link"],
+    relatedUseCaseSlugs: ["freelancers", "consultants", "local-businesses", "auto-and-mobile-pros"],
     relatedTemplateSlugs: [
+      "auto-detailer-mobile-wash-booking-bio",
       "interior-designer-staging-booking-bio",
       "consultant-booking-page",
       "creator-media-kit-bio",
@@ -654,6 +656,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "event-and-wedding-pros",
       "home-and-design-pros",
       "pet-and-animal-pros",
+      "auto-and-mobile-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
@@ -662,6 +665,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "personal-chef-catering-booking-bio",
       "tutor-music-teacher-booking-bio",
       "pet-groomer-trainer-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
       "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
@@ -983,6 +987,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "event-and-wedding-pros",
       "home-and-design-pros",
       "pet-and-animal-pros",
+      "auto-and-mobile-pros",
       "freelancers",
       "creators",
     ],
@@ -991,6 +996,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "florist-event-design-booking-bio",
       "interior-designer-staging-booking-bio",
       "pet-groomer-trainer-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
       "freelancer-portfolio-hub",
       "creator-media-kit-bio",
     ],
@@ -2521,6 +2527,118 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "photographer-booking-portfolio",
       "coach-discovery-call-bio",
       "hair-stylist-salon-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "auto-detailer-mobile-wash-booking-bio",
+    path: "/templates/auto-detailer-mobile-wash-booking-bio",
+    source: "template_auto_detailer_mobile_wash_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Auto Detailer & Mobile Wash Booking Bio",
+    description:
+      "Free dark-mode link-in-bio blueprint for auto detailers & mobile wash rigs: vehicle intake, water/power rules, ceramic consults & reviews.",
+    eyebrow: "Setup Blueprint · Auto & Mobile Wash",
+    h1: "Auto Detailer & Mobile Wash Booking Link-in-Bio Blueprint",
+    lead: `Independent auto detailers, mobile wash rigs, paint-correction and ceramic-coating specialists, and mobile tint or wrap pros need a dedicated booking hub built around real job-intake logistics — not a generic local storefront link list. Pair the Monokai or Tokyo dark theme with collapsible vehicle-size and condition intake links, mobile water/power and service-area policy URLs, paint-correction and ceramic-coating consultation booking links, recurring maintenance-wash package inquiries, printable rig-door or shop QR decals, native 30-minute consult bookings, native client star ratings & written testimonials, live chat, and Pro concierge custom domain setup (${PRO_PRICE_LABEL}).`,
+    shortName: "Auto Detail & Wash Blueprint",
+    shortSummary:
+      "Pair vehicle-size intake, mobile water/power rules, ceramic consults, maintenance washes, 30-min slots & ratings on one URL.",
+    bestFor: "Independent auto detailers, mobile wash rigs, ceramic, tint & wrap pros",
+    primaryTheme: "monokai",
+    alternateTheme: "tokyo",
+    mockHandle: "@apex_detail",
+    mockHeadline: "Mobile Detailing & Ceramic",
+    mockBio: "Mobile wash, paint correction & ceramic · Water/power reqs",
+    mockLinks: [
+      "Book 30-Min Ceramic Consult",
+      "Vehicle Size & Condition Intake",
+      "Mobile Water, Power & Area Info",
+    ],
+    mockHighlightPill: "Pro · Detail Slots & Reviews",
+    recommendedLinkTemplateIds: ["instagram", "youtube", "location", "phone", "website", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Monokai or Tokyo Gloss Header + Rig & Shop QR Decal",
+        description: `Upload a crisp paint-correction or foam-cannon banner and apply Monokai or Tokyo (all ${THEME_COUNT} dark themes included Free) with a printable QR code ready for mobile wash vans, trailer doors, service hang-tags, and car-meet cards.`,
+        tier: "free",
+      },
+      {
+        title: "Mobile Water/Power Rules, Service Area & Seasonal Drops",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates for Instagram paint-correction reels, YouTube coating walkarounds, Google Maps shop bay directions, tap-to-call phone numbers, mobile water/power and HOA driveway policies, and scheduled publish/unpublish links for spring salt-removal or winter-sealant openings.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Vehicle-Size Intake, Ceramic & Maintenance Links",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Vehicle-Size & Condition Intake Forms (sedan, SUV, truck, exotic), Paint-Correction & Ceramic-Coating Packages, Tint/Wrap Quote Guides, Maintenance-Wash Club Inquiries, and zero-commission Venmo or detailing-software payment links.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Ceramic, Paint-Correction & Fleet Consult Form",
+        description:
+          "Capture 30-minute ceramic-coating consultations, paint-correction inspection calls, or recurring fleet-wash discovery requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while linking full multi-hour mobile washes, multi-day coating bay jobs, and route dispatch to your dedicated external detailing scheduler with zero GetAt.Me commission.",
+        tier: "pro",
+      },
+      {
+        title: "Owner Star Ratings, Local Shop Referrals, Live Chat & Domain",
+        description:
+          "Showcase native client star ratings & written testimonials from vehicle owners, cross-refer trusted local tint shops, PPF installers, wheel-repair techs, and automotive photographers via the client referral network, answer general service-zone or water/power questions in open live visitor chat (keeping VINs, license-plate numbers, insurance claim details, signed pre-existing damage/liability waivers, driveway gate/garage/lockbox access codes, and payment card numbers strictly inside your external detailing software or client intake portal), track 30-day clicks, and launch your domain (such as apex-detail.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-Morning & Weekend Consult Hours, Payment Settings & Badges",
+        description:
+          "Open early-morning, evening, or Saturday vehicle-owner consultation windows with custom weekly availability, configure appointment payment settings, publish rich seasonal coating-care or wash-prep posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your detailing handle free and apply Monokai or Tokyo",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your mobile rig or shop bay cover banner, and choose Monokai or Tokyo from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Vehicle Intake, Water/Power Policies & Package Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled seasonal links to organize vehicle-size and condition intake forms, mobile water/power and service-area rules, ceramic/paint-correction and maintenance-wash inquiries, and zero-commission Venmo or invoice URLs — then print your free rig-door or hang-tag QR code.`,
+      },
+      {
+        title: "Activate Pro consult bookings, owner ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute ceramic and paint-correction consult requests with .ics export, display native client star ratings & written testimonials, cross-refer trusted local tint/wrap and auto-photo pros, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Where should auto detailers and mobile wash rigs collect VINs, license plates, damage waivers, and gate codes?",
+        answer:
+          "Keep VINs, license-plate numbers, insurance claim numbers or policies, signed pre-existing vehicle damage/liability waivers, driveway gate/garage/lockbox access codes, and payment card numbers strictly inside your dedicated external detailing software or signed client intake portal — never in GetAt.Me open live visitor chat or native booking notes. Outbound links to your external vehicle-intake and policy portals carry zero GetAt.Me commission across every tier.",
+      },
+      {
+        question:
+          "How is this auto-detailer blueprint distinct from a generic local-service bio page?",
+        answer: `Instead of a generic shop directory, this blueprint structures collapsible sections specifically for vehicle-size and paint/interior condition intake links, mobile water/power access and service-area policy pages, paint-correction and ceramic-coating consultation guides, and recurring maintenance-wash package inquiries — paired with scheduled seasonal promo links, all ${THEME_COUNT} dark themes, and unlimited links starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+      },
+      {
+        question:
+          "How do GetAt.Me Pro 30-minute slots fit multi-hour washes, multi-day ceramic jobs, and external payments?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) provides native 30-minute Monday–Friday 9:00 AM–5:00 PM booking slots with owner .ics export — ideal for paint-correction walkarounds, ceramic-coating quotes, or maintenance-plan discovery calls — while multi-hour mobile detailing blocks, multi-day coating bay schedules, mobile route dispatch, and Venmo, PayPal, or third-party deposit links stay outbound with zero GetAt.Me commission. ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly early-morning and weekend schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["liinks", "taplink", "linktree"],
+    relatedUseCaseSlugs: [
+      "auto-and-mobile-pros",
+      "local-businesses",
+      "freelancers",
+      "home-and-design-pros",
+    ],
+    relatedTemplateSlugs: [
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
+      "freelancer-portfolio-hub",
+      "pet-groomer-trainer-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

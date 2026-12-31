@@ -389,6 +389,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "liinks",
       "allmylinks",
       "direct-me",
       "hopp",
@@ -407,9 +408,11 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "event-and-wedding-pros",
       "home-and-design-pros",
       "pet-and-animal-pros",
+      "auto-and-mobile-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
+      "auto-detailer-mobile-wash-booking-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "photographer-booking-portfolio",
@@ -537,6 +540,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "liinks",
       "allmylinks",
       "direct-me",
       "hopp",
@@ -559,6 +563,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "musicians-and-artists",
       "podcasters-and-newsletter-writers",
       "freelancers",
+      "auto-and-mobile-pros",
     ],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -683,7 +688,15 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "No. Pro and ProMax include concierge custom domain DNS setup — just enter your domain in your dashboard and our team guides the connection.",
       },
     ],
-    relatedComparisonSlugs: ["allmylinks", "hopp", "bio-site", "taplink", "shorby", "linktree"],
+    relatedComparisonSlugs: [
+      "liinks",
+      "allmylinks",
+      "hopp",
+      "bio-site",
+      "taplink",
+      "shorby",
+      "linktree",
+    ],
     relatedUseCaseSlugs: [
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
@@ -691,6 +704,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "home-and-design-pros",
       "educators-and-tutors",
       "pet-and-animal-pros",
+      "auto-and-mobile-pros",
       "consultants",
       "freelancers",
     ],
@@ -698,6 +712,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "local-service-booking-hub",
       "tutor-music-teacher-booking-bio",
       "pet-groomer-trainer-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -1477,12 +1492,13 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["hopp", "bio-site", "carrd", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers", "consultants"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers", "consultants", "auto-and-mobile-pros"],
     relatedTemplateSlugs: [
       "interior-designer-staging-booking-bio",
       "real-estate-agent-bio-hub",
       "local-service-booking-hub",
       "photographer-booking-portfolio",
+      "auto-detailer-mobile-wash-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
@@ -1740,6 +1756,134 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "local-service-booking-hub",
       "photographer-booking-portfolio",
       "coach-discovery-call-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "auto-and-mobile-pros",
+    path: "/use-cases/auto-and-mobile-pros",
+    source: "use_case_auto_and_mobile_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Auto Detailers & Mobile Pros",
+    description:
+      "Turn mobile wash rig QR decals, shop cards, and social reels into booked consults for auto detailers, ceramic, tint, wrap & field pros.",
+    eyebrow: "Use Case · Auto & Mobile Pros",
+    h1: "A Booking Bio Hub Built for Auto Detailers, Mobile Wash & Field Pros",
+    lead: `Independent auto detailers, mobile wash rigs, paint-correction and ceramic-coating specialists, mobile tint or wrap installers, and field-service pros turn rig-door QR decals, car-meet cards, and transformation reels into booked high-ticket jobs when menus, water/power rules, social proof, and consult scheduling live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible vehicle-size and package sections, scheduled seasonal promo windows, and printable QR decals — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute consult bookings with owner .ics export, native client star ratings & written testimonials, local shop partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Auto & Mobile Pros",
+    shortSummary:
+      "Unite mobile detailing, ceramic coating, tint/wrap & field-service hubs with rig QR decals, 30-min consults, ratings & live chat.",
+    problemStatement:
+      "Vehicle owners scanning a mobile detailing rig decal, shop hang-tag, or Instagram paint-correction reel drop off when vehicle-size pricing, water/power requirements, service-area policies, ceramic-coating guides, and consult booking sit across scattered DMs and generic link lists.",
+    outcomeHeadline: "One branded booking hub for every rig QR scan, reel & local shop referral",
+    outcomeBody:
+      "Bring your vehicle-size and condition intake links, mobile water/power and service-area policies, paint-correction, ceramic-coating, tint/wrap, and maintenance-wash menus, printable rig or bay QR code, native 30-minute consultation request form, native client star ratings & written testimonials, and open live visitor chat onto one fast URL — while linking out to your dedicated external shop/mobile scheduler, intake waivers, and payment apps with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Printable mobile-rig, trailer-door & shop-counter QR decals",
+        description: `Launch Free forever with a built-in QR code and ${THEME_COUNT} dark themes (Monokai, Tokyo, One, Frappe, and more) so drivers scan straight from mobile wash vans, mirror hang-tags, car-meet banners, or bay counters to your menus, policies, and consult booking form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible vehicle-size menus & seasonal detail windows",
+        description: `Separate sedan vs SUV/truck/exotic menus, mobile water/power and HOA driveway rules, ceramic-coating and tint/wrap guides, and recurring maintenance-wash packages into collapsible sections — plus scheduled publish/unpublish links for spring salt-removal or holiday gift-detail drops using ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited vehicle-intake, policy & zero-commission payment links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to external vehicle-size and condition intake forms, multi-hour detailing calendars, mobile-route software, and Venmo or invoice portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute ceramic, correction & fleet-quote consults",
+        description:
+          "Capture 30-minute ceramic-coating consultations, paint-correction inspections, tint/wrap estimates, or recurring maintenance-plan calls directly on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping multi-hour mobile washes, multi-day coating bays, and route dispatch on your dedicated external scheduler with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Vehicle-owner ratings, shop referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from vehicle owners, cross-refer trusted local tint/PPF installers, wheel-repair shops, auto photographers, and field-service partners via the client referral network, answer general service-zone or water/power questions in open live visitor chat (keeping VINs, license-plate numbers, insurance claim details, signed pre-existing damage/liability waivers, driveway gate/garage/lockbox access codes, and payment card numbers strictly inside your external detailing software or signed client intake portal), track 30-day clicks, and launch your custom domain (such as auto-pros.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-morning & weekend consult windows, payment settings & badges",
+        description:
+          "Open early-morning, evening, or Saturday vehicle-owner consultation hours with custom weekly availability, configure appointment payment settings, publish rich seasonal coating-care or wash-prep posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Auto-pro handle, ${THEME_COUNT} dark themes, rig/bay QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited vehicle-size intake links, water/power policies, ceramic/tint guides & payment URLs",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound detailing software, intake portals, or payment URLs",
+      },
+      {
+        capability:
+          "Native 30-min consult bookings, client star ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for independent auto detailers, mobile wash rigs, ceramic/tint/wrap & field-service pros",
+      },
+      {
+        capability:
+          "Early-morning/weekend consult hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy mobile routes, multi-bay detailing shops & pros running weekend quote windows",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your auto-pro handle free and choose your blueprint theme",
+        description:
+          "Pick Monokai or Tokyo for auto detailing & mobile wash rigs, Frappe for storefront shops, Rosepine for automotive photography portfolios, or One for studio intake hubs — then upload your cover banner and print your rig-door or counter QR decal.",
+      },
+      {
+        title: "Organize vehicle intake, water/power policies & external schedulers",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair Instagram detailing reels, YouTube ceramic walkarounds, Google Maps shop directions, mobile water/power and service-area policies, zero-commission Venmo or detailing-software links, and your external vehicle-size intake portal — plus scheduled links for seasonal wash specials.`,
+      },
+      {
+        title: "Activate Pro consult bookings, owner ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute ceramic, paint-correction, or maintenance-wash consult requests with .ics export, display native client star ratings & written testimonials, cross-refer trusted local automotive and field-service pros, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should auto detailers and mobile service pros protect VINs, license plates, damage waivers, and gate codes?",
+        answer:
+          "Never collect VINs, license-plate numbers, insurance claim details, signed pre-existing vehicle damage/liability waivers, driveway gate/garage/lockbox access codes, or payment card numbers inside GetAt.Me open live visitor chat or native booking notes. Link straight to your dedicated external detailing software or signed client intake portal with zero GetAt.Me commission.",
+      },
+      {
+        question:
+          "Can mobile detailers, ceramic installers, and wrap pros link external route schedulers and payment apps with zero fees?",
+        answer:
+          "Yes. Outbound links to multi-hour mobile wash calendars, multi-day paint-correction or ceramic bay schedulers, vehicle-size quote matrices, recurring maintenance-wash subscriptions, Venmo, PayPal, or third-party deposit links carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute consult booking requests with owner .ics calendar export directly on your hub.",
+      },
+      {
+        question:
+          "Can auto and mobile service pros open early-morning or Saturday consultation hours on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["liinks", "carrd", "taplink", "linktree"],
+    relatedUseCaseSlugs: ["local-businesses", "freelancers", "home-and-design-pros", "creators"],
+    relatedTemplateSlugs: [
+      "auto-detailer-mobile-wash-booking-bio",
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
+      "freelancer-portfolio-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

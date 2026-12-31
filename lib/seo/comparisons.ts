@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "liinks",
       "allmylinks",
       "direct-me",
       "hopp",
@@ -154,6 +155,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "home-and-design-pros",
       "educators-and-tutors",
       "pet-and-animal-pros",
+      "auto-and-mobile-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -162,6 +164,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "personal-chef-catering-booking-bio",
       "tutor-music-teacher-booking-bio",
       "pet-groomer-trainer-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -280,6 +283,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "liinks",
       "allmylinks",
       "direct-me",
       "hopp",
@@ -539,12 +543,21 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Unlike Carrd's annual-only billing, GetAt.Me lets you pay monthly (${PLAN_CATALOG.pro.price.month} for Pro) or save with annual billing (${PLAN_CATALOG.pro.price.annual} for Pro), and switch or cancel anytime.`,
       },
     ],
-    relatedComparisonSlugs: ["hopp", "solo-to", "bio-site", "linktree", "taplink", "bento"],
+    relatedComparisonSlugs: [
+      "liinks",
+      "hopp",
+      "solo-to",
+      "bio-site",
+      "linktree",
+      "taplink",
+      "bento",
+    ],
     relatedUseCaseSlugs: [
       "freelancers",
       "local-businesses",
       "event-and-wedding-pros",
       "home-and-design-pros",
+      "auto-and-mobile-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -781,7 +794,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. GetAt.Me Free is permanent with ${FREE_LINK_LIMIT} base links (expandable to ${FREE_MAX_LINKS} via friend invites), ${THEME_COUNT} dark themes, cover branding, and QR sharing so you can preview your new hub before changing any social bio.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "later-linkinbio", "bio-link"],
+    relatedComparisonSlugs: ["liinks", "linktree", "later-linkinbio", "bio-link"],
     relatedUseCaseSlugs: ["creators", "coaches"],
     relatedTemplateSlugs: ["coach-discovery-call-bio", "creator-media-kit-bio"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -891,11 +904,17 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Pair GetAt.Me's built-in QR sharing and Location/Phone/Email templates on Free with Pro's native booking form, live visitor chat, and client testimonials to capture inquiries directly on your page.`,
       },
     ],
-    relatedComparisonSlugs: ["carrd", "shorby", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "coaches", "pet-and-animal-pros"],
+    relatedComparisonSlugs: ["liinks", "carrd", "shorby", "linktree"],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "coaches",
+      "pet-and-animal-pros",
+      "auto-and-mobile-pros",
+    ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "pet-groomer-trainer-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
       "fitness-trainer-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -2029,7 +2048,15 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) bundles native custom domain hosting, a 30-minute booking form (default Mon–Fri 9–5 + owner .ics export), client star ratings & written testimonials, a client referral network, real-time visitor messaging, and 30-day daily analytics — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["hopp", "solo-to", "carrd", "linktree", "milkshake", "bio-link"],
+    relatedComparisonSlugs: [
+      "liinks",
+      "hopp",
+      "solo-to",
+      "carrd",
+      "linktree",
+      "milkshake",
+      "bio-link",
+    ],
     relatedUseCaseSlugs: [
       "creators",
       "freelancers",
@@ -3357,6 +3384,144 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "creator-media-kit-bio",
       "local-service-booking-hub",
       "pet-groomer-trainer-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "liinks",
+    path: "/compare/liinks",
+    source: "compare_liinks",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Liinks (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Liinks (liinks.co) on layouts, folders, custom domains, branding, API access, native bookings, reviews & flat Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Liinks: Client Booking Hub vs Visual Mini-Website Builder",
+    lead: `Liinks (liinks.co) is a visual mini-website link-in-bio builder offering grid, carousel, and highlight layouts, folders and multi-tab navigation, embedded media and form blocks, link scheduling, direct redirects, a public REST API, and higher paid tiers for custom domains and branding removal. GetAt.Me starts Free forever with all ${THEME_COUNT} built-in dark themes and ${LINK_TEMPLATE_COUNT} templates, then bundles hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client star ratings & written testimonials, partner referrals, direct human live visitor chat, and 30-day analytics on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Liinks",
+    competitorCategory: "Visual Mini-Website & Link-in-Bio Builder",
+    shortSummary:
+      "Compare Liinks' grid/carousel layouts, folders, redirects & paid domain tiers against GetAt.Me Pro's bookings, reviews & live chat.",
+    verdictHeadline: "Choose GetAt.Me for Free forever, concierge DNS, bookings, reviews & chat",
+    verdictBody: `Liinks (liinks.co) excels when you want a visual mini-website link-in-bio with grid, carousel, and highlight cards, folders and multi-tab navigation, embedded media or FAQ blocks, link scheduling, direct or tab-level redirects, and a public REST API across its paid tiers (check liinks.co for current plan terms & pricing). Creators, consultants, freelancers, and local or mobile service pros who want a permanent Free starting tier plus client-conversion tools choose GetAt.Me: launch Free forever with ${THEME_COUNT} dark themes, collapsible sections, scheduled publish/unpublish link windows, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates, then scale into Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, direct human live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free to build and preview drafts with a limited free trial upon publishing; no permanent free published plan (check liinks.co for current plan terms & pricing)",
+    competitorPaidSummary:
+      "Paid subscription tiers for solo profiles and multi-profile teams with branding removal & custom domains on higher tiers (check liinks.co for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Available on higher paid tier via self-managed registrar DNS configuration (check liinks.co for current plan terms & pricing)",
+    competitorBooking:
+      "Supports embedding third-party scheduling calendars or outbound booking links rather than a built-in native booking form with owner .ics export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & printable QR sharing`,
+        competitor:
+          "Free to build and customize drafts plus a limited free trial to publish, rather than a permanent free live tier (check liinks.co for current plan terms & pricing)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Paid solo and multi-profile tiers unlocking branding removal, custom domains, and team profile packs on higher plans (check liinks.co for current plan terms & pricing)",
+      },
+      {
+        feature: "Layouts, folders & content blocks",
+        getAtMe: `Turnkey ${THEME_COUNT} built-in dark themes, ${LINK_TEMPLATE_COUNT} one-click Social/Music/Business/Payment templates, collapsible offer sections & printable QR sharing`,
+        competitor:
+          "Visual mini-website builder featuring grid, carousel, and highlight layouts, folders and multi-tab navigation, and embedded media, form, or FAQ blocks",
+      },
+      {
+        feature: "Custom domain & branding",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Custom domains and Liinks branding removal live on higher paid tiers with self-managed registrar DNS setup (check liinks.co for current plan terms & pricing)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Relies on embedding external scheduling calendars or outbound booking URLs rather than a built-in native booking form with owner .ics export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & direct human live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Static/authored testimonial blocks and an AI assistant widget on paid tiers rather than native client-submitted ratings, referral networks, and direct human live chat",
+      },
+      {
+        feature: "Scheduling, redirects, analytics & API",
+        getAtMe:
+          "Scheduled link publish/unpublish windows on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Built-in analytics, link scheduling, direct/skip-to-link and tab-level redirects, Instagram auto-sync, and a public REST API for programmatic updates",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external booking and checkout links across every tier",
+        competitor:
+          "Outbound links and embedded forms/stores route to your connected tools without a bundled native booking checkout (check liinks.co for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want a visual mini-website layout with grid, carousel, and highlight cards, multi-tab navigation, and folders for extensive portfolios or media embeds.",
+      "You specifically need direct/skip-to-link redirects, Instagram post auto-sync, or a public REST API to update bio blocks programmatically.",
+      "You manage multiple brand profiles in one multi-profile pack and prefer embedding external scheduling calendars over a built-in native booking workflow.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a permanent Free published bio page with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled publish/unpublish link windows, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You close clients through social proof and direct conversation — pairing native client-submitted star ratings & written testimonials, a client/partner referral network, direct human live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and pick a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, upload your avatar and cover banner, and pick from ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: `Map your Liinks folders into ${LINK_TEMPLATE_COUNT} templates & sections`,
+        description: `Organize your Liinks tabs, embeds, and key destinations into clean collapsible sections using GetAt.Me's one-click Social, Music, Business, and Payment templates plus scheduled link windows (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your liinks.co bio URL and activate Pro conversion tools",
+        description: `Update your bio link and printed QR codes from liinks.co to GetAt.Me — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, direct live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Liinks (liinks.co)?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates) and prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, direct live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Liinks lets you build drafts free with a limited trial before requiring a paid subscription for live publishing, with custom domains and branding removal on higher tiers (check liinks.co for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me include Liinks' grid/carousel layouts, folders, direct redirects, or public REST API?",
+        answer:
+          "No. Liinks specializes in visual mini-website grid, carousel, and highlight cards, multi-tab folders, direct/skip-to-link redirects, and a public REST API. GetAt.Me focuses on fast mobile client conversion — pairing curated dark themes, collapsible offer sections, scheduled link publish/unpublish windows, and printable QR sharing with native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and direct human live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Liinks and GetAt.Me Pro?",
+        answer: `Liinks unlocks custom domains and branding removal on its higher paid tier with self-managed registrar DNS configuration and embeds external scheduling calendars for bookings (check liinks.co for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export), while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can service pros moving from Liinks keep external schedulers and payment apps with zero fees?",
+        answer:
+          "Yes. Outbound links to external multi-hour scheduling software, PayPal, Venmo, Cash App, Buy Me a Coffee, or client invoice portals carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: ["carrd", "bio-site", "campsite", "taplink", "linktree", "beacons"],
+    relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses", "auto-and-mobile-pros"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "freelancer-portfolio-hub",
+      "auto-detailer-mobile-wash-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

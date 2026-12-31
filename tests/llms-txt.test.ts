@@ -44,11 +44,11 @@ describe("public/llms.txt AI/AEO route parity, truthfulness, security, and next.
       }
     }
 
-    // 12 core/blog/legal static routes + 3 SEO hubs + 25 comparisons + 13 use cases + 23 templates = 76
-    expect(COMPARISON_PAGES).toHaveLength(25);
-    expect(USE_CASE_PAGES).toHaveLength(13);
-    expect(TEMPLATE_PAGES).toHaveLength(23);
-    expect(staticSitemapUrls).toHaveLength(76);
+    // 12 core/blog/legal static routes + 3 SEO hubs + 26 comparisons + 14 use cases + 24 templates = 79
+    expect(COMPARISON_PAGES).toHaveLength(26);
+    expect(USE_CASE_PAGES).toHaveLength(14);
+    expect(TEMPLATE_PAGES).toHaveLength(24);
+    expect(staticSitemapUrls).toHaveLength(79);
 
     const expectedAllowedUrls = new Set<string>([
       ...staticSitemapUrls,
@@ -59,8 +59,8 @@ describe("public/llms.txt AI/AEO route parity, truthfulness, security, and next.
     const extractedUrls = extractCanonicalGetAtMeUrls(content);
     const extractedSet = new Set(extractedUrls);
 
-    // Zero duplicate URLs & exact 78 allowlisted URLs (76 static sitemap + sitemap.xml + robots.txt)
-    expect(extractedUrls).toHaveLength(78);
+    // Zero duplicate URLs & exact 81 allowlisted URLs (79 static sitemap + sitemap.xml + robots.txt)
+    expect(extractedUrls).toHaveLength(81);
     expect(extractedSet.size).toBe(extractedUrls.length);
     expect(content).toContain(`${COMPARISON_PAGES.length} link-in-bio platforms`);
     expect(content).toContain(`${TEMPLATE_PAGES.length} curated bio page setup blueprints`);

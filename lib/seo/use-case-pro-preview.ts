@@ -19,6 +19,7 @@ export const USE_CASE_PRO_PREVIEW_SLUGS = [
   "home-and-design-pros",
   "educators-and-tutors",
   "pet-and-animal-pros",
+  "auto-and-mobile-pros",
 ] as const;
 
 export type UseCaseProPreviewSlug = (typeof USE_CASE_PRO_PREVIEW_SLUGS)[number];
@@ -304,6 +305,23 @@ const USE_CASE_PRO_PREVIEW_PROFILES: Readonly<
     trustSignalNote:
       "Pairs van & kennel QR cards with 30-min intros, star ratings, local vet/pro referrals & domain.",
   },
+  "auto-and-mobile-pros": {
+    slug: "auto-and-mobile-pros",
+    audienceLabel: "Auto & Mobile Pros",
+    sampleHandle: "getat.me/sample_detail",
+    sampleCustomDomain: "auto-pros.example",
+    bookingHeading: "30-Min Ceramic & Detail Consult",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "21 sample reviews",
+    reviewQuote:
+      "Scanned the rig QR decal, checked water/power info, and booked a ceramic consult fast.",
+    reviewAttribution: "Sample Car Owner · Illustrative review",
+    inquiryUnitSingular: "detail consult",
+    inquiryUnitPlural: "detail consults",
+    trustSignalNote:
+      "Pairs rig QR decals & package menus with 30-min consults, star ratings, partner referrals & domain.",
+  },
 };
 
 const USE_CASE_PRO_PREVIEW_PROFILE_BY_SLUG: ReadonlyMap<string, UseCaseProPreviewProfile> = new Map(
@@ -349,7 +367,7 @@ export interface UseCaseProPreviewEvaluation {
 }
 
 /**
- * Resolves the tailored illustrative sample profile for any of the 13 use-case slugs.
+ * Resolves the tailored illustrative sample profile for any of the 14 use-case slugs.
  * Uses a `ReadonlyMap` lookup so prototype keys (`__proto__`, `constructor`, `toString`)
  * safely fall back to the default `consultants` profile.
  */

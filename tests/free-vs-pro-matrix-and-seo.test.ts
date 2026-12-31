@@ -120,6 +120,14 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "allmylinks.club",
   "getallmylinks",
   "getallmylinks.com",
+  "liinks",
+  "liinks.co",
+  "liinks app",
+  "liinks.bio",
+  "liink.is",
+  "liinks.com",
+  "liinks.app",
+  "liinks.io",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1094,6 +1102,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "hopp",
       "direct-me",
       "allmylinks",
+      "liinks",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
@@ -1101,6 +1110,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "personal-chef-catering-booking-bio",
       "tutor-music-teacher-booking-bio",
       "pet-groomer-trainer-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
       "__proto__",
       "constructor",
       "",
@@ -2150,6 +2160,169 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     ).toBe(true);
 
     expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "liinks",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "liinks_matrix_secret",
+          email: "liinks-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "liinks",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@liinks_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "auto-detailer-mobile-wash-booking-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "autodetail_matrix_secret", email: "autodetail@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "auto-detailer-mobile-wash-booking-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@autodetail_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "auto-and-mobile-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "autopros_matrix_secret", email: "autopros@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "auto-and-mobile-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@autopros_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across liinks / auto-detailer-mobile-wash / auto-and-mobile-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "liinks",
+        useCaseSlug: "auto-and-mobile-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "auto-detailer-mobile-wash-booking-bio",
+        comparisonSlug: "liinks",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "auto-and-mobile-pros",
+        templateSlug: "auto-detailer-mobile-wash-booking-bio",
+        focus: "all",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "liinks",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "liinks_checklist_secret",
+          email: "liinks-creator@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "liinks",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@liinks_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "auto-detailer-mobile-wash-booking-bio",
+        themeSlug: "monokai",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "auto_shop_secret_handle",
+          email: "detailer@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "auto-detailer-mobile-wash-booking-bio",
+        themeSlug: "tokyo",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@auto_private_draft", domain: "secret-apexdetail.example" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
       trackMigrationChecklistInteracted({
         competitor: "pensight",
         action: "step_toggled",
@@ -2900,6 +3073,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "liinks",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "liinks",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "auto-detailer-mobile-wash-booking-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "auto-detailer-mobile-wash-booking-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "auto-and-mobile-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "auto-and-mobile-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -3064,6 +3309,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("groomer@example.com");
     expect(serialized).not.toContain("pet_private_draft");
     expect(serialized).not.toContain("secret-coatpaw.example");
+    expect(serialized).not.toContain("liinks_matrix_secret");
+    expect(serialized).not.toContain("liinks-switcher@example.com");
+    expect(serialized).not.toContain("liinks_matrix_draft");
+    expect(serialized).not.toContain("autodetail_matrix_secret");
+    expect(serialized).not.toContain("autodetail@example.com");
+    expect(serialized).not.toContain("autodetail_matrix_draft");
+    expect(serialized).not.toContain("autopros_matrix_secret");
+    expect(serialized).not.toContain("autopros@example.com");
+    expect(serialized).not.toContain("autopros_matrix_draft");
+    expect(serialized).not.toContain("liinks_checklist_secret");
+    expect(serialized).not.toContain("liinks-creator@example.com");
+    expect(serialized).not.toContain("liinks_draft");
+    expect(serialized).not.toContain("auto_shop_secret_handle");
+    expect(serialized).not.toContain("detailer@example.com");
+    expect(serialized).not.toContain("auto_private_draft");
+    expect(serialized).not.toContain("secret-apexdetail.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -3248,9 +3509,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(25);
-    expect(USE_CASE_PAGES).toHaveLength(13);
-    expect(TEMPLATE_PAGES).toHaveLength(23);
+    expect(COMPARISON_PAGES).toHaveLength(26);
+    expect(USE_CASE_PAGES).toHaveLength(14);
+    expect(TEMPLATE_PAGES).toHaveLength(24);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -3263,10 +3524,12 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("komi");
     expect(compareOgParams().map((p) => p.slug)).toContain("solo-to");
     expect(compareOgParams().map((p) => p.slug)).toContain("allmylinks");
+    expect(compareOgParams().map((p) => p.slug)).toContain("liinks");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("pet-and-animal-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("auto-and-mobile-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -3282,6 +3545,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       "massage-therapist-wellness-booking-bio",
     );
     expect(templateOgParams().map((p) => p.slug)).toContain("pet-groomer-trainer-booking-bio");
+    expect(templateOgParams().map((p) => p.slug)).toContain(
+      "auto-detailer-mobile-wash-booking-bio",
+    );
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -4971,6 +5237,220 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain("pet-and-animal-pros");
     }
 
+    // /compare/liinks truthfulness, anti-conflation, zero invented 3p $ prices, bounds & cross-links
+    const liinks = getComparisonBySlug("liinks");
+    expect(liinks).not.toBeNull();
+    expect(liinks?.source).toBe("compare_liinks");
+    expect(liinks?.competitorName).toBe("Liinks");
+    expect(liinks?.isDiscontinued).toBeUndefined();
+    expect(liinks?.migrationSteps).toHaveLength(3);
+    expect(liinks?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(liinks?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(liinks?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${liinks?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const liinksRaw = JSON.stringify(liinks);
+    const liinksLower = liinksRaw.toLowerCase();
+    expect(liinksLower).toContain("liinks.co");
+    expect(liinksLower).toContain("carousel");
+    expect(liinksLower).toContain("folders");
+    expect(liinksLower).toContain("redirects");
+    expect(liinksLower).toContain("rest api");
+    expect(liinksLower).not.toContain("liink.is");
+    expect(liinksLower).not.toContain("liinks.com");
+    expect(liinksLower).not.toContain("liinks.app");
+    expect(liinksLower).not.toContain("liinks.io");
+    expect(liinksLower).not.toContain("liinks.bio");
+    expect(liinksLower).not.toContain("verified client reviews");
+    expect(liinksRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(liinksRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(liinksLower).not.toContain(excluded);
+    }
+    for (const match of liinksRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in liinks`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "carrd",
+      "bio-site",
+      "campsite",
+      "taplink",
+      "linktree",
+      "beacons",
+    ] as const) {
+      expect(liinks?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("liinks");
+    }
+    for (const ucSlug of [
+      "creators",
+      "freelancers",
+      "local-businesses",
+      "auto-and-mobile-pros",
+    ] as const) {
+      expect(liinks?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("liinks");
+    }
+    for (const tplSlug of [
+      "creator-media-kit-bio",
+      "freelancer-portfolio-hub",
+      "auto-detailer-mobile-wash-booking-bio",
+    ] as const) {
+      expect(liinks?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("liinks");
+    }
+
+    // /templates/auto-detailer-mobile-wash-booking-bio budgets, domain, safety boundaries & cross-links
+    const autoTpl = getTemplateBySlug("auto-detailer-mobile-wash-booking-bio");
+    expect(autoTpl).not.toBeNull();
+    expect(autoTpl?.source).toBe("template_auto_detailer_mobile_wash_booking");
+    expect(autoTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(autoTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(autoTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(autoTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(autoTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(autoTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(autoTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of autoTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(autoTpl?.mockHighlightPill).toBe("Pro · Detail Slots & Reviews");
+    expect(autoTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(autoTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${autoTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(autoTpl?.primaryTheme).toBe("monokai");
+    expect(autoTpl?.alternateTheme).toBe("tokyo");
+    expect(autoTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of autoTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const autoPreviewDomain = formatPreviewCustomDomain(autoTpl?.mockHandle ?? "");
+    expect(autoPreviewDomain).toBe("apex-detail.example");
+    expect(validateCustomDomain(autoPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "apex-detail.example",
+    });
+
+    const autoTplRaw = JSON.stringify(autoTpl);
+    const autoTplLower = autoTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(autoTplLower).not.toContain(forbidden);
+    }
+    expect(autoTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(autoTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(autoTplLower).toContain("vehicle-size");
+    expect(autoTplLower).toContain("water/power");
+    expect(autoTplLower).toContain("ceramic-coating");
+    expect(autoTplLower).toContain("maintenance-wash");
+    expect(autoTplLower).toContain("vins");
+    expect(autoTplLower).toContain("gate/garage/lockbox access codes");
+    expect(autoTplLower).toContain("apex-detail.example");
+    expect(autoTplLower).toContain("badge applications");
+    for (const compSlug of ["liinks", "taplink", "linktree"] as const) {
+      expect(autoTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "auto-detailer-mobile-wash-booking-bio",
+      );
+    }
+    for (const ucSlug of [
+      "auto-and-mobile-pros",
+      "local-businesses",
+      "freelancers",
+      "home-and-design-pros",
+    ] as const) {
+      expect(autoTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "auto-detailer-mobile-wash-booking-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
+      "freelancer-portfolio-hub",
+      "pet-groomer-trainer-booking-bio",
+    ] as const) {
+      expect(autoTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "auto-detailer-mobile-wash-booking-bio",
+      );
+    }
+
+    // /use-cases/auto-and-mobile-pros vertical hub cross-links, safety boundaries & budgets
+    const autoUc = getUseCaseBySlug("auto-and-mobile-pros");
+    expect(autoUc).not.toBeNull();
+    expect(autoUc?.source).toBe("use_case_auto_and_mobile_pros");
+    expect(autoUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(autoUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(autoUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${autoUc?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const autoUcRaw = JSON.stringify(autoUc);
+    const autoUcLower = autoUcRaw.toLowerCase();
+    expect(autoUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(autoUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(autoUcLower).not.toContain(forbidden);
+    }
+    expect(autoUcLower).toContain("auto-pros.example");
+    expect(autoUcLower).toContain("vins");
+    expect(autoUcLower).toContain("gate/garage/lockbox access codes");
+
+    const expectedAutoTemplates = [
+      "auto-detailer-mobile-wash-booking-bio",
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
+      "freelancer-portfolio-hub",
+    ] as const;
+    for (const tplSlug of expectedAutoTemplates) {
+      expect(autoUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain("auto-and-mobile-pros");
+    }
+    for (const relUcSlug of [
+      "local-businesses",
+      "freelancers",
+      "home-and-design-pros",
+      "creators",
+    ] as const) {
+      expect(autoUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain("auto-and-mobile-pros");
+    }
+    for (const compSlug of ["liinks", "carrd", "taplink", "linktree"] as const) {
+      expect(autoUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain("auto-and-mobile-pros");
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -4990,12 +5470,14 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "hopp" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "direct-me" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "allmylinks" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "liinks" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "home-and-design-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "educators-and-tutors" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "pet-and-animal-pros" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "auto-and-mobile-pros" }) }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
       }),
@@ -5037,6 +5519,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "pet-groomer-trainer-booking-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "auto-detailer-mobile-wash-booking-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -5127,7 +5612,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("64 static SEO");
+    expect(dashboard.dashboard.description).toContain("67 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -5172,14 +5657,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("13 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("14 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 13 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 14 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 25 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 23 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 13 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 26 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 24 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 14 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -5244,9 +5729,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "64 static",
-      "(64 Pages)",
-      "Compare silo (26)",
+      "67 static",
+      "(67 Pages)",
+      "Compare silo (27)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -5261,14 +5746,16 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_hopp",
       "compare_direct_me",
       "compare_allmylinks",
-      "Use-case silo (14)",
+      "compare_liinks",
+      "Use-case silo (15)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
       "use_case_home_and_design_pros",
       "use_case_educators_and_tutors",
       "use_case_pet_and_animal_pros",
-      "Template silo (24)",
+      "use_case_auto_and_mobile_pros",
+      "Template silo (25)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -5283,6 +5770,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_personal_chef_catering_booking",
       "template_tutor_music_teacher_booking",
       "template_pet_groomer_trainer_booking",
+      "template_auto_detailer_mobile_wash_booking",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -5339,9 +5827,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 25 `/compare/[slug]`");
-    expect(section2c).toContain("all 23 `/templates/[slug]`");
-    expect(section2c).toContain("all 13 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 13 use-case pages");
+    expect(section2c).toContain("all 26 `/compare/[slug]`");
+    expect(section2c).toContain("all 24 `/templates/[slug]`");
+    expect(section2c).toContain("all 14 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 14 use-case pages");
   });
 });

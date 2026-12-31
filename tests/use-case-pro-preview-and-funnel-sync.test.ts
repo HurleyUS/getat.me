@@ -111,6 +111,14 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "allmylinks.club",
   "getallmylinks",
   "getallmylinks.com",
+  "liinks",
+  "liinks.co",
+  "liinks app",
+  "liinks.bio",
+  "liink.is",
+  "liinks.com",
+  "liinks.app",
+  "liinks.io",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -330,6 +338,23 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12
     expect(petProsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(petProsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
+    // Auto & mobile pros vertical profile checks
+    const autoProsProfile = getUseCaseProPreviewProfile("auto-and-mobile-pros");
+    expect(autoProsProfile.slug).toBe("auto-and-mobile-pros");
+    expect(autoProsProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(autoProsProfile.sampleHandle).toBe("getat.me/sample_detail");
+    expect(autoProsProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(autoProsProfile.sampleCustomDomain).toBe("auto-pros.example");
+    expect(autoProsProfile.sampleCustomDomain.length).toBeLessThanOrEqual(24);
+    expect(autoProsProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(autoProsProfile.reviewQuote.length).toBeLessThanOrEqual(95);
+    expect(autoProsProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(autoProsProfile.reviewAttribution.toLowerCase()).toContain("car owner");
+    expect(autoProsProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(autoProsProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(autoProsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(autoProsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
       useCaseSlug: "consultants",
@@ -520,6 +545,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_pet_grooming_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "auto-and-mobile-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ vinNumber: "1HGCM82633A004352", gateCode: "4321#" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "auto-and-mobile-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_auto_detail_handle" } as object),
       }),
     ).toBe(true);
 
@@ -734,6 +783,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "auto-and-mobile-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "auto-and-mobile-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -787,8 +858,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(25);
-    expect(TEMPLATE_PAGES).toHaveLength(23);
+    expect(COMPARISON_PAGES).toHaveLength(26);
+    expect(TEMPLATE_PAGES).toHaveLength(24);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -914,7 +985,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("64 static SEO");
+    expect(dashboard.dashboard.description).toContain("67 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -992,14 +1063,15 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "64 static",
-      "Use-case silo (14)",
+      "67 static",
+      "Use-case silo (15)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
       "use_case_home_and_design_pros",
       "use_case_educators_and_tutors",
       "use_case_pet_and_animal_pros",
+      "use_case_auto_and_mobile_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
@@ -1007,6 +1079,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "compare_hopp",
       "compare_direct_me",
       "compare_allmylinks",
+      "compare_liinks",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
@@ -1014,6 +1087,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "template_personal_chef_catering_booking",
       "template_tutor_music_teacher_booking",
       "template_pet_groomer_trainer_booking",
+      "template_auto_detailer_mobile_wash_booking",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
