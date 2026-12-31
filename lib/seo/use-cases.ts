@@ -409,6 +409,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "home-and-design-pros",
       "pet-and-animal-pros",
       "auto-and-mobile-pros",
+      "trades-and-home-service-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -540,6 +541,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "flowcode",
       "liinks",
       "allmylinks",
       "direct-me",
@@ -689,6 +691,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "flowcode",
       "liinks",
       "allmylinks",
       "hopp",
@@ -705,6 +708,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "educators-and-tutors",
       "pet-and-animal-pros",
       "auto-and-mobile-pros",
+      "trades-and-home-service-pros",
       "consultants",
       "freelancers",
     ],
@@ -713,6 +717,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "tutor-music-teacher-booking-bio",
       "pet-groomer-trainer-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -1492,13 +1497,20 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["hopp", "bio-site", "carrd", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers", "consultants", "auto-and-mobile-pros"],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "freelancers",
+      "consultants",
+      "auto-and-mobile-pros",
+      "trades-and-home-service-pros",
+    ],
     relatedTemplateSlugs: [
       "interior-designer-staging-booking-bio",
       "real-estate-agent-bio-hub",
       "local-service-booking-hub",
       "photographer-booking-portfolio",
       "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
@@ -1877,13 +1889,153 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["liinks", "carrd", "taplink", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "freelancers", "home-and-design-pros", "creators"],
+    relatedComparisonSlugs: ["flowcode", "liinks", "carrd", "taplink", "linktree"],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "freelancers",
+      "home-and-design-pros",
+      "trades-and-home-service-pros",
+      "creators",
+    ],
     relatedTemplateSlugs: [
       "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
       "photographer-booking-portfolio",
       "freelancer-portfolio-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "trades-and-home-service-pros",
+    path: "/use-cases/trades-and-home-service-pros",
+    source: "use_case_trades_and_home_service_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Trades & Home Service Pros",
+    description:
+      "Turn truck decals, yard signs & local referrals into booked estimates for handymen, pressure washers, gutter, window & field-service pros.",
+    eyebrow: "Use Case · Trades & Home Service",
+    h1: "A Booking Bio Hub Built for Handymen, Pressure Washers & Home Trades",
+    lead: `Independent handymen, pressure-washing and soft-wash pros, gutter and window cleaners, and mobile home-maintenance trades turn truck decals, yard signs, door hangers, and neighborhood posts into booked estimates when job-scope intake, service menus, social proof, and consult scheduling live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible exterior wash vs interior repair sections, scheduled seasonal promo windows, and built-in downloadable profile QR code sharing — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute estimate calls with owner .ics export, native client star ratings & written testimonials, local trade partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Trades & Home Service Pros",
+    shortSummary:
+      "Unite handyman, pressure-washing, gutter, window & home-service hubs with yard-sign QR codes, 30-min estimate calls, ratings & live chat.",
+    problemStatement:
+      "Homeowners scanning a service-truck QR decal, neighborhood yard sign, or before-and-after reel drop off when job-scope intake, exterior wash vs interior repair menus, service-radius and water-spigot access notes, reviews, and estimate booking live across scattered phone tags and plain link lists.",
+    outcomeHeadline: "One branded booking hub for every yard-sign QR scan, truck decal & referral",
+    outcomeBody:
+      "Bring your outbound job-scope and photo-estimate intake links, exterior wash (soft-wash, decks, driveways, gutters, windows) vs interior repair menus, service-radius and exterior water-spigot access notes, seasonal repeat-maintenance inquiries, built-in downloadable QR code, native 30-minute estimate request form, native client star ratings & written testimonials, and open live visitor chat onto one fast URL — while linking out to your dedicated external estimating, crew-dispatch, and invoicing tools with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Downloadable truck, wash-trailer & yard-sign QR code sharing",
+        description: `Launch Free forever with a built-in downloadable profile QR code and ${THEME_COUNT} dark themes (Tomorrow, One, Frappe, Monokai, and more) so neighbors scan straight from service trucks, yard signs, door hangers, or leave-behind cards to your menus, reviews, and estimate form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible wash vs repair menus & seasonal maintenance windows",
+        description: `Separate exterior wash, soft-wash, deck, driveway, gutter, and window services from interior handyman repair lists — plus service-radius and exterior water-spigot prep notes and scheduled publish/unpublish links for spring house-wash or fall gutter slots using ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited photo-estimate, repeat-maintenance & invoicing links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to external job-scope and photo-estimate portals, crew schedulers, seasonal maintenance forms, and Venmo or external invoicing portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute estimate & seasonal walkthrough consults",
+        description:
+          "Capture 30-minute phone estimates, walkthrough scoping calls, or seasonal repeat-maintenance consultations directly on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping multi-hour wash jobs, crew dispatch, written contracts, and external invoicing outbound with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Homeowner ratings, trade referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from homeowners, cross-refer trusted local stagers, painters, mobile detailers, and complementary trades via the client referral network, answer general service-radius or exterior spigot-access questions in open live visitor chat (keeping home alarm/keypad/garage/lockbox access codes, homeowner insurance claim details, signed property-damage/liability waivers, and payment card numbers strictly inside your external estimating or field-service portal), track 30-day clicks, and launch your custom domain (such as trades-pros.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-morning & weekend estimate hours, payment settings & badges",
+        description:
+          "Open early-morning, evening, or Saturday homeowner consultation windows with custom weekly availability, configure appointment payment settings, publish rich seasonal wash-prep or home-maintenance posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Trades handle, ${THEME_COUNT} dark themes, downloadable QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited outbound photo-estimate forms, wash/repair menus, spigot notes & invoice URLs",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound field-service, estimating, or invoicing portals",
+      },
+      {
+        capability:
+          "Native 30-min estimate calls, homeowner ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for independent handymen, pressure-washing, soft-wash, gutter, window & field trades",
+      },
+      {
+        capability:
+          "Early-morning/Saturday estimate hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy multi-job trade schedules, seasonal wash crews & pros offering weekend quote windows",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your trades handle free and choose your blueprint theme",
+        description:
+          "Pick Tomorrow or One for handyman & pressure-washing hubs, Frappe for neighborhood service shops, Mocha for home-staging collaborations, or Monokai for mobile rig operators — then upload your banner and download your truck or yard-sign QR code.",
+      },
+      {
+        title: "Organize photo-estimate links, wash vs repair menus & prep notes",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair Instagram project reels, Facebook neighborhood pages, Google Maps service areas, service-radius and exterior water-spigot access notes, zero-commission Venmo or external invoice URLs, and your outbound job-scope/photo-estimate form — plus scheduled links for seasonal openings.`,
+      },
+      {
+        title: "Activate Pro estimate calls, homeowner ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute estimate and seasonal-maintenance consult requests with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local home-service partners, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should handymen and pressure washers handle photo-estimate uploads, home-access codes, waivers, and invoicing?",
+        answer:
+          "Keep job-scope and photo-estimate uploads, home alarm/keypad/garage/lockbox access codes, homeowner insurance claim details, signed property-damage/liability waivers, written contracts, and external invoicing or card payments strictly inside your dedicated external estimating or field-service software — never inside GetAt.Me open live visitor chat or native booking notes. Outbound links to those portals carry zero GetAt.Me commission across every tier.",
+      },
+      {
+        question:
+          "Can home-service trades link external dispatch calendars, seasonal maintenance plans, and invoice apps with zero fees?",
+        answer:
+          "Yes. Outbound links to multi-hour wash or repair calendars, crew-dispatch software, seasonal repeat-maintenance inquiry forms, external invoicing portals, Venmo, PayPal, or third-party deposit links carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute estimate call requests with owner .ics calendar export right on your hub.",
+      },
+      {
+        question:
+          "Can trades and home-service pros open early-morning or Saturday estimate slots on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local trade partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["flowcode", "carrd", "taplink", "linktree"],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "home-and-design-pros",
+      "auto-and-mobile-pros",
+      "freelancers",
+    ],
+    relatedTemplateSlugs: [
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+      "interior-designer-staging-booking-bio",
+      "auto-detailer-mobile-wash-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

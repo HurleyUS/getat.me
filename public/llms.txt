@@ -22,7 +22,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 ## Platform Comparisons
 
-- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix across 26 link-in-bio platforms, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
+- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix across 27 link-in-bio platforms, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
 - [GetAt.Me vs Linktree](https://getat.me/compare/linktree): Native bookings, concierge custom domains, reviews, live messaging, and Pro pricing vs Linktree.
 - [GetAt.Me vs Beacons](https://getat.me/compare/beacons): Flat Pro pricing with no platform seller cut vs Beacons' tiered creator suite.
 - [GetAt.Me vs Stan Store](https://getat.me/compare/stan-store): Permanent Free plan and accessible custom domain vs Stan Store's trial-only storefront.
@@ -49,6 +49,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Direct.me](https://getat.me/compare/direct-me): Comparing Direct.me's minimalist link-in-bio tiles, clickable tag pills, scheduling, app deep linking, QR codes, short links, and media kit against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 - [GetAt.Me vs AllMyLinks](https://getat.me/compare/allmylinks): Comparing AllMyLinks' free, ad-free profile link directory, social icons, section dividers, visual styling, QR codes, basic stats, and manual CNAME custom domains against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 - [GetAt.Me vs Liinks](https://getat.me/compare/liinks): Comparing Liinks' (liinks.co) visual mini-website grid and carousel layouts, folders and tabs, embedded media blocks, link scheduling, direct redirects, public REST API, and paid custom-domain and branding-removal tiers against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, native 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
+- [GetAt.Me vs Flowcode](https://getat.me/compare/flowcode): Comparing Flowcode's (flowcode.com) dynamic QR codes, Flowpage (flow.page) mobile landing pages, vCard downloads, contact-collection forms, scan analytics, and paid custom subdomain tiers against GetAt.Me's permanent Free plan with built-in downloadable profile QR sharing, flat Pro pricing with concierge custom domains, native 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 
 ## Use Cases
 
@@ -67,10 +68,11 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [For Educators & Tutors](https://getat.me/use-cases/educators-and-tutors): Unite private tutor, test-prep instructor, language coach, and private music teacher lesson hubs with recital and studio QR cards, native 30-minute parent or adult-learner trial-lesson bookings, client star ratings, partner referrals, and live chat.
 - [For Pet & Animal Pros](https://getat.me/use-cases/pet-and-animal-pros): Unite pet groomer, mobile grooming van, dog trainer, and pet photographer hubs with van and kennel QR cards, external breed and vaccination intake links, native 30-minute intro bookings, client star ratings, local partner referrals, and live chat.
 - [For Auto & Mobile Pros](https://getat.me/use-cases/auto-and-mobile-pros): Unite independent auto detailer, mobile wash rig, paint-correction, ceramic-coating, and tint or wrap hubs with rig QR decals, external vehicle-size intake and mobile water/power policy links, native 30-minute consult bookings, client star ratings, local partner referrals, and live chat.
+- [For Trades & Home Service Pros](https://getat.me/use-cases/trades-and-home-service-pros): Unite independent handyman, pressure-washing, soft-wash, gutter, window, and home-maintenance hubs with truck and yard-sign QR codes, outbound photo-estimate intake and exterior water-spigot or service-radius notes, native 30-minute estimate calls, client star ratings, local trade referrals, and live chat.
 
 ## Templates & Setup Blueprints
 
-- [Templates Hub](https://getat.me/templates): 24 curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
+- [Templates Hub](https://getat.me/templates): 25 curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
 - [Consultant Booking Blueprint](https://getat.me/templates/consultant-booking-page): Mocha / Tokyo layout recipe for discovery-call booking, client reviews, and custom domain.
 - [Creator Bio Hub Blueprint](https://getat.me/templates/creator-media-kit-bio): Dracula / Frappe layout recipe for social channels, tip jars, scheduled drops, and 30-day analytics.
 - [Freelancer Portfolio Blueprint](https://getat.me/templates/freelancer-portfolio-hub): One / Macchiato layout recipe for case studies, reviews, live project chat, and scoping calls.
@@ -95,6 +97,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Tutor & Music Bio Blueprint](https://getat.me/templates/tutor-music-teacher-booking-bio): Tokyo / Frappe layout recipe pairing 1-on-1 vs semester lesson packages, studio and online info, practice-sheet links, zero-commission external student/parent policy and tuition links, 30-minute parent or adult-learner trial-lesson bookings, native client star ratings, live chat, and recital QR codes.
 - [Pet Care & Training Blueprint](https://getat.me/templates/pet-groomer-trainer-booking-bio): Macchiato / Mocha layout recipe pairing mobile-van vs salon menus, zero-commission external breed/coat-size intake and vaccination-policy links, obedience packages, 30-minute intro bookings, native client star ratings, live chat, and van or kennel QR cards.
 - [Auto Detail & Wash Blueprint](https://getat.me/templates/auto-detailer-mobile-wash-booking-bio): Monokai / Tokyo layout recipe pairing vehicle-size and condition intake links, mobile water/power and service-area policies, ceramic-coating and paint-correction consult links, maintenance-wash packages, 30-minute consult bookings, native client star ratings, live chat, and rig QR decals.
+- [Handyman & Wash Blueprint](https://getat.me/templates/handyman-pressure-washing-booking-bio): Tomorrow / One layout recipe pairing outbound job-scope and photo-estimate intake links, exterior wash vs interior repair menus, service-radius and exterior water-spigot access notes, seasonal repeat-maintenance inquiry links, 30-minute estimate calls, native client star ratings, live chat, and truck or yard-sign QR codes.
 
 ## Editorial Blog
 

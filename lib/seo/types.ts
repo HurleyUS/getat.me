@@ -29,6 +29,7 @@ export const COMPARISON_SLUGS = [
   "direct-me",
   "allmylinks",
   "liinks",
+  "flowcode",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -48,6 +49,7 @@ export const USE_CASE_SLUGS = [
   "educators-and-tutors",
   "pet-and-animal-pros",
   "auto-and-mobile-pros",
+  "trades-and-home-service-pros",
 ] as const;
 
 export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
@@ -77,6 +79,7 @@ export const TEMPLATE_SLUGS = [
   "tutor-music-teacher-booking-bio",
   "pet-groomer-trainer-booking-bio",
   "auto-detailer-mobile-wash-booking-bio",
+  "handyman-pressure-washing-booking-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];

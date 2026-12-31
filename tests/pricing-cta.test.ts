@@ -473,10 +473,10 @@ describe("PostHog SEO conversion funnel dashboard definition", () => {
     const regex = new RegExp(dashboard.sourcePattern);
     expect(dashboard.sourcePattern.startsWith("^")).toBe(true);
 
-    const EXPECTED_SEO_PAGE_COUNT = 67;
-    expect(COMPARISON_PAGES).toHaveLength(26);
-    expect(USE_CASE_PAGES).toHaveLength(14);
-    expect(TEMPLATE_PAGES).toHaveLength(24);
+    const EXPECTED_SEO_PAGE_COUNT = 70;
+    expect(COMPARISON_PAGES).toHaveLength(27);
+    expect(USE_CASE_PAGES).toHaveLength(15);
+    expect(TEMPLATE_PAGES).toHaveLength(25);
 
     const allSeoSources = [
       SEO_HUB_PAGES.compare.source,

@@ -42,6 +42,8 @@ export const metadata = buildSeoPageMetadata({
     "pet groomer and dog trainer booking link in bio",
     "link in bio for auto and mobile pros",
     "auto detailer and mobile wash booking link in bio",
+    "link in bio for trades and home service pros",
+    "handyman and pressure washing booking link in bio",
   ],
 });
 

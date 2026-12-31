@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "flowcode",
       "liinks",
       "allmylinks",
       "direct-me",
@@ -156,6 +157,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "educators-and-tutors",
       "pet-and-animal-pros",
       "auto-and-mobile-pros",
+      "trades-and-home-service-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -165,6 +167,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "tutor-music-teacher-booking-bio",
       "pet-groomer-trainer-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -283,6 +286,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "flowcode",
       "liinks",
       "allmylinks",
       "direct-me",
@@ -544,6 +548,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "flowcode",
       "liinks",
       "hopp",
       "solo-to",
@@ -558,6 +563,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "event-and-wedding-pros",
       "home-and-design-pros",
       "auto-and-mobile-pros",
+      "trades-and-home-service-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -904,17 +910,19 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Yes. Pair GetAt.Me's built-in QR sharing and Location/Phone/Email templates on Free with Pro's native booking form, live visitor chat, and client testimonials to capture inquiries directly on your page.`,
       },
     ],
-    relatedComparisonSlugs: ["liinks", "carrd", "shorby", "linktree"],
+    relatedComparisonSlugs: ["flowcode", "liinks", "carrd", "shorby", "linktree"],
     relatedUseCaseSlugs: [
       "local-businesses",
       "coaches",
       "pet-and-animal-pros",
       "auto-and-mobile-pros",
+      "trades-and-home-service-pros",
     ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
       "pet-groomer-trainer-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
       "fitness-trainer-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -2049,6 +2057,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "flowcode",
       "liinks",
       "hopp",
       "solo-to",
@@ -3516,11 +3525,162 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. Outbound links to external multi-hour scheduling software, PayPal, Venmo, Cash App, Buy Me a Coffee, or client invoice portals carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
       },
     ],
-    relatedComparisonSlugs: ["carrd", "bio-site", "campsite", "taplink", "linktree", "beacons"],
+    relatedComparisonSlugs: [
+      "flowcode",
+      "carrd",
+      "bio-site",
+      "campsite",
+      "taplink",
+      "linktree",
+      "beacons",
+    ],
     relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses", "auto-and-mobile-pros"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
       "freelancer-portfolio-hub",
+      "auto-detailer-mobile-wash-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "flowcode",
+    path: "/compare/flowcode",
+    source: "compare_flowcode",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Flowcode (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs Flowcode & Flowpage on dynamic QR codes, custom domains, scan analytics, native 30-min bookings, client reviews & Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Flowcode: Client Booking Hub vs QR Code & Flowpage Platform",
+    lead: `Flowcode (flowcode.com) pairs dynamic QR codes with Flowpage (flow.page) mobile landing pages for offline-to-online scan flows, print collateral, vCard downloads, contact-collection forms, and enterprise scan analytics. GetAt.Me starts Free forever with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundles hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, and 30-day analytics on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Flowcode",
+    competitorCategory: "Dynamic QR Code & Flowpage Landing Builder",
+    shortSummary:
+      "Compare Flowcode's dynamic QR codes, Flowpages & scan analytics against GetAt.Me Pro's native bookings, reviews, live chat & concierge DNS.",
+    verdictHeadline: "Choose GetAt.Me for bookings, reviews, live chat & concierge DNS on Pro",
+    verdictBody: `Flowcode (flowcode.com) and Flowpage (flow.page) excel when marketing teams need multi-code dynamic QR campaigns, custom-designed QR artwork, bulk QR generation, vCard downloads, contact-collection forms, CRM integrations, and scan-level attribution across print, TV, or out-of-home collateral (check flowcode.com for current plan terms & pricing). Independent service pros, local trades, consultants, and creators who want one fast mobile hub with built-in downloadable profile QR code sharing Free forever plus client-conversion tools choose GetAt.Me: start Free forever with ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then scale into Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free starter tier with limited dynamic Flowcodes, Flowpages, and scan-analytics caps (check flowcode.com for current plan terms & pricing)",
+    competitorPaidSummary:
+      "Tiered self-serve, team, and enterprise plans scaling code/page counts, scan analytics, CRM integrations & white-labeled domains (check flowcode.com for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Custom redirect & Flowpage subdomains via self-managed CNAME records on eligible paid tiers (check flowcode.com for current plan terms & pricing)",
+    competitorBooking:
+      "Offers Flowpage contact-collection forms and outbound or embedded third-party calendars rather than a built-in native booking form with owner .ics export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Free starter tier with capped Flowcode QR counts, Flowpages, and scan-analytics allowances (check flowcode.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered individual, team, and enterprise subscriptions expanding dynamic QR pools, scan-data ceilings, collaboration seats, and CRM/API workflows (check flowcode.com for current plan terms & pricing)",
+      },
+      {
+        feature: "QR workflow & page layouts",
+        getAtMe: `Built-in downloadable profile QR code for trucks, yard signs, and counters paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Multi-code dynamic QR campaigns, custom-branded QR artwork, bulk QR management, and Flowpage blocks with social icons, embedded media, vCard downloads & lead forms",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never debug registrar records alone",
+        competitor:
+          "Custom redirect & Flowpage subdomains via self-managed CNAME records on eligible paid and enterprise tiers (check flowcode.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Relies on contact-collection lead forms and outbound or embedded third-party scheduling widgets rather than a native booking form with owner .ics export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focuses on scan-to-link routing, contact capture, and direct SMS/phone/email action buttons rather than native client ratings, referral networks, or live chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Dynamic QR scan-time, device, and geo/campaign attribution with CRM data sync and higher scan limits on paid and enterprise plans",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, invoicing, or external booking links across every tier",
+        competitor:
+          "Outbound Flowpage links and embedded tools route to your external apps without bundled native booking management (check flowcode.com for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You run multi-code print, packaging, TV, or out-of-home campaigns that require bulk dynamic QR generation, custom QR artwork, and per-code destination swapping.",
+      "You need campaign-level QR scan attribution, downloadable vCard contact cards, contact-collection forms, and CRM data sync across a multi-seat marketing team.",
+      "You already rely on external scheduling software and want Flowcode's enterprise QR governance rather than native bookings, client ratings, and live chat on one bio hub.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a fast solo or local-business hub starting Free forever with built-in downloadable profile QR code sharing, all ${THEME_COUNT} dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You turn yard-sign, truck-decal, and social visits into booked clients using native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day trends, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, choose from ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Rebuild your Flowpage links with ${LINK_TEMPLATE_COUNT} templates & sections`,
+        description: `Organize your Flowpage social links, service menus, external quote forms, and tap-to-call buttons into collapsible sections with scheduled link windows (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Point bio links & print QR collateral to GetAt.Me and enable Pro",
+        description: `Update your social bio URLs and new print cards from flow.page to GetAt.Me — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Flowcode and Flowpage?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates) and transparently prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Flowcode offers a capped free starter tier and tiered individual, team, and enterprise subscriptions for higher dynamic QR/Flowpage limits and scan analytics (check flowcode.com for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me replace Flowcode's multi-code dynamic QR campaigns, vCards, or CRM sync?",
+        answer:
+          "No. Flowcode (flowcode.com) specializes in managing many dynamic QR codes with custom artwork, bulk print/OOH/TV scan attribution, vCard downloads, contact-collection forms, and CRM integrations. GetAt.Me gives every user one built-in downloadable profile QR code Free forever — focused on converting social and print scans into booked calls via native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Flowcode and GetAt.Me Pro?",
+        answer: `Flowcode supports custom redirect and Flowpage subdomains via self-managed registrar CNAME records on eligible paid tiers and relies on contact forms or embedded external schedulers for appointments (check flowcode.com for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export), while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can local trades and service pros switching from Flowpage keep external estimating and payment links free of fees?",
+        answer:
+          "Yes. Outbound links to external job-intake portals, photo-estimate forms, field-service schedulers, invoicing tools, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: ["bio-site", "taplink", "carrd", "liinks", "linktree", "beacons"],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "trades-and-home-service-pros",
+      "auto-and-mobile-pros",
+      "creators",
+    ],
+    relatedTemplateSlugs: [
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

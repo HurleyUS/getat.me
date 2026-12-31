@@ -111,6 +111,14 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "liinks.com",
   "liinks.app",
   "liinks.io",
+  "flowcode",
+  "flowcode.com",
+  "flowpage",
+  "flow.page",
+  "flowcode.co.uk",
+  "flowcode.io",
+  "flowcode.app",
+  "flowpage.com",
   "mailchimp",
   "substack",
 ];
@@ -574,7 +582,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(26);
-    expect(TEMPLATE_PAGES).toHaveLength(24);
+    expect(COMPARISON_PAGES).toHaveLength(27);
+    expect(TEMPLATE_PAGES).toHaveLength(25);
   });
 });

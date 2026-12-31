@@ -26,7 +26,7 @@ const PRO_PRICE_LABEL = `${PLAN_CATALOG.pro.price.annual} annual (${PLAN_CATALOG
 export const SEO_HUB_OG_SUBTITLES = {
   compare: `Compare GetAt.Me against ${COMPARISON_COUNT} link-in-bio platforms including Linktree, Beacons, Stan Store, Carrd, and Bio Site.`,
   useCases:
-    "See how consultants, coaches, educators, creators, beauty, wedding, fitness, home, pet, auto & local pros turn visits into bookings & reviews.",
+    "See how consultants, coaches, creators, beauty, wedding, fitness, home, pet, auto, trades & local pros turn visits into bookings & reviews.",
   templates: `Explore ${TEMPLATE_COUNT} free bio page blueprints, ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} one-click link templates included free on GetAt.Me.`,
 } as const;
 
@@ -103,10 +103,10 @@ export const SEO_HUB_PAGES: {
     priority: 0.85,
     title: "Link-in-Bio Use Cases for Client Growth",
     description:
-      "Explore how consultants, coaches, educators, creators, beauty, wedding, fitness, home, pet, auto & local pros turn social clicks into clients.",
+      "Explore how consultants, coaches, creators, beauty, wedding, fitness, home, pet, auto, trades & local pros turn social clicks into clients.",
     eyebrow: "Built for Relationships",
     h1: "Link-in-Bio Workflows Built for Client Conversion",
-    lead: `See how consultants, coaches, educators & tutors, freelancers, creators, musicians, podcasters, newsletter writers, beauty & grooming pros, event & wedding pros, fitness & wellness coaches, home & design pros, pet & animal pros, auto & mobile pros, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
+    lead: `See how consultants, coaches, educators & tutors, freelancers, creators, musicians, podcasters, newsletter writers, beauty & grooming pros, event & wedding pros, fitness & wellness coaches, home & design pros, pet & animal pros, auto & mobile pros, trades & home-service pros, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
     faqs: [
       {
         question: "Who gets the highest return from GetAt.Me Pro?",
