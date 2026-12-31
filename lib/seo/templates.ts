@@ -207,6 +207,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedComparisonSlugs: [
       "beacons",
+      "allmylinks",
       "direct-me",
       "hopp",
       "solo-to",
@@ -543,10 +544,12 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "coaches",
       "fitness-and-wellness-coaches",
       "educators-and-tutors",
+      "pet-and-animal-pros",
       "consultants",
     ],
     relatedTemplateSlugs: [
       "tutor-music-teacher-booking-bio",
+      "pet-groomer-trainer-booking-bio",
       "fitness-trainer-booking-bio",
       "consultant-booking-page",
     ],
@@ -644,12 +647,13 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `Yes. Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9–5 booking slots, and ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly booking schedules and appointment payment settings.`,
       },
     ],
-    relatedComparisonSlugs: ["hopp", "taplink", "carrd", "linktree"],
+    relatedComparisonSlugs: ["allmylinks", "hopp", "taplink", "carrd", "linktree"],
     relatedUseCaseSlugs: [
       "local-businesses",
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
       "home-and-design-pros",
+      "pet-and-animal-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
@@ -657,6 +661,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "florist-event-design-booking-bio",
       "personal-chef-catering-booking-bio",
       "tutor-music-teacher-booking-bio",
+      "pet-groomer-trainer-booking-bio",
       "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
@@ -977,6 +982,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: [
       "event-and-wedding-pros",
       "home-and-design-pros",
+      "pet-and-animal-pros",
       "freelancers",
       "creators",
     ],
@@ -984,6 +990,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "wedding-planner-booking-bio",
       "florist-event-design-booking-bio",
       "interior-designer-staging-booking-bio",
+      "pet-groomer-trainer-booking-bio",
       "freelancer-portfolio-hub",
       "creator-media-kit-bio",
     ],
@@ -1200,6 +1207,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "nail-tech-lash-studio-booking-bio",
       "esthetician-medspa-booking-bio",
       "tattoo-artist-booking-bio",
+      "pet-groomer-trainer-booking-bio",
       "local-service-booking-hub",
       "fitness-trainer-booking-bio",
     ],
@@ -2404,6 +2412,117 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "pet-groomer-trainer-booking-bio",
+    path: "/templates/pet-groomer-trainer-booking-bio",
+    source: "template_pet_groomer_trainer_booking",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Pet Groomer & Dog Trainer Booking Bio Template",
+    description:
+      "Free dark-mode link-in-bio blueprint for pet groomers & dog trainers: breed intake links, mobile van vs salon bookings, obedience & reviews.",
+    eyebrow: "Setup Blueprint · Pet Care & Training",
+    h1: "Pet Groomer & Dog Trainer Booking Link-in-Bio Blueprint",
+    lead: `Independent pet groomers, mobile grooming vans, certified dog trainers, and local pet-care professionals need a specialized hub that goes far beyond a generic local-shop link list. Pair the Macchiato or Mocha dark theme with collapsible mobile-van vs salon service menus, zero-commission external breed and coat-size intake links, vaccination and vet-record policy URLs, puppy-obedience package inquiry links, printable van-door or kennel QR cards, native 30-minute intro bookings, native client star ratings & written testimonials, live chat, and Pro concierge custom domain setup (${PRO_PRICE_LABEL}).`,
+    shortName: "Pet Care & Training Blueprint",
+    shortSummary:
+      "Pair mobile van vs salon booking, breed & vaccine intake links, obedience packages, 30-min intros, ratings & live chat on one URL.",
+    bestFor: "Independent pet groomers, mobile grooming vans, dog trainers & pet pros",
+    primaryTheme: "macchiato",
+    alternateTheme: "mocha",
+    mockHandle: "@coat_and_paw",
+    mockHeadline: "Mobile Groomer & Dog Trainer",
+    mockBio: "Mobile van & studio · Breed intake · Obedience packages",
+    mockLinks: [
+      "Book 30-Min Groom/Train Intro",
+      "Breed, Coat & Vaccine Intake",
+      "Mobile Van vs Salon & Packages",
+    ],
+    mockHighlightPill: "Pro · Intro Slots & Reviews",
+    recommendedLinkTemplateIds: ["instagram", "location", "phone", "website", "calendly", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Macchiato or Mocha Pet-Care Header + Van & Kennel QR Card",
+        description: `Upload a clean before-and-after grooming or training session banner and apply Macchiato or Mocha (all ${THEME_COUNT} dark themes included Free) with a printable QR code for mobile grooming vans, collar tags, reception counters, and vet-clinic bulletin boards.`,
+        tier: "free",
+      },
+      {
+        title: "Mobile Van Service Zones, Salon Directions & Seasonal Windows",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates for Instagram grooming reels, Google Maps salon directions, tap-to-call phone numbers, mobile-van service-radius maps, and scheduled publish/unpublish links for holiday grooming slots or puppy-class cohorts.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Breed Intake, Vaccine Policy & Obedience Links",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Mobile Van vs Salon Grooming Menus, Obedience & Puppy-Socialization Packages, External Breed/Coat-Size Intake Forms, Vaccination & Vet-Record Policies, and zero-commission Venmo or grooming-software payment links.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Meet-and-Greet & Training Intro Form",
+        description:
+          "Capture 30-minute grooming consultations, puppy-training discovery calls, or new-client meet-and-greet requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while linking full multi-hour breed grooming appointments and recurring training series to your dedicated external scheduler with zero GetAt.Me commission.",
+        tier: "pro",
+      },
+      {
+        title: "Pet-Parent Ratings, Local Vet/Pro Referrals, Live Chat & Domain",
+        description:
+          "Showcase native client star ratings & written testimonials from pet parents, cross-refer trusted local veterinarians, pet photographers, walkers, and boarders via the client referral network, answer general breed-availability or service-zone questions in open live visitor chat (keeping vet records, vaccination certificates, bite-history waivers, home-access/gate/alarm codes, and emergency-vet phone numbers strictly in your external intake portal), track 30-day clicks, and launch your domain (such as coat-and-paw.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Weekend & Evening Intro Hours, Payment Settings & Badges",
+        description:
+          "Open early-morning, evening, or Saturday pet-parent intro windows with custom weekly availability, configure appointment payment settings, publish rich seasonal coat-care or training-tip posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your pet-care handle free and apply Macchiato or Mocha",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your grooming studio or mobile van cover banner, and choose Macchiato or Mocha from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Mobile vs Salon Menus, Breed/Vaccine Intake & Obedience Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled holiday or class-cohort links to organize mobile-van vs salon menus, obedience packages, zero-commission Venmo or payment URLs, and your external breed/coat-size intake and vaccination-policy portal — then print your free van or desk QR card.`,
+      },
+      {
+        title: "Activate Pro intro bookings, pet-parent ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute groom/train intro requests with .ics export, feature native client star ratings & written testimonials, cross-refer trusted local vets and pet photographers, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Where should pet groomers and dog trainers collect vaccination records, vet info, bite waivers, and home-access codes?",
+        answer:
+          "Keep rabies and bordetella vaccination certificates, veterinary medical records, behavioral or bite-history intakes, signed grooming/boarding liability waivers, home-access/gate/alarm codes, and emergency-vet phone numbers strictly inside your dedicated external grooming software or client intake portal — never in GetAt.Me open live visitor chat or native booking notes. GetAt.Me is not veterinary or medical-record software, and outbound links to your intake forms and policy pages carry zero GetAt.Me commission across every tier.",
+      },
+      {
+        question:
+          "How does this blueprint differ from a generic local-service bio page for mobile vans, salons, and trainers?",
+        answer: `Unlike a generic local storefront list, this blueprint structures collapsible sections specifically for breed and coat-size intake links, vaccination and matted-coat policies, mobile grooming van service zones vs salon directions, and obedience or puppy-training packages — paired with scheduled publish/unpublish windows for holiday grooming rush or class start dates, all ${THEME_COUNT} dark themes, and unlimited links starting on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}).`,
+      },
+      {
+        question:
+          "How do GetAt.Me Pro 30-minute slots work alongside multi-hour grooming sessions and external payments?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes native 30-minute Monday–Friday 9:00 AM–5:00 PM booking slots with owner .ics export — ideal for new-client phone consults, coat assessments, or trainer discovery calls — while longer breed grooming blocks, mobile route schedulers, and Venmo, PayPal, or third-party deposit links stay outbound with zero GetAt.Me commission. ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly evening and weekend schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["allmylinks", "taplink", "linktree"],
+    relatedUseCaseSlugs: [
+      "pet-and-animal-pros",
+      "local-businesses",
+      "beauty-and-grooming-pros",
+      "coaches",
+    ],
+    relatedTemplateSlugs: [
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
+      "coach-discovery-call-bio",
+      "hair-stylist-salon-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
 ] as const;
 

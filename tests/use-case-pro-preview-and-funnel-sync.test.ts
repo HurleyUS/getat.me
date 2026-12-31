@@ -104,6 +104,13 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "direct.me",
   "direct-me",
   "directme",
+  "allmylinks",
+  "allmylinks.com",
+  "all-my-links",
+  "all my links",
+  "allmylinks.club",
+  "getallmylinks",
+  "getallmylinks.com",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -306,6 +313,23 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12
     expect(educatorsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(educatorsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
+    // Pet & animal pros vertical profile checks
+    const petProsProfile = getUseCaseProPreviewProfile("pet-and-animal-pros");
+    expect(petProsProfile.slug).toBe("pet-and-animal-pros");
+    expect(petProsProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(petProsProfile.sampleHandle).toBe("getat.me/sample_petpro");
+    expect(petProsProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(petProsProfile.sampleCustomDomain).toBe("pet-care-pros.example");
+    expect(petProsProfile.sampleCustomDomain.length).toBeLessThanOrEqual(24);
+    expect(petProsProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(petProsProfile.reviewQuote.length).toBeLessThanOrEqual(95);
+    expect(petProsProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(petProsProfile.reviewAttribution.toLowerCase()).toContain("pet parent");
+    expect(petProsProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(petProsProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(petProsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(petProsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
       useCaseSlug: "consultants",
@@ -472,6 +496,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_tutor_studio_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "pet-and-animal-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ petParentEmail: "pet-parent@example.com", gateCode: "9876#" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "pet-and-animal-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_pet_grooming_handle" } as object),
       }),
     ).toBe(true);
 
@@ -664,6 +712,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "pet-and-animal-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "pet-and-animal-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -717,8 +787,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(24);
-    expect(TEMPLATE_PAGES).toHaveLength(22);
+    expect(COMPARISON_PAGES).toHaveLength(25);
+    expect(TEMPLATE_PAGES).toHaveLength(23);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -844,7 +914,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("61 static SEO");
+    expect(dashboard.dashboard.description).toContain("64 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -922,25 +992,28 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "61 static",
-      "Use-case silo (13)",
+      "64 static",
+      "Use-case silo (14)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
       "use_case_home_and_design_pros",
       "use_case_educators_and_tutors",
+      "use_case_pet_and_animal_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
       "compare_solo_to",
       "compare_hopp",
       "compare_direct_me",
+      "compare_allmylinks",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
       "template_interior_designer_staging_booking",
       "template_personal_chef_catering_booking",
       "template_tutor_music_teacher_booking",
+      "template_pet_groomer_trainer_booking",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

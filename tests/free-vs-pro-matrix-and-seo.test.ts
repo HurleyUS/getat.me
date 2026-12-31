@@ -113,6 +113,13 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "direct.me",
   "direct-me",
   "directme",
+  "allmylinks",
+  "allmylinks.com",
+  "all-my-links",
+  "all my links",
+  "allmylinks.club",
+  "getallmylinks",
+  "getallmylinks.com",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1086,12 +1093,14 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "solo-to",
       "hopp",
       "direct-me",
+      "allmylinks",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "tutor-music-teacher-booking-bio",
+      "pet-groomer-trainer-booking-bio",
       "__proto__",
       "constructor",
       "",
@@ -1978,6 +1987,169 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     ).toBe(true);
 
     expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "allmylinks",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "allmylinks_matrix_secret",
+          email: "allmylinks-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "allmylinks",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@allmylinks_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "pet-groomer-trainer-booking-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "petgroomer_matrix_secret", email: "petgroomer@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "pet-groomer-trainer-booking-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@petgroomer_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "pet-and-animal-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "petpros_matrix_secret", email: "petpros@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "pet-and-animal-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@petpros_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across allmylinks / pet-groomer-trainer / pet-and-animal-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "allmylinks",
+        useCaseSlug: "pet-and-animal-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "pet-groomer-trainer-booking-bio",
+        comparisonSlug: "allmylinks",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "pet-and-animal-pros",
+        templateSlug: "pet-groomer-trainer-booking-bio",
+        focus: "all",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "allmylinks",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "allmylinks_checklist_secret",
+          email: "allmylinks-creator@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "allmylinks",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@allmylinks_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "pet-groomer-trainer-booking-bio",
+        themeSlug: "macchiato",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "pet_studio_secret_handle",
+          email: "groomer@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "pet-groomer-trainer-booking-bio",
+        themeSlug: "mocha",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@pet_private_draft", domain: "secret-coatpaw.example" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
       trackMigrationChecklistInteracted({
         competitor: "pensight",
         action: "step_toggled",
@@ -2656,6 +2828,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "allmylinks",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "allmylinks",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "pet-groomer-trainer-booking-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "pet-groomer-trainer-booking-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "pet-and-animal-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "pet-and-animal-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -2804,6 +3048,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("lessons@example.com");
     expect(serialized).not.toContain("tutor_private_draft");
     expect(serialized).not.toContain("secret-cadence.example");
+    expect(serialized).not.toContain("allmylinks_matrix_secret");
+    expect(serialized).not.toContain("allmylinks-switcher@example.com");
+    expect(serialized).not.toContain("allmylinks_matrix_draft");
+    expect(serialized).not.toContain("petgroomer_matrix_secret");
+    expect(serialized).not.toContain("petgroomer@example.com");
+    expect(serialized).not.toContain("petgroomer_matrix_draft");
+    expect(serialized).not.toContain("petpros_matrix_secret");
+    expect(serialized).not.toContain("petpros@example.com");
+    expect(serialized).not.toContain("petpros_matrix_draft");
+    expect(serialized).not.toContain("allmylinks_checklist_secret");
+    expect(serialized).not.toContain("allmylinks-creator@example.com");
+    expect(serialized).not.toContain("allmylinks_draft");
+    expect(serialized).not.toContain("pet_studio_secret_handle");
+    expect(serialized).not.toContain("groomer@example.com");
+    expect(serialized).not.toContain("pet_private_draft");
+    expect(serialized).not.toContain("secret-coatpaw.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -2988,9 +3248,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(24);
-    expect(USE_CASE_PAGES).toHaveLength(12);
-    expect(TEMPLATE_PAGES).toHaveLength(22);
+    expect(COMPARISON_PAGES).toHaveLength(25);
+    expect(USE_CASE_PAGES).toHaveLength(13);
+    expect(TEMPLATE_PAGES).toHaveLength(23);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -3002,9 +3262,11 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("zaap");
     expect(compareOgParams().map((p) => p.slug)).toContain("komi");
     expect(compareOgParams().map((p) => p.slug)).toContain("solo-to");
+    expect(compareOgParams().map((p) => p.slug)).toContain("allmylinks");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("pet-and-animal-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -3019,6 +3281,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "massage-therapist-wellness-booking-bio",
     );
+    expect(templateOgParams().map((p) => p.slug)).toContain("pet-groomer-trainer-booking-bio");
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -4492,6 +4755,222 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(pensight?.relatedUseCaseSlugs).toContain("educators-and-tutors");
     expect(getComparisonBySlug("zaap")?.relatedUseCaseSlugs).toContain("educators-and-tutors");
 
+    // /compare/allmylinks truthfulness, anti-conflation, zero invented 3p $ prices, bounds & cross-links
+    const allmylinks = getComparisonBySlug("allmylinks");
+    expect(allmylinks).not.toBeNull();
+    expect(allmylinks?.source).toBe("compare_allmylinks");
+    expect(allmylinks?.competitorName).toBe("AllMyLinks");
+    expect(allmylinks?.isDiscontinued).toBeUndefined();
+    expect(allmylinks?.migrationSteps).toHaveLength(3);
+    expect(allmylinks?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(allmylinks?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(allmylinks?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${allmylinks?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const allmylinksRaw = JSON.stringify(allmylinks);
+    const allmylinksLower = allmylinksRaw.toLowerCase();
+    expect(allmylinksLower).toContain("allmylinks.com");
+    expect(allmylinksLower).toContain("social icons");
+    expect(allmylinksLower).toContain("cname");
+    expect(allmylinksLower).toContain("qr code");
+    expect(allmylinksLower).not.toContain("allmylinks.club");
+    expect(allmylinksLower).not.toContain("getallmylinks");
+    expect(allmylinksLower).not.toContain("pro embeds");
+    expect(allmylinksLower).not.toContain("featured embeds");
+    expect(allmylinksLower).not.toContain("verified client reviews");
+    expect(allmylinksRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(allmylinksRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(allmylinksLower).not.toContain(excluded);
+    }
+    for (const match of allmylinksRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in allmylinks`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "bio-link",
+      "direct-me",
+      "solo-to",
+      "lnk-bio",
+      "linktree",
+      "beacons",
+    ] as const) {
+      expect(allmylinks?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("allmylinks");
+    }
+    for (const ucSlug of [
+      "creators",
+      "freelancers",
+      "local-businesses",
+      "pet-and-animal-pros",
+    ] as const) {
+      expect(allmylinks?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("allmylinks");
+    }
+    for (const tplSlug of [
+      "creator-media-kit-bio",
+      "local-service-booking-hub",
+      "pet-groomer-trainer-booking-bio",
+    ] as const) {
+      expect(allmylinks?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("allmylinks");
+    }
+
+    // /templates/pet-groomer-trainer-booking-bio budgets, domain, pet-care safety boundaries & cross-links
+    const petTpl = getTemplateBySlug("pet-groomer-trainer-booking-bio");
+    expect(petTpl).not.toBeNull();
+    expect(petTpl?.source).toBe("template_pet_groomer_trainer_booking");
+    expect(petTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(petTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(petTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(petTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(petTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(petTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(petTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of petTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(petTpl?.mockHighlightPill).toBe("Pro · Intro Slots & Reviews");
+    expect(petTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(petTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${petTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(petTpl?.primaryTheme).toBe("macchiato");
+    expect(petTpl?.alternateTheme).toBe("mocha");
+    expect(petTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of petTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const petPreviewDomain = formatPreviewCustomDomain(petTpl?.mockHandle ?? "");
+    expect(petPreviewDomain).toBe("coat-and-paw.example");
+    expect(validateCustomDomain(petPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "coat-and-paw.example",
+    });
+
+    const petTplRaw = JSON.stringify(petTpl);
+    const petTplLower = petTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "hipaa-compliant",
+      "hipaa compliant",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(petTplLower).not.toContain(forbidden);
+    }
+    expect(petTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(petTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(petTplLower).toContain("breed");
+    expect(petTplLower).toContain("vaccination");
+    expect(petTplLower).toContain("mobile");
+    expect(petTplLower).toContain("obedience");
+    expect(petTplLower).toContain("home-access/gate/alarm codes");
+    expect(petTplLower).toContain("emergency-vet phone numbers");
+    expect(petTplLower).toContain("coat-and-paw.example");
+    expect(petTplLower).toContain("badge applications");
+    for (const compSlug of ["allmylinks", "taplink", "linktree"] as const) {
+      expect(petTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "pet-groomer-trainer-booking-bio",
+      );
+    }
+    for (const ucSlug of [
+      "pet-and-animal-pros",
+      "local-businesses",
+      "beauty-and-grooming-pros",
+      "coaches",
+    ] as const) {
+      expect(petTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "pet-groomer-trainer-booking-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
+      "coach-discovery-call-bio",
+      "hair-stylist-salon-booking-bio",
+    ] as const) {
+      expect(petTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "pet-groomer-trainer-booking-bio",
+      );
+    }
+
+    // /use-cases/pet-and-animal-pros vertical hub cross-links, pet-care safety boundaries & budgets
+    const petUc = getUseCaseBySlug("pet-and-animal-pros");
+    expect(petUc).not.toBeNull();
+    expect(petUc?.source).toBe("use_case_pet_and_animal_pros");
+    expect(petUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(petUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(petUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${petUc?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const petUcRaw = JSON.stringify(petUc);
+    const petUcLower = petUcRaw.toLowerCase();
+    expect(petUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(petUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "hipaa-compliant",
+      "hipaa compliant",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "monarch",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(petUcLower).not.toContain(forbidden);
+    }
+    expect(petUcLower).toContain("pet-care-pros.example");
+    expect(petUcLower).toContain("home-access/gate/alarm codes");
+    expect(petUcLower).toContain("emergency-vet phone numbers");
+
+    const expectedPetTemplates = [
+      "pet-groomer-trainer-booking-bio",
+      "local-service-booking-hub",
+      "photographer-booking-portfolio",
+      "coach-discovery-call-bio",
+    ] as const;
+    for (const tplSlug of expectedPetTemplates) {
+      expect(petUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain("pet-and-animal-pros");
+    }
+    for (const relUcSlug of [
+      "local-businesses",
+      "beauty-and-grooming-pros",
+      "coaches",
+      "freelancers",
+    ] as const) {
+      expect(petUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain("pet-and-animal-pros");
+    }
+    for (const compSlug of ["allmylinks", "bio-site", "taplink", "linktree"] as const) {
+      expect(petUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain("pet-and-animal-pros");
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -4510,11 +4989,13 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "solo-to" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "hopp" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "direct-me" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "allmylinks" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "home-and-design-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "educators-and-tutors" }) }),
+      await UseCaseOgImage({ params: Promise.resolve({ slug: "pet-and-animal-pros" }) }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
       }),
@@ -4553,6 +5034,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "tutor-music-teacher-booking-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "pet-groomer-trainer-booking-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -4643,7 +5127,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("61 static SEO");
+    expect(dashboard.dashboard.description).toContain("64 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -4688,14 +5172,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("12 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("13 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 12 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 13 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 24 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 22 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 12 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 25 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 23 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 13 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -4760,9 +5244,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "61 static",
-      "(61 Pages)",
-      "Compare silo (25)",
+      "64 static",
+      "(64 Pages)",
+      "Compare silo (26)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -4776,13 +5260,15 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_solo_to",
       "compare_hopp",
       "compare_direct_me",
-      "Use-case silo (13)",
+      "compare_allmylinks",
+      "Use-case silo (14)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
       "use_case_home_and_design_pros",
       "use_case_educators_and_tutors",
-      "Template silo (23)",
+      "use_case_pet_and_animal_pros",
+      "Template silo (24)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -4796,6 +5282,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_interior_designer_staging_booking",
       "template_personal_chef_catering_booking",
       "template_tutor_music_teacher_booking",
+      "template_pet_groomer_trainer_booking",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -4852,9 +5339,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 24 `/compare/[slug]`");
-    expect(section2c).toContain("all 22 `/templates/[slug]`");
-    expect(section2c).toContain("all 12 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 12 use-case pages");
+    expect(section2c).toContain("all 25 `/compare/[slug]`");
+    expect(section2c).toContain("all 23 `/templates/[slug]`");
+    expect(section2c).toContain("all 13 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 13 use-case pages");
   });
 });

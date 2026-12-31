@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "allmylinks",
       "direct-me",
       "hopp",
       "solo-to",
@@ -152,6 +153,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "fitness-and-wellness-coaches",
       "home-and-design-pros",
       "educators-and-tutors",
+      "pet-and-animal-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -159,6 +161,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "dj-event-booking-bio",
       "personal-chef-catering-booking-bio",
       "tutor-music-teacher-booking-bio",
+      "pet-groomer-trainer-booking-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -277,6 +280,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "allmylinks",
       "direct-me",
       "hopp",
       "komi",
@@ -657,7 +661,15 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Choose GetAt.Me ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}), which removes the ${FREE_LINK_LIMIT}-link Free cap without paying for full Pro conversion tools until you need them.`,
       },
     ],
-    relatedComparisonSlugs: ["direct-me", "solo-to", "linktree", "lnk-bio", "bento", "campsite"],
+    relatedComparisonSlugs: [
+      "allmylinks",
+      "direct-me",
+      "solo-to",
+      "linktree",
+      "lnk-bio",
+      "bento",
+      "campsite",
+    ],
     relatedUseCaseSlugs: ["creators", "freelancers"],
     relatedTemplateSlugs: ["creator-media-kit-bio", "musician-artist-epk"],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -880,8 +892,12 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: ["carrd", "shorby", "linktree"],
-    relatedUseCaseSlugs: ["local-businesses", "coaches"],
-    relatedTemplateSlugs: ["local-service-booking-hub", "fitness-trainer-booking-bio"],
+    relatedUseCaseSlugs: ["local-businesses", "coaches", "pet-and-animal-pros"],
+    relatedTemplateSlugs: [
+      "local-service-booking-hub",
+      "pet-groomer-trainer-booking-bio",
+      "fitness-trainer-booking-bio",
+    ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
   },
   {
@@ -1735,7 +1751,15 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
         answer: `Beyond outbound link buttons, GetAt.Me Pro (${PRO_PRICE_LABEL}) gives service pros and creators a native 30-minute booking form (default Mon–Fri 9–5 + owner .ics calendar export), client star ratings & written testimonials, a client referral network, and real-time visitor messaging on one mobile-first page.`,
       },
     ],
-    relatedComparisonSlugs: ["direct-me", "hopp", "solo-to", "bio-link", "linktree", "taplink"],
+    relatedComparisonSlugs: [
+      "allmylinks",
+      "direct-me",
+      "hopp",
+      "solo-to",
+      "bio-link",
+      "linktree",
+      "taplink",
+    ],
     relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses"],
     relatedTemplateSlugs: [
       "creator-media-kit-bio",
@@ -2013,6 +2037,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
       "home-and-design-pros",
+      "pet-and-animal-pros",
     ],
     relatedTemplateSlugs: [
       "wedding-planner-booking-bio",
@@ -2876,6 +2901,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "allmylinks",
       "direct-me",
       "hopp",
       "bio-link",
@@ -3175,7 +3201,15 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "No. GetAt.Me charges zero platform commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external booking and checkout URLs across Free, Premium, Pro, and ProMax — so you keep 100% of every client payment beyond your external processor's standard fees.",
       },
     ],
-    relatedComparisonSlugs: ["bio-link", "solo-to", "hopp", "lnk-bio", "linktree", "beacons"],
+    relatedComparisonSlugs: [
+      "allmylinks",
+      "bio-link",
+      "solo-to",
+      "hopp",
+      "lnk-bio",
+      "linktree",
+      "beacons",
+    ],
     relatedUseCaseSlugs: [
       "creators",
       "freelancers",
@@ -3186,6 +3220,143 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "creator-media-kit-bio",
       "musician-artist-epk",
       "tutor-music-teacher-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "allmylinks",
+    path: "/compare/allmylinks",
+    source: "compare_allmylinks",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs AllMyLinks (2026): Comparison",
+    description:
+      "Compare GetAt.Me vs AllMyLinks on profile links, themes, QR codes, custom domains, native bookings, reviews, live chat & flat Pro pricing.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs AllMyLinks: Client Booking Hub vs Free Link Directory",
+    lead: `AllMyLinks (allmylinks.com) is a predominantly free, ad-free link-in-bio hub built around outbound profile links, social icons, section dividers, visual/dark styling, customizable QR codes, basic view and click stats, verified creator badges, and self-managed registrar CNAME custom domains. GetAt.Me focuses on turning bio clicks into booked clients: start Free forever with ${THEME_COUNT} dark themes and ${LINK_TEMPLATE_COUNT} templates, and unlock hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics export, native client star ratings & written testimonials, partner referrals, open live visitor chat, and 30-day analytics on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "AllMyLinks",
+    competitorCategory: "Free Link-in-Bio & Social Icon Directory",
+    shortSummary:
+      "Compare AllMyLinks' free link directory, social icons, QR codes & CNAME domains against GetAt.Me Pro's bookings, reviews & live chat.",
+    verdictHeadline:
+      "Choose GetAt.Me for concierge DNS, native bookings, client reviews & live chat",
+    verdictBody: `AllMyLinks (allmylinks.com) is well suited for creators who mainly want a free, ad-free outbound link list with social icons, section dividers, visual/dark profile themes, customizable QR codes, basic click stats, verified creator badges via linked verified social accounts, optional 18+ link separation, and DIY custom domains via manual registrar CNAME records (check allmylinks.com for current plan terms & features). Consultants, local service businesses, pet-care pros, freelancers, and creators who want their bio link to convert visitors into booked clients choose GetAt.Me: start Free forever with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled publish/unpublish link windows, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates, then scale into flat Pro pricing (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings with owner .ics export, native client star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Predominantly free, ad-free creator profile with outbound links, social icons, visual styling, QR codes, basic stats & 18+ link separation (check allmylinks.com)",
+    competitorPaidSummary:
+      "Focuses on its free core link directory without a published multi-tier client booking suite (check allmylinks.com for current plan terms & features)",
+    competitorCustomDomain:
+      "Self-managed custom domain or subdomain via manual registrar CNAME records (or Cloudflare root CNAME flattening; check allmylinks.com)",
+    competitorBooking:
+      "Outbound links to third-party booking tools rather than a native on-page time-slot picker with owner .ics calendar export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, collapsible sections, ${THEME_COUNT} dark themes, scheduled links & printable QR sharing`,
+        competitor:
+          "Predominantly free, ad-free profile with outbound links, social icons, section dividers, customizable QR codes & visual/dark styling (check allmylinks.com)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Centered on a free link-aggregation hub rather than a tiered client-conversion suite (check allmylinks.com for current plan terms & features)",
+      },
+      {
+        feature: "Profile links, themes & QR sharing",
+        getAtMe: `All ${THEME_COUNT} built-in dark themes, ${LINK_TEMPLATE_COUNT} one-click Social/Music/Business/Payment templates, collapsible sections, scheduled link windows & printable QR sharing`,
+        competitor:
+          "Outbound profile link cards, social icons, section dividers, dark/visual profile themes, customizable QR codes & optional 18+ link separation",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Self-managed custom domain or subdomain via manual registrar CNAME records or Cloudflare root CNAME flattening (check allmylinks.com)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Included on GetAt.Me Pro (default Mon–Fri 9–5 30-min slots + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "No bundled native appointment slot form — relies on outbound links to external scheduling tools",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client star ratings & written testimonials, client/partner referral network & open live visitor chat directly on GetAt.Me Pro",
+        competitor:
+          "Outbound link directory without native on-page client star ratings, partner referral networks, or open live visitor chat",
+      },
+      {
+        feature: "Analytics & profile badges",
+        getAtMe:
+          "Basic totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Basic profile view and link click stats plus verified creator badges tied to linked verified social accounts (check allmylinks.com)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, or external booking and checkout links across every tier",
+        competitor:
+          "Routes visitors directly to external creator, tip, or store URLs (check allmylinks.com for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You only need a free, ad-free list of outbound profile links and social icons with section dividers, basic click stats, and optional 18+ link separation.",
+      "You are comfortable managing your own registrar CNAME records (or Cloudflare root CNAME flattening) and prefer sending visitors to separate third-party booking tools.",
+      "You already link verified social accounts for AllMyLinks' creator badge and do not need on-page booking forms, client star ratings, partner referrals, or live visitor chat.",
+    ],
+    chooseGetAtMePoints: [
+      `You want a fast, client-ready dark hub starting Free forever with all ${THEME_COUNT} built-in dark themes, collapsible offer sections, scheduled publish/unpublish link windows, printable QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside native 30-minute weekday bookings with owner .ics calendar export.`,
+      "You win clients through trust and fast answers — pairing native client star ratings & written testimonials, a partner referral network, open live visitor chat, 30-day daily analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and choose a dark theme",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, upload your avatar and cover banner, and choose from ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: `Organize your links & offers with ${LINK_TEMPLATE_COUNT} templates`,
+        description: `Group your AllMyLinks URLs and social icons into clean collapsible sections using GetAt.Me's one-click Social, Music, Business, and Payment templates plus scheduled link windows (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap your allmylinks.com bio URL and activate Pro tools",
+        description: `Replace your allmylinks.com bio URL and printed QR codes across Instagram, TikTok, YouTube, X, and LinkedIn — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to AllMyLinks?",
+        answer: `AllMyLinks (allmylinks.com) centers on a predominantly free, ad-free outbound link directory (check allmylinks.com for current plan terms & features). GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, QR sharing, and ${LINK_TEMPLATE_COUNT} one-click templates) and transparently prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (bundling concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, live chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}.`,
+      },
+      {
+        question: "How do custom domains compare between AllMyLinks and GetAt.Me Pro?",
+        answer: `AllMyLinks supports custom domains or subdomains through self-managed registrar CNAME records (or Cloudflare root CNAME flattening; check allmylinks.com for current domain instructions). GetAt.Me Pro (${PRO_PRICE_LABEL}) and ProMax (${PROMAX_PRICE_LABEL}) include hands-on concierge custom domain DNS setup so you never have to debug registrar records alone while keeping every bio link and QR code on your brand domain.`,
+      },
+      {
+        question:
+          "What client conversion tools does GetAt.Me Pro include that AllMyLinks does not?",
+        answer: `Whereas AllMyLinks focuses on outbound links, social icons, visual themes, QR codes, and basic click counts, GetAt.Me Pro (${PRO_PRICE_LABEL}) adds a native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics calendar export), native client star ratings & written testimonials, a client/partner referral network, open live visitor chat, and 30-day daily analytics — while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly booking schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question: "Does GetAt.Me charge commissions on outbound payment or booking links?",
+        answer:
+          "No. Outbound links to PayPal, Venmo, Cash App, Buy Me a Coffee, external scheduling apps, and third-party checkout pages carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: ["bio-link", "direct-me", "solo-to", "lnk-bio", "linktree", "beacons"],
+    relatedUseCaseSlugs: ["creators", "freelancers", "local-businesses", "pet-and-animal-pros"],
+    relatedTemplateSlugs: [
+      "creator-media-kit-bio",
+      "local-service-booking-hub",
+      "pet-groomer-trainer-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

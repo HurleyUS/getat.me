@@ -22,7 +22,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 
 ## Platform Comparisons
 
-- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix across 24 link-in-bio platforms, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
+- [Compare Hub](https://getat.me/compare): At-a-glance comparison matrix across 25 link-in-bio platforms, interactive handle and Pro capability preview, Creator Tool-Consolidation & Savings Calculator, and head-to-head guides.
 - [GetAt.Me vs Linktree](https://getat.me/compare/linktree): Native bookings, concierge custom domains, reviews, live messaging, and Pro pricing vs Linktree.
 - [GetAt.Me vs Beacons](https://getat.me/compare/beacons): Flat Pro pricing with no platform seller cut vs Beacons' tiered creator suite.
 - [GetAt.Me vs Stan Store](https://getat.me/compare/stan-store): Permanent Free plan and accessible custom domain vs Stan Store's trial-only storefront.
@@ -47,6 +47,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [GetAt.Me vs Solo.to](https://getat.me/compare/solo-to): Comparing Solo.to's link-in-bio page builder with media embeds, analytics, and ad-pixel tools against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 - [GetAt.Me vs Hopp](https://getat.me/compare/hopp): Comparing Hopp by Wix's link-in-bio page builder, URL shortener, custom domain microsite, promos, and pre-roll tools against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 - [GetAt.Me vs Direct.me](https://getat.me/compare/direct-me): Comparing Direct.me's minimalist link-in-bio tiles, clickable tag pills, scheduling, app deep linking, QR codes, short links, and media kit against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
+- [GetAt.Me vs AllMyLinks](https://getat.me/compare/allmylinks): Comparing AllMyLinks' free, ad-free profile link directory, social icons, section dividers, visual styling, QR codes, basic stats, and manual CNAME custom domains against GetAt.Me's permanent Free plan, flat Pro pricing with concierge custom domains, 30-minute bookings, client star ratings, partner referrals, and open live visitor chat.
 
 ## Use Cases
 
@@ -63,10 +64,11 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [For Fitness & Wellness Coaches](https://getat.me/use-cases/fitness-and-wellness-coaches): Unite personal trainer, wellness coach, massage, and holistic skincare menus with gym and studio QR cards, native 30-minute intro bookings, client star ratings, partner referrals, and live chat.
 - [For Home & Design Pros](https://getat.me/use-cases/home-and-design-pros): Unite interior designer, home stager, real estate agent, architectural photographer, and local home-service portfolios with open-house QR cards, native 30-minute consult bookings, client star ratings, partner referrals, and live chat.
 - [For Educators & Tutors](https://getat.me/use-cases/educators-and-tutors): Unite private tutor, test-prep instructor, language coach, and private music teacher lesson hubs with recital and studio QR cards, native 30-minute parent or adult-learner trial-lesson bookings, client star ratings, partner referrals, and live chat.
+- [For Pet & Animal Pros](https://getat.me/use-cases/pet-and-animal-pros): Unite pet groomer, mobile grooming van, dog trainer, and pet photographer hubs with van and kennel QR cards, external breed and vaccination intake links, native 30-minute intro bookings, client star ratings, local partner referrals, and live chat.
 
 ## Templates & Setup Blueprints
 
-- [Templates Hub](https://getat.me/templates): 22 curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
+- [Templates Hub](https://getat.me/templates): 23 curated bio page setup blueprints, an interactive Free vs Pro plan comparison matrix, all 9 built-in dark themes, and all 23 one-click link templates.
 - [Consultant Booking Blueprint](https://getat.me/templates/consultant-booking-page): Mocha / Tokyo layout recipe for discovery-call booking, client reviews, and custom domain.
 - [Creator Bio Hub Blueprint](https://getat.me/templates/creator-media-kit-bio): Dracula / Frappe layout recipe for social channels, tip jars, scheduled drops, and 30-day analytics.
 - [Freelancer Portfolio Blueprint](https://getat.me/templates/freelancer-portfolio-hub): One / Macchiato layout recipe for case studies, reviews, live project chat, and scoping calls.
@@ -89,6 +91,7 @@ GetAt.Me turns a single personal URL (`getat.me/<handle>`) or custom domain into
 - [Interior & Staging Blueprint](https://getat.me/templates/interior-designer-staging-booking-bio): Mocha / Rosepine layout recipe pairing room-by-room portfolio lookbooks, collapsible home-staging vs full-service interior design packages, trade and vendor moodboard links, process FAQs, 30-minute project discovery bookings, native client star ratings, live chat, and showhouse QR cards.
 - [Chef & Catering Blueprint](https://getat.me/templates/personal-chef-catering-booking-bio): Rosepine / Tomorrow layout recipe pairing seasonal sample menus, collapsible weekly meal-prep vs private dinner packages, zero-commission external dietary and allergen intake links, 30-minute tasting and event consultation bookings, native client star ratings, live chat, and table-card QR codes.
 - [Tutor & Music Bio Blueprint](https://getat.me/templates/tutor-music-teacher-booking-bio): Tokyo / Frappe layout recipe pairing 1-on-1 vs semester lesson packages, studio and online info, practice-sheet links, zero-commission external student/parent policy and tuition links, 30-minute parent or adult-learner trial-lesson bookings, native client star ratings, live chat, and recital QR codes.
+- [Pet Care & Training Blueprint](https://getat.me/templates/pet-groomer-trainer-booking-bio): Macchiato / Mocha layout recipe pairing mobile-van vs salon menus, zero-commission external breed/coat-size intake and vaccination-policy links, obedience packages, 30-minute intro bookings, native client star ratings, live chat, and van or kennel QR cards.
 
 ## Editorial Blog
 
