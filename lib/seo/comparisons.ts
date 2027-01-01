@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "uniqode",
       "bitly",
       "flowcode",
       "liinks",
@@ -160,6 +161,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -171,6 +173,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -551,6 +554,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "uniqode",
       "bitly",
       "flowcode",
       "liinks",
@@ -569,6 +573,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -923,6 +928,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
     ],
     relatedTemplateSlugs: [
       "local-service-booking-hub",
@@ -930,6 +936,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
       "fitness-trainer-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026"],
@@ -2064,6 +2071,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "uniqode",
       "bitly",
       "flowcode",
       "liinks",
@@ -3099,6 +3107,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "uniqode",
       "bitly",
       "direct-me",
       "bio-site",
@@ -3247,6 +3256,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "uniqode",
       "bitly",
       "allmylinks",
       "bio-link",
@@ -3682,6 +3692,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "uniqode",
       "bitly",
       "bio-site",
       "taplink",
@@ -3694,12 +3705,14 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "local-businesses",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
@@ -3833,14 +3846,178 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
           "Yes. Outbound links to external quote-intake portals, lawn or field-service schedulers, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
       },
     ],
-    relatedComparisonSlugs: ["flowcode", "hopp", "direct-me", "linktree", "carrd", "bio-site"],
+    relatedComparisonSlugs: [
+      "uniqode",
+      "flowcode",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
     relatedUseCaseSlugs: [
       "local-businesses",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
       "trades-and-home-service-pros",
       "creators",
     ],
     relatedTemplateSlugs: [
+      "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "uniqode",
+    path: "/compare/uniqode",
+    source: "compare_uniqode",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Uniqode (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Uniqode (formerly Beaconstac) on dynamic QR codes, digital business cards, Linkpages, custom domains, bookings & Pro.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Uniqode: Client Booking Hub vs QR, Digital Cards & Linkpage",
+    lead: `Uniqode (uniqode.com, formerly Beaconstac) pairs dynamic QR codes with digital business cards and Linkpages for enterprise teams, Apple/Google Wallet sharing, two-way lead capture, and CRM sync. GetAt.Me is an all-in-one personal hub built for solo pros and local service businesses — starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Uniqode",
+    competitorCategory: "Dynamic QR, Digital Business Cards & Linkpage",
+    shortSummary:
+      "Compare Uniqode's dynamic QR codes, digital cards & Linkpages against GetAt.Me Pro's native bookings, reviews, chat & concierge DNS.",
+    verdictHeadline:
+      "Choose GetAt.Me for an all-in-one booking & review hub instead of enterprise QR tools",
+    verdictBody: `Uniqode (uniqode.com, formerly Beaconstac) excels when sales and marketing organizations need multi-code dynamic QR campaigns, bulk QR generation, Apple/Google Wallet digital business cards with two-way contact sharing, Linkpage campaign cards, CRM integrations, and centralized team governance (check uniqode.com for current plan terms & pricing). Solo pros, residential service businesses, consultants, and creators who want one personal mobile hub built to convert visitors into clients choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free trial and limited free individual/basic digital business card options; dynamic QR campaigns, Linkpages, and team tools require paid plans (check uniqode.com for current plan terms & pricing)",
+    competitorPaidSummary:
+      "Tiered individual, team, and enterprise subscriptions scaling dynamic QR codes, Linkpages, digital business card seats, scan analytics & CRM integrations (check uniqode.com for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Custom redirect domains and white-labeled QR/Linkpage domains via self-managed DNS on eligible paid tiers (check uniqode.com for current plan terms & pricing)",
+    competitorBooking:
+      "Relies on outbound scheduling links or lead-capture contact forms rather than bundling a native booking form with owner .ics calendar export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Free trial and limited free individual/basic digital card options; dynamic QR campaigns, Linkpages & tracking require paid subscriptions (check uniqode.com)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered paid individual, team, and enterprise subscriptions expanding dynamic QR allocations, digital card seats, Linkpages, scan analytics & CRM sync (check uniqode.com)",
+      },
+      {
+        feature: "QR workflow, digital cards & Linkpage",
+        getAtMe: `Built-in downloadable profile QR code for fridge magnets, door hangers, yard signs, and invoices paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Multi-code dynamic QR campaigns, bulk QR generation, Apple/Google Wallet digital business cards with two-way contact sharing, and no-code Linkpages",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Custom redirect and Linkpage domains via self-managed DNS setup on eligible paid and enterprise tiers (check uniqode.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Routes visitors to external scheduling links or lead-capture contact forms rather than providing a built-in native booking form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Built around QR campaigns, digital business card contact exchange, lead forms, and CRM sync rather than native client ratings, referral networks, or live visitor chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Campaign-level QR scan analytics (timestamps, device, and location tracking) and team card lead reporting across paid and enterprise subscriptions",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, quote-intake, invoicing, or external booking links across every tier",
+        competitor:
+          "Outbound Linkpage buttons and digital card links route to external apps without bundled native booking or client-review workflows (check uniqode.com for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You manage bulk dynamic QR code campaigns across print packaging, events, or physical locations and need editable per-code destinations with GPS/device scan analytics.",
+      "You roll out branded Apple Wallet and Google Wallet digital business cards across a sales team with two-way contact exchange, lead forms, and CRM synchronization.",
+      "You require multi-seat enterprise compliance and team template governance while already running separate tools for client scheduling, testimonials, and live chat.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, local service business, or consultant who wants an all-in-one personal hub starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You turn door-hanger, fridge-magnet, invoice, and social visits into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, pick from ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Rebuild your Linkpage links with ${LINK_TEMPLATE_COUNT} templates & sections`,
+        description: `Organize your social links, service checklists, external quote forms, and tap-to-call buttons into collapsible sections with scheduled publish/unpublish windows (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap bio links & printed QR collateral and activate Pro",
+        description: `Update your social bio links and new printed cards, magnets, or door hangers to GetAt.Me — and enable GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Uniqode (formerly Beaconstac)?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates) and transparently prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Uniqode offers a free trial and limited individual/basic digital card options alongside tiered individual, team, and enterprise subscriptions for dynamic QR codes, Linkpages, and team governance (check uniqode.com for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me replace Uniqode's bulk dynamic QR campaigns, Wallet digital cards, or CRM sync?",
+        answer:
+          "No. Uniqode (uniqode.com, formerly Beaconstac) is purpose-built for managing bulk dynamic QR code campaigns, Apple/Google Wallet digital business cards with two-way contact exchange, lead-capture forms, and enterprise CRM sync. GetAt.Me gives every solo pro and local service business one personal hub URL and built-in downloadable profile QR code Free forever — focused on converting visits into clients via native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Uniqode and GetAt.Me Pro?",
+        answer: `Uniqode supports custom redirect and Linkpage domains via self-managed DNS on eligible paid tiers and sends visitors to external scheduling links or lead forms (check uniqode.com for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export), while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can local service pros switching from Uniqode Linkpages keep external quote and invoicing links fee-free?",
+        answer:
+          "Yes. Outbound links to external walkthrough or quote-intake portals, cleaning or field-service schedulers, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: [
+      "bitly",
+      "flowcode",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
+    relatedUseCaseSlugs: [
+      "local-businesses",
+      "cleaning-and-home-organization-pros",
+      "lawn-care-and-landscaping-pros",
+      "trades-and-home-service-pros",
+      "consultants",
+    ],
+    relatedTemplateSlugs: [
+      "house-cleaning-maid-service-quote-bio",
       "lawn-care-landscaping-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",

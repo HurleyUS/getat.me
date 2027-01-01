@@ -18,6 +18,7 @@ import type {
 import { USE_CASE_PAGES, getUseCaseSummaries } from "./use-cases";
 
 const COMPARISON_COUNT = COMPARISON_PAGES.length;
+const USE_CASE_COUNT = USE_CASE_PAGES.length;
 const TEMPLATE_COUNT = TEMPLATE_PAGES.length;
 const THEME_COUNT = BUILT_IN_THEMES.length;
 const LINK_TEMPLATE_COUNT = LINK_TEMPLATES.length;
@@ -25,8 +26,7 @@ const PRO_PRICE_LABEL = `${PLAN_CATALOG.pro.price.annual} annual (${PLAN_CATALOG
 
 export const SEO_HUB_OG_SUBTITLES = {
   compare: `Compare GetAt.Me against ${COMPARISON_COUNT} link-in-bio platforms including Linktree, Beacons, Stan Store, Carrd, and Bio Site.`,
-  useCases:
-    "See how consultants, coaches, creators, beauty, wedding, fitness, home, pet, auto, trades, lawn & local pros turn visits into bookings & reviews.",
+  useCases: `See ${USE_CASE_COUNT} link-in-bio workflows for consultants, coaches, creators, trades, lawn, cleaning & local pros turning visits into bookings & reviews.`,
   templates: `Explore ${TEMPLATE_COUNT} free bio page blueprints, ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} one-click link templates included free on GetAt.Me.`,
 } as const;
 
@@ -102,11 +102,10 @@ export const SEO_HUB_PAGES: {
     changeFrequency: "weekly",
     priority: 0.85,
     title: "Link-in-Bio Use Cases for Client Growth",
-    description:
-      "Explore how consultants, coaches, creators, beauty, wedding, fitness, home, pet, auto, trades, lawn & local pros turn social clicks into clients.",
+    description: `Explore ${USE_CASE_COUNT} link-in-bio playbooks for consultants, coaches, creators, trades, lawn, cleaning & local pros turning social clicks into clients.`,
     eyebrow: "Built for Relationships",
     h1: "Link-in-Bio Workflows Built for Client Conversion",
-    lead: `See how consultants, coaches, educators & tutors, freelancers, creators, musicians, podcasters, newsletter writers, beauty & grooming pros, event & wedding pros, fitness & wellness coaches, home & design pros, pet & animal pros, auto & mobile pros, trades & home-service pros, lawn care & landscaping pros, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
+    lead: `See how consultants, coaches, educators & tutors, freelancers, creators, musicians, podcasters, newsletter writers, beauty & grooming pros, event & wedding pros, fitness & wellness coaches, home & design pros, pet & animal pros, auto & mobile pros, trades & home-service pros, lawn care & landscaping pros, cleaning & home-organization pros, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
     faqs: [
       {
         question: "Who gets the highest return from GetAt.Me Pro?",

@@ -132,7 +132,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
           "Yes. Concierge custom domain DNS setup is included on both Pro and ProMax so your bio link matches your brand domain.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "zaap", "pensight", "stan-store", "carrd"],
+    relatedComparisonSlugs: ["linktree", "uniqode", "zaap", "pensight", "stan-store", "carrd"],
     relatedUseCaseSlugs: ["coaches", "freelancers", "home-and-design-pros", "educators-and-tutors"],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -692,6 +692,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "uniqode",
       "bitly",
       "flowcode",
       "liinks",
@@ -712,6 +713,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
       "consultants",
       "freelancers",
     ],
@@ -722,6 +724,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -1508,6 +1511,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "auto-and-mobile-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
     ],
     relatedTemplateSlugs: [
       "interior-designer-staging-booking-bio",
@@ -1517,6 +1521,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
@@ -2031,17 +2036,19 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local trade partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["bitly", "flowcode", "carrd", "taplink", "linktree"],
+    relatedComparisonSlugs: ["uniqode", "bitly", "flowcode", "carrd", "taplink", "linktree"],
     relatedUseCaseSlugs: [
       "local-businesses",
       "home-and-design-pros",
       "auto-and-mobile-pros",
       "lawn-care-and-landscaping-pros",
+      "cleaning-and-home-organization-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
       "interior-designer-staging-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
@@ -2166,18 +2173,153 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local outdoor-partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["bitly", "flowcode", "carrd", "taplink", "linktree"],
+    relatedComparisonSlugs: ["uniqode", "bitly", "flowcode", "carrd", "taplink", "linktree"],
     relatedUseCaseSlugs: [
       "trades-and-home-service-pros",
+      "cleaning-and-home-organization-pros",
       "local-businesses",
       "home-and-design-pros",
       "auto-and-mobile-pros",
     ],
     relatedTemplateSlugs: [
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "cleaning-and-home-organization-pros",
+    path: "/use-cases/cleaning-and-home-organization-pros",
+    source: "use_case_cleaning_and_home_organization_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Cleaning & Organizing Pros",
+    description:
+      "Turn door hangers, fridge magnets & invoices into booked quotes for house cleaners, maid services, move-out crews & home organizers.",
+    eyebrow: "Use Case · Cleaning & Home Organizing",
+    h1: "A Booking Bio Hub Built for House Cleaners, Maid Services & Organizers",
+    lead: `Independent house cleaners, residential maid services, move-in/move-out deep-cleaning crews, and home organizers turn door hangers, fridge magnets, printed invoices, and neighborhood referrals into booked walkthroughs when checklists, bed/bath quote intake, pet and eco-supply notes, social proof, and consult scheduling live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible maintenance vs deep-clean sections, scheduled seasonal deep-clean windows, and built-in downloadable profile QR code sharing — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute walkthrough calls with owner .ics export, native client star ratings & written testimonials, local home-pro referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Cleaning & Organizing Pros",
+    shortSummary:
+      "Unite house-cleaning, maid-service, move-out & home-organizing hubs with magnet/invoice QR codes, quote links, 30-min walkthroughs & ratings.",
+    problemStatement:
+      "Homeowners scanning a fridge magnet, door hanger, or invoice QR code drop off when recurring vs deep-clean checklists, bedroom/bath quote intake, pet and eco-supply preferences, client ratings, and walkthrough scheduling live across missed texts and plain link lists.",
+    outcomeHeadline: "One branded booking hub for every door hanger, magnet & invoice QR scan",
+    outcomeBody:
+      "Bring your recurring weekly/bi-weekly maintenance vs deep-clean and move-out checklists, outbound bedroom/bath count and walkthrough quote intake links, pet-friendly, entry-preference, and eco-supply notes, built-in downloadable QR code, native 30-minute walkthrough form, native client star ratings & written testimonials, and open live visitor chat onto one fast URL — while linking out to your dedicated external cleaning-CRM, crew-scheduling, and invoicing tools with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Downloadable door-hanger, fridge-magnet & invoice QR sharing",
+        description: `Launch Free forever with a built-in downloadable profile QR code and ${THEME_COUNT} dark themes (Macchiato, Frappe, Tomorrow, Mocha, and more) so homeowners scan straight from fridge magnets, door hangers, leave-behind cards, or printed invoices to your checklists, ratings, and quote form.`,
+        tier: "free",
+      },
+      {
+        title: "Collapsible recurring vs deep-clean checklists & seasonal slots",
+        description: `Separate weekly/bi-weekly maintenance and home-organizing resets from deep cleans and move-in/move-out packages — plus general pet-friendly, entry-preference, and eco-supply notes and scheduled publish/unpublish links for spring cleaning or holiday slots using ${LINK_TEMPLATE_COUNT} one-click templates.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited bed/bath quote, organizing & external invoicing links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to external bedroom/bath walkthrough quote forms, cleaning-CRM schedules, home-organizing room questionnaires, and Venmo or external recurring-invoicing portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute walkthrough & cleaning quote consult booking",
+        description:
+          "Capture 30-minute phone quotes, home-organizing scoping calls, or move-out walkthrough consultations directly on your page (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping multi-hour crew dispatch, recurring maid calendars, written service agreements, and external invoicing outbound with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Homeowner ratings, local referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from homeowners, cross-refer trusted local movers, stagers, handymen, and lawn-care pros via the client referral network, answer general checklist, service-area, pet-friendly, or eco-supply questions in open live visitor chat (keeping house key/smart-lock/alarm/keypad/garage entry codes, private home addresses, service waivers, and payment card numbers strictly inside your external cleaning-CRM or invoicing portal), track 30-day clicks, and launch your custom domain (such as sparkle-clean.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Saturday walkthrough hours, payment settings & badges",
+        description:
+          "Open early-morning, evening, or Saturday homeowner walkthrough windows with custom weekly availability, configure appointment payment settings, publish rich seasonal deep-clean or home-organizing posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Cleaning handle, ${THEME_COUNT} dark themes, downloadable QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited checklists, bed/bath quote links, pet/eco-supply notes & invoice URLs",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound cleaning-CRM, estimating, or recurring-invoicing portals",
+      },
+      {
+        capability:
+          "Native 30-min walkthroughs, homeowner ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for independent house cleaners, residential maid services, move-out crews & home organizers",
+      },
+      {
+        capability:
+          "Evening/Saturday walkthrough hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy multi-crew cleaning teams, move-out specialists & organizers offering weekend walkthroughs",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your cleaning handle free and choose your blueprint theme",
+        description:
+          "Pick Macchiato or Frappe for house-cleaning and maid-service hubs, Tomorrow for handyman and pressure-washing crossovers, Frappe or Tokyo for local neighborhood hubs, or Frappe/Macchiato for lawn-care referrals — then upload your banner and download your door-hanger, fridge-magnet, or invoice QR code.",
+      },
+      {
+        title: "Organize maintenance vs deep-clean checklists, quote links & notes",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair Instagram room-reset reels, Facebook neighborhood updates, Google Maps service zones, pet/entry-preference/eco-supply notes, zero-commission Venmo or external recurring-invoice URLs, and your outbound bed/bath walkthrough quote form — plus scheduled links for seasonal deep cleans.`,
+      },
+      {
+        title: "Activate Pro walkthroughs, homeowner ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute walkthrough and cleaning-quote requests with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local home-service partners, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should house cleaners and home organizers handle key codes, alarm PINs, client addresses, and recurring invoicing?",
+        answer:
+          "Keep house key/smart-lock/alarm/keypad/garage entry codes, private client home addresses and entry instructions, written service agreements or breakage waivers, recurring crew dispatch, and external invoicing or card payments strictly inside your dedicated external cleaning-CRM, estimating, or invoicing software — never inside GetAt.Me open live visitor chat or native booking notes. Outbound links to those portals carry zero GetAt.Me commission across every tier.",
+      },
+      {
+        question:
+          "Can maid services and home organizers link external cleaning-CRM schedules, checklists, and payment apps with zero fees?",
+        answer:
+          "Yes. Outbound links to recurring weekly/bi-weekly crew schedules, cleaning-CRM software, bedroom/bath walkthrough quote forms, external recurring invoicing portals, Venmo, PayPal, or third-party payment links carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax — while GetAt.Me Pro adds native 30-minute walkthrough consult requests with owner .ics calendar export right on your hub.",
+      },
+      {
+        question:
+          "Can house cleaners and home organizers open evening or Saturday walkthrough consult slots on GetAt.Me?",
+        answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local home-pro referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: ["uniqode", "bitly", "flowcode", "carrd", "taplink", "linktree"],
+    relatedUseCaseSlugs: [
+      "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
+      "local-businesses",
+      "home-and-design-pros",
+    ],
+    relatedTemplateSlugs: [
+      "house-cleaning-maid-service-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+      "lawn-care-landscaping-quote-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

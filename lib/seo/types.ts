@@ -31,6 +31,7 @@ export const COMPARISON_SLUGS = [
   "liinks",
   "flowcode",
   "bitly",
+  "uniqode",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -52,6 +53,7 @@ export const USE_CASE_SLUGS = [
   "auto-and-mobile-pros",
   "trades-and-home-service-pros",
   "lawn-care-and-landscaping-pros",
+  "cleaning-and-home-organization-pros",
 ] as const;
 
 export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
@@ -83,6 +85,7 @@ export const TEMPLATE_SLUGS = [
   "auto-detailer-mobile-wash-booking-bio",
   "handyman-pressure-washing-booking-bio",
   "lawn-care-landscaping-quote-bio",
+  "house-cleaning-maid-service-quote-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];

@@ -144,6 +144,12 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "bitly pages",
   "bitly links",
   "bitly codes",
+  "uniqode",
+  "uniqode.com",
+  "beaconstac",
+  "beaconstac.com",
+  "uniqode cards",
+  "uniqode linkpage",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1121,6 +1127,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "liinks",
       "flowcode",
       "bitly",
+      "uniqode",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
@@ -1131,6 +1138,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
       "__proto__",
       "constructor",
       "",
@@ -2669,6 +2677,169 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     ).toBe(true);
 
     expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "uniqode",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "uniqode_matrix_secret",
+          email: "uniqode-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "uniqode",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@uniqode_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "house-cleaning-maid-service-quote-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "cleaning_matrix_secret", email: "cleaning@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "house-cleaning-maid-service-quote-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@cleaning_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "cleaning-and-home-organization-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "cleanpros_matrix_secret", email: "cleanpros@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "cleaning-and-home-organization-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@cleanpros_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across uniqode / house-cleaning-maid-service-quote-bio / cleaning-and-home-organization-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "uniqode",
+        useCaseSlug: "cleaning-and-home-organization-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "house-cleaning-maid-service-quote-bio",
+        comparisonSlug: "uniqode",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "cleaning-and-home-organization-pros",
+        templateSlug: "house-cleaning-maid-service-quote-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "uniqode",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "uniqode_checklist_secret",
+          email: "uniqode-qr@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "uniqode",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@uniqode_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "house-cleaning-maid-service-quote-bio",
+        themeSlug: "macchiato",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "cleaning_shop_secret_handle",
+          email: "cleaning-pro@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "house-cleaning-maid-service-quote-bio",
+        themeSlug: "frappe",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@cleaning_private_draft", domain: "secret-freshsweep.example" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
       trackMigrationChecklistInteracted({
         competitor: "pensight",
         action: "step_toggled",
@@ -3635,6 +3806,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "uniqode",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "uniqode",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "house-cleaning-maid-service-quote-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "house-cleaning-maid-service-quote-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "cleaning-and-home-organization-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "cleaning-and-home-organization-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -3847,6 +4090,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("lawn-pro@example.com");
     expect(serialized).not.toContain("lawn_private_draft");
     expect(serialized).not.toContain("secret-turfcraft.example");
+    expect(serialized).not.toContain("uniqode_matrix_secret");
+    expect(serialized).not.toContain("uniqode-switcher@example.com");
+    expect(serialized).not.toContain("uniqode_matrix_draft");
+    expect(serialized).not.toContain("cleaning_matrix_secret");
+    expect(serialized).not.toContain("cleaning@example.com");
+    expect(serialized).not.toContain("cleaning_matrix_draft");
+    expect(serialized).not.toContain("cleanpros_matrix_secret");
+    expect(serialized).not.toContain("cleanpros@example.com");
+    expect(serialized).not.toContain("cleanpros_matrix_draft");
+    expect(serialized).not.toContain("uniqode_checklist_secret");
+    expect(serialized).not.toContain("uniqode-qr@example.com");
+    expect(serialized).not.toContain("uniqode_draft");
+    expect(serialized).not.toContain("cleaning_shop_secret_handle");
+    expect(serialized).not.toContain("cleaning-pro@example.com");
+    expect(serialized).not.toContain("cleaning_private_draft");
+    expect(serialized).not.toContain("secret-freshsweep.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -4031,9 +4290,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(28);
-    expect(USE_CASE_PAGES).toHaveLength(16);
-    expect(TEMPLATE_PAGES).toHaveLength(26);
+    expect(COMPARISON_PAGES).toHaveLength(29);
+    expect(USE_CASE_PAGES).toHaveLength(17);
+    expect(TEMPLATE_PAGES).toHaveLength(27);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -4049,6 +4308,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("liinks");
     expect(compareOgParams().map((p) => p.slug)).toContain("flowcode");
     expect(compareOgParams().map((p) => p.slug)).toContain("bitly");
+    expect(compareOgParams().map((p) => p.slug)).toContain("uniqode");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
@@ -4056,6 +4316,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(useCaseOgParams().map((p) => p.slug)).toContain("auto-and-mobile-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("trades-and-home-service-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("lawn-care-and-landscaping-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("cleaning-and-home-organization-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -4078,6 +4339,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       "handyman-pressure-washing-booking-bio",
     );
     expect(templateOgParams().map((p) => p.slug)).toContain("lawn-care-landscaping-quote-bio");
+    expect(templateOgParams().map((p) => p.slug)).toContain(
+      "house-cleaning-maid-service-quote-bio",
+    );
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -6428,6 +6692,238 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       );
     }
 
+    // /compare/uniqode truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const uniqode = getComparisonBySlug("uniqode");
+    expect(uniqode).not.toBeNull();
+    expect(uniqode?.source).toBe("compare_uniqode");
+    expect(uniqode?.competitorName).toBe("Uniqode");
+    expect(uniqode?.isDiscontinued).toBeUndefined();
+    expect(uniqode?.migrationSteps).toHaveLength(3);
+    expect(uniqode?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(uniqode?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(uniqode?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${uniqode?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const uniqodeRaw = JSON.stringify(uniqode);
+    const uniqodeLower = uniqodeRaw.toLowerCase();
+    expect(uniqodeLower).toContain("uniqode.com");
+    expect(uniqodeLower).toContain("beaconstac");
+    expect(uniqodeLower).toContain("digital business cards");
+    expect(uniqodeLower).toContain("linkpage");
+    expect(uniqodeLower).toContain("dynamic qr");
+    expect(uniqodeLower).not.toContain("verified client reviews");
+    expect(uniqodeRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(uniqodeRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(uniqodeLower).not.toContain(excluded);
+    }
+    for (const match of uniqodeRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in uniqode`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "bitly",
+      "flowcode",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ] as const) {
+      expect(uniqode?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("uniqode");
+    }
+    for (const ucSlug of [
+      "local-businesses",
+      "cleaning-and-home-organization-pros",
+      "lawn-care-and-landscaping-pros",
+      "trades-and-home-service-pros",
+      "consultants",
+    ] as const) {
+      expect(uniqode?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("uniqode");
+    }
+    for (const tplSlug of [
+      "house-cleaning-maid-service-quote-bio",
+      "lawn-care-landscaping-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+    ] as const) {
+      expect(uniqode?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("uniqode");
+    }
+
+    // /templates/house-cleaning-maid-service-quote-bio budgets, domain, safety boundaries & cross-links
+    const cleaningTpl = getTemplateBySlug("house-cleaning-maid-service-quote-bio");
+    expect(cleaningTpl).not.toBeNull();
+    expect(cleaningTpl?.source).toBe("template_house_cleaning_maid_service_quote");
+    expect(cleaningTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(cleaningTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(cleaningTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(cleaningTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(cleaningTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(cleaningTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(cleaningTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of cleaningTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(cleaningTpl?.mockHighlightPill).toBe("Pro · Quote Slots & Reviews");
+    expect(cleaningTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(cleaningTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${cleaningTpl?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    expect(cleaningTpl?.primaryTheme).toBe("macchiato");
+    expect(cleaningTpl?.alternateTheme).toBe("frappe");
+    expect(cleaningTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of cleaningTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const cleaningPreviewDomain = formatPreviewCustomDomain(cleaningTpl?.mockHandle ?? "");
+    expect(cleaningPreviewDomain).toBe("fresh-sweep.example");
+    expect(validateCustomDomain(cleaningPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "fresh-sweep.example",
+    });
+
+    const cleaningTplRaw = JSON.stringify(cleaningTpl);
+    const cleaningTplLower = cleaningTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(cleaningTplLower).not.toContain(forbidden);
+    }
+    expect(cleaningTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(cleaningTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(cleaningTplLower).toContain("deep-clean");
+    expect(cleaningTplLower).toContain("move-out");
+    expect(cleaningTplLower).toContain("bedroom/bath");
+    expect(cleaningTplLower).toContain("eco-supply");
+    expect(cleaningTplLower).toContain("fridge-magnet");
+    expect(cleaningTplLower).toContain("key/smart-lock/alarm/keypad/garage entry codes");
+    expect(cleaningTplLower).toContain("fresh-sweep.example");
+    expect(cleaningTplLower).toContain("badge applications");
+    for (const compSlug of ["uniqode", "bitly", "flowcode", "taplink", "linktree"] as const) {
+      expect(cleaningTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "house-cleaning-maid-service-quote-bio",
+      );
+    }
+    for (const ucSlug of [
+      "cleaning-and-home-organization-pros",
+      "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
+      "local-businesses",
+      "home-and-design-pros",
+    ] as const) {
+      expect(cleaningTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "house-cleaning-maid-service-quote-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+      "lawn-care-landscaping-quote-bio",
+      "interior-designer-staging-booking-bio",
+    ] as const) {
+      expect(cleaningTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "house-cleaning-maid-service-quote-bio",
+      );
+    }
+
+    // /use-cases/cleaning-and-home-organization-pros vertical hub cross-links, safety boundaries & budgets
+    const cleaningUc = getUseCaseBySlug("cleaning-and-home-organization-pros");
+    expect(cleaningUc).not.toBeNull();
+    expect(cleaningUc?.source).toBe("use_case_cleaning_and_home_organization_pros");
+    expect(cleaningUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(cleaningUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(cleaningUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${cleaningUc?.path ?? ""}`.length).toBeLessThanOrEqual(60);
+    const cleaningUcRaw = JSON.stringify(cleaningUc);
+    const cleaningUcLower = cleaningUcRaw.toLowerCase();
+    expect(cleaningUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(cleaningUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(cleaningUcLower).not.toContain(forbidden);
+    }
+    expect(cleaningUcLower).toContain("sparkle-clean.example");
+    expect(cleaningUcLower).toContain("deep-clean");
+    expect(cleaningUcLower).toContain("key/smart-lock/alarm/keypad/garage entry codes");
+
+    const expectedCleaningTemplates = [
+      "house-cleaning-maid-service-quote-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+      "lawn-care-landscaping-quote-bio",
+    ] as const;
+    for (const tplSlug of expectedCleaningTemplates) {
+      expect(cleaningUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain(
+        "cleaning-and-home-organization-pros",
+      );
+    }
+    for (const relUcSlug of [
+      "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
+      "local-businesses",
+      "home-and-design-pros",
+    ] as const) {
+      expect(cleaningUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain(
+        "cleaning-and-home-organization-pros",
+      );
+    }
+    for (const compSlug of [
+      "uniqode",
+      "bitly",
+      "flowcode",
+      "carrd",
+      "taplink",
+      "linktree",
+    ] as const) {
+      expect(cleaningUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain(
+        "cleaning-and-home-organization-pros",
+      );
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -6450,6 +6946,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "liinks" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "flowcode" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "bitly" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "uniqode" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
@@ -6459,6 +6956,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await UseCaseOgImage({ params: Promise.resolve({ slug: "auto-and-mobile-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "trades-and-home-service-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "lawn-care-and-landscaping-pros" }) }),
+      await UseCaseOgImage({
+        params: Promise.resolve({ slug: "cleaning-and-home-organization-pros" }),
+      }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
       }),
@@ -6509,6 +7009,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "lawn-care-landscaping-quote-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "house-cleaning-maid-service-quote-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -6599,7 +7102,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("73 static SEO");
+    expect(dashboard.dashboard.description).toContain("76 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -6644,14 +7147,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("16 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("17 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 16 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 17 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 28 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 26 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 16 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 29 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 27 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 17 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -6716,9 +7219,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "73 static",
-      "(73 Pages)",
-      "Compare silo (29)",
+      "76 static",
+      "(76 Pages)",
+      "Compare silo (30)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -6736,7 +7239,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_liinks",
       "compare_flowcode",
       "compare_bitly",
-      "Use-case silo (17)",
+      "compare_uniqode",
+      "Use-case silo (18)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -6746,7 +7250,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "use_case_auto_and_mobile_pros",
       "use_case_trades_and_home_service_pros",
       "use_case_lawn_care_and_landscaping_pros",
-      "Template silo (27)",
+      "use_case_cleaning_and_home_organization_pros",
+      "Template silo (28)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -6764,6 +7269,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_auto_detailer_mobile_wash_booking",
       "template_handyman_pressure_washing_booking",
       "template_lawn_care_landscaping_quote",
+      "template_house_cleaning_maid_service_quote",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -6820,9 +7326,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 28 `/compare/[slug]`");
-    expect(section2c).toContain("all 26 `/templates/[slug]`");
-    expect(section2c).toContain("all 16 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 16 use-case pages");
+    expect(section2c).toContain("all 29 `/compare/[slug]`");
+    expect(section2c).toContain("all 27 `/templates/[slug]`");
+    expect(section2c).toContain("all 17 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 17 use-case pages");
   });
 });

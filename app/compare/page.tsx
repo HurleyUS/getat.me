@@ -65,6 +65,9 @@ export const metadata = buildSeoPageMetadata({
     "flowpage alternative",
     "bitly alternative",
     "bitly pages alternative",
+    "uniqode alternative",
+    "uniqode linkpage alternative",
+    "beaconstac alternative",
     "link in bio comparison 2026",
   ],
 });
