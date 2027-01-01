@@ -34,6 +34,7 @@ export const COMPARISON_SLUGS = [
   "uniqode",
   "hihello",
   "popl",
+  "blinq",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -58,6 +59,7 @@ export const USE_CASE_SLUGS = [
   "cleaning-and-home-organization-pros",
   "home-maintenance-and-recurring-service-pros",
   "mobile-and-field-service-pros",
+  "moving-hauling-and-delivery-pros",
 ] as const;
 
 export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
@@ -92,6 +94,7 @@ export const TEMPLATE_SLUGS = [
   "house-cleaning-maid-service-quote-bio",
   "hvac-plumbing-electrical-service-bio",
   "pool-pest-exterior-service-bio",
+  "moving-junk-removal-delivery-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];

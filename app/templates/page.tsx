@@ -74,6 +74,8 @@ export const metadata = buildSeoPageMetadata({
     "licensed trades booking link in bio",
     "pool service link in bio",
     "pest control booking link in bio",
+    "moving company link in bio",
+    "junk removal delivery booking link in bio",
   ],
 });
 

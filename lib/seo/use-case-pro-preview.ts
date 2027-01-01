@@ -25,6 +25,7 @@ export const USE_CASE_PRO_PREVIEW_SLUGS = [
   "cleaning-and-home-organization-pros",
   "home-maintenance-and-recurring-service-pros",
   "mobile-and-field-service-pros",
+  "moving-hauling-and-delivery-pros",
 ] as const;
 
 export type UseCaseProPreviewSlug = (typeof USE_CASE_PRO_PREVIEW_SLUGS)[number];
@@ -411,6 +412,23 @@ const USE_CASE_PRO_PREVIEW_PROFILES: Readonly<
     trustSignalNote:
       "Pairs truck, gate-hanger & invoice QR codes with 30-min consults, ratings, referrals & domain.",
   },
+  "moving-hauling-and-delivery-pros": {
+    slug: "moving-hauling-and-delivery-pros",
+    audienceLabel: "Moving & Hauling Pros",
+    sampleHandle: "getat.me/sample_hauler",
+    sampleCustomDomain: "local-haul-pro.example",
+    bookingHeading: "30-Min Move & Haul Quote Call",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "28 sample reviews",
+    reviewQuote:
+      "Scanned the box-truck QR, shared room counts, and booked a 30-min walk-through fast.",
+    reviewAttribution: "Sample Homeowner · Illustrative review",
+    inquiryUnitSingular: "move quote",
+    inquiryUnitPlural: "move quotes",
+    trustSignalNote:
+      "Pairs truck, yard-sign & invoice QR codes with 30-min quotes, ratings, referrals & domain.",
+  },
 };
 
 const USE_CASE_PRO_PREVIEW_PROFILE_BY_SLUG: ReadonlyMap<string, UseCaseProPreviewProfile> = new Map(
@@ -456,7 +474,7 @@ export interface UseCaseProPreviewEvaluation {
 }
 
 /**
- * Resolves the tailored illustrative sample profile for any of the 19 use-case slugs.
+ * Resolves the tailored illustrative sample profile for any of the 20 use-case slugs.
  * Uses a `ReadonlyMap` lookup so prototype keys (`__proto__`, `constructor`, `toString`)
  * safely fall back to the default `consultants` profile.
  */

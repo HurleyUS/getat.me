@@ -146,6 +146,16 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "hihello.me",
   "hihello cards",
   "hihello scanner",
+  "popl",
+  "popl.co",
+  "poplme.co",
+  "popl teams",
+  "popl badge",
+  "blinq",
+  "blinq.me",
+  "blinq.me/",
+  "blinq cards",
+  "blinq business",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -468,6 +478,23 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12
     expect(mobileFieldProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
     expect(mobileFieldProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(mobileFieldProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
+    // Moving, hauling & delivery pros vertical profile checks
+    const movingHaulingProfile = getUseCaseProPreviewProfile("moving-hauling-and-delivery-pros");
+    expect(movingHaulingProfile.slug).toBe("moving-hauling-and-delivery-pros");
+    expect(movingHaulingProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(movingHaulingProfile.sampleHandle).toBe("getat.me/sample_hauler");
+    expect(movingHaulingProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(movingHaulingProfile.sampleCustomDomain).toBe("local-haul-pro.example");
+    expect(movingHaulingProfile.sampleCustomDomain.length).toBeLessThanOrEqual(22);
+    expect(movingHaulingProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(movingHaulingProfile.reviewQuote.length).toBeLessThanOrEqual(93);
+    expect(movingHaulingProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(movingHaulingProfile.reviewAttribution.toLowerCase()).toContain("homeowner");
+    expect(movingHaulingProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(movingHaulingProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(movingHaulingProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(movingHaulingProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
@@ -803,6 +830,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_fieldroute_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "moving-hauling-and-delivery-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ gateCode: "7741#", freightDockPin: "9920" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "moving-hauling-and-delivery-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_localhaul_handle" } as object),
       }),
     ).toBe(true);
 
@@ -1149,6 +1200,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "moving-hauling-and-delivery-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "moving-hauling-and-delivery-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -1202,8 +1275,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(31);
-    expect(TEMPLATE_PAGES).toHaveLength(29);
+    expect(COMPARISON_PAGES).toHaveLength(32);
+    expect(TEMPLATE_PAGES).toHaveLength(30);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -1329,7 +1402,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("82 static SEO");
+    expect(dashboard.dashboard.description).toContain("85 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -1407,8 +1480,8 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "82 static",
-      "Use-case silo (20)",
+      "85 static",
+      "Use-case silo (21)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -1421,6 +1494,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "use_case_cleaning_and_home_organization_pros",
       "use_case_home_maintenance_and_recurring_service_pros",
       "use_case_mobile_and_field_service_pros",
+      "use_case_moving_hauling_and_delivery_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
@@ -1434,6 +1508,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "compare_uniqode",
       "compare_hihello",
       "compare_popl",
+      "compare_blinq",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
@@ -1447,6 +1522,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "template_house_cleaning_maid_service_quote",
       "template_hvac_plumbing_electrical_service",
       "template_pool_pest_exterior_service",
+      "template_moving_junk_removal_delivery",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

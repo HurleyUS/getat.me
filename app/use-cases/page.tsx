@@ -52,6 +52,8 @@ export const metadata = buildSeoPageMetadata({
     "recurring home service booking link in bio",
     "link in bio for mobile and field service pros",
     "field service booking link in bio",
+    "link in bio for moving hauling and delivery pros",
+    "moving and junk removal booking link in bio",
   ],
 });
 

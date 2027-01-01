@@ -495,9 +495,9 @@ describe("Closed-allowlist zero-PII PostHog telemetry for Theme Previewer & Migr
 });
 
 describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, and source hygiene", () => {
-  test("musicians-and-artists, podcasters-and-newsletter-writers, beauty-and-grooming-pros, event-and-wedding-pros, fitness-and-wellness-coaches, home-and-design-pros, educators-and-tutors, pet-and-animal-pros, auto-and-mobile-pros, trades-and-home-service-pros, lawn-care-and-landscaping-pros, cleaning-and-home-organization-pros, home-maintenance-and-recurring-service-pros & mobile-and-field-service-pros generate 1200x630 PNGs with un-truncated routeLabels", async () => {
-    expect(USE_CASE_SLUGS).toHaveLength(19);
-    expect(USE_CASE_PAGES).toHaveLength(19);
+  test("musicians-and-artists, podcasters-and-newsletter-writers, beauty-and-grooming-pros, event-and-wedding-pros, fitness-and-wellness-coaches, home-and-design-pros, educators-and-tutors, pet-and-animal-pros, auto-and-mobile-pros, trades-and-home-service-pros, lawn-care-and-landscaping-pros, cleaning-and-home-organization-pros, home-maintenance-and-recurring-service-pros, mobile-and-field-service-pros & moving-hauling-and-delivery-pros generate 1200x630 PNGs with un-truncated routeLabels", async () => {
+    expect(USE_CASE_SLUGS).toHaveLength(20);
+    expect(USE_CASE_PAGES).toHaveLength(20);
     expect(OG_ROUTE_LABEL_MAX_CHARS).toBe(64);
     expect(useCaseOgParams().map((p) => p.slug)).toEqual(USE_CASE_PAGES.map((p) => p.slug));
 
@@ -516,6 +516,7 @@ describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, a
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
     ] as const;
     for (const slug of newSlugs) {
       const page = getUseCaseBySlug(slug);

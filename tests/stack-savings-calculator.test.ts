@@ -143,6 +143,11 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "poplme.co",
   "popl teams",
   "popl badge",
+  "blinq",
+  "blinq.me",
+  "blinq.me/",
+  "blinq cards",
+  "blinq business",
   "mailchimp",
   "substack",
 ];
@@ -606,7 +611,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(31);
-    expect(TEMPLATE_PAGES).toHaveLength(29);
+    expect(COMPARISON_PAGES).toHaveLength(32);
+    expect(TEMPLATE_PAGES).toHaveLength(30);
   });
 });

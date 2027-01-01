@@ -134,6 +134,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -701,6 +702,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -727,6 +729,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "consultants",
       "freelancers",
     ],
@@ -740,6 +743,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -2056,6 +2060,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -2073,12 +2078,14 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
@@ -2356,11 +2363,13 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "home-maintenance-and-recurring-service-pros",
+      "moving-hauling-and-delivery-pros",
       "local-businesses",
       "home-and-design-pros",
     ],
     relatedTemplateSlugs: [
       "house-cleaning-maid-service-quote-bio",
+      "moving-junk-removal-delivery-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
       "lawn-care-landscaping-quote-bio",
@@ -2486,6 +2495,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -2496,6 +2506,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedUseCaseSlugs: [
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
@@ -2631,6 +2642,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -2641,6 +2653,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedUseCaseSlugs: [
       "home-maintenance-and-recurring-service-pros",
+      "moving-hauling-and-delivery-pros",
       "trades-and-home-service-pros",
       "auto-and-mobile-pros",
       "lawn-care-and-landscaping-pros",
@@ -2648,10 +2661,155 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedTemplateSlugs: [
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "hvac-plumbing-electrical-service-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "moving-hauling-and-delivery-pros",
+    path: "/use-cases/moving-hauling-and-delivery-pros",
+    source: "use_case_moving_hauling_and_delivery_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Moving, Hauling & Delivery",
+    description:
+      "Unite local movers, junk haulers & white-glove delivery pros on one booking bio with box-truck QR codes, volume quotes, DOT/COI & reviews.",
+    eyebrow: "Use Case · Moving, Hauling & Delivery",
+    h1: "One Booking Bio Hub for Moving, Junk Removal & Delivery Pros",
+    lead: `Independent local movers, junk-removal haulers, and white-glove or courier delivery pros turn box-truck decals, yard signs, neighborhood door hangers, and printed invoices into booked moves and hauls when volume quotes, DOT/COI links, hazmat safety guidance, social proof, and walk-through scheduling live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible service sections, scheduled peak-move windows, and built-in downloadable profile QR code sharing — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute walk-through or curbside volume-estimate consults with owner .ics export, native client star ratings & written testimonials, local partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Moving, Hauling & Delivery Pros",
+    shortSummary:
+      "Unite local movers, junk-removal haulers & white-glove couriers with box-truck QR codes, volume quotes, DOT/COI links & 30-min consults.",
+    problemStatement:
+      "Homeowners, renters, and property managers scanning a box-truck decal, yard sign, door hanger, or invoice QR code drop off when curbside volume quotes, USDOT/state mover registration and COI links, prohibited-hazmat rules, client ratings, and walk-through scheduling sit across missed calls and plain link lists.",
+    outcomeHeadline: "One branded booking hub for every box-truck, yard-sign & invoice QR scan",
+    outcomeBody:
+      "Bring GetAt.Me's moving, junk-removal, and delivery blueprint together with complementary handyman, pool/pest exterior, move-out cleaning, and local-service workflows into one cohesive moving, hauling & local delivery booking-bio hub — pairing built-in downloadable QR codes, explicit hazmat/911/utility safety guidance, native 30-minute walk-through or curbside-estimate consults, native client star ratings & written testimonials, and open live visitor chat while keeping external dispatch/routing, inventory manifests, Bills of Lading (BOL), invoicing, and building/gate access codes outbound with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Downloadable box-truck, yard-sign, door-hanger & invoice QR sharing",
+        description: `Launch Free forever with a built-in downloadable profile QR code and ${THEME_COUNT} dark themes (Monokai, Tomorrow, Macchiato, One, Frappe, and more) so neighbors and property managers scan straight from box trucks, yard signs, door hangers, or printed invoices.`,
+        tier: "free",
+      },
+      {
+        title: "Service-radius prep, peak-move windows & hazmat/911 safety routing",
+        description: `Group metro service-radius pins, stair-carry or loading-zone prep notes, and scheduled end-of-month move or cleanout openings using ${LINK_TEMPLATE_COUNT} one-click templates — paired with an explicit safety and compliance disclaimer routing hazardous materials (chemicals, paint/oil/solvents, propane or compressed-gas cylinders, lithium-ion batteries, asbestos, and medical/biohazard waste disposal) or active roadway collisions, downed power/gas lines, structural hazards, and utility emergencies immediately to licensed municipal hazmat authorities, 911, or the local utility emergency line.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited outbound DOT/COI, volume-quote & dispatch links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to external photo/volume quote forms, moving/dispatch portals, outbound FMCSA/USDOT or state mover registration lookup and COI/cargo-insurance verification pages (GetAt.Me links out to official external records rather than verifying DOT registrations or issuing/storing Certificates of Insurance), and Venmo or external invoicing portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute walk-through & curbside volume-estimate booking",
+        description:
+          "Capture 30-minute on-site walk-through calls, curbside volume-estimate slots, or white-glove delivery scoping requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping multi-hour crew moves/hauls, truck dispatch and routing, binding/non-binding written move estimates, tariff/weight tickets, item inventory manifests, Bills of Lading (BOL), valuation/damage claims, transfer-station/donation receipts, and external invoicing outbound with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Client ratings, move-day referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from homeowners and businesses, cross-refer trusted local move-out cleaners, handymen, exterior pros, home stagers, and real estate agents via the client referral network, answer general service-area or prohibited-item questions in open live visitor chat (keeping hazmat disposal and roadway/utility emergencies routed to licensed municipal hazmat authorities, 911, or the local utility emergency line, and keeping building/elevator/freight-dock/HOA/driveway/gate/alarm/keypad/lockbox access codes, inventory manifests, Bills of Lading, valuation claims, and payment card numbers strictly inside your external moving, dispatch, or invoicing portal), track 30-day clicks, and launch your custom domain (such as local-haul-pro.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-morning & Saturday walk-through hours, payments & badges",
+        description:
+          "Open early-morning, evening, or Saturday homeowner walk-through and curbside estimate windows with custom weekly availability, configure appointment payment settings, publish rich move-day prep or donation-dropoff updates, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Moving/hauling handle, ${THEME_COUNT} dark themes, downloadable QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited outbound volume-quote forms, DOT/COI lookup pages, service menus & billing URLs",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound moving, dispatch, compliance, or invoicing portals",
+      },
+      {
+        capability:
+          "Native 30-min walk-throughs, client ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for independent local movers, junk-removal haulers & white-glove or courier delivery pros",
+      },
+      {
+        capability:
+          "Early-morning/Saturday estimate hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For multi-truck moving crews, high-volume junk haulers & weekend walk-through schedules",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your moving or hauling handle free and pick a starter blueprint",
+        description:
+          "Choose Monokai or Tomorrow for moving, junk removal & delivery hubs, Tomorrow/One for handyman & pressure washing, One/Frappe for exterior & field care, Macchiato/Frappe for move-out cleaning referrals, or Frappe/Tokyo for local service shops — then upload your box-truck banner and download your truck-decal, yard-sign, door-hanger, or invoice QR code.",
+      },
+      {
+        title: "Organize volume menus, hazmat safety notices & outbound DOT/COI links",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair tap-to-call phone numbers, Google Maps metro service areas, an explicit hazmat/911/utility safety disclaimer, outbound FMCSA/USDOT or state mover registration and COI/cargo-insurance verification URLs, photo or volume-estimate intake forms, and zero-commission Venmo or external invoicing links — plus scheduled peak-move windows.`,
+      },
+      {
+        title: "Activate Pro walk-through slots, client ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute walk-through and curbside volume-estimate consults with .ics export, showcase native client star ratings & written testimonials, cross-refer complementary local cleaners, handymen, and real estate pros, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should movers, junk haulers, and delivery pros handle hazardous materials, Bills of Lading, and access codes?",
+        answer:
+          "Always direct hazardous materials — such as chemicals, paint/oil/solvents, propane or compressed-gas cylinders, lithium-ion batteries, asbestos, and medical or biohazard waste — to licensed municipal hazmat authorities, and direct active roadway collisions, downed power/gas lines, structural hazards, or utility emergencies immediately to 911 or the local utility emergency line, never GetAt.Me open live visitor chat or native 30-minute booking forms. Keep truck dispatch and routing, binding/non-binding estimates, item inventory manifests, Bills of Lading (BOL), valuation/damage claims, transfer-station/donation receipts, invoicing/card payments, and building/elevator/freight-dock/HOA/driveway/gate/alarm/keypad/lockbox access codes strictly inside your external moving, dispatch, or invoicing portal (outbound links carry zero GetAt.Me commission across every tier).",
+      },
+      {
+        question:
+          "How does this moving, hauling & delivery hub connect GetAt.Me's local-service blueprints?",
+        answer:
+          "Move days and property cleanouts rarely happen in isolation: customers hiring a local mover, junk hauler, or white-glove delivery crew often also need a move-out cleaner, handyman, exterior clean-up pro, or neighborhood service shop. This hub unites GetAt.Me's moving & hauling blueprint alongside handyman/pressure-washing, pool/pest exterior, house-cleaning/move-out, and local-service blueprints into one consistent QR-to-quote referral workflow.",
+      },
+      {
+        question:
+          "Can movers and haulers link external dispatch, DOT/COI, and billing tools and open weekend estimate hours?",
+        answer: `Yes. Outbound links to external dispatch/routing calendars, volume-estimate forms, official USDOT/state mover registration and COI/cargo-insurance verification pages (GetAt.Me links out to external records rather than verifying DOT registrations or issuing COIs), Venmo, PayPal, or invoicing software carry zero GetAt.Me commission across every tier. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute walk-through slots with owner .ics export, native client star ratings & written testimonials, local referrals, live chat, 30-day analytics, and concierge DNS setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly early-morning and Saturday hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: [
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "bitly",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ],
+    relatedUseCaseSlugs: [
+      "mobile-and-field-service-pros",
+      "trades-and-home-service-pros",
+      "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
+      "local-businesses",
+    ],
+    relatedTemplateSlugs: [
+      "moving-junk-removal-delivery-bio",
+      "handyman-pressure-washing-booking-bio",
+      "pool-pest-exterior-service-bio",
+      "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

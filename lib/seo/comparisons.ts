@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -166,6 +167,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -180,6 +182,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -560,6 +563,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -584,6 +588,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -2081,6 +2086,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -3119,6 +3125,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -3270,6 +3277,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -3708,6 +3716,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -3726,6 +3735,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
@@ -3735,6 +3745,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
@@ -3869,6 +3880,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "uniqode",
@@ -3885,6 +3897,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "trades-and-home-service-pros",
       "creators",
     ],
@@ -3893,6 +3906,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
     ],
@@ -4029,6 +4043,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "hihello",
       "bitly",
@@ -4044,6 +4059,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "lawn-care-and-landscaping-pros",
       "trades-and-home-service-pros",
       "consultants",
@@ -4052,6 +4068,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "lawn-care-landscaping-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
@@ -4189,6 +4206,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "popl",
       "uniqode",
       "flowcode",
@@ -4202,6 +4220,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedUseCaseSlugs: [
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "local-businesses",
       "trades-and-home-service-pros",
       "cleaning-and-home-organization-pros",
@@ -4210,6 +4229,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedTemplateSlugs: [
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
@@ -4347,6 +4367,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "blinq",
       "hihello",
       "uniqode",
       "flowcode",
@@ -4359,6 +4380,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedUseCaseSlugs: [
       "mobile-and-field-service-pros",
+      "moving-hauling-and-delivery-pros",
       "home-maintenance-and-recurring-service-pros",
       "local-businesses",
       "trades-and-home-service-pros",
@@ -4366,9 +4388,168 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedTemplateSlugs: [
       "pool-pest-exterior-service-bio",
+      "moving-junk-removal-delivery-bio",
       "hvac-plumbing-electrical-service-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "blinq",
+    path: "/compare/blinq",
+    source: "compare_blinq",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Blinq (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Blinq on digital business cards, QR/NFC/Wallet sharing, email signatures, custom domains, 30-min bookings & Pro.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Blinq: Client Booking Hub vs Digital Business Cards",
+    lead: `Blinq (blinq.me) focuses on digital business cards, QR code, NFC, and Apple/Google Wallet contact sharing, dynamic email signatures, and contact capture for individuals and teams. GetAt.Me is an all-in-one personal hub built for solo pros and local service businesses — starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain DNS setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Blinq",
+    competitorCategory: "Digital Business Cards & Contact Capture",
+    shortSummary:
+      "Compare Blinq's digital business cards, Wallet/NFC sharing & email signatures against GetAt.Me Pro's native bookings, reviews & DNS.",
+    verdictHeadline: "Choose GetAt.Me for a client booking & review hub instead of contact cards",
+    verdictBody: `Blinq (blinq.me) shines when individuals and corporate teams need shareable digital business cards, optional NFC hardware, Apple and Google Wallet passes, smartphone widgets, dynamic or centrally deployed email signatures, virtual video backgrounds, universal paper-card and event-badge scanning, notes/tags, AI contact enrichment, and team CRM sync under Blinq Business (check blinq.me for current plan terms & pricing). Solo pros, local service businesses, consultants, and movers or field operators who want one personal hub built to turn bio clicks and QR scans into booked clients choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free personal tier with a digital business card, QR and Apple/Google Wallet sharing, basic email signatures, and two-way contact exchange; NFC accessories, expanded card designs, and team CRM tools require paid purchases or plans (check blinq.me for current plan terms & pricing)",
+    competitorPaidSummary:
+      "Tiered individual Blinq Premium and Blinq Pro subscriptions plus Blinq Business and Enterprise team plans scaling branding controls, contact capture, email signature management & CRM sync alongside optional NFC hardware (check blinq.me for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Hosted digital card URLs on blinq.me (higher individual and team plans let you customize branding and manage company templates rather than providing turnkey external custom DNS hosting on standard cards; check blinq.me for current plan terms & pricing)",
+    competitorBooking:
+      "Supports outbound third-party scheduling links (such as Calendly, Chili Piper, HubSpot, or Microsoft Bookings) and contact-centric meeting workflows on higher tiers rather than bundling a public bio-page booking hub with owner .ics export, client reviews & live chat",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Free personal digital business card with QR/Wallet sharing, basic email signatures & contact exchange; NFC hardware and expanded branding/team tools require paid plans (check blinq.me)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered individual (Blinq Premium / Blinq Pro) and team (Blinq Business / Enterprise) subscriptions scaling card customization, contact capture, signatures, and CRM sync plus optional NFC hardware (check blinq.me for current plan terms & pricing)",
+      },
+      {
+        feature: "Core workflow & link organization",
+        getAtMe: `Built-in downloadable profile QR code for box trucks, yard signs, door hangers, and invoices paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Digital business cards with QR, NFC & Apple/Google Wallet sharing, smartphone widgets, dynamic/company email signatures, virtual backgrounds, paper-card/badge scanner & contact tagging",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Hosted blinq.me card links with branding-removal and centralized template controls on higher paid tiers rather than turnkey external custom DNS hosting on standard cards (check blinq.me)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Connects outbound scheduling links (such as Calendly, Chili Piper, HubSpot, or Microsoft Bookings) and contact-centric meeting flows on higher tiers rather than a public bio-page booking hub with owner .ics export (check blinq.me)",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Built around two-way contact exchange, paper-card/badge capture, notes/tags, AI contact enrichment, and CRM sync rather than native client star ratings, partner referral networks, or open live visitor chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Card sharing, contact-capture, and corporate team activity reporting scaling across paid individual and Blinq Business plans (check blinq.me for current plan terms & pricing)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, moving/dispatch, quote-intake, invoicing, or external booking links across every tier",
+        competitor:
+          "Outbound card links route visitors to external tools and payment apps without bundled public bio-page client reviews or open live visitor chat (check blinq.me for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want instant Apple Wallet, Google Wallet, smartphone-widget, or physical NFC card contact transfers plus universal paper business card and event badge scanning.",
+      "You manage a sales or corporate team under Blinq Business that needs centrally controlled company email signatures, virtual video backgrounds, and direct HubSpot or Salesforce CRM sync.",
+      "You already run separate tools for public client testimonials, referral networks, and live visitor chat and primarily want a contact-exchange card.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, consultant, or local service business wanting an all-in-one personal hub starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You convert box-truck decal, yard-sign, door-hanger, invoice, and social visits into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, pick one of ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Organize your links with ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        description: `Group your tap-to-call phone, email, Google Maps service area, social links, DOT/license or COI verification pages, and outbound quote or dispatch portals into collapsible sections (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap blinq.me bio links & printed QR collateral and activate Pro",
+        description: `Replace your blinq.me bio link and update new business cards, box-truck decals, yard signs, door hangers, or invoices to GetAt.Me — and enable GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Blinq?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates) and transparently prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Blinq offers a free personal tier alongside tiered individual (Blinq Premium / Blinq Pro) and team (Blinq Business / Enterprise) subscriptions plus optional NFC hardware (check blinq.me for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me replace Blinq's NFC cards, Apple/Google Wallet passes, or company email signatures?",
+        answer:
+          "No. Blinq (blinq.me) is purpose-built for digital business card contact transfers via QR, physical NFC accessories, Apple and Google Wallet passes, smartphone widgets, centrally managed company email signatures, virtual backgrounds, paper-card/badge scanning, and team CRM sync. GetAt.Me gives every solo pro and local service business one personal hub URL and built-in downloadable profile QR code Free forever — focused on converting visits into booked clients via native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Blinq and GetAt.Me Pro?",
+        answer: `Blinq hosts digital cards on blinq.me URLs (with branding controls on paid tiers) and supports outbound scheduling links or contact-centric meeting flows on higher tiers (check blinq.me for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export) paired with client star ratings, partner referrals, and live visitor chat, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can solo pros, movers, and local service businesses switching from Blinq keep external quote and invoicing links fee-free?",
+        answer:
+          "Yes. Outbound links to external dispatch and routing portals, volume-estimate forms, USDOT or state license verification pages, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: [
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
+    relatedUseCaseSlugs: [
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+      "home-maintenance-and-recurring-service-pros",
+      "local-businesses",
+      "trades-and-home-service-pros",
+      "consultants",
+    ],
+    relatedTemplateSlugs: [
+      "moving-junk-removal-delivery-bio",
+      "pool-pest-exterior-service-bio",
+      "handyman-pressure-washing-booking-bio",
+      "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
