@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -164,6 +165,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -177,6 +179,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -557,6 +560,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -579,6 +583,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -2076,6 +2081,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -3113,6 +3119,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -3263,6 +3270,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -3700,6 +3708,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -3716,6 +3725,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
@@ -3724,6 +3734,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
@@ -3858,6 +3869,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "flowcode",
@@ -3872,6 +3884,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
       "trades-and-home-service-pros",
       "creators",
     ],
@@ -3879,6 +3892,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
     ],
@@ -4015,6 +4029,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "bitly",
       "flowcode",
@@ -4028,6 +4043,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "local-businesses",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
       "lawn-care-and-landscaping-pros",
       "trades-and-home-service-pros",
       "consultants",
@@ -4035,6 +4051,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedTemplateSlugs: [
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "lawn-care-landscaping-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
@@ -4172,6 +4189,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "uniqode",
       "flowcode",
       "bitly",
@@ -4183,6 +4201,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedUseCaseSlugs: [
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
       "local-businesses",
       "trades-and-home-service-pros",
       "cleaning-and-home-organization-pros",
@@ -4190,8 +4209,166 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedTemplateSlugs: [
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "popl",
+    path: "/compare/popl",
+    source: "compare_popl",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Popl (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Popl on NFC digital cards, QR sharing, badge scanning, custom domains, native 30-min bookings, reviews & Pro.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Popl: Client Booking Hub vs NFC Digital Business Cards",
+    lead: `Popl (popl.co) centers on NFC digital business cards and physical accessories, QR code contact sharing, universal conference badge and paper card scanning, and event lead capture for individuals and sales teams. GetAt.Me is an all-in-one personal hub built for solo pros and local service businesses — starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain DNS setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Popl",
+    competitorCategory: "NFC Digital Cards & Event Lead Capture",
+    shortSummary:
+      "Compare Popl's NFC digital cards, QR sharing & badge scanner against GetAt.Me Pro's native bookings, reviews, live chat & concierge DNS.",
+    verdictHeadline:
+      "Choose GetAt.Me for an all-in-one booking & review hub instead of NFC event cards",
+    verdictBody: `Popl (popl.co) excels when field sales reps and event teams need tap-to-share NFC hardware, dynamic QR contact exchange, an AI-powered universal conference badge and paper business card scanner, offline event lead capture with contact enrichment, branded email signatures, and CRM sync (check popl.co for current plan terms & pricing). Solo pros, mobile and local service businesses, consultants, and creators who want one personal booking hub that turns scans and bio visits into booked clients choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free personal tier with a digital business card, QR and link sharing, and basic networking tools; NFC accessories, higher badge-scan allowances, and team lead-capture workflows require paid purchases or plans (check popl.co for current plan terms & pricing)",
+    competitorPaidSummary:
+      "Tiered individual Pro/Pro+ subscriptions and team/event plans scaling badge/card scanning, AI lead enrichment, branding controls & CRM sync alongside optional NFC hardware (check popl.co for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Hosted card links (popl.co/p/ and poplme.co) with branded subdomains on Popl's domain on eligible higher/team tiers rather than full external custom DNS hosting on standard plans (check popl.co for current plan terms & pricing)",
+    competitorBooking:
+      "Connects external third-party scheduling links (such as Calendly, HubSpot, or Microsoft Bookings) rather than bundling a native booking form with owner .ics export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Free individual digital business card with QR/link sharing; NFC hardware, expanded badge/card scans, and event-team features require paid purchases or subscriptions (check popl.co)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered individual Pro/Pro+ and team/event subscriptions scaling badge scanning, AI enrichment, branding, and CRM sync plus optional NFC cards/tags (check popl.co for current plan terms & pricing)",
+      },
+      {
+        feature: "Core workflow & link organization",
+        getAtMe: `Built-in downloadable profile QR code for service trucks, gate hangers, yard signs, and invoices paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "NFC tap-to-share accessories and digital cards, QR code contact exchange, universal conference badge & paper card scanner, offline lead capture, email signatures & virtual backgrounds",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Hosted card URLs (popl.co/p/ and poplme.co) with branded Popl subdomains on eligible higher/team tiers rather than full external custom DNS hosting on standard plans (check popl.co)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Links out to external scheduling apps (such as Calendly, HubSpot, or Microsoft Bookings) rather than bundling a native booking form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Built around in-person contact capture, lead qualifiers, AI enrichment, and CRM sync rather than native client star ratings, partner referral networks, or open live visitor chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Profile views, link clicks, lead-capture metrics, and team event ROI reporting scaling across paid individual and team plans (check popl.co for current plan terms & pricing)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, field-service, quote-intake, invoicing, or external booking links across every tier",
+        competitor:
+          "Outbound card buttons route visitors to external URLs and payment apps without bundled native booking or client-review workflows (check popl.co for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You attend trade shows or expos and want tap-to-share NFC cards/tags paired with an AI universal conference badge and paper business card scanner that works offline.",
+      "You manage an outbound sales team that needs instant lead qualifiers, automated contact enrichment, and direct Salesforce or HubSpot CRM synchronization.",
+      "You already run separate tools for scheduling, client testimonials, and live visitor chat and primarily want an event lead-capture card.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, mobile/field-service operator, or local service business wanting one personal hub starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You convert service-truck decal, gate-hanger, yard-sign, invoice, and social visits into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, pick one of ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Organize your links with ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        description: `Group your tap-to-call phone, email, Google Maps service coverage, social links, state license/insurance pages, and outbound quote or field-service forms into collapsible sections (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap bio links & printed QR collateral and activate Pro",
+        description: `Replace your popl.co/p/ bio link and update new cards, truck decals, gate hangers, or invoices to GetAt.Me — and enable GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Popl?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates) and transparently prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Popl offers a free personal card tier alongside tiered individual and team/event subscriptions plus optional NFC hardware purchases (check popl.co for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me replace Popl's NFC hardware, conference badge scanner, or CRM lead enrichment?",
+        answer:
+          "No. Popl (popl.co) is purpose-built for NFC tap-to-share business cards and accessories, universal AI conference badge and paper card scanning, offline event lead capture with enrichment, and sales-team CRM sync. GetAt.Me gives every solo pro and local service business one personal hub URL and built-in downloadable profile QR code Free forever — focused on converting visits into booked clients via native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Popl and GetAt.Me Pro?",
+        answer: `Popl serves profiles on hosted popl.co/p/ and poplme.co URLs (with branded Popl subdomains on eligible higher/team tiers) and connects external scheduling links such as Calendly, HubSpot, or Microsoft Bookings (check popl.co for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export), while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can mobile and local service pros moving from Popl keep external field-service and invoicing links fee-free?",
+        answer:
+          "Yes. Outbound links to external field-service management portals, route schedulers, quote-intake forms, license verification pages, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: [
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
+    relatedUseCaseSlugs: [
+      "mobile-and-field-service-pros",
+      "home-maintenance-and-recurring-service-pros",
+      "local-businesses",
+      "trades-and-home-service-pros",
+      "consultants",
+    ],
+    relatedTemplateSlugs: [
+      "pool-pest-exterior-service-bio",
+      "hvac-plumbing-electrical-service-bio",
+      "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

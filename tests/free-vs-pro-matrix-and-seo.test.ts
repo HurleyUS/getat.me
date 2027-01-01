@@ -156,6 +156,11 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "hihello.me",
   "hihello cards",
   "hihello scanner",
+  "popl",
+  "popl.co",
+  "poplme.co",
+  "popl teams",
+  "popl badge",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1135,6 +1140,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "bitly",
       "uniqode",
       "hihello",
+      "popl",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
@@ -1147,6 +1153,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "__proto__",
       "constructor",
       "",
@@ -3009,6 +3016,168 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
         ...({ draft: "@hvac_private_draft", domain: "secret-voltair.example" } as object),
       }),
     ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "popl",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "popl_matrix_secret",
+          email: "popl-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "popl",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@popl_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "pool-pest-exterior-service-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "poolpest_matrix_secret", email: "poolpest-pro@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "pool-pest-exterior-service-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@poolpest_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "mobile-and-field-service-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "fieldroute_matrix_secret", email: "fieldroute@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "mobile-and-field-service-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@fieldroute_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across popl / pool-pest-exterior-service-bio / mobile-and-field-service-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "popl",
+        useCaseSlug: "mobile-and-field-service-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "pool-pest-exterior-service-bio",
+        comparisonSlug: "popl",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "mobile-and-field-service-pros",
+        templateSlug: "pool-pest-exterior-service-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "popl",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "popl_checklist_secret",
+          email: "popl-nfc@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "popl",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@popl_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "pool-pest-exterior-service-bio",
+        themeSlug: "one",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "poolpest_shop_secret_handle",
+          email: "clear-route-pro@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "pool-pest-exterior-service-bio",
+        themeSlug: "frappe",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@poolpest_private_draft", domain: "secret-clearroute.example" } as object),
+      }),
+    ).toBe(true);
 
     expect(
       trackMigrationChecklistInteracted({
@@ -4121,6 +4290,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "popl",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "popl",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "pool-pest-exterior-service-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "pool-pest-exterior-service-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "mobile-and-field-service-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "mobile-and-field-service-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -4365,6 +4606,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("volt-pro@example.com");
     expect(serialized).not.toContain("hvac_private_draft");
     expect(serialized).not.toContain("secret-voltair.example");
+    expect(serialized).not.toContain("popl_matrix_secret");
+    expect(serialized).not.toContain("popl-switcher@example.com");
+    expect(serialized).not.toContain("popl_matrix_draft");
+    expect(serialized).not.toContain("poolpest_matrix_secret");
+    expect(serialized).not.toContain("poolpest-pro@example.com");
+    expect(serialized).not.toContain("poolpest_matrix_draft");
+    expect(serialized).not.toContain("fieldroute_matrix_secret");
+    expect(serialized).not.toContain("fieldroute@example.com");
+    expect(serialized).not.toContain("fieldroute_matrix_draft");
+    expect(serialized).not.toContain("popl_checklist_secret");
+    expect(serialized).not.toContain("popl-nfc@example.com");
+    expect(serialized).not.toContain("popl_draft");
+    expect(serialized).not.toContain("poolpest_shop_secret_handle");
+    expect(serialized).not.toContain("clear-route-pro@example.com");
+    expect(serialized).not.toContain("poolpest_private_draft");
+    expect(serialized).not.toContain("secret-clearroute.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -4549,9 +4806,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(30);
-    expect(USE_CASE_PAGES).toHaveLength(18);
-    expect(TEMPLATE_PAGES).toHaveLength(28);
+    expect(COMPARISON_PAGES).toHaveLength(31);
+    expect(USE_CASE_PAGES).toHaveLength(19);
+    expect(TEMPLATE_PAGES).toHaveLength(29);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -4569,6 +4826,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("bitly");
     expect(compareOgParams().map((p) => p.slug)).toContain("uniqode");
     expect(compareOgParams().map((p) => p.slug)).toContain("hihello");
+    expect(compareOgParams().map((p) => p.slug)).toContain("popl");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
@@ -4580,6 +4838,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(useCaseOgParams().map((p) => p.slug)).toContain(
       "home-maintenance-and-recurring-service-pros",
     );
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("mobile-and-field-service-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -4606,6 +4865,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       "house-cleaning-maid-service-quote-bio",
     );
     expect(templateOgParams().map((p) => p.slug)).toContain("hvac-plumbing-electrical-service-bio");
+    expect(templateOgParams().map((p) => p.slug)).toContain("pool-pest-exterior-service-bio");
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -7428,6 +7688,262 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       );
     }
 
+    // /compare/popl truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const popl = getComparisonBySlug("popl");
+    expect(popl).not.toBeNull();
+    expect(popl?.source).toBe("compare_popl");
+    expect(popl?.competitorName).toBe("Popl");
+    expect(popl?.isDiscontinued).toBeUndefined();
+    expect(popl?.migrationSteps).toHaveLength(3);
+    expect(popl?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(popl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(popl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${popl?.path ?? ""}`.length).toBeLessThanOrEqual(OG_ROUTE_LABEL_MAX_CHARS);
+    const poplRaw = JSON.stringify(popl);
+    const poplLower = poplRaw.toLowerCase();
+    expect(poplLower).toContain("popl.co");
+    expect(poplLower).toContain("nfc");
+    expect(poplLower).toContain("badge");
+    expect(poplLower).toContain("qr");
+    expect(poplLower).not.toContain("google calendar");
+    expect(poplLower).not.toContain("verified client reviews");
+    expect(poplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(poplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(poplLower).not.toContain(excluded);
+    }
+    for (const match of poplRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in popl`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ] as const) {
+      expect(popl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("popl");
+    }
+    for (const ucSlug of [
+      "mobile-and-field-service-pros",
+      "home-maintenance-and-recurring-service-pros",
+      "local-businesses",
+      "trades-and-home-service-pros",
+      "consultants",
+    ] as const) {
+      expect(popl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("popl");
+    }
+    for (const tplSlug of [
+      "pool-pest-exterior-service-bio",
+      "hvac-plumbing-electrical-service-bio",
+      "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+    ] as const) {
+      expect(popl?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("popl");
+    }
+
+    // /templates/pool-pest-exterior-service-bio budgets, domain, life-safety disclaimer & cross-links
+    const poolPestTpl = getTemplateBySlug("pool-pest-exterior-service-bio");
+    expect(poolPestTpl).not.toBeNull();
+    expect(poolPestTpl?.source).toBe("template_pool_pest_exterior_service");
+    expect(poolPestTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(poolPestTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(poolPestTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(poolPestTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(poolPestTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(poolPestTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(poolPestTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of poolPestTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(poolPestTpl?.mockHighlightPill).toBe("Pro · Route Slots & Reviews");
+    expect(poolPestTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(poolPestTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${poolPestTpl?.path ?? ""}`.length).toBeLessThanOrEqual(
+      OG_ROUTE_LABEL_MAX_CHARS,
+    );
+    expect(poolPestTpl?.primaryTheme).toBe("one");
+    expect(poolPestTpl?.alternateTheme).toBe("frappe");
+    expect(poolPestTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of poolPestTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const poolPestPreviewDomain = formatPreviewCustomDomain(poolPestTpl?.mockHandle ?? "");
+    expect(poolPestPreviewDomain).toBe("clear-route.example");
+    expect(validateCustomDomain(poolPestPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "clear-route.example",
+    });
+
+    const poolPestTplRaw = JSON.stringify(poolPestTpl);
+    const poolPestTplLower = poolPestTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(poolPestTplLower).not.toContain(forbidden);
+    }
+    expect(poolPestTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(poolPestTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(poolPestTplLower).toContain("poison control");
+    expect(poolPestTplLower).toContain("anaphylaxis");
+    expect(poolPestTplLower).toContain("electrical pool-equipment");
+    expect(poolPestTplLower).toContain("911");
+    expect(poolPestTplLower).toContain("utility emergency line");
+    expect(poolPestTplLower).toContain("safety data sheets");
+    expect(poolPestTplLower).toContain("license");
+    expect(poolPestTplLower).toContain("clear-route.example");
+    expect(poolPestTplLower).toContain("badge applications");
+    for (const compSlug of [
+      "popl",
+      "hihello",
+      "uniqode",
+      "bitly",
+      "flowcode",
+      "linktree",
+    ] as const) {
+      expect(poolPestTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "pool-pest-exterior-service-bio",
+      );
+    }
+    for (const ucSlug of [
+      "mobile-and-field-service-pros",
+      "home-maintenance-and-recurring-service-pros",
+      "trades-and-home-service-pros",
+      "lawn-care-and-landscaping-pros",
+      "local-businesses",
+    ] as const) {
+      expect(poolPestTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "pool-pest-exterior-service-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "hvac-plumbing-electrical-service-bio",
+      "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
+      "auto-detailer-mobile-wash-booking-bio",
+      "house-cleaning-maid-service-quote-bio",
+      "local-service-booking-hub",
+    ] as const) {
+      expect(poolPestTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "pool-pest-exterior-service-bio",
+      );
+    }
+
+    // /use-cases/mobile-and-field-service-pros vertical hub cross-links, life-safety & budgets
+    const mobileFieldUc = getUseCaseBySlug("mobile-and-field-service-pros");
+    expect(mobileFieldUc).not.toBeNull();
+    expect(mobileFieldUc?.source).toBe("use_case_mobile_and_field_service_pros");
+    expect(mobileFieldUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(mobileFieldUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(mobileFieldUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${mobileFieldUc?.path ?? ""}`.length).toBeLessThanOrEqual(
+      OG_ROUTE_LABEL_MAX_CHARS,
+    );
+    const mobileFieldUcRaw = JSON.stringify(mobileFieldUc);
+    const mobileFieldUcLower = mobileFieldUcRaw.toLowerCase();
+    expect(mobileFieldUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(mobileFieldUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(mobileFieldUcLower).not.toContain(forbidden);
+    }
+    expect(mobileFieldUcLower).toContain("field-route.example");
+    expect(mobileFieldUcLower).toContain("poison control");
+    expect(mobileFieldUcLower).toContain("911");
+    expect(mobileFieldUcLower).toContain("utility emergency line");
+
+    const expectedMobileFieldTemplates = [
+      "pool-pest-exterior-service-bio",
+      "hvac-plumbing-electrical-service-bio",
+      "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
+      "local-service-booking-hub",
+    ] as const;
+    for (const tplSlug of expectedMobileFieldTemplates) {
+      expect(mobileFieldUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain(
+        "mobile-and-field-service-pros",
+      );
+    }
+    for (const relUcSlug of [
+      "home-maintenance-and-recurring-service-pros",
+      "trades-and-home-service-pros",
+      "auto-and-mobile-pros",
+      "lawn-care-and-landscaping-pros",
+      "local-businesses",
+    ] as const) {
+      expect(mobileFieldUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain(
+        "mobile-and-field-service-pros",
+      );
+    }
+    for (const compSlug of [
+      "popl",
+      "hihello",
+      "uniqode",
+      "bitly",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ] as const) {
+      expect(mobileFieldUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain(
+        "mobile-and-field-service-pros",
+      );
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -7452,6 +7968,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "bitly" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "uniqode" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "hihello" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "popl" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
@@ -7466,6 +7983,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await UseCaseOgImage({
         params: Promise.resolve({ slug: "home-maintenance-and-recurring-service-pros" }),
+      }),
+      await UseCaseOgImage({
+        params: Promise.resolve({ slug: "mobile-and-field-service-pros" }),
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
@@ -7523,6 +8043,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "hvac-plumbing-electrical-service-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "pool-pest-exterior-service-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -7613,7 +8136,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("79 static SEO");
+    expect(dashboard.dashboard.description).toContain("82 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -7658,14 +8181,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("18 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("19 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 18 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 19 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 30 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 28 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 18 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 31 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 29 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 19 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -7730,9 +8253,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "79 static",
-      "(79 Pages)",
-      "Compare silo (31)",
+      "82 static",
+      "(82 Pages)",
+      "Compare silo (32)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -7752,7 +8275,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_bitly",
       "compare_uniqode",
       "compare_hihello",
-      "Use-case silo (19)",
+      "compare_popl",
+      "Use-case silo (20)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -7764,7 +8288,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "use_case_lawn_care_and_landscaping_pros",
       "use_case_cleaning_and_home_organization_pros",
       "use_case_home_maintenance_and_recurring_service_pros",
-      "Template silo (29)",
+      "use_case_mobile_and_field_service_pros",
+      "Template silo (30)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -7784,6 +8309,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_lawn_care_landscaping_quote",
       "template_house_cleaning_maid_service_quote",
       "template_hvac_plumbing_electrical_service",
+      "template_pool_pest_exterior_service",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -7840,9 +8366,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 30 `/compare/[slug]`");
-    expect(section2c).toContain("all 28 `/templates/[slug]`");
-    expect(section2c).toContain("all 18 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 18 use-case pages");
+    expect(section2c).toContain("all 31 `/compare/[slug]`");
+    expect(section2c).toContain("all 29 `/templates/[slug]`");
+    expect(section2c).toContain("all 19 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 19 use-case pages");
   });
 });

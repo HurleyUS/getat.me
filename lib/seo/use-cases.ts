@@ -134,6 +134,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "popl",
       "hihello",
       "uniqode",
       "zaap",
@@ -700,6 +701,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -724,6 +726,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
       "consultants",
       "freelancers",
     ],
@@ -736,6 +739,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -1913,9 +1917,10 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute booking slots with owner .ics export, native client star ratings & written testimonials, local partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain DNS setup. ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly early-morning, evening, and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["flowcode", "liinks", "carrd", "taplink", "linktree"],
+    relatedComparisonSlugs: ["popl", "flowcode", "liinks", "carrd", "taplink", "linktree"],
     relatedUseCaseSlugs: [
       "local-businesses",
+      "mobile-and-field-service-pros",
       "freelancers",
       "home-and-design-pros",
       "trades-and-home-service-pros",
@@ -1924,6 +1929,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedTemplateSlugs: [
       "auto-detailer-mobile-wash-booking-bio",
+      "pool-pest-exterior-service-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
       "photographer-booking-portfolio",
@@ -2050,6 +2056,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "popl",
       "hihello",
       "uniqode",
       "bitly",
@@ -2065,11 +2072,13 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
@@ -2201,12 +2210,14 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "trades-and-home-service-pros",
       "cleaning-and-home-organization-pros",
       "home-maintenance-and-recurring-service-pros",
+      "mobile-and-field-service-pros",
       "local-businesses",
       "home-and-design-pros",
       "auto-and-mobile-pros",
     ],
     relatedTemplateSlugs: [
       "lawn-care-landscaping-quote-bio",
+      "pool-pest-exterior-service-bio",
       "house-cleaning-maid-service-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
@@ -2474,8 +2485,17 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
         answer: `Yes. Outbound links to external recurring-membership portals, field-service calendars, state license/insurance pages, Venmo, PayPal, or invoicing software carry zero GetAt.Me commission across every tier. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute consult slots with owner .ics export, native client star ratings & written testimonials, local referrals, live chat, 30-day analytics, and concierge DNS setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly early-morning and Saturday hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["hihello", "uniqode", "bitly", "flowcode", "carrd", "linktree"],
+    relatedComparisonSlugs: [
+      "popl",
+      "hihello",
+      "uniqode",
+      "bitly",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ],
     relatedUseCaseSlugs: [
+      "mobile-and-field-service-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
@@ -2484,9 +2504,154 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedTemplateSlugs: [
       "hvac-plumbing-electrical-service-bio",
+      "pool-pest-exterior-service-bio",
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "mobile-and-field-service-pros",
+    path: "/use-cases/mobile-and-field-service-pros",
+    source: "use_case_mobile_and_field_service_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Mobile & Field Service Pros",
+    description:
+      "Unite pool, pest, HVAC, mobile detailing, handyman & lawn routes on one field-service booking bio with truck QR codes & reviews.",
+    eyebrow: "Use Case · Mobile & Field Service",
+    h1: "One Booking Bio Hub Built for Mobile & Field Service Pros",
+    lead: `Route-based, truck- and van-dispatched operators — spanning pool and pest technicians, licensed HVAC, plumbing, and electrical crews, mobile auto detailers, handyman and pressure-washing rigs, and lawn-care pros — turn service-truck decals, gate hangers, yard signs, and printed invoices into booked work when route coverage, safety routing, social proof, and consult booking live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible service sections, scheduled seasonal windows, and built-in downloadable profile QR code sharing — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute consult calls with owner .ics export, native client star ratings & written testimonials, local partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Mobile & Field Service Pros",
+    shortSummary:
+      "Unite truck- and van-dispatched pool, pest, HVAC, mobile wash, handyman & lawn pros with decal/hanger QR codes, 30-min consults & reviews.",
+    problemStatement:
+      "Homeowners and drivers scanning a service truck, gate hanger, yard sign, or invoice QR code drop off when service-radius policies, seasonal menus, outbound license/insurance records, client star ratings, and consult scheduling are scattered across missed calls and bare link lists.",
+    outcomeHeadline: "One branded route hub for every truck decal, gate hanger & invoice QR scan",
+    outcomeBody:
+      "Unify GetAt.Me's pool, pest, and exterior, HVAC/plumbing/electrical, mobile auto-detailing, handyman/pressure-washing, and lawn-care blueprints into one mobile & field-service booking-bio workflow — pairing built-in downloadable QR codes, clear 911/Poison Control/utility life-safety guidance, native 30-minute consult scheduling, native client star ratings & written testimonials, and open live visitor chat while keeping external FSM/route dispatch, SDS/chemical logs, permits, written contracts, and invoicing outbound with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Downloadable truck-decal, gate-hanger, yard-sign & invoice QR sharing",
+        description: `Launch Free forever with a built-in downloadable profile QR code and ${THEME_COUNT} dark themes (One, Frappe, Tokyo, Tomorrow, Monokai, and more) so neighbors scan straight from service trucks, wash rigs, backyard gate hangers, yard signs, or printed invoices.`,
+        tier: "free",
+      },
+      {
+        title: "Route-coverage prep links, seasonal windows & life-safety routing",
+        description: `Group route-radius pins, mobile water/power or gate-width prep notes, and scheduled seasonal openings, tune-ups, or wash promos using ${LINK_TEMPLATE_COUNT} one-click templates — paired with an explicit life-safety disclaimer routing chemical exposure or poisoning, aggressive wildlife or stinging-insect anaphylaxis, electrical pool-equipment or arcing hazards, gas leaks, carbon-monoxide alarms, or active flooding immediately to 911, Poison Control, or the local utility emergency line.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited outbound FSM, license/insurance & quote-intake links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to external field-service dispatch portals, photo-estimate or vehicle-size forms, outbound state applicator/contractor license and proof-of-insurance pages (GetAt.Me links out to official external records rather than verifying licenses), and Venmo or external invoicing portals with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute route, quote & diagnostic consult booking",
+        description:
+          "Capture 30-minute seasonal pool/pest consults, non-emergency diagnostic callbacks, ceramic/detailing walkarounds, or yard and exterior estimates directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping multi-hour field jobs, route dispatch, Safety Data Sheets (SDS), state pesticide/chemical logs, permits, and external invoicing outbound with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Homeowner ratings, field-trade referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from repeat clients, cross-refer trusted local pool, pest, HVAC, plumbing, detailing, handyman, and lawn pros via the client referral network, answer general coverage or scheduling questions in open live visitor chat (keeping emergencies routed to 911, Poison Control, or the local utility emergency line, and keeping gate/padlock/alarm/keypad/garage/lockbox/HOA access codes, SDS/chemical logs, VINs, permits, written waivers, and payment card numbers strictly inside your external FSM, compliance, or invoicing portal), track 30-day clicks, and launch your custom domain (such as field-route.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-morning & Saturday route consult hours, payments & badges",
+        description:
+          "Open early-morning, evening, or Saturday homeowner consultation windows with custom weekly availability, configure appointment payment settings, publish rich seasonal route-prep updates, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Field-service handle, ${THEME_COUNT} dark themes, downloadable QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited outbound FSM intake, license/insurance pages, route menus & billing URLs",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound field-service, compliance, or invoicing portals",
+      },
+      {
+        capability:
+          "Native 30-min consults, client ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for mobile & field-service pool, pest, HVAC, detailing, handyman & lawn pros",
+      },
+      {
+        capability:
+          "Early-morning/Saturday consult hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For multi-truck route operators, seasonal field crews & pros offering weekend consult windows",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your field-service handle free and pick a starter blueprint",
+        description:
+          "Choose One or Frappe for pool, pest & exterior care, Tokyo/Tomorrow for HVAC, plumbing & electrical, Monokai/Tokyo for mobile auto detailing, Tomorrow/One for handyman & pressure washing, or Frappe/Macchiato for lawn care — then upload your rig banner and download your truck-decal, gate-hanger, or invoice QR code.",
+      },
+      {
+        title: "Organize route menus, safety notices & outbound FSM or license links",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair tap-to-call phone numbers, Google Maps route coverage pins, an explicit 911/Poison Control/utility emergency disclaimer, outbound state license/insurance links, photo or quote intake forms, and zero-commission Venmo or external invoice URLs — plus scheduled seasonal booking windows.`,
+      },
+      {
+        title: "Activate Pro consult slots, client ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute route and quote consult requests with .ics export, showcase native client star ratings & written testimonials, cross-refer complementary local mobile and trade pros, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should mobile and field-service pros handle life-safety emergencies, chemical logs, permits, and access codes?",
+        answer:
+          "Always direct chemical exposure or poisoning, aggressive wildlife or stinging-insect anaphylaxis, electrical pool-equipment or arcing hazards, active gas leaks, carbon-monoxide alarms, or active flooding immediately to 911, Poison Control, or the local utility emergency line — never GetAt.Me open live visitor chat or native 30-minute booking forms. Keep field-service dispatch, Safety Data Sheets (SDS), state pesticide/chemical logs, permit filings, written waivers, VINs/plates, recurring invoicing, and backyard gate/padlock/alarm/keypad/garage/lockbox/HOA access codes strictly inside your external FSM, compliance, or invoicing portal (outbound links carry zero GetAt.Me commission across every tier).",
+      },
+      {
+        question:
+          "How does this mobile & field-service hub connect GetAt.Me's pool/pest, HVAC, detailing, handyman, and lawn blueprints?",
+        answer:
+          "Truck- and van-dispatched field pros share the same real-world conversion loop: a neighbor scans a vehicle decal, gate hanger, yard sign, or invoice QR code and wants coverage area, seasonal menus, proof of local trust, and an easy consult slot. This hub brings all five mobile & field-service starter blueprints together under one consistent QR-to-consult workflow while linking cleanly to each trade's specialized layout.",
+      },
+      {
+        question:
+          "Can field-service operators link external dispatch and billing tools and open weekend consult hours?",
+        answer: `Yes. Outbound links to external field-service dispatch calendars, photo-estimate portals, state license/insurance verification pages, Venmo, PayPal, or invoicing software carry zero GetAt.Me commission across every tier. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute consult slots with owner .ics export, native client star ratings & written testimonials, local referrals, live chat, 30-day analytics, and concierge DNS setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly early-morning and Saturday hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: [
+      "popl",
+      "hihello",
+      "uniqode",
+      "bitly",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ],
+    relatedUseCaseSlugs: [
+      "home-maintenance-and-recurring-service-pros",
+      "trades-and-home-service-pros",
+      "auto-and-mobile-pros",
+      "lawn-care-and-landscaping-pros",
+      "local-businesses",
+    ],
+    relatedTemplateSlugs: [
+      "pool-pest-exterior-service-bio",
+      "hvac-plumbing-electrical-service-bio",
+      "auto-detailer-mobile-wash-booking-bio",
+      "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

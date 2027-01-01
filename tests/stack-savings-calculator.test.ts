@@ -138,6 +138,11 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "hihello.me",
   "hihello cards",
   "hihello scanner",
+  "popl",
+  "popl.co",
+  "poplme.co",
+  "popl teams",
+  "popl badge",
   "mailchimp",
   "substack",
 ];
@@ -601,7 +606,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(30);
-    expect(TEMPLATE_PAGES).toHaveLength(28);
+    expect(COMPARISON_PAGES).toHaveLength(31);
+    expect(TEMPLATE_PAGES).toHaveLength(29);
   });
 });

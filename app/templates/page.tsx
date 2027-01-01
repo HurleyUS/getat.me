@@ -72,6 +72,8 @@ export const metadata = buildSeoPageMetadata({
     "maid service quote link in bio",
     "hvac plumbing electrical link in bio",
     "licensed trades booking link in bio",
+    "pool service link in bio",
+    "pest control booking link in bio",
   ],
 });
 

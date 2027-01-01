@@ -71,6 +71,9 @@ export const metadata = buildSeoPageMetadata({
     "hihello alternative",
     "hihello digital business card alternative",
     "hihello.com alternative",
+    "popl alternative",
+    "popl digital business card alternative",
+    "popl.co alternative",
     "link in bio comparison 2026",
   ],
 });

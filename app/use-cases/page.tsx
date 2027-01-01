@@ -50,6 +50,8 @@ export const metadata = buildSeoPageMetadata({
     "house cleaning and maid service quote link in bio",
     "link in bio for home maintenance pros",
     "recurring home service booking link in bio",
+    "link in bio for mobile and field service pros",
+    "field service booking link in bio",
   ],
 });
 
