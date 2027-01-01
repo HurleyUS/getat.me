@@ -10,6 +10,8 @@ export const OG_CARD_SIZE = {
 
 export const OG_CARD_CONTENT_TYPE = "image/png" as const;
 
+export const OG_ROUTE_LABEL_MAX_CHARS = 64;
+
 /**
  * Bounded CDN/browser caching for unhashed route-level marketing OG cards.
  * Intentionally avoids `@vercel/og`'s default `immutable, max-age=31536000` so plan pricing
@@ -92,7 +94,8 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
   const eyebrow = truncateText(props.eyebrow, 42);
   const title = truncateText(props.title, 88);
   const subtitle = truncateText(props.subtitle, 148);
-  const routeLabel = truncateText(props.routeLabel, 60);
+  const routeLabel = truncateText(props.routeLabel, OG_ROUTE_LABEL_MAX_CHARS);
+  const routeLabelFontSize = routeLabel.length > 56 ? "20px" : "22px";
   const pills = props.pills.slice(0, 4).map((pill) => truncateText(pill, 34));
 
   const titleFontSize = resolveTitleFontSize(title);
@@ -270,7 +273,7 @@ function buildMarketingCardElement(props: MarketingOgCardProps): ReactElement {
             backgroundColor: palette.card,
             border: `1px solid ${borderAccent}`,
             color: palette.text,
-            fontSize: "22px",
+            fontSize: routeLabelFontSize,
             fontWeight: 600,
           }}
         >

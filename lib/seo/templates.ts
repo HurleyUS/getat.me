@@ -650,6 +650,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "uniqode",
       "bitly",
       "flowcode",
@@ -669,6 +670,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
@@ -681,6 +683,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
+      "hvac-plumbing-electrical-service-bio",
       "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
@@ -2767,11 +2770,12 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes native 30-minute Monday–Friday 9:00 AM–5:00 PM booking slots with owner .ics export — ideal for phone quotes, quick walkthrough scoping, and seasonal maintenance check-ins — while multi-hour wash jobs, crew calendars, external invoicing, and Venmo, PayPal, or third-party deposit links stay outbound with zero GetAt.Me commission. ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly early-morning and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["uniqode", "bitly", "flowcode", "taplink", "linktree"],
+    relatedComparisonSlugs: ["hihello", "uniqode", "bitly", "flowcode", "taplink", "linktree"],
     relatedUseCaseSlugs: [
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
       "local-businesses",
       "home-and-design-pros",
       "auto-and-mobile-pros",
@@ -2780,6 +2784,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "local-service-booking-hub",
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
+      "hvac-plumbing-electrical-service-bio",
       "interior-designer-staging-booking-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "real-estate-agent-bio-hub",
@@ -2887,6 +2892,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: [
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
       "trades-and-home-service-pros",
       "local-businesses",
       "home-and-design-pros",
@@ -2894,6 +2900,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
+      "hvac-plumbing-electrical-service-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
       "interior-designer-staging-booking-bio",
@@ -2997,9 +3004,10 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) includes native 30-minute Monday–Friday 9:00 AM–5:00 PM booking slots with owner .ics export — ideal for phone quotes, quick home walkthroughs, and move-out or organizing scoping calls — while multi-hour cleaning blocks, recurring weekly/bi-weekly crew calendars, external invoicing, and Venmo, PayPal, or third-party payment links stay outbound with zero GetAt.Me commission. ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly evening and Saturday consultation schedules, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
       },
     ],
-    relatedComparisonSlugs: ["uniqode", "bitly", "flowcode", "taplink", "linktree"],
+    relatedComparisonSlugs: ["hihello", "uniqode", "bitly", "flowcode", "taplink", "linktree"],
     relatedUseCaseSlugs: [
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "local-businesses",
@@ -3007,9 +3015,122 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedTemplateSlugs: [
       "handyman-pressure-washing-booking-bio",
+      "hvac-plumbing-electrical-service-bio",
       "local-service-booking-hub",
       "lawn-care-landscaping-quote-bio",
       "interior-designer-staging-booking-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "hvac-plumbing-electrical-service-bio",
+    path: "/templates/hvac-plumbing-electrical-service-bio",
+    source: "template_hvac_plumbing_electrical_service",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "HVAC, Plumbing & Electrical Service Bio",
+    description:
+      "Free dark-mode bio blueprint for HVAC, plumbing & electrical pros: seasonal tune-ups, diagnostics, license links, van QR & 30-min slots.",
+    eyebrow: "Setup Blueprint · Licensed Home Trades",
+    h1: "HVAC, Plumbing & Electrical Service Link-in-Bio Blueprint",
+    lead: `Independent HVAC technicians, licensed plumbers, and residential electricians need a structured service-intake hub tailored to seasonal tune-ups, non-emergency diagnostic visits, and clear safety routing — distinct from general handyman repairs, lawn mowing, house cleaning, or generic storefront directories. Pair the Tokyo or Tomorrow dark theme with collapsible seasonal tune-up vs non-emergency service-request sections, an explicit life-safety disclaimer routing active gas leaks, carbon-monoxide alarms, electrical arcing, or active flooding immediately to 911 or the local utility emergency line, outbound service-area and state license/insurance verification links, service-van decal/fridge-magnet/invoice downloadable QR codes, native 30-minute diagnostic calls, native client star ratings & written testimonials, live chat, and Pro concierge custom domain setup (${PRO_PRICE_LABEL}).`,
+    shortName: "HVAC, Plumb & Elec Blueprint",
+    shortSummary:
+      "Pair seasonal tune-up & diagnostic booking, outbound license/insurance links, non-emergency intake, van/magnet QR codes & client star ratings.",
+    bestFor: "Independent HVAC technicians, licensed plumbers & residential electricians",
+    primaryTheme: "tokyo",
+    alternateTheme: "tomorrow",
+    mockHandle: "@volt_air_pro",
+    mockHeadline: "HVAC, Plumbing & Electrical",
+    mockBio: "Tune-ups, diagnostics & repairs · Non-emergency bookings",
+    mockLinks: [
+      "Book 30-Min Diagnostic Call",
+      "Non-Emergency Service Request",
+      "License, Area & Safety Info",
+    ],
+    mockHighlightPill: "Pro · Service Slots & Reviews",
+    recommendedLinkTemplateIds: ["phone", "location", "website", "email", "facebook", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Tokyo or Tomorrow Trades Header + Van, Magnet & Invoice QR Code",
+        description: `Upload a clean service-van or mechanical-work banner and apply Tokyo or Tomorrow (all ${THEME_COUNT} dark themes included Free) with a built-in downloadable profile QR code ready for service-van decals, furnace or breaker-panel stickers, client fridge magnets, and printed or PDF invoices.`,
+        tier: "free",
+      },
+      {
+        title: "Life-Safety Notice, Service-Area Pin & Seasonal Tune-Up Windows",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates for tap-to-call phone numbers, Google Maps service-area coverage pins, email, Facebook updates, and scheduled publish/unpublish links for spring A/C tune-ups, fall furnace inspections, or water-heater flushes — paired with a clear life-safety disclaimer directing gas leaks, carbon-monoxide alarms, electrical arcing, or active flooding straight to 911 or the local utility emergency line (never bio-page chat or booking forms).`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Outbound License/Insurance, Non-Emergency & FSM Links",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for Seasonal Tune-Up & Preventive Maintenance Plans, Non-Emergency Diagnostic Request Forms (hosted on your external field-service dispatch software), Outbound State License Lookup & Proof-of-Insurance Pages (GetAt.Me links to your official external records rather than verifying trade licenses), and zero-commission Venmo or external invoicing portals.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Tune-Up, Quote & Diagnostic Callback Form",
+        description:
+          "Capture 30-minute non-emergency diagnostic callback slots, seasonal HVAC tune-up requests, or panel-upgrade and repipe scoping calls directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while keeping multi-hour field dispatch, emergency on-call routing, permit filings, state inspection paperwork, and external invoicing strictly inside your dedicated external FSM or invoicing tool with zero GetAt.Me commission.",
+        tier: "pro",
+      },
+      {
+        title: "Homeowner Ratings, Trade Partner Referrals, Live Chat & Domain",
+        description:
+          "Showcase native client star ratings & written testimonials from homeowners, cross-refer trusted local handymen, general contractors, appliance techs, and cleaners via the client referral network, answer general service-area or seasonal-plan questions in open live visitor chat (keeping life-safety emergencies routed to 911 or the local utility emergency line, and keeping home alarm/keypad/garage/lockbox/utility-room access codes, permit paperwork, diagnostic equipment serial photos, written contracts, and payment card numbers strictly inside your external dispatch or invoicing portal), track 30-day clicks, and launch your domain (such as volt-air-pro.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Early-Morning & Saturday Diagnostic Hours, Payments & Badges",
+        description:
+          "Open early-morning, evening, or Saturday non-emergency homeowner consultation windows with custom weekly availability, configure appointment payment settings, publish rich seasonal filter-change or freeze-prevention posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your trades handle free and apply Tokyo or Tomorrow",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your service-van or trade banner, and choose Tokyo or Tomorrow from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Non-Emergency Intake, Safety Notice & License/Insurance Links",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled seasonal links to organize seasonal tune-up menus, non-emergency service-request intake links, an explicit 911/utility emergency disclaimer, outbound state license and insurance verification URLs, and zero-commission external dispatch or invoicing links — then download your free van-decal, fridge-magnet, or invoice QR code.`,
+      },
+      {
+        title: "Activate Pro diagnostic slots, ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute non-emergency diagnostic and tune-up callbacks with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local home-maintenance pros, answer general questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Should homeowners use GetAt.Me live chat or booking forms for gas leaks, electrical arcing, or active flooding?",
+        answer:
+          "No. Active gas leaks, carbon-monoxide alarms, electrical arcing, burning odors, downed wires, or active flooding are life-safety and property emergencies that must go immediately to 911 or the local utility emergency line — never GetAt.Me open live visitor chat or native 30-minute booking forms. Reserve your GetAt.Me hub strictly for non-emergency service intake, seasonal tune-ups, and scheduled diagnostic callbacks.",
+      },
+      {
+        question:
+          "Does GetAt.Me verify trade licenses, manage field dispatch, file permits, or store home access codes?",
+        answer:
+          "No. GetAt.Me links out to your official state licensing board lookup and proof-of-insurance pages (distinct from ProMax's Verified & Vetted badge applications) and does not replace external field-service dispatch, emergency on-call routing, permit filings, inspection paperwork, written estimates/contracts, external invoicing, or payment collection. Keep home alarm/keypad/garage/lockbox/utility-room access codes, equipment serial photos, and payment card numbers strictly inside your external FSM or invoicing portal — outbound links carry zero GetAt.Me commission across every tier.",
+      },
+      {
+        question:
+          "How is this HVAC, plumbing & electrical blueprint distinct from handyman, lawn-care, or cleaning blueprints?",
+        answer: `Rather than exterior pressure-washing, yard mowing, or interior cleaning checklists, this blueprint structures collapsible sections specifically for seasonal HVAC tune-ups, non-emergency plumbing and electrical diagnostic intake, explicit 911/utility life-safety guidance, outbound service-area and state license/insurance verification links, and van-decal, fridge-magnet, or invoice QR sharing — paired with Tokyo/Tomorrow dark themes, Pro (${PRO_PRICE_LABEL}) 30-minute diagnostic slots with owner .ics export, and ProMax (${PROMAX_PRICE_LABEL}) custom weekly hours.`,
+      },
+    ],
+    relatedComparisonSlugs: ["hihello", "uniqode", "bitly", "flowcode", "linktree"],
+    relatedUseCaseSlugs: [
+      "home-maintenance-and-recurring-service-pros",
+      "trades-and-home-service-pros",
+      "local-businesses",
+      "home-and-design-pros",
+    ],
+    relatedTemplateSlugs: [
+      "handyman-pressure-washing-booking-bio",
+      "lawn-care-landscaping-quote-bio",
+      "house-cleaning-maid-service-quote-bio",
+      "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

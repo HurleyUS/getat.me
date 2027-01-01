@@ -15,6 +15,7 @@ import {
 } from "../lib/analytics";
 import { MAX_REFERRAL_BONUS_LINKS } from "../lib/invite-referrals";
 import { LINK_TEMPLATES } from "../lib/link-templates";
+import { OG_ROUTE_LABEL_MAX_CHARS } from "../lib/og/marketing-card";
 import { computePlanAnnualSavings } from "../lib/plan-fit-estimator";
 import { FREE_LINK_LIMIT, PLAN_CATALOG, validateCustomDomain } from "../lib/plans";
 import { COMPARISON_PAGES } from "../lib/seo/comparisons";
@@ -494,9 +495,10 @@ describe("Closed-allowlist zero-PII PostHog telemetry for Theme Previewer & Migr
 });
 
 describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, and source hygiene", () => {
-  test("musicians-and-artists, podcasters-and-newsletter-writers, beauty-and-grooming-pros, event-and-wedding-pros, fitness-and-wellness-coaches, home-and-design-pros, educators-and-tutors, pet-and-animal-pros, auto-and-mobile-pros, trades-and-home-service-pros, lawn-care-and-landscaping-pros & cleaning-and-home-organization-pros generate 1200x630 PNGs with un-truncated routeLabels", async () => {
-    expect(USE_CASE_SLUGS).toHaveLength(17);
-    expect(USE_CASE_PAGES).toHaveLength(17);
+  test("musicians-and-artists, podcasters-and-newsletter-writers, beauty-and-grooming-pros, event-and-wedding-pros, fitness-and-wellness-coaches, home-and-design-pros, educators-and-tutors, pet-and-animal-pros, auto-and-mobile-pros, trades-and-home-service-pros, lawn-care-and-landscaping-pros, cleaning-and-home-organization-pros & home-maintenance-and-recurring-service-pros generate 1200x630 PNGs with un-truncated routeLabels", async () => {
+    expect(USE_CASE_SLUGS).toHaveLength(18);
+    expect(USE_CASE_PAGES).toHaveLength(18);
+    expect(OG_ROUTE_LABEL_MAX_CHARS).toBe(64);
     expect(useCaseOgParams().map((p) => p.slug)).toEqual(USE_CASE_PAGES.map((p) => p.slug));
 
     const newSlugs = [
@@ -512,12 +514,13 @@ describe("New creator use-case pages, un-truncated OG PNGs, /features JSON-LD, a
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
     ] as const;
     for (const slug of newSlugs) {
       const page = getUseCaseBySlug(slug);
       expect(page).not.toBeNull();
       expect(page!.eyebrow.length).toBeLessThanOrEqual(42);
-      expect(`getat.me${page!.path}`.length).toBeLessThanOrEqual(60);
+      expect(`getat.me${page!.path}`.length).toBeLessThanOrEqual(OG_ROUTE_LABEL_MAX_CHARS);
 
       const response = await UseCaseOgImage({ params: Promise.resolve({ slug }) });
       expect(response.status).toBe(200);

@@ -141,6 +141,11 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "beaconstac.com",
   "uniqode cards",
   "uniqode linkpage",
+  "hihello",
+  "hihello.com",
+  "hihello.me",
+  "hihello cards",
+  "hihello scanner",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -428,6 +433,25 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12
     expect(cleaningProsProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(cleaningProsProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
+    // Home maintenance & recurring service pros vertical profile checks
+    const homeMaintProfile = getUseCaseProPreviewProfile(
+      "home-maintenance-and-recurring-service-pros",
+    );
+    expect(homeMaintProfile.slug).toBe("home-maintenance-and-recurring-service-pros");
+    expect(homeMaintProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(homeMaintProfile.sampleHandle).toBe("getat.me/sample_care");
+    expect(homeMaintProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(homeMaintProfile.sampleCustomDomain).toBe("home-care-pro.example");
+    expect(homeMaintProfile.sampleCustomDomain.length).toBeLessThanOrEqual(22);
+    expect(homeMaintProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(homeMaintProfile.reviewQuote.length).toBeLessThanOrEqual(93);
+    expect(homeMaintProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(homeMaintProfile.reviewAttribution.toLowerCase()).toContain("homeowner");
+    expect(homeMaintProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(homeMaintProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(homeMaintProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(homeMaintProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
       useCaseSlug: "consultants",
@@ -714,6 +738,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_cleaning_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "home-maintenance-and-recurring-service-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ lockboxCode: "9911#", panelCode: "4321" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "home-maintenance-and-recurring-service-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_homecare_handle" } as object),
       }),
     ).toBe(true);
 
@@ -1016,6 +1064,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "home-maintenance-and-recurring-service-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "home-maintenance-and-recurring-service-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -1069,8 +1139,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(29);
-    expect(TEMPLATE_PAGES).toHaveLength(27);
+    expect(COMPARISON_PAGES).toHaveLength(30);
+    expect(TEMPLATE_PAGES).toHaveLength(28);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -1196,7 +1266,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("76 static SEO");
+    expect(dashboard.dashboard.description).toContain("79 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -1274,8 +1344,8 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "76 static",
-      "Use-case silo (18)",
+      "79 static",
+      "Use-case silo (19)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -1286,6 +1356,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "use_case_trades_and_home_service_pros",
       "use_case_lawn_care_and_landscaping_pros",
       "use_case_cleaning_and_home_organization_pros",
+      "use_case_home_maintenance_and_recurring_service_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
@@ -1297,6 +1368,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "compare_flowcode",
       "compare_bitly",
       "compare_uniqode",
+      "compare_hihello",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
@@ -1308,6 +1380,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "template_handyman_pressure_washing_booking",
       "template_lawn_care_landscaping_quote",
       "template_house_cleaning_maid_service_quote",
+      "template_hvac_plumbing_electrical_service",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

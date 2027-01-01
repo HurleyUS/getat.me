@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "hihello",
       "uniqode",
       "bitly",
       "flowcode",
@@ -162,6 +163,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -174,6 +176,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
+      "hvac-plumbing-electrical-service-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -554,6 +557,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "uniqode",
       "bitly",
       "flowcode",
@@ -574,6 +578,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -2071,6 +2076,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "uniqode",
       "bitly",
       "flowcode",
@@ -3107,6 +3113,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "uniqode",
       "bitly",
       "direct-me",
@@ -3256,6 +3263,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "uniqode",
       "bitly",
       "allmylinks",
@@ -3692,6 +3700,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "uniqode",
       "bitly",
       "bio-site",
@@ -3706,6 +3715,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "trades-and-home-service-pros",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
@@ -3713,6 +3723,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "handyman-pressure-washing-booking-bio",
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
+      "hvac-plumbing-electrical-service-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
@@ -3847,6 +3858,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "uniqode",
       "flowcode",
       "hopp",
@@ -3859,12 +3871,14 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "local-businesses",
       "lawn-care-and-landscaping-pros",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
       "trades-and-home-service-pros",
       "creators",
     ],
     relatedTemplateSlugs: [
       "lawn-care-landscaping-quote-bio",
       "house-cleaning-maid-service-quote-bio",
+      "hvac-plumbing-electrical-service-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
     ],
@@ -4001,6 +4015,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "hihello",
       "bitly",
       "flowcode",
       "hopp",
@@ -4012,14 +4027,171 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedUseCaseSlugs: [
       "local-businesses",
       "cleaning-and-home-organization-pros",
+      "home-maintenance-and-recurring-service-pros",
       "lawn-care-and-landscaping-pros",
       "trades-and-home-service-pros",
       "consultants",
     ],
     relatedTemplateSlugs: [
       "house-cleaning-maid-service-quote-bio",
+      "hvac-plumbing-electrical-service-bio",
       "lawn-care-landscaping-quote-bio",
       "handyman-pressure-washing-booking-bio",
+      "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "hihello",
+    path: "/compare/hihello",
+    source: "compare_hihello",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs HiHello (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs HiHello on digital business cards, QR sharing, card scanning, custom domains, native 30-min bookings, reviews & Pro.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs HiHello: Client Booking Hub vs Digital Business Cards",
+    lead: `HiHello (hihello.com) centers on digital business cards, QR/Wallet/NFC contact sharing, email signatures, virtual backgrounds, and AI-assisted paper business card scanning for networking and sales teams. GetAt.Me is an all-in-one personal hub built for solo pros and local service businesses — starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "HiHello",
+    competitorCategory: "Digital Business Cards & Card Scanner",
+    shortSummary:
+      "Compare HiHello's digital business cards, QR sharing & card scanner against GetAt.Me Pro's native bookings, reviews, live chat & concierge DNS.",
+    verdictHeadline:
+      "Choose GetAt.Me for an all-in-one booking & review hub instead of digital cards",
+    verdictBody: `HiHello (hihello.com) excels when individuals and sales teams need shareable digital business cards, Apple/Google Wallet and NFC contact sharing, branded email signatures, video-call virtual backgrounds, an AI-assisted paper business card scanner, a smart address book, and CRM integrations (check hihello.com for current plan terms & pricing). Solo pros, local service businesses, consultants, and licensed trades who want one personal mobile hub that converts scans and bio clicks into booked clients choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Free personal tier with basic digital business cards, QR/Wallet contact sharing, email signatures, virtual backgrounds, and limited paper card scans (check hihello.com for current plan terms & pricing)",
+    competitorPaidSummary:
+      "Tiered Professional, Business, and Enterprise subscriptions expanding card design controls, monthly card scans, team branding, shared analytics & CRM sync (check hihello.com for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Hosted card links (hihello.me / hihello.com) with personalized URL options on eligible paid/business plans rather than self-managed custom DNS domains on standard tiers (check hihello.com for current plan terms & pricing)",
+    competitorBooking:
+      "Attaches outbound third-party scheduling links rather than bundling a native booking form with owner .ics calendar export",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Free personal tier with basic digital business cards, QR/Wallet contact sharing, email signatures, and limited paper card scans (check hihello.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Tiered Professional, Business, and Enterprise subscriptions expanding card design options, paper card scans, team directories, and CRM sync (check hihello.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Core workflow & link organization",
+        getAtMe: `Built-in downloadable profile QR code for service vans, fridge magnets, yard signs, and invoices paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Digital business cards with Apple/Google Wallet, NFC & QR contact exchange, branded email signatures, virtual video backgrounds, smart address book & AI paper card scanner",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Hosted card URLs (hihello.me / hihello.com) with personalized URL slug options on eligible paid/business plans rather than standard custom DNS domain hosting (check hihello.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Attaches outbound third-party scheduling links rather than providing a built-in native booking form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focused on two-way contact exchange, lead capture into a smart address book, and CRM sync rather than native client star ratings, referral networks, or live visitor chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Card view/share reporting and team networking insights scaling across paid Professional, Business, and Enterprise plans (check hihello.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, dispatch, quote-intake, invoicing, or external booking links across every tier",
+        competitor:
+          "Outbound card links route visitors to external sites and payment apps without bundled native booking or client-review workflows (check hihello.com for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You attend frequent trade shows or networking events and rely on an AI paper business card scanner, smart address book, and instant Wallet or NFC contact-file exchange.",
+      "You want matching company email signatures, Zoom/Teams virtual backgrounds, and centralized corporate card templates synced with Salesforce or HubSpot.",
+      "You already run separate tools for bookings, client reviews, and live visitor chat and only need a digital contact card.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, consultant, or local service business wanting one personal hub starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You convert service-van decal, fridge-magnet, invoice, and social visits into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no credit card required, pick one of ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Move your card links into ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        description: `Organize your tap-to-call phone, email, Google Maps service area, social profiles, license/insurance pages, and outbound service or quote forms into collapsible sections (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap bio links & printed QR collateral and activate Pro",
+        description: `Replace your hihello.me bio URL and update new business cards, van decals, magnets, or invoices to GetAt.Me — and enable GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to HiHello?",
+        answer: `GetAt.Me starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates) and transparently prices ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. HiHello offers a free personal tier alongside tiered Professional, Business, and Enterprise subscriptions for expanded card designs, paper card scans, and team CRM tools (check hihello.com for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me replace HiHello's paper business card scanner, Wallet cards, or email signatures?",
+        answer:
+          "No. HiHello (hihello.com) is purpose-built for digital business card exchange via Apple/Google Wallet and NFC, AI paper business card scanning, a smart address book, matching email signatures, video virtual backgrounds, and team CRM sync. GetAt.Me gives every solo pro and local service business one personal hub URL and built-in downloadable profile QR code Free forever — focused on converting visits into booked clients via native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between HiHello and GetAt.Me Pro?",
+        answer: `HiHello serves digital business cards on hosted hihello.me / hihello.com links with personalized URL options on eligible paid plans and relies on outbound third-party scheduling links for appointments (check hihello.com for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export), while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can solo pros and local service businesses switching from HiHello keep external dispatch and invoicing links fee-free?",
+        answer:
+          "Yes. Outbound links to external field-service dispatch portals, quote-intake forms, license verification pages, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: [
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
+    relatedUseCaseSlugs: [
+      "home-maintenance-and-recurring-service-pros",
+      "local-businesses",
+      "trades-and-home-service-pros",
+      "cleaning-and-home-organization-pros",
+      "consultants",
+    ],
+    relatedTemplateSlugs: [
+      "hvac-plumbing-electrical-service-bio",
+      "handyman-pressure-washing-booking-bio",
+      "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],

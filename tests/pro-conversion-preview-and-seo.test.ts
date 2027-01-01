@@ -128,6 +128,11 @@ const FORBIDDEN_PREVIEW_COPY_TOKENS = [
   "beaconstac.com",
   "uniqode cards",
   "uniqode linkpage",
+  "hihello",
+  "hihello.com",
+  "hihello.me",
+  "hihello cards",
+  "hihello scanner",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -533,8 +538,8 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
   });
 
   test("milkshake & photographer-booking-portfolio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(29);
-    expect(TEMPLATE_PAGES).toHaveLength(27);
+    expect(COMPARISON_PAGES).toHaveLength(30);
+    expect(TEMPLATE_PAGES).toHaveLength(28);
     expect(compareOgParams().map((p) => p.slug)).toContain("milkshake");
     expect(templateOgParams().map((p) => p.slug)).toContain("photographer-booking-portfolio");
 
@@ -669,7 +674,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("76 static SEO");
+    expect(dashboard.dashboard.description).toContain("79 static SEO");
     expect(dashboard.dashboard.description).toContain("#features-pro-preview");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
@@ -716,9 +721,9 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "76 static",
-      "(76 Pages)",
-      "Compare silo (30)",
+      "79 static",
+      "(79 Pages)",
+      "Compare silo (31)",
       "compare_milkshake",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -737,7 +742,8 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "compare_flowcode",
       "compare_bitly",
       "compare_uniqode",
-      "Use-case silo (18)",
+      "compare_hihello",
+      "Use-case silo (19)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -748,7 +754,8 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "use_case_trades_and_home_service_pros",
       "use_case_lawn_care_and_landscaping_pros",
       "use_case_cleaning_and_home_organization_pros",
-      "Template silo (28)",
+      "use_case_home_maintenance_and_recurring_service_pros",
+      "Template silo (29)",
       "template_photographer_booking",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -767,6 +774,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "template_handyman_pressure_washing_booking",
       "template_lawn_care_landscaping_quote",
       "template_house_cleaning_maid_service_quote",
+      "template_hvac_plumbing_electrical_service",
       "#features-pro-preview",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",

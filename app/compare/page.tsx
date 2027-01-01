@@ -68,6 +68,9 @@ export const metadata = buildSeoPageMetadata({
     "uniqode alternative",
     "uniqode linkpage alternative",
     "beaconstac alternative",
+    "hihello alternative",
+    "hihello digital business card alternative",
+    "hihello.com alternative",
     "link in bio comparison 2026",
   ],
 });
