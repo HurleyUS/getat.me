@@ -105,6 +105,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "linktree",
@@ -119,6 +120,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "educators-and-tutors",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "local-businesses",
     ],
     relatedTemplateSlugs: [
@@ -126,6 +128,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "tutor-music-teacher-booking-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "freelancer-portfolio-hub",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants"],
@@ -579,6 +582,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "fitness-trainer-booking-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "consultant-booking-page",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
@@ -676,6 +680,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -705,6 +710,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
@@ -722,6 +728,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
@@ -1155,7 +1162,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "Keep your existing brokerage website or MLS/IDX search portal and link directly to active listings and home-valuation forms from GetAt.Me — your mobile-first dark hub loads fast on cellular connections while converting leads with reviews, live chat, and consultation booking.",
       },
     ],
-    relatedComparisonSlugs: ["linq", "dot-card", "linktree", "carrd", "taplink"],
+    relatedComparisonSlugs: ["mobilo", "linq", "dot-card", "linktree", "carrd", "taplink"],
     relatedUseCaseSlugs: [
       "home-and-design-pros",
       "notaries-and-mobile-signing-pros",
@@ -1165,6 +1172,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "interior-designer-staging-booking-bio",
       "notary-mobile-signing-agent-bio",
+      "insurance-broker-financial-advisor-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
       "consultant-booking-page",
@@ -3561,6 +3569,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -3573,6 +3582,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedUseCaseSlugs: [
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "consultants",
       "local-businesses",
       "home-and-design-pros",
@@ -3581,6 +3591,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "local-service-booking-hub",
       "real-estate-agent-bio-hub",
       "moving-junk-removal-delivery-bio",
@@ -3686,6 +3697,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -3697,6 +3709,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedUseCaseSlugs: [
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "notaries-and-mobile-signing-pros",
       "consultants",
       "local-businesses",
@@ -3704,9 +3717,137 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
+      "insurance-broker-financial-advisor-bio",
       "local-service-booking-hub",
       "notary-mobile-signing-agent-bio",
       "freelancer-portfolio-hub",
+      "coach-discovery-call-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "insurance-broker-financial-advisor-bio",
+    path: "/templates/insurance-broker-financial-advisor-bio",
+    source: "template_insurance_broker_financial_advisor",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Insurance & Financial Advisor Bio Page",
+    description:
+      "Free dark-mode bio blueprint for insurance brokers & financial advisors: policy/retirement consults, NIPR/FINRA/SEC links, PII notice & QR.",
+    eyebrow: "Setup Blueprint · Insurance & Advisory",
+    h1: "Insurance Broker & Financial Advisor Link-in-Bio Blueprint",
+    lead: `Independent insurance brokers and agents, Medicare and benefits specialists, and independent fiduciary financial advisors need a compliance-minded intake hub built for policy-review and retirement-readiness discovery slots, official license and registration lookup links, external carrier or compliance-archived firm portals, and strict regulatory and privacy boundaries — distinct from bookkeeper/tax-prep pages, general consulting pages, mobile notary hubs, or local storefront blueprints. Pair the Tokyo or Mocha dark theme with collapsible policy-review, Medicare/benefits, and retirement-planning sections, outbound NIPR / state Department of Insurance license lookup, FINRA BrokerCheck (brokercheck.finra.org), and SEC IAPD (adviserinfo.sec.gov) verification links, external carrier quote portals and compliance-archived firm client portals, explicit FINRA/SEC/CMS/state-insurance regulatory compliance, recordkeeping, and sensitive PII/PHI/non-HIPAA safety disclaimers, business-card, email-signature, and client-folder downloadable QR codes, native 30-minute weekday discovery booking, Pro concierge custom domain setup (${PRO_PRICE_LABEL}), and optional firm-approved reviews or live chat.`,
+    shortName: "Insurance & Advisor Blueprint",
+    shortSummary:
+      "Pair policy & retirement consult slots, NIPR/FINRA/SEC & portal links, compliance & PII notices, and card/folder QR codes on one URL.",
+    bestFor:
+      "Independent insurance brokers/agents, Medicare & benefits specialists & fiduciary financial advisors",
+    primaryTheme: "tokyo",
+    alternateTheme: "mocha",
+    mockHandle: "@harborview",
+    mockHeadline: "Insurance & Financial Pro",
+    mockBio: "Policy reviews & retirement intros · Weekday consults",
+    mockLinks: [
+      "Book 30-Min Policy Review",
+      "NIPR, FINRA & SEC Lookup",
+      "Carrier & Firm Client Portal",
+    ],
+    mockHighlightPill: "Pro · Policy Consults & Domain",
+    recommendedLinkTemplateIds: ["website", "email", "phone", "linkedin", "location", "calendly"],
+    blueprintBlocks: [
+      {
+        title: "Tokyo or Mocha Credential Header + Card, Email & Folder QR",
+        description: `Upload a clean office, desk, or advisory-monogram banner and apply Tokyo or Mocha (all ${THEME_COUNT} dark themes included Free) with a built-in downloadable profile QR code ready for business cards, email-signature footers, annual policy-review folders, and seminar leave-behinds.`,
+        tier: "free",
+      },
+      {
+        title: "FINRA/SEC/State-DOI Compliance & Sensitive PII/PHI Disclaimer",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates for website, email, tap-to-call phone, LinkedIn, Google Maps office pins, and scheduled open-enrollment or annual-review windows — paired with an explicit regulatory and privacy disclaimer clarifying that a GetAt.Me bio page is informational and scheduling only (never personalized investment advice, securities solicitation, insurance underwriting, or binding coverage; no performance guarantees; fiduciary vs. non-fiduciary capacity depends on registration, capacity, and a signed written advisory or broker agreement, and visiting or messaging on the page creates no advisory, fiduciary, or broker-client relationship and never binds coverage), that advisors and licensed producers must follow broker-dealer, Registered Investment Adviser (RIA), CMS/carrier, and state insurance pre-approval, communication recordkeeping/archiving (SEC Rule 17a-4, Advisers Act Rule 204-2, FINRA Rule 4511), and testimonial/advertising disclosure rules (SEC Marketing Rule / Advisers Act Rule 206(4)-1, FINRA Rule 2210, and state insurance regulations) before enabling public reviews, live visitor chat, or marketing claims, and warning clients NEVER to submit SSNs, policy numbers, health/medical records (PHI — GetAt.Me is not a HIPAA portal), brokerage account numbers, or carrier/custodian logins in bio-page chat or booking notes.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Outbound NIPR, FINRA BrokerCheck, SEC IAPD & Portal Links",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for NIPR & State Department of Insurance License Lookup, FINRA BrokerCheck (brokercheck.finra.org) & SEC IAPD (adviserinfo.sec.gov) / Form ADV Part 2 & CRS Disclosures (GetAt.Me links out to official external verification registries rather than verifying insurance licenses, Series registrations, fiduciary status, or RIA credentials), External Carrier Quote Portals & Compliance-Archived Firm Client Portals, and external custodian or state-licensed billing links with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Policy-Review & Retirement-Readiness Booking Form",
+        description:
+          "Capture 30-minute annual policy-review calls, Medicare or benefits orientation intros, and retirement-readiness discovery consultations directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while keeping insurance quoting, underwriting, policy binding, securities order execution, financial-plan hosting, Form ADV delivery, regulatory communication archiving, and carrier premium billing strictly inside your dedicated external carrier, custodian, or compliance-archived firm portals with zero GetAt.Me commission.",
+        tier: "pro",
+      },
+      {
+        title: "Concierge Custom Domain, 30-Day Analytics & Optional Firm-Approved Proof",
+        description:
+          "Launch your branded domain (such as harborview.example) via Pro concierge DNS setup, track 30-day clicks and booking trends, cross-refer trusted local CPAs, estate-planning consultants, mobile notaries, and neighborhood pros via the client referral network, and optionally enable native client star ratings, written testimonials, or open live visitor chat ONLY when pre-approved, disclosed, and archived under your broker-dealer, RIA, CMS, or state insurance compliance policies (keeping SSNs, policy numbers, health/medical records, brokerage account numbers, and carrier logins strictly inside encrypted carrier or firm portals).",
+        tier: "pro",
+      },
+      {
+        title: "Open-Enrollment Evening & Saturday Hours, Payment Settings & Badges",
+        description:
+          "Open extended Medicare Annual Enrollment Period (AEP) or ACA open-enrollment evening and Saturday consultation hours with custom weekly availability, configure appointment payment settings where permitted, publish compliance-approved educational checklist posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your advisory or brokerage handle free and apply Tokyo or Mocha",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your practice or firm-approved cover banner, and choose Tokyo or Mocha from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add NIPR/FINRA/SEC Links, Carrier Portals & Compliance/PII Notices",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled open-enrollment links to organize NIPR / state Department of Insurance lookup, FINRA BrokerCheck (brokercheck.finra.org), SEC IAPD (adviserinfo.sec.gov), external carrier quote portals, compliance-archived firm client portals, and explicit FINRA/SEC/CMS/state-insurance compliance, recordkeeping, and sensitive PII/PHI safety disclaimers — then download your free business-card, email-signature, or client-folder QR code.`,
+      },
+      {
+        title: "Activate Pro consult slots, custom domain, referrals & firm-approved blocks",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute weekday policy-review and retirement-readiness discovery consults with .ics export, launch on your branded custom domain via concierge DNS setup, track 30-day analytics, cross-refer trusted local bookkeepers and mobile notaries, and enable client ratings or live chat strictly if permitted and archived under your compliance policy.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Does a GetAt.Me bio page provide investment advice, bind insurance coverage, or archive FINRA/SEC/HIPAA records?",
+        answer:
+          "No. A GetAt.Me bio page is strictly informational and scheduling only — never personalized investment advice, securities solicitation, insurance underwriting, or binding coverage, with zero performance guarantees, and visiting or messaging on the page creates no advisory, fiduciary, or broker-client relationship (fiduciary vs. non-fiduciary capacity depends on registration, capacity, and a signed written agreement). Advisors and licensed producers must follow their broker-dealer, RIA, CMS/carrier, and state insurance compliance pre-approval, communication recordkeeping/archiving (SEC Rule 17a-4, Advisers Act Rule 204-2, FINRA Rule 4511), and testimonial/advertising disclosure rules (SEC Marketing Rule / Advisers Act Rule 206(4)-1, FINRA Rule 2210, and state insurance regulations) before enabling public reviews, live visitor chat, or marketing claims (and can leave reviews or chat disabled when firm policy restricts unarchived communications or testimonials). Clients must NEVER submit SSNs, policy numbers, health/medical records (PHI — GetAt.Me is not a HIPAA portal), brokerage account numbers, or carrier/custodian logins in bio-page chat or booking notes; route all sensitive records strictly through encrypted carrier or compliance-archived firm portals.",
+      },
+      {
+        question:
+          "Does GetAt.Me verify insurance licenses, FINRA BrokerCheck, or SEC IAPD registrations, or host carrier quote and custodian portals?",
+        answer:
+          "No. GetAt.Me links out to official external verification records — including NIPR, state Department of Insurance license lookup portals, FINRA BrokerCheck (brokercheck.finra.org), and SEC IAPD (adviserinfo.sec.gov) — rather than verifying licenses, Series registrations, fiduciary status, or RIA credentials (distinct from ProMax's Verified & Vetted badge applications). Keep carrier quoting, underwriting, policy binding, custodian portals, Form ADV disclosures, compliance archiving, and premium or advisory billing strictly inside your external carrier and firm platforms (outbound links carry zero GetAt.Me commission across every tier).",
+      },
+      {
+        question:
+          "How is this insurance broker & financial advisor blueprint distinct from bookkeeper/tax-prep, consultant, mobile notary, or local-service blueprints?",
+        answer: `Rather than tax-season organizer cutoffs, general advisory retainers, mobile notarization windows, or walk-in storefront menus, this blueprint structures collapsible sections specifically for policy-review and retirement-readiness discovery slots, outbound NIPR / state DOI, FINRA BrokerCheck, and SEC IAPD verification links, external carrier quote portals and compliance-archived firm portals, explicit FINRA/SEC/CMS/state-insurance regulatory compliance, recordkeeping, and PII/PHI/non-HIPAA disclaimers, and business-card, email-signature, or policy-folder QR workflows — paired with Tokyo/Mocha dark themes, Pro (${PRO_PRICE_LABEL}) 30-minute weekday consults with owner .ics export and concierge custom domain DNS setup, and ProMax (${PROMAX_PRICE_LABEL}) custom weekly open-enrollment hours.`,
+      },
+    ],
+    relatedComparisonSlugs: [
+      "mobilo",
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "linktree",
+    ],
+    relatedUseCaseSlugs: [
+      "insurance-and-financial-pros",
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "coaches",
+    ],
+    relatedTemplateSlugs: [
+      "bookkeeper-tax-prep-cpa-bio",
+      "consultant-booking-page",
+      "notary-mobile-signing-agent-bio",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
       "coach-discovery-call-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],

@@ -58,6 +58,8 @@ export const metadata = buildSeoPageMetadata({
     "mobile notary booking link in bio",
     "link in bio for bookkeepers and tax pros",
     "bookkeeper and cpa booking link in bio",
+    "link in bio for insurance and financial pros",
+    "insurance broker and financial advisor booking link in bio",
   ],
 });
 

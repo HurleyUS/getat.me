@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -172,6 +173,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -189,6 +191,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -569,6 +572,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -599,6 +603,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -2096,6 +2101,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -3137,6 +3143,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -3291,6 +3298,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -3732,6 +3740,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -3756,6 +3765,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
@@ -3768,6 +3778,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
@@ -3902,6 +3913,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -4067,6 +4079,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -4088,6 +4101,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "lawn-care-and-landscaping-pros",
       "trades-and-home-service-pros",
       "consultants",
@@ -4099,6 +4113,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "lawn-care-landscaping-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
@@ -4236,6 +4251,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -4255,6 +4271,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "local-businesses",
       "trades-and-home-service-pros",
       "cleaning-and-home-organization-pros",
@@ -4266,6 +4283,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
@@ -4403,6 +4421,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "blinq",
@@ -4421,6 +4440,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "home-maintenance-and-recurring-service-pros",
       "local-businesses",
       "trades-and-home-service-pros",
@@ -4431,6 +4451,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "hvac-plumbing-electrical-service-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
@@ -4568,6 +4589,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "dot-card",
       "popl",
@@ -4585,6 +4607,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "mobile-and-field-service-pros",
       "home-maintenance-and-recurring-service-pros",
       "local-businesses",
@@ -4595,6 +4618,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "pool-pest-exterior-service-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
@@ -4732,6 +4756,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "linq",
       "blinq",
       "popl",
@@ -4748,6 +4773,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedUseCaseSlugs: [
       "notaries-and-mobile-signing-pros",
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "consultants",
       "local-businesses",
       "moving-hauling-and-delivery-pros",
@@ -4757,6 +4783,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedTemplateSlugs: [
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "consultant-booking-page",
       "local-service-booking-hub",
       "real-estate-agent-bio-hub",
@@ -4896,6 +4923,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "mobilo",
       "dot-card",
       "blinq",
       "popl",
@@ -4911,6 +4939,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedUseCaseSlugs: [
       "bookkeepers-and-tax-pros",
+      "insurance-and-financial-pros",
       "notaries-and-mobile-signing-pros",
       "consultants",
       "local-businesses",
@@ -4918,6 +4947,171 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "mobile-and-field-service-pros",
     ],
     relatedTemplateSlugs: [
+      "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
+      "notary-mobile-signing-agent-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "mobilo",
+    path: "/compare/mobilo",
+    source: "compare_mobilo",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Mobilo (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Mobilo (mobilocard.com) on NFC smart cards, lead-gen mode, CRM sync, QR sharing, custom domains, bookings & Pro.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Mobilo: Client Booking Hub vs NFC Smart Business Cards",
+    lead: `Mobilo (mobilocard.com) pairs physical NFC smart business cards (classic, custom-printed, wood, and metal) and smart accessories with tap-to-share digital business card profiles, QR fallback, four switchable card modes (including Lead Generation Mode), and CRM contact sync. GetAt.Me is a hardware-free all-in-one personal booking and conversion hub built for solo pros, regulated advisors, and local service businesses — starting Free forever with built-in downloadable profile QR code sharing (no per-card hardware orders or reorders needed), ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain DNS setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Mobilo",
+    competitorCategory: "NFC Smart Cards & Lead Capture",
+    shortSummary:
+      "Compare Mobilo's NFC smart cards, lead-generation mode & CRM sync against GetAt.Me Free QR sharing & Pro bookings, reviews, chat & DNS.",
+    verdictHeadline:
+      "Choose GetAt.Me for a hardware-free booking & review hub instead of NFC smart cards",
+    verdictBody: `Mobilo (mobilocard.com) is built for sales teams, event networkers, and organizations that want physical tap-to-share NFC smart business cards (classic, custom-printed, eco wood, or metal) with QR code fallback and four real-time card modes — Business Card Mode, Landing Page Mode, Lead Generation Mode (with customizable app-free intake fields and Share First, Ask First, or Consent mutual exchange controls), and Direct Link Mode — paired with direct CRM contact sync (Salesforce, HubSpot, Microsoft Dynamics, and Zapier) and corporate team controls across individual and Teams/Enterprise plans (check mobilocard.com for current plan terms & pricing). Solo pros, independent insurance brokers, financial advisors, bookkeepers, consultants, and local service businesses who want one hardware-free personal hub that turns social clicks and printed QR scans into booked clients choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Offers a free digital business card profile setup alongside physical NFC smart card purchases (which typically include a promotional Pro feature trial period); expanded lead-generation, team, and CRM capabilities require paid software subscriptions (check mobilocard.com for current plan terms & pricing)",
+    competitorPaidSummary:
+      "One-time physical NFC card hardware orders (classic, custom, wood, or metal) paired with tiered individual Pro and per-seat Teams or Enterprise subscriptions scaling lead capture, analytics, admin controls & CRM sync (check mobilocard.com for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Hosted Mobilo digital card and landing page links on standard tiers, with bespoke branding and custom domain options positioned for corporate Teams/Enterprise deployments rather than turnkey concierge DNS setup for solo pros (check mobilocard.com for current plan terms & pricing)",
+    competitorBooking:
+      "Routes recipients to outbound third-party calendar scheduling URLs (via Landing Page or Direct Link mode) or captures lead-form contact data for CRM follow-up rather than bundling a native bio-page booking form with owner .ics export, client reviews & live chat",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Hardware-free and Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing (no per-card hardware orders or reorders), collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Free digital profile setup paired with one-time physical NFC smart card purchases (plus promotional Pro trial windows) and QR code fallback; ongoing Pro/Teams features require paid subscriptions (check mobilocard.com)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "One-time physical NFC card/accessory orders (classic, custom, wood, or metal) plus tiered individual Pro and Teams/Enterprise subscriptions scaling CRM sync, team management & analytics (check mobilocard.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Core workflow & link organization",
+        getAtMe: `Built-in downloadable profile QR code for business cards, email signatures, client folders, yard signs, and invoices paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Physical NFC tap-to-share smart cards toggling across four real-time modes: Business Card, Landing Page, Lead Generation (Share First / Ask First / Consent capture forms), and Direct Link redirect",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so solo pros never troubleshoot registrar records alone",
+        competitor:
+          "Mobilo-hosted digital card and landing page URLs on standard plans, with custom domain configurations and white-glove onboarding geared toward enterprise team rollouts (check mobilocard.com)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Links out to external calendar booking tools (via Landing Page or Direct Link mode) or captures lead details for follow-up rather than bundling a native bio-page booking form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Built around in-person NFC/QR contact exchange, customizable Lead Generation capture forms, and CRM sync (Salesforce, HubSpot, Microsoft Dynamics, Zapier) rather than native client star ratings, partner referral networks, or open live visitor chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Tap, scan, and lead-engagement reporting plus centralized team lead tracking expanding across paid Pro, Teams, and Enterprise tiers (check mobilocard.com for current plan terms & pricing)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, carrier or compliance-archived firm portals, credential verification pages, invoicing, or external booking links across every tier",
+        competitor:
+          "Outbound buttons and Direct Link mode route visitors to external pages or CRMs without bundled native booking, public client star ratings, or open live visitor chat (check mobilocard.com for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want physical tap-to-share NFC smart cards (classic, custom-printed, wood, or metal) that switch on the fly between Business Card, Landing Page, Lead Generation, and Direct Link modes at trade shows and conferences.",
+      "Your sales organization needs Lead Generation Mode forms (with Share First / Ask First / Consent controls) syncing directly into Salesforce, HubSpot, Microsoft Dynamics, or Zapier alongside centralized admin controls, HR directory sync, or SSO.",
+      "You already run separate tools for scheduling, public client testimonials, partner referrals, and live visitor chat and primarily need NFC hardware plus CRM lead capture.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, independent advisor, insurance broker, consultant, or local service business wanting a hardware-free personal hub starting Free forever with built-in downloadable profile QR code sharing (no per-card hardware orders or reorders needed), ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You convert social clicks and business-card, email-signature, client-folder, or invoice QR scans into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no physical NFC card order or credit card required, pick one of ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Organize your links with ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        description: `Group your website, email, tap-to-call phone, LinkedIn, Google Maps office pin, official credential lookup pages, and outbound client or quote portals into collapsible sections (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap Mobilo links or point Direct Link mode to GetAt.Me & activate Pro",
+        description: `Replace Mobilo profile links across your social bios, email signatures, and printed collateral with your GetAt.Me URL and QR code (or aim an existing NFC card's Direct Link mode at your GetAt.Me hub), then activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Mobilo?",
+        answer: `GetAt.Me requires zero physical NFC card orders or reorders and starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates), transparently pricing ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Mobilo combines one-time physical NFC card hardware orders (classic, custom, wood, or metal) with optional individual Pro and Teams/Enterprise subscriptions (check mobilocard.com for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me replace Mobilo's physical NFC cards, Lead Generation Mode, or direct CRM sync?",
+        answer:
+          "No. Mobilo (mobilocard.com) is purpose-built for physical tap-to-share NFC smart business cards, four real-time card modes including customizable Lead Generation capture forms, direct Salesforce/HubSpot/Microsoft Dynamics/Zapier CRM sync, and corporate HR directory/SSO controls. GetAt.Me gives every solo pro and local service business a hardware-free personal hub URL and built-in downloadable profile QR code Free forever — focused on converting visits into booked clients via native 30-minute weekday bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Mobilo and GetAt.Me Pro?",
+        answer: `Mobilo serves digital cards and landing pages on hosted links on standard tiers (positioning custom domain setups for corporate enterprise rollouts) and routes visitors to external calendar booking links or lead-capture forms (check mobilocard.com for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup for solo pros AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export) paired with client star ratings, partner referrals, and live visitor chat, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can solo pros, insurance brokers, and financial advisors switching from Mobilo keep external portals fee-free?",
+        answer:
+          "Yes. Outbound links to official NIPR, state DOI, FINRA BrokerCheck, or SEC IAPD verification pages, carrier quote portals, compliance-archived firm client portals, encrypted document vaults, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: [
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
+    relatedUseCaseSlugs: [
+      "insurance-and-financial-pros",
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+    ],
+    relatedTemplateSlugs: [
+      "insurance-broker-financial-advisor-bio",
       "bookkeeper-tax-prep-cpa-bio",
       "notary-mobile-signing-agent-bio",
       "consultant-booking-page",

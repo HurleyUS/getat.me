@@ -80,6 +80,8 @@ export const metadata = buildSeoPageMetadata({
     "loan signing agent booking link in bio",
     "bookkeeper link in bio",
     "tax preparer cpa booking link in bio",
+    "insurance broker link in bio",
+    "financial advisor booking link in bio",
   ],
 });
 

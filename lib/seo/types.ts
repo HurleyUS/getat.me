@@ -37,6 +37,7 @@ export const COMPARISON_SLUGS = [
   "blinq",
   "dot-card",
   "linq",
+  "mobilo",
 ] as const;
 
 export type ComparisonSlug = (typeof COMPARISON_SLUGS)[number];
@@ -64,6 +65,7 @@ export const USE_CASE_SLUGS = [
   "moving-hauling-and-delivery-pros",
   "notaries-and-mobile-signing-pros",
   "bookkeepers-and-tax-pros",
+  "insurance-and-financial-pros",
 ] as const;
 
 export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
@@ -101,6 +103,7 @@ export const TEMPLATE_SLUGS = [
   "moving-junk-removal-delivery-bio",
   "notary-mobile-signing-agent-bio",
   "bookkeeper-tax-prep-cpa-bio",
+  "insurance-broker-financial-advisor-bio",
 ] as const;
 
 export type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];

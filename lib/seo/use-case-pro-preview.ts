@@ -28,6 +28,7 @@ export const USE_CASE_PRO_PREVIEW_SLUGS = [
   "moving-hauling-and-delivery-pros",
   "notaries-and-mobile-signing-pros",
   "bookkeepers-and-tax-pros",
+  "insurance-and-financial-pros",
 ] as const;
 
 export type UseCaseProPreviewSlug = (typeof USE_CASE_PRO_PREVIEW_SLUGS)[number];
@@ -464,6 +465,23 @@ const USE_CASE_PRO_PREVIEW_PROFILES: Readonly<
     trustSignalNote:
       "Pairs card, email & folder QR codes with 30-min consults, ratings, referrals & domain.",
   },
+  "insurance-and-financial-pros": {
+    slug: "insurance-and-financial-pros",
+    audienceLabel: "Insurance & Financial Pros",
+    sampleHandle: "getat.me/sample_inspro",
+    sampleCustomDomain: "harborview-ins.example",
+    bookingHeading: "30-Min Policy & Advisory Call",
+    bookingSubline: "Default Mon–Fri 9:00 AM–5:00 PM · Owner .ics calendar export",
+    reviewRatingLabel: "5.0 / 5",
+    reviewCountLabel: "24 sample reviews",
+    reviewQuote:
+      "Scanned the folder QR, checked NIPR & FINRA links, and booked a 30-min intro fast.",
+    reviewAttribution: "Sample Advisory Client · Illustrative review",
+    inquiryUnitSingular: "policy review",
+    inquiryUnitPlural: "policy reviews",
+    trustSignalNote:
+      "Pairs card, email & folder QR codes with 30-min consults, ratings, referrals & domain.",
+  },
 };
 
 const USE_CASE_PRO_PREVIEW_PROFILE_BY_SLUG: ReadonlyMap<string, UseCaseProPreviewProfile> = new Map(
@@ -509,7 +527,7 @@ export interface UseCaseProPreviewEvaluation {
 }
 
 /**
- * Resolves the tailored illustrative sample profile for any of the 22 use-case slugs.
+ * Resolves the tailored illustrative sample profile for any of the 23 use-case slugs.
  * Uses a `ReadonlyMap` lookup so prototype keys (`__proto__`, `constructor`, `toString`)
  * safely fall back to the default `consultants` profile.
  */

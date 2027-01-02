@@ -178,6 +178,10 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "linq blue",
   "linq pro",
   "linq teams",
+  "mobilo",
+  "mobilocard.com",
+  "mobilo card",
+  "mobilo teams",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1161,6 +1165,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "blinq",
       "dot-card",
       "linq",
+      "mobilo",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
@@ -1177,6 +1182,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
       "bookkeeper-tax-prep-cpa-bio",
+      "insurance-broker-financial-advisor-bio",
       "__proto__",
       "constructor",
       "",
@@ -3698,6 +3704,182 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
         ...({ draft: "@bookkeeper_private_draft", domain: "secret-clearbooks.example" } as object),
       }),
     ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "mobilo",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "mobilo_matrix_secret",
+          email: "mobilo-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "mobilo",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@mobilo_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "insurance-broker-financial-advisor-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({
+          handle: "insurance_matrix_secret",
+          email: "insurance-pro@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "insurance-broker-financial-advisor-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@insurance_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "insurance-and-financial-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "inspro_matrix_secret", email: "inspro@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "insurance-and-financial-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@inspro_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across mobilo / insurance-broker-financial-advisor-bio / insurance-and-financial-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "mobilo",
+        useCaseSlug: "insurance-and-financial-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "insurance-broker-financial-advisor-bio",
+        comparisonSlug: "mobilo",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "insurance-and-financial-pros",
+        templateSlug: "insurance-broker-financial-advisor-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "faq",
+        useCaseSlug: "insurance-and-financial-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "mobilo",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "mobilo_checklist_secret",
+          email: "mobilo-cards@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "mobilo",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@mobilo_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "insurance-broker-financial-advisor-bio",
+        themeSlug: "tokyo",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "insurance_shop_secret_handle",
+          email: "harborview-pro@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "insurance-broker-financial-advisor-bio",
+        themeSlug: "mocha",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@insurance_private_draft", domain: "secret-harborview.example" } as object),
+      }),
+    ).toBe(true);
 
     expect(
       trackMigrationChecklistInteracted({
@@ -5098,6 +5280,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "mobilo",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "mobilo",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "insurance-broker-financial-advisor-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "insurance-broker-financial-advisor-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "insurance-and-financial-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "insurance-and-financial-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -5406,6 +5660,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("clearbooks-pro@example.com");
     expect(serialized).not.toContain("bookkeeper_private_draft");
     expect(serialized).not.toContain("secret-clearbooks.example");
+    expect(serialized).not.toContain("mobilo_matrix_secret");
+    expect(serialized).not.toContain("mobilo-switcher@example.com");
+    expect(serialized).not.toContain("mobilo_matrix_draft");
+    expect(serialized).not.toContain("insurance_matrix_secret");
+    expect(serialized).not.toContain("insurance-pro@example.com");
+    expect(serialized).not.toContain("insurance_matrix_draft");
+    expect(serialized).not.toContain("inspro_matrix_secret");
+    expect(serialized).not.toContain("inspro@example.com");
+    expect(serialized).not.toContain("inspro_matrix_draft");
+    expect(serialized).not.toContain("mobilo_checklist_secret");
+    expect(serialized).not.toContain("mobilo-cards@example.com");
+    expect(serialized).not.toContain("mobilo_draft");
+    expect(serialized).not.toContain("insurance_shop_secret_handle");
+    expect(serialized).not.toContain("harborview-pro@example.com");
+    expect(serialized).not.toContain("insurance_private_draft");
+    expect(serialized).not.toContain("secret-harborview.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -5590,9 +5860,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(34);
-    expect(USE_CASE_PAGES).toHaveLength(22);
-    expect(TEMPLATE_PAGES).toHaveLength(32);
+    expect(COMPARISON_PAGES).toHaveLength(35);
+    expect(USE_CASE_PAGES).toHaveLength(23);
+    expect(TEMPLATE_PAGES).toHaveLength(33);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -5614,6 +5884,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("blinq");
     expect(compareOgParams().map((p) => p.slug)).toContain("dot-card");
     expect(compareOgParams().map((p) => p.slug)).toContain("linq");
+    expect(compareOgParams().map((p) => p.slug)).toContain("mobilo");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
@@ -5629,6 +5900,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(useCaseOgParams().map((p) => p.slug)).toContain("moving-hauling-and-delivery-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("notaries-and-mobile-signing-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("bookkeepers-and-tax-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("insurance-and-financial-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -5659,6 +5931,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(templateOgParams().map((p) => p.slug)).toContain("moving-junk-removal-delivery-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("notary-mobile-signing-agent-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("bookkeeper-tax-prep-cpa-bio");
+    expect(templateOgParams().map((p) => p.slug)).toContain(
+      "insurance-broker-financial-advisor-bio",
+    );
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -9540,6 +9815,302 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       );
     }
 
+    // /compare/mobilo truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const mobilo = getComparisonBySlug("mobilo");
+    expect(mobilo).not.toBeNull();
+    expect(mobilo?.source).toBe("compare_mobilo");
+    expect(mobilo?.competitorName).toBe("Mobilo");
+    expect(mobilo?.isDiscontinued).toBeUndefined();
+    expect(mobilo?.migrationSteps).toHaveLength(3);
+    expect(mobilo?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(mobilo?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(mobilo?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${mobilo?.path ?? ""}`.length).toBeLessThanOrEqual(OG_ROUTE_LABEL_MAX_CHARS);
+    const mobiloRaw = JSON.stringify(mobilo);
+    const mobiloLower = mobiloRaw.toLowerCase();
+    expect(mobiloLower).toContain("mobilocard.com");
+    expect(mobiloLower).toContain("lead generation");
+    expect(mobiloLower).toContain("crm");
+    expect(mobiloLower).toContain("nfc");
+    expect(mobiloLower).toContain("qr");
+    expect(mobiloLower).not.toContain("google calendar");
+    expect(mobiloLower).not.toContain("verified client reviews");
+    expect(mobiloRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(mobiloRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(mobiloLower).not.toContain(excluded);
+    }
+    for (const match of mobiloRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in mobilo`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ] as const) {
+      expect(mobilo?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("mobilo");
+    }
+    for (const ucSlug of [
+      "insurance-and-financial-pros",
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+    ] as const) {
+      expect(mobilo?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("mobilo");
+    }
+    for (const tplSlug of [
+      "insurance-broker-financial-advisor-bio",
+      "bookkeeper-tax-prep-cpa-bio",
+      "notary-mobile-signing-agent-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+    ] as const) {
+      expect(mobilo?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("mobilo");
+    }
+
+    // /templates/insurance-broker-financial-advisor-bio budgets, domain, FINRA/SEC/DOI compliance & PII disclaimer & cross-links
+    const insuranceTpl = getTemplateBySlug("insurance-broker-financial-advisor-bio");
+    expect(insuranceTpl).not.toBeNull();
+    expect(insuranceTpl?.source).toBe("template_insurance_broker_financial_advisor");
+    expect(insuranceTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(insuranceTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(insuranceTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(insuranceTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(insuranceTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(insuranceTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(insuranceTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of insuranceTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(insuranceTpl?.mockHighlightPill).toBe("Pro · Policy Consults & Domain");
+    expect(insuranceTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(insuranceTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${insuranceTpl?.path ?? ""}`.length).toBeLessThanOrEqual(
+      OG_ROUTE_LABEL_MAX_CHARS,
+    );
+    expect(insuranceTpl?.primaryTheme).toBe("tokyo");
+    expect(insuranceTpl?.alternateTheme).toBe("mocha");
+    expect(insuranceTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of insuranceTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const insurancePreviewDomain = formatPreviewCustomDomain(insuranceTpl?.mockHandle ?? "");
+    expect(insurancePreviewDomain).toBe("harborview.example");
+    expect(validateCustomDomain(insurancePreviewDomain)).toEqual({
+      valid: true,
+      normalized: "harborview.example",
+    });
+
+    const insuranceTplRaw = JSON.stringify(insuranceTpl);
+    const insuranceTplLower = insuranceTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(insuranceTplLower).not.toContain(forbidden);
+    }
+    expect(insuranceTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(insuranceTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const match of insuranceTplRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in insurance-broker-financial-advisor-bio`,
+      ).toBe(true);
+    }
+    expect(insuranceTplLower).toContain("nipr");
+    expect(insuranceTplLower).toContain("brokercheck.finra.org");
+    expect(insuranceTplLower).toContain("adviserinfo.sec.gov");
+    expect(insuranceTplLower).toContain("sec marketing rule");
+    expect(insuranceTplLower).toContain("finra rule 2210");
+    expect(insuranceTplLower).toContain("sec rule 17a-4");
+    expect(insuranceTplLower).toContain("finra rule 4511");
+    expect(insuranceTplLower).toContain("ssns");
+    expect(insuranceTplLower).toContain("policy numbers");
+    expect(insuranceTplLower).toContain("health/medical records");
+    expect(insuranceTplLower).toContain("brokerage account numbers");
+    expect(insuranceTplLower).toContain("hipaa");
+    expect(insuranceTplLower).toContain("harborview.example");
+    expect(insuranceTplLower).toContain("badge applications");
+    for (const compSlug of [
+      "mobilo",
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "linktree",
+    ] as const) {
+      expect(insuranceTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "insurance-broker-financial-advisor-bio",
+      );
+    }
+    for (const ucSlug of [
+      "insurance-and-financial-pros",
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "coaches",
+    ] as const) {
+      expect(insuranceTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "insurance-broker-financial-advisor-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "bookkeeper-tax-prep-cpa-bio",
+      "consultant-booking-page",
+      "notary-mobile-signing-agent-bio",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+      "coach-discovery-call-bio",
+    ] as const) {
+      expect(insuranceTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "insurance-broker-financial-advisor-bio",
+      );
+    }
+
+    // /use-cases/insurance-and-financial-pros vertical hub cross-links, FINRA/SEC/DOI compliance & PII safety & budgets
+    const insuranceUc = getUseCaseBySlug("insurance-and-financial-pros");
+    expect(insuranceUc).not.toBeNull();
+    expect(insuranceUc?.source).toBe("use_case_insurance_and_financial_pros");
+    expect(insuranceUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(insuranceUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(insuranceUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${insuranceUc?.path ?? ""}`.length).toBeLessThanOrEqual(
+      OG_ROUTE_LABEL_MAX_CHARS,
+    );
+    const insuranceUcRaw = JSON.stringify(insuranceUc);
+    const insuranceUcLower = insuranceUcRaw.toLowerCase();
+    expect(insuranceUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(insuranceUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(insuranceUcLower).not.toContain(forbidden);
+    }
+    for (const match of insuranceUcRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in insurance-and-financial-pros`,
+      ).toBe(true);
+    }
+    expect(insuranceUcLower).toContain("harborview-ins.example");
+    expect(insuranceUcLower).toContain("nipr");
+    expect(insuranceUcLower).toContain("brokercheck.finra.org");
+    expect(insuranceUcLower).toContain("adviserinfo.sec.gov");
+    expect(insuranceUcLower).toContain("sec marketing rule");
+    expect(insuranceUcLower).toContain("finra rule 2210");
+    expect(insuranceUcLower).toContain("sec rule 17a-4");
+    expect(insuranceUcLower).toContain("finra rule 4511");
+    expect(insuranceUcLower).toContain("ssns");
+    expect(insuranceUcLower).toContain("policy numbers");
+    expect(insuranceUcLower).toContain("health/medical records");
+    expect(insuranceUcLower).toContain("brokerage account numbers");
+    expect(insuranceUcLower).toContain("hipaa");
+
+    const expectedInsuranceTemplates = [
+      "insurance-broker-financial-advisor-bio",
+      "bookkeeper-tax-prep-cpa-bio",
+      "consultant-booking-page",
+      "notary-mobile-signing-agent-bio",
+      "local-service-booking-hub",
+    ] as const;
+    for (const tplSlug of expectedInsuranceTemplates) {
+      expect(insuranceUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain(
+        "insurance-and-financial-pros",
+      );
+    }
+    for (const relUcSlug of [
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "coaches",
+    ] as const) {
+      expect(insuranceUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain(
+        "insurance-and-financial-pros",
+      );
+    }
+    for (const compSlug of [
+      "mobilo",
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ] as const) {
+      expect(insuranceUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain(
+        "insurance-and-financial-pros",
+      );
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -9568,6 +10139,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "blinq" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "dot-card" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "linq" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "mobilo" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
@@ -9594,6 +10166,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await UseCaseOgImage({
         params: Promise.resolve({ slug: "bookkeepers-and-tax-pros" }),
+      }),
+      await UseCaseOgImage({
+        params: Promise.resolve({ slug: "insurance-and-financial-pros" }),
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
@@ -9663,6 +10238,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "bookkeeper-tax-prep-cpa-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "insurance-broker-financial-advisor-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -9753,7 +10331,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("91 static SEO");
+    expect(dashboard.dashboard.description).toContain("94 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -9798,14 +10376,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("22 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("23 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 22 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 23 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 34 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 32 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 22 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 35 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 33 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 23 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -9870,9 +10448,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "91 static",
-      "(91 Pages)",
-      "Compare silo (35)",
+      "94 static",
+      "(94 Pages)",
+      "Compare silo (36)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -9896,7 +10474,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_blinq",
       "compare_dot_card",
       "compare_linq",
-      "Use-case silo (23)",
+      "compare_mobilo",
+      "Use-case silo (24)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -9912,7 +10491,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "use_case_moving_hauling_and_delivery_pros",
       "use_case_notaries_and_mobile_signing_pros",
       "use_case_bookkeepers_and_tax_pros",
-      "Template silo (33)",
+      "use_case_insurance_and_financial_pros",
+      "Template silo (34)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -9936,6 +10516,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_moving_junk_removal_delivery",
       "template_notary_mobile_signing_agent",
       "template_bookkeeper_tax_prep_cpa",
+      "template_insurance_broker_financial_advisor",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -9992,9 +10573,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 34 `/compare/[slug]`");
-    expect(section2c).toContain("all 32 `/templates/[slug]`");
-    expect(section2c).toContain("all 22 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 22 use-case pages");
+    expect(section2c).toContain("all 35 `/compare/[slug]`");
+    expect(section2c).toContain("all 33 `/templates/[slug]`");
+    expect(section2c).toContain("all 23 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 23 use-case pages");
   });
 });

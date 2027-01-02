@@ -155,6 +155,10 @@ const FORBIDDEN_PREVIEW_COPY_TOKENS = [
   "linq blue",
   "linq pro",
   "linq teams",
+  "mobilo",
+  "mobilocard.com",
+  "mobilo card",
+  "mobilo teams",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -560,8 +564,8 @@ describe("Pure-module hygiene, /compare/milkshake & /templates/photographer-book
   });
 
   test("milkshake & photographer-booking-portfolio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(34);
-    expect(TEMPLATE_PAGES).toHaveLength(32);
+    expect(COMPARISON_PAGES).toHaveLength(35);
+    expect(TEMPLATE_PAGES).toHaveLength(33);
     expect(compareOgParams().map((p) => p.slug)).toContain("milkshake");
     expect(templateOgParams().map((p) => p.slug)).toContain("photographer-booking-portfolio");
 
@@ -696,7 +700,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("91 static SEO");
+    expect(dashboard.dashboard.description).toContain("94 static SEO");
     expect(dashboard.dashboard.description).toContain("#features-pro-preview");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
@@ -743,9 +747,9 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "91 static",
-      "(91 Pages)",
-      "Compare silo (35)",
+      "94 static",
+      "(94 Pages)",
+      "Compare silo (36)",
       "compare_milkshake",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -769,7 +773,8 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "compare_blinq",
       "compare_dot_card",
       "compare_linq",
-      "Use-case silo (23)",
+      "compare_mobilo",
+      "Use-case silo (24)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -785,7 +790,8 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "use_case_moving_hauling_and_delivery_pros",
       "use_case_notaries_and_mobile_signing_pros",
       "use_case_bookkeepers_and_tax_pros",
-      "Template silo (33)",
+      "use_case_insurance_and_financial_pros",
+      "Template silo (34)",
       "template_photographer_booking",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -809,6 +815,7 @@ describe("PostHog funnel spec 1:1 parity for #features-pro-preview, #blog-pro-pr
       "template_moving_junk_removal_delivery",
       "template_notary_mobile_signing_agent",
       "template_bookkeeper_tax_prep_cpa",
+      "template_insurance_broker_financial_advisor",
       "#features-pro-preview",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",

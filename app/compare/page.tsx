@@ -83,6 +83,9 @@ export const metadata = buildSeoPageMetadata({
     "linq alternative",
     "linq digital business card alternative",
     "linqapp.com alternative",
+    "mobilo alternative",
+    "mobilo digital business card alternative",
+    "mobilocard.com alternative",
     "link in bio comparison 2026",
   ],
 });
