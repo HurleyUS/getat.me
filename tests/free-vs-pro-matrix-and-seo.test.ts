@@ -166,6 +166,11 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "blinq.me/",
   "blinq cards",
   "blinq business",
+  "dot card",
+  "dotcards.net",
+  "dot.cards",
+  "dot.profile",
+  "dot.teams",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1147,6 +1152,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "hihello",
       "popl",
       "blinq",
+      "dot-card",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
@@ -1161,6 +1167,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
       "__proto__",
       "constructor",
       "",
@@ -3347,6 +3354,168 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
         ...({ draft: "@moving_private_draft", domain: "secret-haulmove.example" } as object),
       }),
     ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "dot-card",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "dotcard_matrix_secret",
+          email: "dotcard-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "dot-card",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@dotcard_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "notary-mobile-signing-agent-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "notary_matrix_secret", email: "notary-pro@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "notary-mobile-signing-agent-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@notary_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "notaries-and-mobile-signing-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "mobilenotary_matrix_secret", email: "mobilenotary@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "notaries-and-mobile-signing-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@mobilenotary_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across dot-card / notary-mobile-signing-agent-bio / notaries-and-mobile-signing-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "dot-card",
+        useCaseSlug: "notaries-and-mobile-signing-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "notary-mobile-signing-agent-bio",
+        comparisonSlug: "dot-card",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "notaries-and-mobile-signing-pros",
+        templateSlug: "notary-mobile-signing-agent-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "dot-card",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "dotcard_checklist_secret",
+          email: "dotcard-cards@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "dot-card",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@dotcard_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "notary-mobile-signing-agent-bio",
+        themeSlug: "tomorrow",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "notary_shop_secret_handle",
+          email: "notary-signing-pro@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "notary-mobile-signing-agent-bio",
+        themeSlug: "mocha",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@notary_private_draft", domain: "secret-notarypro.example" } as object),
+      }),
+    ).toBe(true);
 
     expect(
       trackMigrationChecklistInteracted({
@@ -4603,6 +4772,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "dot-card",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "dot-card",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "notary-mobile-signing-agent-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "notary-mobile-signing-agent-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "notaries-and-mobile-signing-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "notaries-and-mobile-signing-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -4879,6 +5120,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("haul-move-pro@example.com");
     expect(serialized).not.toContain("moving_private_draft");
     expect(serialized).not.toContain("secret-haulmove.example");
+    expect(serialized).not.toContain("dotcard_matrix_secret");
+    expect(serialized).not.toContain("dotcard-switcher@example.com");
+    expect(serialized).not.toContain("dotcard_matrix_draft");
+    expect(serialized).not.toContain("notary_matrix_secret");
+    expect(serialized).not.toContain("notary-pro@example.com");
+    expect(serialized).not.toContain("notary_matrix_draft");
+    expect(serialized).not.toContain("mobilenotary_matrix_secret");
+    expect(serialized).not.toContain("mobilenotary@example.com");
+    expect(serialized).not.toContain("mobilenotary_matrix_draft");
+    expect(serialized).not.toContain("dotcard_checklist_secret");
+    expect(serialized).not.toContain("dotcard-cards@example.com");
+    expect(serialized).not.toContain("dotcard_draft");
+    expect(serialized).not.toContain("notary_shop_secret_handle");
+    expect(serialized).not.toContain("notary-signing-pro@example.com");
+    expect(serialized).not.toContain("notary_private_draft");
+    expect(serialized).not.toContain("secret-notarypro.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -5063,9 +5320,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(32);
-    expect(USE_CASE_PAGES).toHaveLength(20);
-    expect(TEMPLATE_PAGES).toHaveLength(30);
+    expect(COMPARISON_PAGES).toHaveLength(33);
+    expect(USE_CASE_PAGES).toHaveLength(21);
+    expect(TEMPLATE_PAGES).toHaveLength(31);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -5085,6 +5342,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("hihello");
     expect(compareOgParams().map((p) => p.slug)).toContain("popl");
     expect(compareOgParams().map((p) => p.slug)).toContain("blinq");
+    expect(compareOgParams().map((p) => p.slug)).toContain("dot-card");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
@@ -5098,6 +5356,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     );
     expect(useCaseOgParams().map((p) => p.slug)).toContain("mobile-and-field-service-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("moving-hauling-and-delivery-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("notaries-and-mobile-signing-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -5126,6 +5385,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(templateOgParams().map((p) => p.slug)).toContain("hvac-plumbing-electrical-service-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("pool-pest-exterior-service-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("moving-junk-removal-delivery-bio");
+    expect(templateOgParams().map((p) => p.slug)).toContain("notary-mobile-signing-agent-bio");
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -8463,6 +8723,265 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       );
     }
 
+    // /compare/dot-card truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const dotCard = getComparisonBySlug("dot-card");
+    expect(dotCard).not.toBeNull();
+    expect(dotCard?.source).toBe("compare_dot_card");
+    expect(dotCard?.competitorName).toBe("Dot Card");
+    expect(dotCard?.isDiscontinued).toBeUndefined();
+    expect(dotCard?.migrationSteps).toHaveLength(3);
+    expect(dotCard?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(dotCard?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(dotCard?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${dotCard?.path ?? ""}`.length).toBeLessThanOrEqual(OG_ROUTE_LABEL_MAX_CHARS);
+    const dotCardRaw = JSON.stringify(dotCard);
+    const dotCardLower = dotCardRaw.toLowerCase();
+    expect(dotCardLower).toContain("dotcards.net");
+    expect(dotCardLower).toContain("dot.profile");
+    expect(dotCardLower).toContain("dot.cards");
+    expect(dotCardLower).toContain("nfc");
+    expect(dotCardLower).toContain("qr");
+    expect(dotCardLower).not.toContain("google calendar");
+    expect(dotCardLower).not.toContain("verified client reviews");
+    expect(dotCardRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(dotCardRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(dotCardLower).not.toContain(excluded);
+    }
+    for (const match of dotCardRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in dot-card`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ] as const) {
+      expect(dotCard?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("dot-card");
+    }
+    for (const ucSlug of [
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+      "home-and-design-pros",
+    ] as const) {
+      expect(dotCard?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("dot-card");
+    }
+    for (const tplSlug of [
+      "notary-mobile-signing-agent-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+      "moving-junk-removal-delivery-bio",
+    ] as const) {
+      expect(dotCard?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("dot-card");
+    }
+
+    // /templates/notary-mobile-signing-agent-bio budgets, domain, UPL & sensitive-PII/PHI disclaimer & cross-links
+    const notaryTpl = getTemplateBySlug("notary-mobile-signing-agent-bio");
+    expect(notaryTpl).not.toBeNull();
+    expect(notaryTpl?.source).toBe("template_notary_mobile_signing_agent");
+    expect(notaryTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(notaryTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(notaryTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(notaryTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(notaryTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(notaryTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(notaryTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of notaryTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(notaryTpl?.mockHighlightPill).toBe("Pro · Signing Slots & Reviews");
+    expect(notaryTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(notaryTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${notaryTpl?.path ?? ""}`.length).toBeLessThanOrEqual(OG_ROUTE_LABEL_MAX_CHARS);
+    expect(notaryTpl?.primaryTheme).toBe("tomorrow");
+    expect(notaryTpl?.alternateTheme).toBe("mocha");
+    expect(notaryTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of notaryTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const notaryPreviewDomain = formatPreviewCustomDomain(notaryTpl?.mockHandle ?? "");
+    expect(notaryPreviewDomain).toBe("notary-pro.example");
+    expect(validateCustomDomain(notaryPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "notary-pro.example",
+    });
+
+    const notaryTplRaw = JSON.stringify(notaryTpl);
+    const notaryTplLower = notaryTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(notaryTplLower).not.toContain(forbidden);
+    }
+    expect(notaryTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(notaryTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    expect(notaryTplLower).toContain("unauthorized practice of law");
+    expect(notaryTplLower).toContain("not attorneys");
+    expect(notaryTplLower).toContain("ssns");
+    expect(notaryTplLower).toContain("loan packets");
+    expect(notaryTplLower).toContain("hipaa");
+    expect(notaryTplLower).toContain("ejournal");
+    expect(notaryTplLower).toContain("apostille");
+    expect(notaryTplLower).toContain("notary-pro.example");
+    expect(notaryTplLower).toContain("badge applications");
+    for (const compSlug of [
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "linktree",
+    ] as const) {
+      expect(notaryTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "notary-mobile-signing-agent-bio",
+      );
+    }
+    for (const ucSlug of [
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "home-and-design-pros",
+      "moving-hauling-and-delivery-pros",
+    ] as const) {
+      expect(notaryTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "notary-mobile-signing-agent-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+      "moving-junk-removal-delivery-bio",
+      "coach-discovery-call-bio",
+    ] as const) {
+      expect(notaryTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "notary-mobile-signing-agent-bio",
+      );
+    }
+
+    // /use-cases/notaries-and-mobile-signing-pros vertical hub cross-links, UPL/PII/PHI safety & budgets
+    const notaryUc = getUseCaseBySlug("notaries-and-mobile-signing-pros");
+    expect(notaryUc).not.toBeNull();
+    expect(notaryUc?.source).toBe("use_case_notaries_and_mobile_signing_pros");
+    expect(notaryUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(notaryUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(notaryUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${notaryUc?.path ?? ""}`.length).toBeLessThanOrEqual(OG_ROUTE_LABEL_MAX_CHARS);
+    const notaryUcRaw = JSON.stringify(notaryUc);
+    const notaryUcLower = notaryUcRaw.toLowerCase();
+    expect(notaryUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(notaryUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(notaryUcLower).not.toContain(forbidden);
+    }
+    expect(notaryUcLower).toContain("mobile-notary.example");
+    expect(notaryUcLower).toContain("unauthorized practice of law");
+    expect(notaryUcLower).toContain("ssns");
+    expect(notaryUcLower).toContain("loan packets");
+    expect(notaryUcLower).toContain("hipaa");
+    expect(notaryUcLower).toContain("ejournal");
+    expect(notaryUcLower).toContain("apostille");
+
+    const expectedNotaryTemplates = [
+      "notary-mobile-signing-agent-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+      "moving-junk-removal-delivery-bio",
+    ] as const;
+    for (const tplSlug of expectedNotaryTemplates) {
+      expect(notaryUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain(
+        "notaries-and-mobile-signing-pros",
+      );
+    }
+    for (const relUcSlug of [
+      "consultants",
+      "local-businesses",
+      "home-and-design-pros",
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+    ] as const) {
+      expect(notaryUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain(
+        "notaries-and-mobile-signing-pros",
+      );
+    }
+    for (const compSlug of [
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ] as const) {
+      expect(notaryUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain(
+        "notaries-and-mobile-signing-pros",
+      );
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -8489,6 +9008,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "hihello" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "popl" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "blinq" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "dot-card" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
@@ -8509,6 +9029,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await UseCaseOgImage({
         params: Promise.resolve({ slug: "moving-hauling-and-delivery-pros" }),
+      }),
+      await UseCaseOgImage({
+        params: Promise.resolve({ slug: "notaries-and-mobile-signing-pros" }),
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
@@ -8572,6 +9095,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "moving-junk-removal-delivery-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "notary-mobile-signing-agent-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -8662,7 +9188,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("85 static SEO");
+    expect(dashboard.dashboard.description).toContain("88 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -8707,14 +9233,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("20 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("21 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 20 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 21 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 32 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 30 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 20 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 33 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 31 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 21 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -8779,9 +9305,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "85 static",
-      "(85 Pages)",
-      "Compare silo (33)",
+      "88 static",
+      "(88 Pages)",
+      "Compare silo (34)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -8803,7 +9329,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_hihello",
       "compare_popl",
       "compare_blinq",
-      "Use-case silo (21)",
+      "compare_dot_card",
+      "Use-case silo (22)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -8817,7 +9344,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "use_case_home_maintenance_and_recurring_service_pros",
       "use_case_mobile_and_field_service_pros",
       "use_case_moving_hauling_and_delivery_pros",
-      "Template silo (31)",
+      "use_case_notaries_and_mobile_signing_pros",
+      "Template silo (32)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -8839,6 +9367,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_hvac_plumbing_electrical_service",
       "template_pool_pest_exterior_service",
       "template_moving_junk_removal_delivery",
+      "template_notary_mobile_signing_agent",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -8895,9 +9424,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 32 `/compare/[slug]`");
-    expect(section2c).toContain("all 30 `/templates/[slug]`");
-    expect(section2c).toContain("all 20 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 20 use-case pages");
+    expect(section2c).toContain("all 33 `/compare/[slug]`");
+    expect(section2c).toContain("all 31 `/templates/[slug]`");
+    expect(section2c).toContain("all 21 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 21 use-case pages");
   });
 });

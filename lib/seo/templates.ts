@@ -104,11 +104,18 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks the native booking form with owner .ics export, client ratings and reviews, live messaging, referrals, 30-day analytics, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["linktree", "zaap", "pensight", "stan-store", "carrd"],
-    relatedUseCaseSlugs: ["consultants", "coaches", "educators-and-tutors", "local-businesses"],
+    relatedComparisonSlugs: ["dot-card", "linktree", "zaap", "pensight", "stan-store", "carrd"],
+    relatedUseCaseSlugs: [
+      "consultants",
+      "coaches",
+      "educators-and-tutors",
+      "notaries-and-mobile-signing-pros",
+      "local-businesses",
+    ],
     relatedTemplateSlugs: [
       "coach-discovery-call-bio",
       "tutor-music-teacher-booking-bio",
+      "notary-mobile-signing-agent-bio",
       "freelancer-portfolio-hub",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants"],
@@ -553,6 +560,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "tutor-music-teacher-booking-bio",
       "pet-groomer-trainer-booking-bio",
       "fitness-trainer-booking-bio",
+      "notary-mobile-signing-agent-bio",
       "consultant-booking-page",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
@@ -650,6 +658,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -675,6 +684,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
@@ -690,6 +700,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
       "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
@@ -1123,10 +1134,16 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "Keep your existing brokerage website or MLS/IDX search portal and link directly to active listings and home-valuation forms from GetAt.Me — your mobile-first dark hub loads fast on cellular connections while converting leads with reviews, live chat, and consultation booking.",
       },
     ],
-    relatedComparisonSlugs: ["linktree", "carrd", "taplink"],
-    relatedUseCaseSlugs: ["home-and-design-pros", "local-businesses", "consultants"],
+    relatedComparisonSlugs: ["dot-card", "linktree", "carrd", "taplink"],
+    relatedUseCaseSlugs: [
+      "home-and-design-pros",
+      "notaries-and-mobile-signing-pros",
+      "local-businesses",
+      "consultants",
+    ],
     relatedTemplateSlugs: [
       "interior-designer-staging-booking-bio",
+      "notary-mobile-signing-agent-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
       "consultant-booking-page",
@@ -3396,6 +3413,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -3406,6 +3424,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedUseCaseSlugs: [
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
       "mobile-and-field-service-pros",
       "trades-and-home-service-pros",
       "cleaning-and-home-organization-pros",
@@ -3415,11 +3434,135 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "handyman-pressure-washing-booking-bio",
       "pool-pest-exterior-service-bio",
       "house-cleaning-maid-service-quote-bio",
+      "notary-mobile-signing-agent-bio",
       "local-service-booking-hub",
       "hvac-plumbing-electrical-service-bio",
       "auto-detailer-mobile-wash-booking-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "notary-mobile-signing-agent-bio",
+    path: "/templates/notary-mobile-signing-agent-bio",
+    source: "template_notary_mobile_signing_agent",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Mobile Notary & Signing Agent Bio Page",
+    description:
+      "Free dark-mode bio blueprint for mobile notaries & signing agents: signing slots, commission/NNA/E&O links, UPL/PII notice & QR codes.",
+    eyebrow: "Setup Blueprint · Notary & Signing Pros",
+    h1: "Mobile Notary & Loan Signing Agent Link-in-Bio Blueprint",
+    lead: `Independent commissioned mobile notaries, loan signing agents, apostille couriers, and Remote Online Notarization (RON) providers need a focused signing-intake hub tailored to mobile appointments, closing windows, credential transparency, and strict compliance — distinct from general consulting pages, local storefront hubs, real estate listing pages, or home-service and hauling blueprints. Pair the Tomorrow or Mocha dark theme with collapsible mobile signing, loan-closing, apostille, and RON sections, outbound state commission verification, NNA signing profile, E&O insurance/bond, and state statutory fee-schedule links, travel-radius and hospital/assisted-living/title-office availability notes, an explicit Unauthorized Practice of Law (UPL) and sensitive-PII/PHI/non-HIPAA safety disclaimer, business-card/closing-folder/invoice downloadable QR codes, native 30-minute weekday signing-window requests, native client star ratings & written testimonials, live chat, and Pro concierge custom domain setup (${PRO_PRICE_LABEL}).`,
+    shortName: "Notary & Signing Blueprint",
+    shortSummary:
+      "Pair mobile signing slots, commission/NNA/E&O & fee links, UPL & PII safety notices, and closing-folder QR codes on one dark-mode URL.",
+    bestFor:
+      "Independent commissioned mobile notaries, loan signing agents, apostille couriers & RON providers",
+    primaryTheme: "tomorrow",
+    alternateTheme: "mocha",
+    mockHandle: "@notary_pro",
+    mockHeadline: "Mobile Notary & Signing",
+    mockBio: "Mobile notary, loan signings & apostille · Weekday slots",
+    mockLinks: [
+      "Book 30-Min Signing Window",
+      "Commission, NNA & E&O Info",
+      "Fees, Travel & UPL Notice",
+    ],
+    mockHighlightPill: "Pro · Signing Slots & Reviews",
+    recommendedLinkTemplateIds: ["phone", "location", "website", "email", "linkedin", "venmo"],
+    blueprintBlocks: [
+      {
+        title: "Tomorrow or Mocha Credential Header + Card, Folder & Invoice QR",
+        description: `Upload a clean desk, seal-inspired, or closing-folder banner and apply Tomorrow or Mocha (all ${THEME_COUNT} dark themes included Free) with a built-in downloadable profile QR code ready for business cards, title-office leave-behinds, closing folders, and printed or PDF invoices.`,
+        tier: "free",
+      },
+      {
+        title: "UPL & Sensitive-PII/PHI Disclaimer + Travel-Radius & Site Notes",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates for tap-to-call phone numbers, Google Maps travel-radius pins, email, LinkedIn, and scheduled availability links for end-of-month closing surges or hospital, assisted-living, and title-office travel hours — paired with an explicit Unauthorized Practice of Law (UPL) disclaimer (commissioned notaries are not attorneys and cannot provide legal advice, explain legal effects, draft legal documents, or select which notarial act/certificate such as an acknowledgment vs. jurat applies) and a strict privacy notice warning visitors NEVER to submit SSNs, loan packets, government ID photos or driver's license numbers, dates of birth, bank/wire info, notarizable documents, patient health/medical details (PHI), signer capacity/competency notes, or hospital room, facility, building, gate, door, or lockbox access codes in bio-page chat or booking notes (GetAt.Me is not a HIPAA portal).`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Outbound Commission, NNA, E&O, Fee & RON Portal Links",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for State Notary Commission Verification, NNA Signing Agent Profile, Notary Bond & E&O Insurance Pages (GetAt.Me links out to official external records rather than verifying commissions, issuing bonds/E&O certificates, or certifying NNA credentials), State Statutory Fee Schedules & Mobile Travel-Fee Guides, External State-Approved RON Platforms & Title/Escrow Signing Portals, and zero-commission Venmo or external invoicing links.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Weekday Signing-Window & Coordination Call Form",
+        description:
+          "Capture 30-minute signing-coordination calls or standard single-document notarization window requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while keeping multi-document 60–90 minute real-estate closing packages, title/escrow signing-order dispatch, lawful personal-appearance and government-ID verification, state-approved RON audio-video sessions, notarial eJournals, apostille/Secretary of State courier tracking, and external invoicing strictly inside your dedicated external title, escrow, RON, or accounting tools with zero GetAt.Me commission.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Title/Realtor Referrals, Live Chat & Domain",
+        description:
+          "Showcase native client star ratings & written testimonials from signers and escrow teams, cross-refer trusted local real estate agents, consultants, movers, and neighborhood pros via the client referral network, answer general travel-radius, ID-type, witness-requirement, or scheduling questions in open live visitor chat (keeping all UPL questions referred to a licensed attorney and keeping SSNs, loan packets, ID photos, dates of birth, bank/wire info, notarizable documents, PHI, capacity notes, and hospital/facility/building/lockbox access codes strictly inside external title, escrow, or RON portals), track 30-day clicks, and launch your domain (such as notary-pro.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Evening & Weekend Signing Hours, Payment Settings & Badges",
+        description:
+          "Open early-morning, evening, or Saturday signing-window coordination hours with custom weekly availability, configure appointment payment settings, publish rich witness-checklist or apostille-prep posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your mobile notary handle free and apply Tomorrow or Mocha",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your mobile notary or signing-agent cover banner, and choose Tomorrow or Mocha from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add Commission/NNA/E&O Links, Statutory Fees & UPL/PII Notices",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled end-of-month closing links to organize state commission lookup, NNA profile, notary bond/E&O insurance, state statutory fee-schedule and travel-radius notes, hospital/assisted-living/title-office availability, an explicit UPL and sensitive-PII/PHI/non-HIPAA disclaimer, and zero-commission external RON or invoicing URLs — then download your free business-card, closing-folder, or invoice QR code.`,
+      },
+      {
+        title: "Activate Pro signing-window slots, ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute weekday signing-window requests with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local title, real estate, and legal-adjacent service pros, answer general scheduling questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can signers ask for legal advice or send SSNs, loan packets, government ID photos, or PHI through GetAt.Me chat or booking notes?",
+        answer:
+          "No. Commissioned notaries are not attorneys and cannot give legal advice, explain legal effects of documents, draft legal documents, or select which notarial act/certificate (such as an acknowledgment vs. jurat) applies — refer legal questions to a licensed attorney (Unauthorized Practice of Law / UPL). Clients must NEVER submit SSNs, loan packets, government ID photos or driver's license numbers, dates of birth, bank/wire info, notarizable documents, patient health/medical details (PHI), signer capacity notes, or hospital room, facility, building, gate, door, or lockbox access codes in GetAt.Me open live visitor chat or booking notes (GetAt.Me is not a HIPAA portal); route all sensitive documents strictly through external title, escrow, or state-approved RON portals.",
+      },
+      {
+        question:
+          "Does GetAt.Me verify notary commissions, host RON audio-video sessions, store notarial eJournals, or manage 60–90 minute escrow closings?",
+        answer:
+          "No. GetAt.Me links out to your official state notary commission lookup, NNA signing profile, notary bond/E&O insurance, and state statutory fee-schedule pages rather than verifying commissions or certifying credentials (distinct from ProMax's Verified & Vetted badge applications). Keep lawful personal-appearance and government-ID verification, multi-document 60–90 minute real-estate closing packages, title/escrow signing-order dispatch, state-approved RON sessions, notarial eJournals, apostille/Secretary of State courier tracking, and external invoicing strictly inside your dedicated external tools (outbound links carry zero GetAt.Me commission across every tier).",
+      },
+      {
+        question:
+          "How is this mobile notary & signing-agent blueprint distinct from consultant, real-estate, local-service, or hauling blueprints?",
+        answer: `Rather than advisory discovery calls, property listings, storefront walk-ins, or truck-volume haul quotes, this blueprint structures collapsible sections specifically for mobile signing and closing-window coordination, outbound state commission/NNA/E&O and statutory fee-schedule links, travel-radius and hospital/assisted-living/title-office availability notes, explicit UPL and sensitive-PII/PHI/non-HIPAA disclaimers, external RON/eJournal/escrow boundaries, and business-card, closing-folder, or invoice QR workflows — paired with Tomorrow/Mocha dark themes, Pro (${PRO_PRICE_LABEL}) 30-minute weekday slots with owner .ics export, and ProMax (${PROMAX_PRICE_LABEL}) evening and weekend custom weekly hours.`,
+      },
+    ],
+    relatedComparisonSlugs: [
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "linktree",
+    ],
+    relatedUseCaseSlugs: [
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "home-and-design-pros",
+      "moving-hauling-and-delivery-pros",
+    ],
+    relatedTemplateSlugs: [
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+      "moving-junk-removal-delivery-bio",
+      "coach-discovery-call-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },
 ] as const;
 

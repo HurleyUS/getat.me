@@ -77,6 +77,9 @@ export const metadata = buildSeoPageMetadata({
     "blinq alternative",
     "blinq digital business card alternative",
     "blinq.me alternative",
+    "dot card alternative",
+    "dot card digital business card alternative",
+    "dotcards.net alternative",
     "link in bio comparison 2026",
   ],
 });

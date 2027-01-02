@@ -156,6 +156,11 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "blinq.me/",
   "blinq cards",
   "blinq business",
+  "dot card",
+  "dotcards.net",
+  "dot.cards",
+  "dot.profile",
+  "dot.teams",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -495,6 +500,23 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12
     expect(movingHaulingProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
     expect(movingHaulingProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(movingHaulingProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
+    // Notaries & mobile signing pros vertical profile checks
+    const notaryProfile = getUseCaseProPreviewProfile("notaries-and-mobile-signing-pros");
+    expect(notaryProfile.slug).toBe("notaries-and-mobile-signing-pros");
+    expect(notaryProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(notaryProfile.sampleHandle).toBe("getat.me/sample_notary");
+    expect(notaryProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(notaryProfile.sampleCustomDomain).toBe("mobile-notary.example");
+    expect(notaryProfile.sampleCustomDomain.length).toBeLessThanOrEqual(22);
+    expect(notaryProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(notaryProfile.reviewQuote.length).toBeLessThanOrEqual(93);
+    expect(notaryProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(notaryProfile.reviewAttribution.toLowerCase()).toContain("escrow");
+    expect(notaryProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(notaryProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(notaryProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(notaryProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
@@ -854,6 +876,30 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_localhaul_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "notaries-and-mobile-signing-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({ ssn: "000-00-0000", hospitalRoomCode: "412B" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "notaries-and-mobile-signing-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_notary_handle" } as object),
       }),
     ).toBe(true);
 
@@ -1222,6 +1268,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "notaries-and-mobile-signing-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "notaries-and-mobile-signing-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -1275,8 +1343,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(32);
-    expect(TEMPLATE_PAGES).toHaveLength(30);
+    expect(COMPARISON_PAGES).toHaveLength(33);
+    expect(TEMPLATE_PAGES).toHaveLength(31);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -1402,7 +1470,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("85 static SEO");
+    expect(dashboard.dashboard.description).toContain("88 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -1480,8 +1548,8 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "85 static",
-      "Use-case silo (21)",
+      "88 static",
+      "Use-case silo (22)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -1495,6 +1563,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "use_case_home_maintenance_and_recurring_service_pros",
       "use_case_mobile_and_field_service_pros",
       "use_case_moving_hauling_and_delivery_pros",
+      "use_case_notaries_and_mobile_signing_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
@@ -1509,6 +1578,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "compare_hihello",
       "compare_popl",
       "compare_blinq",
+      "compare_dot_card",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
@@ -1523,6 +1593,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "template_hvac_plumbing_electrical_service",
       "template_pool_pest_exterior_service",
       "template_moving_junk_removal_delivery",
+      "template_notary_mobile_signing_agent",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,

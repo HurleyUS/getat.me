@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -168,6 +169,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -183,6 +185,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -563,6 +566,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -589,6 +593,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -2086,6 +2091,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -3125,6 +3131,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -3277,6 +3284,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -3716,6 +3724,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -3736,6 +3745,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
@@ -3746,6 +3756,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
@@ -3880,6 +3891,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -4043,6 +4055,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "hihello",
@@ -4060,6 +4073,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
       "lawn-care-and-landscaping-pros",
       "trades-and-home-service-pros",
       "consultants",
@@ -4069,6 +4083,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
       "lawn-care-landscaping-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
@@ -4206,6 +4221,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "popl",
       "uniqode",
@@ -4221,6 +4237,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "home-maintenance-and-recurring-service-pros",
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
       "local-businesses",
       "trades-and-home-service-pros",
       "cleaning-and-home-organization-pros",
@@ -4230,6 +4247,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "hvac-plumbing-electrical-service-bio",
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
@@ -4367,6 +4385,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "blinq",
       "hihello",
       "uniqode",
@@ -4381,6 +4400,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedUseCaseSlugs: [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
       "home-maintenance-and-recurring-service-pros",
       "local-businesses",
       "trades-and-home-service-pros",
@@ -4389,6 +4409,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedTemplateSlugs: [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
       "hvac-plumbing-electrical-service-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
@@ -4526,6 +4547,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "dot-card",
       "popl",
       "hihello",
       "uniqode",
@@ -4539,6 +4561,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedUseCaseSlugs: [
       "moving-hauling-and-delivery-pros",
+      "notaries-and-mobile-signing-pros",
       "mobile-and-field-service-pros",
       "home-maintenance-and-recurring-service-pros",
       "local-businesses",
@@ -4547,10 +4570,170 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedTemplateSlugs: [
       "moving-junk-removal-delivery-bio",
+      "notary-mobile-signing-agent-bio",
       "pool-pest-exterior-service-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "dot-card",
+    path: "/compare/dot-card",
+    source: "compare_dot_card",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Dot Card (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Dot Card on NFC physical cards, dot.Profile sharing, QR codes, custom domains, 30-min bookings, reviews & Pro.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Dot Card: Client Booking Hub vs NFC Business Cards",
+    lead: `Dot Card (dotcards.net) pairs one-time physical NFC business cards and smart accessories with a browser-opened dot.Profile, QR code fallback, contact exchange, and optional dot.Profile+ or dot.Teams upgrades. GetAt.Me is a hardware-free all-in-one personal hub built for solo pros and local service businesses — starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain DNS setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Dot Card",
+    competitorCategory: "NFC Physical Cards & Digital Profiles",
+    shortSummary:
+      "Compare Dot Card's NFC business cards, dot.Profile & QR sharing against GetAt.Me Pro's native bookings, reviews, live chat & DNS.",
+    verdictHeadline: "Choose GetAt.Me for a client booking & review hub instead of NFC tap cards",
+    verdictBody: `Dot Card (dotcards.net) shines when professionals and teams want a one-time physical NFC business card, band, tag, or phone sticker paired with free lifetime access to a basic browser-opened dot.Profile on dot.cards (no app required for recipients, QR code fallback for non-NFC phones, optional dot.Direct single-link redirect, and no mandatory monthly subscription just to share core contact info), with optional paid software upgrades under dot.Profile+ for individuals and dot.Teams for organizations (check dotcards.net for current plan terms & pricing). Solo pros, mobile notaries, consultants, and local service businesses who want one hardware-free booking hub that turns bio clicks and printed QR scans into booked clients choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "A one-time physical NFC card or device purchase includes free lifetime access to a basic dot.Profile on dot.cards with tap-to-share NFC, QR code fallback, and contact sharing (no mandatory monthly fee for core contact sharing); expanded analytics, customization, and team tools require paid upgrades (check dotcards.net for current plan terms & pricing)",
+    competitorPaidSummary:
+      "One-time NFC card and accessory hardware purchases paired with optional paid dot.Profile+ individual subscriptions and dot.Teams organization plans scaling lead capture, customization & analytics (check dotcards.net for current plan terms & pricing)",
+    competitorCustomDomain:
+      "Hosted digital profile links on dot.cards (with dot.Direct single-link forwarding and branding controls on higher software tiers rather than turnkey external custom DNS hosting on standard profiles; check dotcards.net for current plan terms & pricing)",
+    competitorBooking:
+      "Routes visitors to outbound third-party scheduling URLs (such as Calendly or external booking apps) rather than bundling a native bio-page booking form with owner .ics export, client reviews & live chat",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Permanent free plan & QR sharing",
+        getAtMe: `Hardware-free and Free forever, ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "One-time physical NFC hardware purchase includes free lifetime access to a basic dot.Profile with NFC tap and QR fallback; expanded software tools require paid upgrades (check dotcards.net)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "One-time NFC card/device purchases plus optional paid dot.Profile+ individual and dot.Teams organization subscriptions scaling analytics, customization & contact management (check dotcards.net for current plan terms & pricing)",
+      },
+      {
+        feature: "Core workflow & link organization",
+        getAtMe: `Built-in downloadable profile QR code for business cards, closing folders, yard signs, and invoices paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Physical NFC tap-to-share cards, tags, bands & stickers paired with browser-opened dot.Profile contact cards, QR fallback, optional dot.Direct redirect & contact-exchange lead capture",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you never troubleshoot registrar records alone",
+        competitor:
+          "Hosted dot.cards profile URLs with customization and branding options on paid tiers rather than turnkey external custom DNS hosting on standard profiles (check dotcards.net)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Links out to external third-party scheduling tools (such as Calendly or external booking portals) rather than bundling a native booking form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Focused on in-person NFC/QR contact exchange, lead capture, and profile sharing rather than native client star ratings, partner referral networks, or open live visitor chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Profile view and contact-exchange insights expanding across dot.Profile+ and dot.Teams tiers (check dotcards.net for current plan terms & pricing)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, title/RON/escrow, commission-lookup, invoicing, or external booking links across every tier",
+        competitor:
+          "Outbound profile buttons route visitors to external links and payment apps without bundled native booking, public client star ratings, or open live visitor chat (check dotcards.net for current terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You want a physical tap-to-share NFC card, band, or phone sticker with a one-time hardware purchase and free lifetime access to a basic browser-opened dot.Profile (no mandatory monthly fee just to share core contact details).",
+      "You network heavily in person and like dot.Direct single-link forwarding, contact exchange, or managing physical NFC cards across a company with dot.Teams.",
+      "You already run separate tools for scheduling, client testimonials, partner referrals, and live visitor chat and primarily want an NFC contact card.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, mobile notary, consultant, or local service business wanting a hardware-free personal hub starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You convert business-card, closing-folder, invoice, and social visits into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no hardware purchase or credit card required, pick one of ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Organize your links with ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        description: `Group your tap-to-call phone, email, Google Maps service area, LinkedIn, commission or license verification pages, and outbound booking or invoicing portals into collapsible sections (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Swap dot.cards links & printed QR collateral and activate Pro",
+        description: `Replace your dot.cards social bio link (or point any NFC tap destination to your GetAt.Me URL), update new business cards, closing folders, or invoices with your GetAt.Me QR code, and enable GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "How does GetAt.Me pricing compare to Dot Card?",
+        answer: `GetAt.Me requires no physical hardware purchase and starts Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates), transparently pricing ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL} (including hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics), and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}. Dot Card pairs one-time physical NFC card or accessory purchases with free lifetime access to a basic dot.Profile plus optional paid dot.Profile+ and dot.Teams software upgrades (check dotcards.net for current plan terms & pricing).`,
+      },
+      {
+        question:
+          "Does GetAt.Me replace Dot Card's physical NFC cards, bands, or dot.Teams device fleet?",
+        answer:
+          "No. Dot Card (dotcards.net) is purpose-built for physical tap-to-share NFC business cards, bands, tags, and stickers paired with a browser-opened dot.Profile, QR fallback, optional dot.Direct redirect, and dot.Teams management. GetAt.Me gives every solo pro and local service business a hardware-free personal hub URL and built-in downloadable profile QR code Free forever — focused on converting visits into booked clients via native 30-minute bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question: "How do custom domains and bookings compare between Dot Card and GetAt.Me Pro?",
+        answer: `Dot Card hosts profiles on dot.cards URLs (with dot.Direct forwarding and customization controls on paid tiers) and routes visitors to external third-party scheduling links (check dotcards.net for current plan terms & pricing). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export) paired with client star ratings, partner referrals, and live visitor chat, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can solo pros, mobile notaries, and local service businesses switching from Dot Card keep external links fee-free?",
+        answer:
+          "Yes. Outbound links to external title/escrow or RON portals, state commission or license verification pages, quote-intake forms, invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: [
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
+    relatedUseCaseSlugs: [
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+      "home-and-design-pros",
+    ],
+    relatedTemplateSlugs: [
+      "notary-mobile-signing-agent-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+      "moving-junk-removal-delivery-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },
