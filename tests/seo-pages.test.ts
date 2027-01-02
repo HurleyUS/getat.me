@@ -254,9 +254,9 @@ import { config as proxyConfig } from "../proxy";
 
 const rootDir = `${import.meta.dir}/..`;
 
-const EXPECTED_COMPARISON_COUNT = 33;
-const EXPECTED_USE_CASE_COUNT = 21;
-const EXPECTED_TEMPLATE_COUNT = 31;
+const EXPECTED_COMPARISON_COUNT = 34;
+const EXPECTED_USE_CASE_COUNT = 22;
+const EXPECTED_TEMPLATE_COUNT = 32;
 const EXPECTED_SEO_PAGE_COUNT =
   3 + EXPECTED_COMPARISON_COUNT + EXPECTED_USE_CASE_COUNT + EXPECTED_TEMPLATE_COUNT;
 
@@ -897,6 +897,13 @@ describe("SSR rendering of all 30 SEO pages, structured JSON-LD, XSS escaping, a
         "dot.cards",
         "dot.profile",
         "dot.teams",
+        "linq",
+        "linqapp.com",
+        "linq.app",
+        "linq one",
+        "linq blue",
+        "linq pro",
+        "linq teams",
         "jennings",
         "mack's shack",
         "king's roofing",

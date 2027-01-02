@@ -134,6 +134,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedComparisonSlugs: [
       "linktree",
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -150,10 +151,12 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "home-and-design-pros",
       "educators-and-tutors",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "real-estate-agent-bio-hub",
       "interior-designer-staging-booking-bio",
       "freelancer-portfolio-hub",
@@ -285,6 +288,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "fitness-and-wellness-coaches",
       "educators-and-tutors",
       "pet-and-animal-pros",
+      "bookkeepers-and-tax-pros",
       "consultants",
       "creators",
     ],
@@ -421,6 +425,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedUseCaseSlugs: [
       "consultants",
+      "bookkeepers-and-tax-pros",
       "creators",
       "beauty-and-grooming-pros",
       "event-and-wedding-pros",
@@ -431,6 +436,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
+      "bookkeeper-tax-prep-cpa-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
@@ -710,6 +716,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -740,6 +747,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "consultants",
       "freelancers",
     ],
@@ -755,6 +763,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "interior-designer-staging-booking-bio",
       "personal-chef-catering-booking-bio",
       "wedding-planner-booking-bio",
@@ -2655,6 +2664,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -2804,6 +2814,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -2951,6 +2962,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -2961,6 +2973,7 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
       "linktree",
     ],
     relatedUseCaseSlugs: [
+      "bookkeepers-and-tax-pros",
       "consultants",
       "local-businesses",
       "home-and-design-pros",
@@ -2969,10 +2982,156 @@ export const USE_CASE_PAGES: readonly UseCasePageData[] = [
     ],
     relatedTemplateSlugs: [
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "consultant-booking-page",
       "local-service-booking-hub",
       "real-estate-agent-bio-hub",
       "moving-junk-removal-delivery-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "bookkeepers-and-tax-pros",
+    path: "/use-cases/bookkeepers-and-tax-pros",
+    source: "use_case_bookkeepers_and_tax_pros",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Link-in-Bio for Bookkeepers & Tax Pros",
+    description:
+      "Unite bookkeepers, EAs, tax preparers & solo CPAs on one booking bio with folder QR, PTIN/CPA/portal links, PII notices & reviews.",
+    eyebrow: "Use Case · Bookkeepers & Tax Pros",
+    h1: "One Booking Bio Hub for Bookkeepers, Tax Preparers & Solo CPAs",
+    lead: `Independent bookkeepers, enrolled agents (EAs), tax preparers, and solo CPAs turn business cards, email signatures, printed client tax-organizer folders, and LinkedIn visits into booked discovery and tax-season consultations when credential links, encrypted portal routing, non-CPA licensing-scope and IRS/financial-PII safety disclaimers, social proof, and weekday scheduling live on one hub. Start Free forever with ${THEME_COUNT} built-in dark themes, collapsible service sections, scheduled filing-season cutoff windows, and built-in downloadable profile QR code sharing — then scale into Pro (${PRO_PRICE_LABEL}) for native 30-minute weekday consultation booking with owner .ics export, native client star ratings & written testimonials, local partner referrals, open live visitor chat, 30-day analytics, and concierge custom domain setup.`,
+    audienceName: "Bookkeepers & Tax Pros",
+    shortSummary:
+      "Unite bookkeepers, EAs, tax preparers & solo CPAs with card/folder QR codes, PTIN/portal links, PII notices & 30-min slots.",
+    problemStatement:
+      "Small-business owners and tax clients scanning a business-card, email-signature, or client-folder QR code drop off when IRS PTIN or CPA credential links, encrypted client portals, tax-season cutoff dates, licensing-scope notices, client reviews, and consultation scheduling are scattered across email threads and plain link lists.",
+    outcomeHeadline: "One branded booking hub for every card, email & client-folder QR scan",
+    outcomeBody:
+      "Bring GetAt.Me's bookkeeper, tax-prep & CPA blueprint together with complementary consultant booking, local-service hub, mobile notary, and freelancer portfolio workflows into one cohesive bookkeeping & tax-pro booking-bio hub — pairing built-in downloadable QR codes, explicit non-CPA licensing-scope and IRS/financial-PII safety disclaimers, native 30-minute weekday consultation slots, native client star ratings & written testimonials, and open live visitor chat while keeping external encrypted client portals, e-filing, Form 8879 e-signatures, general-ledger bookkeeping, payroll, and invoicing outbound with zero GetAt.Me commission.",
+    featureHighlights: [
+      {
+        title: "Downloadable business-card, email-signature & client-folder QR sharing",
+        description: `Launch Free forever with a built-in downloadable profile QR code and ${THEME_COUNT} dark themes (Mocha, Tomorrow, Tokyo, Frappe, One, and more) so business owners and families scan straight from business cards, email signatures, or tax-organizer folders.`,
+        tier: "free",
+      },
+      {
+        title: "Tax-season cutoffs & explicit non-CPA scope and IRS/financial-PII notice",
+        description: `Group office hours, scheduled filing-season intake windows, and document-submission cutoff reminders using ${LINK_TEMPLATE_COUNT} one-click templates — paired with an explicit licensing-scope and privacy disclaimer stating that only state-licensed CPAs or registered CPA firms may use the CPA title or perform attest/audit, review, or compilation services (non-CPA bookkeepers cannot provide attest/audit services or hold themselves out as CPAs, and unenrolled PTIN preparers have limited IRS representation rights compared to CPAs, Enrolled Agents, and attorneys), that a GetAt.Me bio page is informational and scheduling only (never formal tax, accounting, financial, or legal advice, and creates no engagement without a signed engagement letter), and warning visitors NEVER to submit SSNs, ITINs, EINs, W-2s, 1099s, K-1s, tax returns, IRS notices, bank account or routing numbers, payroll records, or QuickBooks, Xero, or accounting logins in bio-page chat or booking notes.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited outbound PTIN, CPA/EA, ProAdvisor & encrypted portal links",
+        description: `Expand past ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — pointing to official IRS PTIN directory, state board of accountancy CPA lookup, Enrolled Agent, QuickBooks ProAdvisor, and Xero Advisor verification pages (GetAt.Me links out to official external records rather than verifying licenses, PTINs, or certifications), external encrypted client portals, engagement-letter links, and PayPal or external invoicing software with zero GetAt.Me commission.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-minute weekday discovery & tax-season consultation booking",
+        description:
+          "Capture 30-minute bookkeeping discovery calls and tax-season consultation requests directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — keeping encrypted tax-document vaults, engagement letters, Form 8879 e-signatures, IRS and state e-filing, general-ledger bookkeeping (QuickBooks/Xero), payroll processing, and recurring client invoicing strictly inside external accounting and portal tools with zero commission.",
+        tier: "pro",
+      },
+      {
+        title: "Client ratings, local partner referrals, live chat & custom domain",
+        description:
+          "Showcase native client star ratings & written testimonials from business owners and tax clients, cross-refer trusted local consultants, mobile notaries, freelancers, and local service pros via the client referral network, answer general onboarding, document-cutoff, or scheduling questions in open live visitor chat (keeping formal tax or accounting advice inside signed engagements and keeping SSNs, ITINs, EINs, W-2s, 1099s, K-1s, tax returns, IRS notices, bank routing numbers, payroll records, and accounting logins strictly inside external encrypted client portals), track 30-day clicks, and launch your custom domain (such as clearbooks-tax.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Tax-season evening & Saturday hours, payment settings & badges",
+        description:
+          "Open extended tax-season evening or Saturday consultation hours with custom weekly availability, configure appointment payment settings, publish rich filing-deadline or checklist posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    tierMappingRows: [
+      {
+        capability: `Practice handle, ${THEME_COUNT} dark themes, downloadable QR code, collapsible sections & scheduled links`,
+        tier: "Free forever",
+        details: `Up to ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites = ${FREE_MAX_LINKS} max) & basic view/click totals`,
+      },
+      {
+        capability:
+          "Unlimited outbound PTIN/CPA/EA/ProAdvisor links, encrypted client portals & billing URLs",
+        tier: `${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL})`,
+        details:
+          "Unlimited links with zero GetAt.Me commission on outbound encrypted portals, credential lookups, engagement letters, or invoicing tools",
+      },
+      {
+        capability:
+          "Native 30-min consult slots, client ratings, referrals, live chat, 30-day analytics & domain",
+        tier: `${PLAN_CATALOG.pro.name} (${PRO_PRICE_LABEL})`,
+        details:
+          "Recommended for independent bookkeepers, enrolled agents (EAs), tax preparers & solo CPAs",
+      },
+      {
+        capability:
+          "Tax-season evening/Saturday hours, payment settings, rich posts & badge applications",
+        tier: `${PLAN_CATALOG.promax.name} (${PROMAX_PRICE_LABEL})`,
+        details:
+          "For busy filing-season schedules, advisory practices & extended weekend consult availability",
+      },
+    ],
+    launchSteps: [
+      {
+        title: "Claim your practice handle free and pick a starter blueprint",
+        description:
+          "Choose Mocha or Tomorrow for bookkeeping, tax-prep & solo CPA hubs, Mocha/Tokyo for advisory consultant partners, Frappe/Tokyo for local storefront offices, or Tomorrow/Mocha for mobile notary referral partners — then upload your cover banner and download your business-card, email-signature, or client-folder QR code.",
+      },
+      {
+        title: "Organize PTIN/CPA links, scope/PII notices & external encrypted portals",
+        description: `Use collapsible sections and GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates to pair website, email, tap-to-call phone, LinkedIn, Google Maps office pins, an explicit non-CPA licensing-scope and sensitive IRS/financial-PII safety disclaimer, outbound IRS PTIN, state board CPA lookup, Enrolled Agent, QuickBooks ProAdvisor, and Xero Advisor links, and zero-commission external encrypted client-portal or invoicing links — plus scheduled filing-season cutoff windows.`,
+      },
+      {
+        title: "Activate Pro consult slots, client ratings, referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute weekday discovery and tax-season consults with .ics export, showcase native client star ratings & written testimonials, cross-refer complementary local consultants, mobile notaries, and small-business pros, answer general onboarding questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "How should bookkeepers, tax preparers, and solo CPAs handle licensing scope, sensitive IRS/financial PII, and external portals?",
+        answer:
+          "State clearly that only state-licensed CPAs or registered CPA firms may use the CPA title or perform attest/audit, review, or compilation services (independent bookkeepers who are not licensed CPAs cannot provide attest/audit services or hold themselves out as CPAs, and unenrolled PTIN preparers have limited IRS representation rights compared to CPAs, Enrolled Agents, and attorneys). Clarify that your GetAt.Me bio page is informational and scheduling only — never formal tax, accounting, financial, or legal advice — and creates no engagement without a signed engagement letter. Warn visitors NEVER to submit SSNs, ITINs, EINs, W-2s, 1099s, K-1s, tax returns, IRS notices, bank account or routing numbers, payroll records, or QuickBooks, Xero, or accounting logins in GetAt.Me open live visitor chat or native booking notes; route all tax documents, Form 8879 e-signatures, e-filing, bookkeeping, payroll, and invoicing strictly through external encrypted client portals and accounting platforms (outbound links carry zero GetAt.Me commission across every tier).",
+      },
+      {
+        question:
+          "How does this bookkeepers & tax pros hub connect GetAt.Me's consultant, local-service, mobile notary, and freelancer blueprints?",
+        answer:
+          "Small-business finances, entity filings, and real-estate or estate closings naturally bring together independent bookkeepers, enrolled agents, solo CPAs, advisory consultants, mobile notaries, freelancers, and local service businesses. This hub unites GetAt.Me's bookkeeper, tax-prep & CPA blueprint alongside consultant booking, local-service hub, mobile notary, and freelancer portfolio blueprints into one consistent QR-to-consultation referral workflow.",
+      },
+      {
+        question:
+          "Can bookkeepers and tax pros link external PTIN/CPA lookups, encrypted portals, and billing tools and open tax-season weekend hours?",
+        answer: `Yes. Outbound links to official IRS PTIN, state board of accountancy CPA lookup, Enrolled Agent, QuickBooks ProAdvisor, and Xero Advisor verification pages (GetAt.Me links out to official external records rather than verifying licenses or certifying credentials), external encrypted client portals, engagement-letter systems, PayPal, or accounting/invoicing software carry zero GetAt.Me commission across every tier. GetAt.Me Pro (${PRO_PRICE_LABEL}) includes default Monday–Friday 9:00 AM–5:00 PM 30-minute consultation slots with owner .ics export, native client star ratings & written testimonials, local referrals, live chat, 30-day analytics, and concierge DNS setup — while ProMax (${PROMAX_PRICE_LABEL}) adds custom weekly tax-season evening and Saturday hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+    ],
+    relatedComparisonSlugs: [
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ],
+    relatedUseCaseSlugs: [
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "freelancers",
+      "coaches",
+    ],
+    relatedTemplateSlugs: [
+      "bookkeeper-tax-prep-cpa-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "notary-mobile-signing-agent-bio",
+      "freelancer-portfolio-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
   },

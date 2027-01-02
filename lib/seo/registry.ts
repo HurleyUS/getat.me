@@ -105,7 +105,7 @@ export const SEO_HUB_PAGES: {
     description: `Explore ${USE_CASE_COUNT} link-in-bio playbooks for consultants, coaches, creators, field, home-care & local pros turning social clicks into clients.`,
     eyebrow: "Built for Relationships",
     h1: "Link-in-Bio Workflows Built for Client Conversion",
-    lead: `See how consultants, coaches, educators & tutors, freelancers, creators, musicians, podcasters, newsletter writers, beauty & grooming pros, event & wedding pros, fitness & wellness coaches, home & design pros, pet & animal pros, auto & mobile pros, trades & home-service pros, lawn care & landscaping pros, cleaning & home-organization pros, home-maintenance & recurring service pros, mobile & field-service pros, moving, hauling & delivery pros, notaries & mobile signing pros, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
+    lead: `See how consultants, coaches, educators & tutors, freelancers, creators, musicians, podcasters, newsletter writers, beauty & grooming pros, event & wedding pros, fitness & wellness coaches, home & design pros, pet & animal pros, auto & mobile pros, trades & home-service pros, lawn care & landscaping pros, cleaning & home-organization pros, home-maintenance & recurring service pros, mobile & field-service pros, moving, hauling & delivery pros, notaries & mobile signing pros, bookkeepers & tax pros, and local service businesses turn social traffic into booked conversations — starting Free forever and upgrading to Pro (${PRO_PRICE_LABEL}) as demand grows.`,
     faqs: [
       {
         question: "Who gets the highest return from GetAt.Me Pro?",

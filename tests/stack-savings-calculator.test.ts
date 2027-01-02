@@ -153,6 +153,13 @@ const FORBIDDEN_COMPETITOR_BRANDS = [
   "dot.cards",
   "dot.profile",
   "dot.teams",
+  "linq",
+  "linqapp.com",
+  "linq.app",
+  "linq one",
+  "linq blue",
+  "linq pro",
+  "linq teams",
   "mailchimp",
   "substack",
 ];
@@ -616,7 +623,7 @@ describe("Pure-module hygiene, bundle isolation & +2 SEO page contracts (later-l
     expect(SEO_HUB_OG_SUBTITLES.compare).toContain(`${COMPARISON_PAGES.length}`);
     expect(SEO_HUB_OG_SUBTITLES.compare.length).toBeLessThanOrEqual(148);
 
-    expect(COMPARISON_PAGES).toHaveLength(33);
-    expect(TEMPLATE_PAGES).toHaveLength(31);
+    expect(COMPARISON_PAGES).toHaveLength(34);
+    expect(TEMPLATE_PAGES).toHaveLength(32);
   });
 });

@@ -80,6 +80,9 @@ export const metadata = buildSeoPageMetadata({
     "dot card alternative",
     "dot card digital business card alternative",
     "dotcards.net alternative",
+    "linq alternative",
+    "linq digital business card alternative",
+    "linqapp.com alternative",
     "link in bio comparison 2026",
   ],
 });

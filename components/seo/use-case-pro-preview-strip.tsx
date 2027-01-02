@@ -58,7 +58,7 @@ const UNSELECTED_CONTROL_CLASS =
 
 /**
  * Pure-client, zero-network, zero-Convex-egress, strictly zero-PII Pro Booking & Client-Review
- * conversion preview strip embedded at `#use-case-pro-preview` across all 21 `/use-cases/[slug]`
+ * conversion preview strip embedded at `#use-case-pro-preview` across all 22 `/use-cases/[slug]`
  * detail pages.
  *
  * - 100% grounded in `PLAN_CATALOG.pro` and real shipped GetAt.Me features.

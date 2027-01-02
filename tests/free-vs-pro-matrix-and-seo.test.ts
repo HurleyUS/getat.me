@@ -171,6 +171,13 @@ const FORBIDDEN_MATRIX_AND_PREVIEW_TOKENS = [
   "dot.cards",
   "dot.profile",
   "dot.teams",
+  "linq",
+  "linqapp.com",
+  "linq.app",
+  "linq one",
+  "linq blue",
+  "linq pro",
+  "linq teams",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -1153,6 +1160,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "popl",
       "blinq",
       "dot-card",
+      "linq",
       "barber-shop-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "florist-event-design-booking-bio",
@@ -1168,6 +1176,7 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "__proto__",
       "constructor",
       "",
@@ -3516,6 +3525,179 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
         ...({ draft: "@notary_private_draft", domain: "secret-notarypro.example" } as object),
       }),
     ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "linq",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "linq_matrix_secret",
+          email: "linq-switcher@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "compare_detail",
+        comparisonSlug: "linq",
+        focus: "pro",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: true,
+        ...({ draft: "@linq_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "bookkeeper-tax-prep-cpa-bio",
+        focus: "free",
+        billingInterval: "annual",
+        action: "focus_selected",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ handle: "bookkeeper_matrix_secret", email: "bookkeeper-pro@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "template_detail",
+        templateSlug: "bookkeeper-tax-prep-cpa-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_pricing",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({ draft: "@bookkeeper_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "use_case_detail",
+        useCaseSlug: "bookkeepers-and-tax-pros",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ handle: "taxpro_matrix_secret", email: "taxpro@example.com" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "bookkeepers-and-tax-pros",
+        focus: "all",
+        billingInterval: "month",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+        ...({ draft: "@taxpro_matrix_draft" } as object),
+      }),
+    ).toBe(true);
+    // Strict 3-way mutual exclusivity across linq / bookkeeper-tax-prep-cpa-bio / bookkeepers-and-tax-pros
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "compare_detail",
+        comparisonSlug: "linq",
+        useCaseSlug: "bookkeepers-and-tax-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "template_detail",
+        templateSlug: "bookkeeper-tax-prep-cpa-bio",
+        comparisonSlug: "linq",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixCtaClicked({
+        surface: "use_case_detail",
+        useCaseSlug: "bookkeepers-and-tax-pros",
+        templateSlug: "bookkeeper-tax-prep-cpa-bio",
+        focus: "pro",
+        billingInterval: "annual",
+        action: "cta_register",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackFreeVsProMatrixInteracted({
+        surface: "faq",
+        useCaseSlug: "bookkeepers-and-tax-pros",
+        focus: "all",
+        billingInterval: "annual",
+        action: "billing_toggled",
+        hasCustomHandle: false,
+        hasRef: false,
+      }),
+    ).toBe(false);
+    expect(
+      trackMigrationChecklistInteracted({
+        competitor: "linq",
+        action: "step_toggled",
+        recommendedTier: "pro",
+        stepsCompleted: 2,
+        hasRef: false,
+        ...({
+          handle: "linq_checklist_secret",
+          email: "linq-cards@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackMigrationChecklistCtaClicked({
+        competitor: "linq",
+        action: "cta_register",
+        recommendedTier: "pro",
+        stepsCompleted: 3,
+        hasRef: true,
+        ...({ draft: "@linq_draft" } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerInteracted({
+        surface: "template_detail",
+        action: "theme_selected",
+        templateSlug: "bookkeeper-tax-prep-cpa-bio",
+        themeSlug: "mocha",
+        recommendedTier: "free",
+        hasCustomHandle: true,
+        hasRef: false,
+        ...({
+          handle: "bookkeeper_shop_secret_handle",
+          email: "clearbooks-pro@example.com",
+        } as object),
+      }),
+    ).toBe(true);
+    expect(
+      trackThemePreviewerCtaClicked({
+        surface: "template_detail",
+        action: "cta_register",
+        templateSlug: "bookkeeper-tax-prep-cpa-bio",
+        themeSlug: "tomorrow",
+        recommendedTier: "pro",
+        hasCustomHandle: true,
+        hasRef: true,
+        ...({ draft: "@bookkeeper_private_draft", domain: "secret-clearbooks.example" } as object),
+      }),
+    ).toBe(true);
 
     expect(
       trackMigrationChecklistInteracted({
@@ -4844,6 +5026,78 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
           has_ref: false,
         },
       },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "linq",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "compare_detail",
+          comparison_slug: "linq",
+          focus: "pro",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "bookkeeper-tax-prep-cpa-bio",
+          focus: "free",
+          billing_interval: "annual",
+          action: "focus_selected",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "template_detail",
+          template_slug: "bookkeeper-tax-prep-cpa-bio",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "cta_pricing",
+          has_custom_handle: true,
+          has_ref: false,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_INTERACTED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "bookkeepers-and-tax-pros",
+          focus: "pro",
+          billing_interval: "annual",
+          action: "billing_toggled",
+          has_custom_handle: true,
+          has_ref: true,
+        },
+      },
+      {
+        event: FREE_VS_PRO_MATRIX_CTA_CLICKED_EVENT,
+        props: {
+          surface: "use_case_detail",
+          use_case_slug: "bookkeepers-and-tax-pros",
+          focus: "all",
+          billing_interval: "month",
+          action: "cta_register",
+          has_custom_handle: false,
+          has_ref: false,
+        },
+      },
     ]);
 
     const serialized = JSON.stringify(captured);
@@ -5136,6 +5390,22 @@ describe("Closed-allowlist zero-PII telemetry for #faq-pro-matrix, #blog-index-p
     expect(serialized).not.toContain("notary-signing-pro@example.com");
     expect(serialized).not.toContain("notary_private_draft");
     expect(serialized).not.toContain("secret-notarypro.example");
+    expect(serialized).not.toContain("linq_matrix_secret");
+    expect(serialized).not.toContain("linq-switcher@example.com");
+    expect(serialized).not.toContain("linq_matrix_draft");
+    expect(serialized).not.toContain("bookkeeper_matrix_secret");
+    expect(serialized).not.toContain("bookkeeper-pro@example.com");
+    expect(serialized).not.toContain("bookkeeper_matrix_draft");
+    expect(serialized).not.toContain("taxpro_matrix_secret");
+    expect(serialized).not.toContain("taxpro@example.com");
+    expect(serialized).not.toContain("taxpro_matrix_draft");
+    expect(serialized).not.toContain("linq_checklist_secret");
+    expect(serialized).not.toContain("linq-cards@example.com");
+    expect(serialized).not.toContain("linq_draft");
+    expect(serialized).not.toContain("bookkeeper_shop_secret_handle");
+    expect(serialized).not.toContain("clearbooks-pro@example.com");
+    expect(serialized).not.toContain("bookkeeper_private_draft");
+    expect(serialized).not.toContain("secret-clearbooks.example");
 
     for (const entry of matrixEvents) {
       const expectedKeys =
@@ -5320,9 +5590,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
   });
 
   test("koji, hoo-be, lnk-bio, tap-bio, bio-site, snipfeed, pillar, pensight, zaap, beauty-and-grooming-pros & latest service-pro blueprints satisfy cross-links, OG budgets, PNG headers & 404 guards", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(33);
-    expect(USE_CASE_PAGES).toHaveLength(21);
-    expect(TEMPLATE_PAGES).toHaveLength(31);
+    expect(COMPARISON_PAGES).toHaveLength(34);
+    expect(USE_CASE_PAGES).toHaveLength(22);
+    expect(TEMPLATE_PAGES).toHaveLength(32);
     expect(compareOgParams().map((p) => p.slug)).toContain("koji");
     expect(compareOgParams().map((p) => p.slug)).toContain("hoo-be");
     expect(compareOgParams().map((p) => p.slug)).toContain("lnk-bio");
@@ -5343,6 +5613,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(compareOgParams().map((p) => p.slug)).toContain("popl");
     expect(compareOgParams().map((p) => p.slug)).toContain("blinq");
     expect(compareOgParams().map((p) => p.slug)).toContain("dot-card");
+    expect(compareOgParams().map((p) => p.slug)).toContain("linq");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("beauty-and-grooming-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("event-and-wedding-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("fitness-and-wellness-coaches");
@@ -5357,6 +5628,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(useCaseOgParams().map((p) => p.slug)).toContain("mobile-and-field-service-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("moving-hauling-and-delivery-pros");
     expect(useCaseOgParams().map((p) => p.slug)).toContain("notaries-and-mobile-signing-pros");
+    expect(useCaseOgParams().map((p) => p.slug)).toContain("bookkeepers-and-tax-pros");
     expect(templateOgParams().map((p) => p.slug)).toContain("real-estate-agent-bio-hub");
     expect(templateOgParams().map((p) => p.slug)).toContain(
       "interior-designer-staging-booking-bio",
@@ -5386,6 +5658,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
     expect(templateOgParams().map((p) => p.slug)).toContain("pool-pest-exterior-service-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("moving-junk-removal-delivery-bio");
     expect(templateOgParams().map((p) => p.slug)).toContain("notary-mobile-signing-agent-bio");
+    expect(templateOgParams().map((p) => p.slug)).toContain("bookkeeper-tax-prep-cpa-bio");
 
     const koji = getComparisonBySlug("koji");
     expect(koji).not.toBeNull();
@@ -8982,6 +9255,291 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       );
     }
 
+    // /compare/linq truthfulness, zero invented 3p $ prices, bounds & bidirectional cross-links
+    const linq = getComparisonBySlug("linq");
+    expect(linq).not.toBeNull();
+    expect(linq?.source).toBe("compare_linq");
+    expect(linq?.competitorName).toBe("Linq");
+    expect(linq?.isDiscontinued).toBeUndefined();
+    expect(linq?.migrationSteps).toHaveLength(3);
+    expect(linq?.verdictHeadline.length ?? 999).toBeLessThanOrEqual(148);
+    expect(linq?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(linq?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${linq?.path ?? ""}`.length).toBeLessThanOrEqual(OG_ROUTE_LABEL_MAX_CHARS);
+    const linqRaw = JSON.stringify(linq);
+    const linqLower = linqRaw.toLowerCase();
+    expect(linqLower).toContain("linqapp.com");
+    expect(linqLower).toContain("linq one");
+    expect(linqLower).toContain("linq blue");
+    expect(linqLower).toContain("retired");
+    expect(linqLower).toContain("nfc");
+    expect(linqLower).toContain("qr");
+    expect(linqLower).not.toContain("google calendar");
+    expect(linqLower).not.toContain("verified client reviews");
+    expect(linqRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(linqRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const excluded of [
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(linqLower).not.toContain(excluded);
+    }
+    for (const match of linqRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in linq`,
+      ).toBe(true);
+    }
+    for (const compSlug of [
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ] as const) {
+      expect(linq?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedComparisonSlugs).toContain("linq");
+    }
+    for (const ucSlug of [
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+    ] as const) {
+      expect(linq?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedComparisonSlugs).toContain("linq");
+    }
+    for (const tplSlug of [
+      "bookkeeper-tax-prep-cpa-bio",
+      "notary-mobile-signing-agent-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
+    ] as const) {
+      expect(linq?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedComparisonSlugs).toContain("linq");
+    }
+
+    // /templates/bookkeeper-tax-prep-cpa-bio budgets, domain, non-CPA scope & IRS PII disclaimer & cross-links
+    const bookkeeperTpl = getTemplateBySlug("bookkeeper-tax-prep-cpa-bio");
+    expect(bookkeeperTpl).not.toBeNull();
+    expect(bookkeeperTpl?.source).toBe("template_bookkeeper_tax_prep_cpa");
+    expect(bookkeeperTpl?.shortName.endsWith(" Blueprint")).toBe(true);
+    expect(bookkeeperTpl?.shortName.length ?? 999).toBeLessThanOrEqual(30);
+    expect(bookkeeperTpl?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(bookkeeperTpl?.mockHandle.length ?? 999).toBeLessThanOrEqual(14);
+    expect(bookkeeperTpl?.mockHeadline.length ?? 999).toBeLessThanOrEqual(30);
+    expect(bookkeeperTpl?.mockBio.length ?? 999).toBeLessThanOrEqual(60);
+    expect(bookkeeperTpl?.mockLinks).toHaveLength(3);
+    for (const mockLink of bookkeeperTpl?.mockLinks ?? []) {
+      expect(mockLink.length).toBeLessThanOrEqual(32);
+    }
+    expect(bookkeeperTpl?.mockHighlightPill).toBe("Pro · Tax Consults & Reviews");
+    expect(bookkeeperTpl?.mockHighlightPill.length ?? 999).toBeLessThanOrEqual(30);
+    expect(bookkeeperTpl?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(`getat.me${bookkeeperTpl?.path ?? ""}`.length).toBeLessThanOrEqual(
+      OG_ROUTE_LABEL_MAX_CHARS,
+    );
+    expect(bookkeeperTpl?.primaryTheme).toBe("mocha");
+    expect(bookkeeperTpl?.alternateTheme).toBe("tomorrow");
+    expect(bookkeeperTpl?.recommendedLinkTemplateIds).toHaveLength(6);
+    for (const id of bookkeeperTpl?.recommendedLinkTemplateIds ?? []) {
+      expect(LINK_TEMPLATE_BY_ID.has(id)).toBe(true);
+    }
+    const bookkeeperPreviewDomain = formatPreviewCustomDomain(bookkeeperTpl?.mockHandle ?? "");
+    expect(bookkeeperPreviewDomain).toBe("clearbooks.example");
+    expect(validateCustomDomain(bookkeeperPreviewDomain)).toEqual({
+      valid: true,
+      normalized: "clearbooks.example",
+    });
+
+    const bookkeeperTplRaw = JSON.stringify(bookkeeperTpl);
+    const bookkeeperTplLower = bookkeeperTplRaw.toLowerCase();
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "delinquent",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(bookkeeperTplLower).not.toContain(forbidden);
+    }
+    expect(bookkeeperTplRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(bookkeeperTplRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const match of bookkeeperTplRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in bookkeeper-tax-prep-cpa-bio`,
+      ).toBe(true);
+    }
+    expect(bookkeeperTplLower).toContain("attest/audit");
+    expect(bookkeeperTplLower).toContain("ptin");
+    expect(bookkeeperTplLower).toContain("proadvisor");
+    expect(bookkeeperTplLower).toContain("xero");
+    expect(bookkeeperTplLower).toContain("ssns");
+    expect(bookkeeperTplLower).toContain("eins");
+    expect(bookkeeperTplLower).toContain("w-2");
+    expect(bookkeeperTplLower).toContain("1099");
+    expect(bookkeeperTplLower).toContain("encrypted client portal");
+    expect(bookkeeperTplLower).toContain("engagement letter");
+    expect(bookkeeperTplLower).toContain("form 8879");
+    expect(bookkeeperTplLower).toContain("clearbooks.example");
+    expect(bookkeeperTplLower).toContain("badge applications");
+    for (const compSlug of [
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "linktree",
+    ] as const) {
+      expect(bookkeeperTpl?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedTemplateSlugs).toContain(
+        "bookkeeper-tax-prep-cpa-bio",
+      );
+    }
+    for (const ucSlug of [
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "freelancers",
+    ] as const) {
+      expect(bookkeeperTpl?.relatedUseCaseSlugs).toContain(ucSlug);
+      expect(getUseCaseBySlug(ucSlug)?.relatedTemplateSlugs).toContain(
+        "bookkeeper-tax-prep-cpa-bio",
+      );
+    }
+    for (const relTplSlug of [
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "notary-mobile-signing-agent-bio",
+      "freelancer-portfolio-hub",
+      "coach-discovery-call-bio",
+    ] as const) {
+      expect(bookkeeperTpl?.relatedTemplateSlugs).toContain(relTplSlug);
+      expect(getTemplateBySlug(relTplSlug)?.relatedTemplateSlugs).toContain(
+        "bookkeeper-tax-prep-cpa-bio",
+      );
+    }
+
+    // /use-cases/bookkeepers-and-tax-pros vertical hub cross-links, non-CPA & IRS PII safety & budgets
+    const bookkeeperUc = getUseCaseBySlug("bookkeepers-and-tax-pros");
+    expect(bookkeeperUc).not.toBeNull();
+    expect(bookkeeperUc?.source).toBe("use_case_bookkeepers_and_tax_pros");
+    expect(bookkeeperUc?.audienceName.length ?? 999).toBeLessThanOrEqual(31);
+    expect(bookkeeperUc?.eyebrow.length ?? 999).toBeLessThanOrEqual(42);
+    expect(bookkeeperUc?.shortSummary.length ?? 999).toBeLessThanOrEqual(148);
+    expect(`getat.me${bookkeeperUc?.path ?? ""}`.length).toBeLessThanOrEqual(
+      OG_ROUTE_LABEL_MAX_CHARS,
+    );
+    const bookkeeperUcRaw = JSON.stringify(bookkeeperUc);
+    const bookkeeperUcLower = bookkeeperUcRaw.toLowerCase();
+    expect(bookkeeperUcRaw).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    expect(bookkeeperUcRaw).not.toMatch(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/);
+    for (const forbidden of [
+      "verified client reviews",
+      "google calendar",
+      "delinquent",
+      "jennings",
+      "mack's shack",
+      "macks shack",
+      "king's roofing",
+      "kings roofing",
+      "roofing",
+      "monarch",
+      "appalachian estate sales",
+      "wnc history tours",
+      "reaferral",
+      ".golf",
+    ]) {
+      expect(bookkeeperUcLower).not.toContain(forbidden);
+    }
+    for (const match of bookkeeperUcRaw.match(/\$[0-9]+(?:\.[0-9]+)?(?:\/mo)?/g) ?? []) {
+      expect(
+        allowedCatalogDollars.has(match),
+        `Unexpected non-catalog dollar token ${match} in bookkeepers-and-tax-pros`,
+      ).toBe(true);
+    }
+    expect(bookkeeperUcLower).toContain("clearbooks-tax.example");
+    expect(bookkeeperUcLower).toContain("attest/audit");
+    expect(bookkeeperUcLower).toContain("ptin");
+    expect(bookkeeperUcLower).toContain("ssns");
+    expect(bookkeeperUcLower).toContain("eins");
+    expect(bookkeeperUcLower).toContain("w-2");
+    expect(bookkeeperUcLower).toContain("1099");
+    expect(bookkeeperUcLower).toContain("encrypted client portal");
+    expect(bookkeeperUcLower).toContain("form 8879");
+
+    const expectedBookkeeperTemplates = [
+      "bookkeeper-tax-prep-cpa-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "notary-mobile-signing-agent-bio",
+      "freelancer-portfolio-hub",
+    ] as const;
+    for (const tplSlug of expectedBookkeeperTemplates) {
+      expect(bookkeeperUc?.relatedTemplateSlugs).toContain(tplSlug);
+      expect(getTemplateBySlug(tplSlug)?.relatedUseCaseSlugs).toContain("bookkeepers-and-tax-pros");
+    }
+    for (const relUcSlug of [
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "freelancers",
+      "coaches",
+    ] as const) {
+      expect(bookkeeperUc?.relatedUseCaseSlugs).toContain(relUcSlug);
+      expect(getUseCaseBySlug(relUcSlug)?.relatedUseCaseSlugs).toContain(
+        "bookkeepers-and-tax-pros",
+      );
+    }
+    for (const compSlug of [
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "carrd",
+      "linktree",
+    ] as const) {
+      expect(bookkeeperUc?.relatedComparisonSlugs).toContain(compSlug);
+      expect(getComparisonBySlug(compSlug)?.relatedUseCaseSlugs).toContain(
+        "bookkeepers-and-tax-pros",
+      );
+    }
+
     // Real 1200x630 PNG rendering + Cache-Control + nosniff headers (hubs + detail pages)
     for (const response of [
       await CompareHubOgModule.default(),
@@ -9009,6 +9567,7 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       await CompareOgImage({ params: Promise.resolve({ slug: "popl" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "blinq" }) }),
       await CompareOgImage({ params: Promise.resolve({ slug: "dot-card" }) }),
+      await CompareOgImage({ params: Promise.resolve({ slug: "linq" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "beauty-and-grooming-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "event-and-wedding-pros" }) }),
       await UseCaseOgImage({ params: Promise.resolve({ slug: "fitness-and-wellness-coaches" }) }),
@@ -9032,6 +9591,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await UseCaseOgImage({
         params: Promise.resolve({ slug: "notaries-and-mobile-signing-pros" }),
+      }),
+      await UseCaseOgImage({
+        params: Promise.resolve({ slug: "bookkeepers-and-tax-pros" }),
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "real-estate-agent-bio-hub" }),
@@ -9098,6 +9660,9 @@ describe("Pure-module hygiene, /compare/koji & /templates/real-estate-agent-bio-
       }),
       await TemplateOgImage({
         params: Promise.resolve({ slug: "notary-mobile-signing-agent-bio" }),
+      }),
+      await TemplateOgImage({
+        params: Promise.resolve({ slug: "bookkeeper-tax-prep-cpa-bio" }),
       }),
     ]) {
       expect(response.status).toBe(200);
@@ -9188,7 +9753,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("88 static SEO");
+    expect(dashboard.dashboard.description).toContain("91 static SEO");
     expect(dashboard.dashboard.description).toContain("#compare-hub-handle-preview");
     expect(dashboard.dashboard.description).toContain("#use-cases-hub-pro-preview");
     expect(dashboard.dashboard.description).toContain("#advertising-pro-preview");
@@ -9233,14 +9798,14 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(proPreviewTrend?.description).toContain("#privacy-pro-preview");
 
     const useCasePreviewFunnel = bySlug.get("use-case-pro-preview-conversion-funnel");
-    expect(useCasePreviewFunnel?.description).toContain("21 /use-cases/[slug]");
+    expect(useCasePreviewFunnel?.description).toContain("22 /use-cases/[slug]");
     const useCasePreviewTrend = bySlug.get("use-case-pro-preview-engagement-trend");
-    expect(useCasePreviewTrend?.description).toContain("all 21 use-case pages");
+    expect(useCasePreviewTrend?.description).toContain("all 22 use-case pages");
 
     const matrixFunnel = bySlug.get("free-vs-pro-matrix-conversion-funnel");
-    expect(matrixFunnel?.description).toContain("all 33 /compare/[slug]");
-    expect(matrixFunnel?.description).toContain("all 31 /templates/[slug]");
-    expect(matrixFunnel?.description).toContain("all 21 /use-cases/[slug]");
+    expect(matrixFunnel?.description).toContain("all 34 /compare/[slug]");
+    expect(matrixFunnel?.description).toContain("all 32 /templates/[slug]");
+    expect(matrixFunnel?.description).toContain("all 22 /use-cases/[slug]");
     expect(matrixFunnel?.name).toContain("Templates Hub");
     expect(matrixFunnel?.name).toContain("Contact");
     expect(matrixFunnel?.name).toContain("Terms");
@@ -9305,9 +9870,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
 
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "88 static",
-      "(88 Pages)",
-      "Compare silo (34)",
+      "91 static",
+      "(91 Pages)",
+      "Compare silo (35)",
       "compare_koji",
       "compare_hoo_be",
       "compare_lnk_bio",
@@ -9330,7 +9895,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "compare_popl",
       "compare_blinq",
       "compare_dot_card",
-      "Use-case silo (22)",
+      "compare_linq",
+      "Use-case silo (23)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -9345,7 +9911,8 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "use_case_mobile_and_field_service_pros",
       "use_case_moving_hauling_and_delivery_pros",
       "use_case_notaries_and_mobile_signing_pros",
-      "Template silo (32)",
+      "use_case_bookkeepers_and_tax_pros",
+      "Template silo (33)",
       "template_real_estate_agent_bio_hub",
       "template_hair_stylist_salon_booking",
       "template_tattoo_artist_booking",
@@ -9368,6 +9935,7 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
       "template_pool_pest_exterior_service",
       "template_moving_junk_removal_delivery",
       "template_notary_mobile_signing_agent",
+      "template_bookkeeper_tax_prep_cpa",
       "Four pure-client",
       "#compare-hub-handle-preview",
       "#use-cases-hub-pro-preview",
@@ -9424,9 +9992,9 @@ describe("PostHog funnel spec 1:1 parity for #compare-hub-handle-preview, #faq-p
     expect(section2c).toContain("#use-case-detail-pro-matrix");
     expect(section2c).toContain("use_case_detail");
     expect(section2c).toContain("use_case_slug");
-    expect(section2c).toContain("all 33 `/compare/[slug]`");
-    expect(section2c).toContain("all 31 `/templates/[slug]`");
-    expect(section2c).toContain("all 21 `/use-cases/[slug]`");
-    expect(section2c).toContain("all 21 use-case pages");
+    expect(section2c).toContain("all 34 `/compare/[slug]`");
+    expect(section2c).toContain("all 32 `/templates/[slug]`");
+    expect(section2c).toContain("all 22 `/use-cases/[slug]`");
+    expect(section2c).toContain("all 22 use-case pages");
   });
 });

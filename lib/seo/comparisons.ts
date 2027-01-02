@@ -133,6 +133,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedComparisonSlugs: [
       "beacons",
       "stan-store",
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -170,6 +171,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
@@ -186,6 +188,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
     ],
     relatedBlogSlugs: ["linktree-vs-getat-me", "best-link-in-bio-alternatives-2026"],
   },
@@ -566,6 +569,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -594,6 +598,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
     ],
     relatedTemplateSlugs: [
       "freelancer-portfolio-hub",
@@ -2091,6 +2096,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -3131,6 +3137,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -3284,6 +3291,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -3724,6 +3732,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -3746,6 +3755,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "auto-and-mobile-pros",
       "creators",
     ],
@@ -3757,6 +3767,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "local-service-booking-hub",
       "auto-detailer-mobile-wash-booking-bio",
     ],
@@ -3891,6 +3902,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -4055,6 +4067,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -4074,6 +4087,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "lawn-care-and-landscaping-pros",
       "trades-and-home-service-pros",
       "consultants",
@@ -4084,6 +4098,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "lawn-care-landscaping-quote-bio",
       "handyman-pressure-washing-booking-bio",
       "local-service-booking-hub",
@@ -4221,6 +4236,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -4238,6 +4254,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "local-businesses",
       "trades-and-home-service-pros",
       "cleaning-and-home-organization-pros",
@@ -4248,6 +4265,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
       "local-service-booking-hub",
@@ -4385,6 +4403,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "hihello",
@@ -4401,6 +4420,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "home-maintenance-and-recurring-service-pros",
       "local-businesses",
       "trades-and-home-service-pros",
@@ -4410,6 +4430,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "hvac-plumbing-electrical-service-bio",
       "auto-detailer-mobile-wash-booking-bio",
       "handyman-pressure-washing-booking-bio",
@@ -4547,6 +4568,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "popl",
       "hihello",
@@ -4562,6 +4584,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedUseCaseSlugs: [
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "mobile-and-field-service-pros",
       "home-maintenance-and-recurring-service-pros",
       "local-businesses",
@@ -4571,6 +4594,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     relatedTemplateSlugs: [
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "pool-pest-exterior-service-bio",
       "handyman-pressure-washing-booking-bio",
       "house-cleaning-maid-service-quote-bio",
@@ -4708,6 +4732,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "blinq",
       "popl",
       "hihello",
@@ -4722,6 +4747,7 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedUseCaseSlugs: [
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "consultants",
       "local-businesses",
       "moving-hauling-and-delivery-pros",
@@ -4730,10 +4756,173 @@ export const COMPARISON_PAGES: readonly CompetitorComparison[] = [
     ],
     relatedTemplateSlugs: [
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "consultant-booking-page",
       "local-service-booking-hub",
       "real-estate-agent-bio-hub",
       "moving-junk-removal-delivery-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
+  },
+  {
+    slug: "linq",
+    path: "/compare/linq",
+    source: "compare_linq",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "GetAt.Me vs Linq (2026): Honest Comparison",
+    description:
+      "Compare GetAt.Me vs Linq (linqapp.com) after Linq retired digital business cards: Free QR sharing, 30-min bookings, reviews & Pro DNS.",
+    eyebrow: "Head-to-Head Comparison",
+    h1: "GetAt.Me vs Linq: Client Booking Hub vs Retired NFC Business Cards",
+    lead: `Linq (linqapp.com) became widely known for NFC smart business cards, mini cards, badges, digital profile pages, contact exchange, and lead-capture sharing (including Linq One team plans and Linq Blue sales tools), before retiring sales of its digital business card and sales-enablement product lines to pivot toward AI agent messaging and voice infrastructure. GetAt.Me is a durable, hardware-free all-in-one personal hub built for solo pros, bookkeepers, and local service businesses — starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, and ${LINK_TEMPLATE_COUNT} templates, then bundling native 30-minute weekday bookings with owner .ics export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and hands-on concierge custom domain DNS setup on Pro (${PRO_PRICE_LABEL}).`,
+    competitorName: "Linq",
+    competitorCategory: "NFC Smart Cards & Retired Digital Profiles",
+    shortSummary:
+      "Compare Linq's retired NFC smart cards & digital profiles against GetAt.Me Free QR sharing & Pro bookings, reviews, chat & DNS.",
+    verdictHeadline:
+      "Choose GetAt.Me for a durable client booking & review hub instead of retired Linq cards",
+    verdictBody: `Linq (linqapp.com) previously paired physical NFC smart business cards, mini cards, and badges with browser-opened digital profile pages, QR code sharing, contact exchange, and lead-capture team plans (Linq One and Linq Blue) — but Linq has retired sales of its digital business card hardware and sales-enablement plans while pivoting linqapp.com into communications infrastructure for AI agents (check linqapp.com for current product and legacy card status). Solo pros, independent bookkeepers, tax pros, consultants, and local service businesses searching for a Linq digital business card alternative or replacing legacy Linq profile links choose GetAt.Me: start Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled link windows, and ${LINK_TEMPLATE_COUNT} one-click templates, then upgrade to Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute weekday bookings with owner .ics calendar export, native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.`,
+    competitorFreeTier:
+      "Digital business card sales retired — Linq previously offered a basic digital profile tied to NFC cards/QR contact exchange, and now operates as AI agent messaging infrastructure (check linqapp.com for current product & legacy card status)",
+    competitorPaidSummary:
+      "Legacy Linq NFC cards, mini cards, badges, Linq One team plans & Linq Blue sales tools are retired from new sale as linqapp.com pivoted to AI agent communications APIs (check linqapp.com for current terms)",
+    competitorCustomDomain:
+      "Historically hosted digital profile links on Linq-managed URLs with branding controls on legacy tiers rather than turnkey concierge custom domain DNS hosting (check linqapp.com for legacy status)",
+    competitorBooking:
+      "Legacy Linq profiles routed visitors to outbound third-party scheduling links or contact-exchange lead forms rather than bundling a native bio-page booking form with owner .ics export, client reviews & live chat",
+    pricingDisclaimer: COMPARISON_DISCLAIMER,
+    rows: [
+      {
+        feature: "Product status & permanent free plan",
+        getAtMe: `Active, hardware-free, and Free forever with ${FREE_LINKS_LABEL}, built-in downloadable profile QR code sharing, collapsible sections, ${THEME_COUNT} dark themes & scheduled links`,
+        competitor:
+          "Linq retired sales of its NFC digital business cards, mini cards, badges, Linq One team plans & Linq Blue tools while pivoting linqapp.com to AI agent communications infrastructure (check linqapp.com for legacy card status)",
+      },
+      {
+        feature: "Pricing & upgrade model",
+        getAtMe: `${PLAN_CATALOG.premium.name} ${PREMIUM_PRICE_LABEL} (unlimited links) · ${PLAN_CATALOG.pro.name} ${PRO_PRICE_LABEL} · ${PLAN_CATALOG.promax.name} ${PROMAX_PRICE_LABEL}`,
+        competitor:
+          "Legacy NFC hardware & Linq One / Linq Blue digital card plans are no longer sold to new buyers; linqapp.com now focuses on AI agent messaging and voice APIs (check linqapp.com for current terms)",
+      },
+      {
+        feature: "Core workflow & link organization",
+        getAtMe: `Built-in downloadable profile QR code for business cards, client folders, email signatures, and invoices paired with ${THEME_COUNT} dark themes, ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        competitor:
+          "Historically centered on physical NFC tap cards, QR contact exchange, digital profile links & sales lead capture (now retired from new sale as Linq focuses on AI agent infrastructure)",
+      },
+      {
+        feature: "Custom domain setup",
+        getAtMe:
+          "Custom domain included on GetAt.Me Pro & ProMax with hands-on concierge DNS setup so you own your bio URL long-term",
+        competitor:
+          "Legacy profiles relied on Linq-hosted profile URLs rather than turnkey concierge external DNS hosting; new digital business card plans are retired (check linqapp.com)",
+      },
+      {
+        feature: "Native booking form",
+        getAtMe:
+          "Built-in 30-minute weekday booking form on GetAt.Me Pro (default Mon–Fri 9–5 + owner .ics export); custom weekly hours & appointment payment settings on ProMax",
+        competitor:
+          "Historically linked out to external third-party scheduling URLs or lead-capture forms rather than bundling a native bio-page booking form with owner .ics calendar export",
+      },
+      {
+        feature: "Reviews, referrals & live chat",
+        getAtMe:
+          "Native client-submitted star ratings & written testimonials, client/partner referral network & open live visitor chat on GetAt.Me Pro",
+        competitor:
+          "Legacy Linq cards focused on in-person NFC contact exchange and sales CRM lead capture rather than public client star ratings, partner referral networks, or open live visitor chat",
+      },
+      {
+        feature: "Analytics & attribution",
+        getAtMe:
+          "Basic view & click totals on Free; 30-day trends & 14-day daily views, clicks & bookings on Pro; Verified & Vetted badge applications on ProMax",
+        competitor:
+          "Legacy profile tap/view and lead-capture reporting sat inside retired Linq One / Linq Blue sales-enablement plans (check linqapp.com for legacy account status)",
+      },
+      {
+        feature: "Outbound links & selling fees",
+        getAtMe:
+          "Zero GetAt.Me commission on outbound PayPal, Venmo, Cash App, Buy Me a Coffee, encrypted client portals, credential verification pages, invoicing, or external booking links across every tier",
+        competitor:
+          "Legacy digital profile buttons routed visitors to outbound URLs without bundled native booking, public client star ratings, or open live visitor chat (check linqapp.com for legacy terms)",
+      },
+    ],
+    chooseCompetitorPoints: [
+      "You are evaluating Linq (linqapp.com) for its current business — messaging and voice infrastructure APIs for AI agents across channels like iMessage, RCS, WhatsApp, SMS, and voice — rather than a personal link-in-bio or digital business card.",
+      "You already hold a legacy Linq NFC card or profile and want to verify current legacy hosting or account status directly on linqapp.com before migrating your printed collateral and social links.",
+      "You specifically require new physical tap-to-share NFC hardware cards today — since Linq retired digital business card sales, compare active NFC card providers like Dot Card, Blinq, Popl, or HiHello alongside GetAt.Me's booking hub.",
+    ],
+    chooseGetAtMePoints: [
+      `You are a solo pro, bookkeeper, tax preparer, consultant, or local service business wanting a durable, hardware-free personal hub starting Free forever with built-in downloadable profile QR code sharing, ${FREE_LINK_LIMIT} base links (+ up to ${MAX_REFERRAL_BONUS_LINKS} via friend invites), all ${THEME_COUNT} built-in dark themes, collapsible sections, and ${LINK_TEMPLATE_COUNT} templates.`,
+      `You want hands-on concierge custom domain DNS setup bundled into flat Pro pricing (${PRO_PRICE_LABEL}) so you own your branded URL — alongside a built-in native 30-minute weekday booking form with owner .ics calendar export.`,
+      "You convert business-card, email-signature, client-folder, invoice, and social visits into booked clients with native client-submitted star ratings & written testimonials, partner referrals, open live visitor chat, 30-day analytics, and zero GetAt.Me commission on outbound links.",
+    ],
+    migrationSteps: [
+      {
+        title: "Claim your free getat.me handle and download your profile QR",
+        description: `Create a permanent Free GetAt.Me account in under 2 minutes with no NFC hardware purchase or credit card required, pick one of ${THEME_COUNT} built-in dark themes, and download your ready-to-print profile QR code.`,
+      },
+      {
+        title: `Rebuild your links with ${LINK_TEMPLATE_COUNT} templates & collapsible sections`,
+        description: `Organize your tap-to-call phone, email, Google Maps service area, LinkedIn, credential verification pages, and outbound encrypted client portals or invoicing links into collapsible sections (${FREE_LINK_LIMIT} base links Free, up to ${FREE_MAX_LINKS} via friend invites, or unlimited on ${PLAN_CATALOG.premium.name}+).`,
+      },
+      {
+        title: "Replace legacy Linq links & printed QR collateral and activate Pro",
+        description: `Swap legacy Linq URLs across your social bios, email signatures, business cards, and client folders with your GetAt.Me URL and QR code — and activate GetAt.Me Pro (${PRO_PRICE_LABEL}) for hands-on concierge custom domain DNS setup, native 30-minute bookings, client star ratings, partner referrals, open live visitor chat, and 30-day analytics.`,
+      },
+    ],
+    faqs: [
+      {
+        question: "Does Linq still sell NFC digital business cards, and how does GetAt.Me compare?",
+        answer: `Linq (linqapp.com) officially retired sales of its NFC digital business cards, mini cards, badges, Linq One team plans, and Linq Blue sales-enablement tools while pivoting to AI agent messaging and voice infrastructure (check linqapp.com for current product and legacy card status). GetAt.Me is an active, hardware-free personal conversion hub starting Free forever (${FREE_LINK_LIMIT} base links, expandable to ${FREE_MAX_LINKS} via friend invites, with built-in downloadable profile QR code sharing, all ${THEME_COUNT} built-in dark themes, collapsible sections, scheduled links, and ${LINK_TEMPLATE_COUNT} one-click templates), transparently pricing ${PLAN_CATALOG.premium.name} at ${PREMIUM_PRICE_LABEL}, ${PLAN_CATALOG.pro.name} at ${PRO_PRICE_LABEL}, and ${PLAN_CATALOG.promax.name} at ${PROMAX_PRICE_LABEL}.`,
+      },
+      {
+        question:
+          "Can former Linq digital business card users move to GetAt.Me without buying NFC hardware?",
+        answer:
+          "Yes. GetAt.Me requires zero physical NFC hardware purchase and includes a built-in downloadable profile QR code Free forever for business cards, email signatures, client folders, yard signs, and invoices — while focusing on converting visits into booked clients via native 30-minute weekday bookings (with owner .ics export), native client star ratings & written testimonials, partner referrals, and open live visitor chat on Pro.",
+      },
+      {
+        question:
+          "How do custom domains and bookings compare between legacy Linq profiles and GetAt.Me Pro?",
+        answer: `Legacy Linq profiles ran on Linq-hosted profile URLs and linked out to external scheduling tools or contact-exchange forms, and new Linq digital business card plans are retired (check linqapp.com for legacy account status). GetAt.Me Pro (${PRO_PRICE_LABEL}) includes hands-on concierge custom domain DNS setup so you own your branded URL AND a built-in native 30-minute weekday booking form (default Mon–Fri 9–5 + owner .ics export) paired with client star ratings, partner referrals, and live visitor chat, while ProMax (${PROMAX_PRICE_LABEL}) unlocks custom weekly hours, appointment payment settings, rich posts, and Verified & Vetted badge applications.`,
+      },
+      {
+        question:
+          "Can solo pros, bookkeepers, and local service businesses switching from Linq keep external portal and invoicing links fee-free?",
+        answer:
+          "Yes. Outbound links to external encrypted client portals, IRS PTIN or state board credential lookups, quote-intake forms, accounting or invoicing software, PayPal, Venmo, Cash App, or Buy Me a Coffee carry zero GetAt.Me commission across Free, Premium, Pro, and ProMax.",
+      },
+    ],
+    relatedComparisonSlugs: [
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "bitly",
+      "hopp",
+      "direct-me",
+      "linktree",
+      "carrd",
+      "bio-site",
+    ],
+    relatedUseCaseSlugs: [
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "moving-hauling-and-delivery-pros",
+      "mobile-and-field-service-pros",
+    ],
+    relatedTemplateSlugs: [
+      "bookkeeper-tax-prep-cpa-bio",
+      "notary-mobile-signing-agent-bio",
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "real-estate-agent-bio-hub",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "linktree-vs-getat-me"],
   },

@@ -104,18 +104,28 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
         answer: `GetAt.Me Pro (${PRO_PRICE_LABEL}) unlocks the native booking form with owner .ics export, client ratings and reviews, live messaging, referrals, 30-day analytics, and concierge custom domain setup.`,
       },
     ],
-    relatedComparisonSlugs: ["dot-card", "linktree", "zaap", "pensight", "stan-store", "carrd"],
+    relatedComparisonSlugs: [
+      "linq",
+      "dot-card",
+      "linktree",
+      "zaap",
+      "pensight",
+      "stan-store",
+      "carrd",
+    ],
     relatedUseCaseSlugs: [
       "consultants",
       "coaches",
       "educators-and-tutors",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "local-businesses",
     ],
     relatedTemplateSlugs: [
       "coach-discovery-call-bio",
       "tutor-music-teacher-booking-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "freelancer-portfolio-hub",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants"],
@@ -330,10 +340,17 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: ["liinks", "carrd", "linktree", "bio-link"],
-    relatedUseCaseSlugs: ["freelancers", "consultants", "local-businesses", "auto-and-mobile-pros"],
+    relatedUseCaseSlugs: [
+      "freelancers",
+      "consultants",
+      "bookkeepers-and-tax-pros",
+      "local-businesses",
+      "auto-and-mobile-pros",
+    ],
     relatedTemplateSlugs: [
       "auto-detailer-mobile-wash-booking-bio",
       "interior-designer-staging-booking-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "consultant-booking-page",
       "creator-media-kit-bio",
     ],
@@ -561,6 +578,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "pet-groomer-trainer-booking-bio",
       "fitness-trainer-booking-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "consultant-booking-page",
     ],
     relatedBlogSlugs: ["link-in-bio-for-consultants", "best-link-in-bio-alternatives-2026"],
@@ -658,6 +676,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -685,6 +704,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "mobile-and-field-service-pros",
       "moving-hauling-and-delivery-pros",
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "freelancers",
     ],
     relatedTemplateSlugs: [
@@ -701,6 +721,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       "pool-pest-exterior-service-bio",
       "moving-junk-removal-delivery-bio",
       "notary-mobile-signing-agent-bio",
+      "bookkeeper-tax-prep-cpa-bio",
       "interior-designer-staging-booking-bio",
       "massage-therapist-wellness-booking-bio",
       "esthetician-medspa-booking-bio",
@@ -1134,7 +1155,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
           "Keep your existing brokerage website or MLS/IDX search portal and link directly to active listings and home-valuation forms from GetAt.Me — your mobile-first dark hub loads fast on cellular connections while converting leads with reviews, live chat, and consultation booking.",
       },
     ],
-    relatedComparisonSlugs: ["dot-card", "linktree", "carrd", "taplink"],
+    relatedComparisonSlugs: ["linq", "dot-card", "linktree", "carrd", "taplink"],
     relatedUseCaseSlugs: [
       "home-and-design-pros",
       "notaries-and-mobile-signing-pros",
@@ -3540,6 +3561,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
       },
     ],
     relatedComparisonSlugs: [
+      "linq",
       "dot-card",
       "blinq",
       "popl",
@@ -3550,6 +3572,7 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedUseCaseSlugs: [
       "notaries-and-mobile-signing-pros",
+      "bookkeepers-and-tax-pros",
       "consultants",
       "local-businesses",
       "home-and-design-pros",
@@ -3557,9 +3580,133 @@ export const TEMPLATE_PAGES: readonly TemplatePageData[] = [
     ],
     relatedTemplateSlugs: [
       "consultant-booking-page",
+      "bookkeeper-tax-prep-cpa-bio",
       "local-service-booking-hub",
       "real-estate-agent-bio-hub",
       "moving-junk-removal-delivery-bio",
+      "coach-discovery-call-bio",
+    ],
+    relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],
+  },
+  {
+    slug: "bookkeeper-tax-prep-cpa-bio",
+    path: "/templates/bookkeeper-tax-prep-cpa-bio",
+    source: "template_bookkeeper_tax_prep_cpa",
+    lastModified: SEO_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    title: "Bookkeeper, Tax Prep & CPA Bio Page",
+    description:
+      "Free dark-mode bio blueprint for bookkeepers, EAs, tax pros & solo CPAs: consult slots, PTIN/CPA/ProAdvisor links, PII notice & QR codes.",
+    eyebrow: "Setup Blueprint · Bookkeepers & Tax Pros",
+    h1: "Bookkeeper, Tax Preparer & Solo CPA Link-in-Bio Blueprint",
+    lead: `Independent bookkeepers, enrolled agents (EAs), tax preparers, and solo CPAs need a disciplined intake hub built for discovery calls, tax-season consultation slots, credential verification, encrypted client-portal routing, and strict licensing and privacy boundaries — distinct from general consulting pages, local storefront hubs, or mobile notary blueprints. Pair the Mocha or Tomorrow dark theme with collapsible monthly bookkeeping, tax-prep, and advisory sections, outbound IRS PTIN directory, state board of accountancy, CPA license, IRS EA, QuickBooks ProAdvisor, and Xero Advisor verification links, external encrypted client-portal and engagement-letter links, tax-season hours and document-cutoff notes, an explicit non-CPA licensing-scope and sensitive IRS/financial-PII safety disclaimer, business-card, email-signature, and client-folder downloadable QR codes, native 30-minute weekday consult booking, native client star ratings & written testimonials, live chat, and Pro concierge custom domain setup (${PRO_PRICE_LABEL}).`,
+    shortName: "Bookkeeper & Tax Blueprint",
+    shortSummary:
+      "Pair tax & bookkeeping consult slots, PTIN/CPA/ProAdvisor & portal links, non-CPA & IRS PII notices, and card/folder QR codes.",
+    bestFor: "Independent bookkeepers, enrolled agents (EAs), tax preparers & solo CPAs",
+    primaryTheme: "mocha",
+    alternateTheme: "tomorrow",
+    mockHandle: "@clearbooks",
+    mockHeadline: "Bookkeeping & Tax Prep",
+    mockBio: "Monthly books, EAs & solo tax prep · Weekday consults",
+    mockLinks: [
+      "Book 30-Min Tax Consult",
+      "Encrypted Client Portal",
+      "PTIN, ProAdvisor & Scope Info",
+    ],
+    mockHighlightPill: "Pro · Tax Consults & Reviews",
+    recommendedLinkTemplateIds: ["website", "email", "phone", "linkedin", "location", "paypal"],
+    blueprintBlocks: [
+      {
+        title: "Mocha or Tomorrow Trust Header + Card, Email & Folder QR",
+        description: `Upload a clean ledger, desk, or firm-monogram banner and apply Mocha or Tomorrow (all ${THEME_COUNT} dark themes included Free) with a built-in downloadable profile QR code ready for business cards, email-signature footers, printed client tax-organizer folders, and year-end packets.`,
+        tier: "free",
+      },
+      {
+        title: "Non-CPA Scope & IRS/Financial-PII Notice + Tax-Season Cutoffs",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates for website, email, tap-to-call phone, LinkedIn, Google Maps office pins, and scheduled availability links for filing-season intake windows, quarterly estimated tax deadlines, and document-submission cutoff dates — paired with an explicit licensing-scope and privacy disclaimer stating that only state-licensed CPAs or registered CPA firms may use the CPA title or perform attest/audit, review, or compilation services (independent bookkeepers who are not licensed CPAs cannot provide attest/audit services or hold themselves out as CPAs, and unenrolled PTIN preparers have limited IRS representation rights compared to CPAs, Enrolled Agents, and attorneys), that a GetAt.Me bio page is informational and scheduling only (never formal tax, accounting, financial, or legal advice, and creates no client engagement without a signed engagement letter), and warning visitors NEVER to submit SSNs, ITINs, EINs, W-2s, 1099s, K-1s, tax returns, IRS notices, bank account or routing numbers, payroll records, or QuickBooks, Xero, or accounting logins in bio-page chat or booking notes — transmit all tax records strictly through external encrypted client portals.`,
+        tier: "free",
+      },
+      {
+        title: "Unlimited Outbound PTIN, CPA/EA, ProAdvisor & Encrypted Portal Links",
+        description: `Expand past the Free ${FREE_LINK_LIMIT}-link base cap (${FREE_MAX_LINKS} invite max) into unlimited links on ${PLAN_CATALOG.premium.name} (${PREMIUM_PRICE_LABEL}) — organized inside collapsible sections for IRS PTIN Directory & Enrolled Agent Verification, State Board of Accountancy CPA License Lookup, QuickBooks ProAdvisor & Xero Advisor Directories (GetAt.Me links out to official external verification records rather than verifying CPA licenses, EA credentials, PTINs, or software certifications), External Encrypted Client Portals & Secure Document Upload Vaults, External Engagement Letters & Organizer Links, and zero-commission PayPal or external retainer invoicing portals.`,
+        tier: "premium",
+      },
+      {
+        title: "Native 30-Min Discovery & Tax-Season Consultation Booking Form",
+        description:
+          "Capture 30-minute prospective-client discovery calls, monthly-bookkeeping scope intros, and tax-season consultation slots directly on your hub (default Mon–Fri 9–5) with one-click owner .ics calendar export on Pro — while keeping IRS and state e-filing, Form 8879 e-signatures, encrypted tax-document vaults, engagement letters, general-ledger bookkeeping (QuickBooks/Xero), payroll processing, tax-preparation software, and recurring client invoicing strictly inside your dedicated external accounting, tax-portal, and billing tools with zero GetAt.Me commission.",
+        tier: "pro",
+      },
+      {
+        title: "Client Star Ratings, Local Pro Referrals, Live Chat & Domain",
+        description:
+          "Showcase native client star ratings & written testimonials from small-business owners and tax clients, cross-refer trusted local consultants, mobile notaries, freelancers, and neighborhood service pros via the client referral network, answer general service-scope, document-cutoff, onboarding-step, or scheduling questions in open live visitor chat (keeping formal tax or accounting advice inside signed client engagements and keeping SSNs, ITINs, EINs, W-2s, 1099s, K-1s, tax returns, IRS notices, bank routing numbers, payroll records, and accounting logins strictly inside external encrypted client portals), track 30-day clicks, and launch your domain (such as clearbooks.example) via Pro concierge DNS setup.",
+        tier: "pro",
+      },
+      {
+        title: "Tax-Season Evening & Saturday Hours, Payment Settings & Badges",
+        description:
+          "Open extended February-to-April evening or Saturday consultation hours with custom weekly availability, configure appointment payment settings, publish rich filing-deadline or organizer-checklist posts, and submit Verified & Vetted badge applications on ProMax.",
+        tier: "promax",
+      },
+    ],
+    setupSteps: [
+      {
+        title: "Claim your bookkeeping or tax handle free and apply Mocha or Tomorrow",
+        description: `Create your Free GetAt.Me account in under 2 minutes with no credit card required, upload your firm or solo-practice cover banner, and choose Mocha or Tomorrow from the ${THEME_COUNT} built-in dark themes.`,
+      },
+      {
+        title: "Add PTIN/CPA/ProAdvisor Links, Encrypted Portal & Scope/PII Notices",
+        description: `Use GetAt.Me's ${LINK_TEMPLATE_COUNT} one-click templates, collapsible sections, and scheduled tax-season cutoff links to organize IRS PTIN, state board CPA lookup, Enrolled Agent, QuickBooks ProAdvisor, and Xero Advisor verification URLs, external encrypted client-portal and engagement-letter links, an explicit non-CPA licensing-scope and sensitive IRS/financial-PII safety disclaimer, and zero-commission invoicing URLs — then download your free business-card, email-signature, or client-folder QR code.`,
+      },
+      {
+        title: "Activate Pro consult slots, ratings, partner referrals & domain",
+        description: `Upgrade to Pro (${PRO_PRICE_LABEL}) to capture 30-minute weekday discovery and tax-season consults with .ics export, showcase native client star ratings & written testimonials, cross-refer trusted local consultants, mobile notaries, and small-business pros, answer general onboarding questions in live chat, and launch on your branded domain.`,
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Can clients ask for formal tax advice or send SSNs, EINs, W-2/1099s, tax returns, or accounting logins in GetAt.Me chat or booking notes?",
+        answer:
+          "No. A GetAt.Me bio page is informational and scheduling only — never formal tax, accounting, financial, or legal advice, and visiting or messaging on the page does not create a client-accountant engagement without a signed engagement letter. Independent bookkeepers and unenrolled preparers who are not licensed CPAs cannot provide attest/audit services or hold themselves out as CPAs. Clients must NEVER submit SSNs, ITINs, EINs, W-2s, 1099s, K-1s, tax returns, IRS notices, bank account or routing numbers, payroll records, or QuickBooks, Xero, or accounting logins in GetAt.Me open live visitor chat or booking notes; transmit all tax records and credentials strictly through your external encrypted client portal.",
+      },
+      {
+        question:
+          "Does GetAt.Me verify CPA licenses or PTINs, host encrypted tax document vaults, e-file returns, or handle bookkeeping and invoicing?",
+        answer:
+          "No. GetAt.Me links out to your official external IRS PTIN directory, state board of accountancy CPA lookup, Enrolled Agent, QuickBooks ProAdvisor, and Xero Advisor verification pages rather than verifying licenses or certifying credentials (distinct from ProMax's Verified & Vetted badge applications). Keep encrypted client portals, engagement letters, Form 8879 e-signatures, IRS and state e-filing, general-ledger bookkeeping, payroll processing, and recurring client invoicing strictly inside your dedicated external accounting, portal, and billing platforms (outbound links carry zero GetAt.Me commission across every tier).",
+      },
+      {
+        question:
+          "How is this bookkeeper, tax-prep & CPA blueprint distinct from consultant, local-service, or mobile notary blueprints?",
+        answer: `Rather than general advisory retainers, storefront walk-ins, or mobile notarization signing windows, this blueprint structures collapsible sections specifically for discovery and tax-season consultation slots, outbound IRS PTIN, state board CPA, Enrolled Agent, QuickBooks ProAdvisor, and Xero Advisor verification links, external encrypted client-portal and engagement-letter links, tax-season hours and document-cutoff notes, an explicit non-CPA licensing-scope and sensitive IRS/financial-PII safety disclaimer, and business-card, email-signature, or client-folder QR workflows — paired with Mocha/Tomorrow dark themes, Pro (${PRO_PRICE_LABEL}) 30-minute weekday consults with owner .ics export, and ProMax (${PROMAX_PRICE_LABEL}) custom weekly tax-season hours.`,
+      },
+    ],
+    relatedComparisonSlugs: [
+      "linq",
+      "dot-card",
+      "blinq",
+      "popl",
+      "hihello",
+      "uniqode",
+      "flowcode",
+      "linktree",
+    ],
+    relatedUseCaseSlugs: [
+      "bookkeepers-and-tax-pros",
+      "notaries-and-mobile-signing-pros",
+      "consultants",
+      "local-businesses",
+      "freelancers",
+    ],
+    relatedTemplateSlugs: [
+      "consultant-booking-page",
+      "local-service-booking-hub",
+      "notary-mobile-signing-agent-bio",
+      "freelancer-portfolio-hub",
       "coach-discovery-call-bio",
     ],
     relatedBlogSlugs: ["best-link-in-bio-alternatives-2026", "link-in-bio-for-consultants"],

@@ -161,6 +161,13 @@ const FORBIDDEN_COMPETITOR_AND_CLIENT_TOKENS = [
   "dot.cards",
   "dot.profile",
   "dot.teams",
+  "linq",
+  "linqapp.com",
+  "linq.app",
+  "linq one",
+  "linq blue",
+  "linq pro",
+  "linq teams",
   "jennings",
   "mack's shack",
   "king's roofing",
@@ -517,6 +524,23 @@ describe("lib/seo/use-case-pro-preview.ts pure logic, PLAN_CATALOG math & all 12
     expect(notaryProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
     expect(notaryProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
     expect(notaryProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
+
+    // Bookkeepers & tax pros vertical profile checks
+    const bookkeeperProfile = getUseCaseProPreviewProfile("bookkeepers-and-tax-pros");
+    expect(bookkeeperProfile.slug).toBe("bookkeepers-and-tax-pros");
+    expect(bookkeeperProfile.audienceLabel.length).toBeLessThanOrEqual(26);
+    expect(bookkeeperProfile.sampleHandle).toBe("getat.me/sample_taxpro");
+    expect(bookkeeperProfile.sampleHandle.length).toBeLessThanOrEqual(23);
+    expect(bookkeeperProfile.sampleCustomDomain).toBe("clearbooks-tax.example");
+    expect(bookkeeperProfile.sampleCustomDomain.length).toBeLessThanOrEqual(22);
+    expect(bookkeeperProfile.bookingHeading.length).toBeLessThanOrEqual(32);
+    expect(bookkeeperProfile.reviewQuote.length).toBeLessThanOrEqual(93);
+    expect(bookkeeperProfile.reviewAttribution.toLowerCase()).toContain("illustrative");
+    expect(bookkeeperProfile.reviewAttribution.toLowerCase()).toContain("business owner");
+    expect(bookkeeperProfile.reviewAttribution.length).toBeLessThanOrEqual(44);
+    expect(bookkeeperProfile.inquiryUnitSingular.length).toBeLessThanOrEqual(18);
+    expect(bookkeeperProfile.inquiryUnitPlural.length).toBeLessThanOrEqual(18);
+    expect(bookkeeperProfile.trustSignalNote.length).toBeLessThanOrEqual(106);
 
     // Default state checks
     const defaultEval = evaluateUseCaseProPreview({
@@ -900,6 +924,34 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
         action: "cta_register",
         hasRef: true,
         ...({ handle: "secret_notary_handle" } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewInteracted({
+        useCaseSlug: "bookkeepers-and-tax-pros",
+        mode: "combined",
+        billingInterval: "annual",
+        volumeTier: "high",
+        action: "volume_adjusted",
+        hasRef: false,
+        ...({
+          ssn: "000-00-0000",
+          ein: "00-0000000",
+          accountingPassword: "secret-qb-login",
+        } as object),
+      }),
+    ).toBe(true);
+
+    expect(
+      trackUseCaseProPreviewCtaClicked({
+        useCaseSlug: "bookkeepers-and-tax-pros",
+        mode: "booking",
+        billingInterval: "annual",
+        volumeTier: "medium",
+        action: "cta_register",
+        hasRef: true,
+        ...({ handle: "secret_taxpro_handle" } as object),
       }),
     ).toBe(true);
 
@@ -1290,6 +1342,28 @@ describe("Closed-allowlist zero-PII PostHog telemetry for #use-case-pro-preview"
           has_ref: true,
         },
       },
+      {
+        event: USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
+        props: {
+          use_case_slug: "bookkeepers-and-tax-pros",
+          mode: "combined",
+          billing_interval: "annual",
+          volume_tier: "high",
+          action: "volume_adjusted",
+          has_ref: false,
+        },
+      },
+      {
+        event: USE_CASE_PRO_PREVIEW_CTA_CLICKED_EVENT,
+        props: {
+          use_case_slug: "bookkeepers-and-tax-pros",
+          mode: "booking",
+          billing_interval: "annual",
+          volume_tier: "medium",
+          action: "cta_register",
+          has_ref: true,
+        },
+      },
     ]);
 
     for (const entry of captured) {
@@ -1343,8 +1417,8 @@ describe("Pure-module hygiene, +2 SEO pages (/compare/shorby & /templates/fitnes
   });
 
   test("shorby & fitness-trainer-booking-bio satisfy bidirectional cross-links, OG budgets, and render valid 1200x630 PNGs", async () => {
-    expect(COMPARISON_PAGES).toHaveLength(33);
-    expect(TEMPLATE_PAGES).toHaveLength(31);
+    expect(COMPARISON_PAGES).toHaveLength(34);
+    expect(TEMPLATE_PAGES).toHaveLength(32);
     expect(compareOgParams().map((p) => p.slug)).toContain("shorby");
     expect(templateOgParams().map((p) => p.slug)).toContain("fitness-trainer-booking-bio");
 
@@ -1470,7 +1544,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     };
 
     expect(dashboard.schemaVersion).toBe("1.0.0");
-    expect(dashboard.dashboard.description).toContain("88 static SEO");
+    expect(dashboard.dashboard.description).toContain("91 static SEO");
     expect(dashboard.interactiveToolEvents.stackSavingsCalculator).toEqual([
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
@@ -1548,8 +1622,8 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
     // 5. Markdown companion doc parity
     const docMd = await Bun.file(`${rootDir}/docs/posthog/seo-conversion-funnel.md`).text();
     for (const token of [
-      "88 static",
-      "Use-case silo (22)",
+      "91 static",
+      "Use-case silo (23)",
       "use_case_beauty_and_grooming_pros",
       "use_case_event_and_wedding_pros",
       "use_case_fitness_and_wellness_coaches",
@@ -1564,6 +1638,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "use_case_mobile_and_field_service_pros",
       "use_case_moving_hauling_and_delivery_pros",
       "use_case_notaries_and_mobile_signing_pros",
+      "use_case_bookkeepers_and_tax_pros",
       "compare_shorby",
       "compare_zaap",
       "compare_komi",
@@ -1579,6 +1654,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "compare_popl",
       "compare_blinq",
       "compare_dot_card",
+      "compare_linq",
       "template_fitness_trainer_booking",
       "template_massage_therapist_wellness_booking",
       "template_florist_event_design_booking",
@@ -1594,6 +1670,7 @@ describe("PostHog funnel dashboard JSON validity & interactive-tool event parity
       "template_pool_pest_exterior_service",
       "template_moving_junk_removal_delivery",
       "template_notary_mobile_signing_agent",
+      "template_bookkeeper_tax_prep_cpa",
       STACK_SAVINGS_INTERACTED_EVENT,
       STACK_SAVINGS_CTA_CLICKED_EVENT,
       USE_CASE_PRO_PREVIEW_INTERACTED_EVENT,
